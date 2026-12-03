@@ -13,10 +13,22 @@ export interface SquireApi {
     /** All comps found in data/comps/. */
     list: () => Promise<Comp[]>
   }
+  updates: {
+    /** Version of an update that has finished downloading, or null if none yet. */
+    getDownloadedVersion: () => Promise<string | null>
+    /** Called when an update finishes downloading. Returns a function that unsubscribes. */
+    onDownloaded: (callback: (version: string) => void) => () => void
+    /** Quit, install the downloaded update, and relaunch. */
+    restartAndInstall: () => Promise<void>
+  }
 }
 
 /** IPC channel names, shared by main and preload so they can't drift apart. */
 export const IpcChannels = {
   appGetVersion: 'app:get-version',
-  compsList: 'comps:list'
+  compsList: 'comps:list',
+  updatesGetDownloaded: 'updates:get-downloaded',
+  updatesRestartAndInstall: 'updates:restart-and-install',
+  /** Main -> renderer push event. */
+  updatesDownloaded: 'updates:downloaded'
 } as const

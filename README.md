@@ -25,13 +25,19 @@ The installer is written to `dist/tft-squire-setup-<version>.exe`.
 
 ## Release an update
 
-Bump `version` in `package.json`, then with a GitHub token in `GH_TOKEN`:
+1. Bump `version` in `package.json` (it must be higher than the last release).
+2. Commit and push.
+3. Set a GitHub token (with access to this repo) in `GH_TOKEN` and run the release script.
+   Never save the token in a file.
 
-```
-npm run release
-```
+   ```
+   $env:GH_TOKEN = "<your token>"
+   npm run release
+   ```
 
-This uploads the installer to a GitHub Release. Installed copies pick it up on next launch.
+This builds the installer and publishes it as a GitHub Release. Installed copies then update
+themselves: on their next launch they download the update in the background, show a small
+"will install on restart" notice with a **Restart now** button, and install when the app closes.
 
 See [CLAUDE.md](CLAUDE.md) for the project structure and rules, and
 [docs/project-overview.md](docs/project-overview.md) for the plan.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
+import UpdateNotice from './UpdateNotice'
 
 const compsLinks = [
   { to: '/comps', label: 'Tier List' },
@@ -42,7 +43,10 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      <div className="sidebar__footer">{version ? `v${version}` : ''}</div>
+      <div className="sidebar__footer">
+        <UpdateNotice />
+        {version ? `v${version}` : ''}
+      </div>
     </aside>
   )
 }

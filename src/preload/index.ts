@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IpcChannels, type SquireApi } from '../renderer/src/types/api'
 
 // The preload script runs before the page loads, with access to a small slice of Electron.
@@ -10,6 +10,18 @@ const api: SquireApi = {
   },
   comps: {
     list: () => ipcRenderer.invoke(IpcChannels.compsList)
+  },
+  updates: {
+    getDownloadedVersion: () => ipcRenderer.invoke(IpcChannels.updatesGetDownloaded),
+    onDownloaded: (callback) => {
+      // Wrap so the page never receives the raw IPC event object.
+      const listener = (_event: IpcRendererEvent, version: string): void => callback(version)
+      ipcRenderer.on(IpcChannels.updatesDownloaded, listener)
+      return () => {
+        ipcRenderer.removeListener(IpcChannels.updatesDownloaded, listener)
+      }
+    },
+    restartAndInstall: () => ipcRenderer.invoke(IpcChannels.updatesRestartAndInstall)
   }
 }
 
