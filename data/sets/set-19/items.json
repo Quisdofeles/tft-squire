@@ -965,14 +965,6 @@
     "iconPath": "set-19/items/DA_WarmogsArmorRadiant.png"
   },
   {
-    "id": "DA_ZZRotPortal",
-    "name": "Zz'Rot Portal",
-    "kind": "radiant",
-    "description": "",
-    "components": [],
-    "iconPath": "set-19/items/DA_ZZRotPortal.png"
-  },
-  {
     "id": "DA_Artifact_AegisOfDawn",
     "name": "Aegis of Dawn",
     "kind": "artifact",
@@ -1149,14 +1141,6 @@
     "iconPath": "set-19/items/DA_Artifact_MogulsMail.png"
   },
   {
-    "id": "DA_RanduinsOmen",
-    "name": "Randuin's Omen",
-    "kind": "artifact",
-    "description": "",
-    "components": [],
-    "iconPath": "set-19/items/DA_RanduinsOmen.png"
-  },
-  {
     "id": "DA_Artifact_RapidFireCannon",
     "name": "Rapid Firecannon",
     "kind": "artifact",
@@ -1245,11 +1229,27 @@
     "iconPath": "set-19/items/DA_ChaliceOfPower.png"
   },
   {
+    "id": "DA_RanduinsOmen",
+    "name": "Randuin's Omen",
+    "kind": "support",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_RanduinsOmen.png"
+  },
+  {
     "id": "DA_ZekesHerald",
     "name": "Zeke's Herald",
     "kind": "support",
     "description": "",
     "components": [],
     "iconPath": "set-19/items/DA_ZekesHerald.png"
+  },
+  {
+    "id": "DA_ZZRotPortal",
+    "name": "Zz'Rot Portal",
+    "kind": "support",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ZZRotPortal.png"
   }
 ]

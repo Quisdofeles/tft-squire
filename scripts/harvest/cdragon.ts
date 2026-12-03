@@ -174,9 +174,11 @@ function itemKind(i: RawItem): ItemKind | null {
   if ((!oldStyle && !id.startsWith('DA_')) || !i.name || /Debug|Blank|EmptyBag|UnusableSlot|Consumable/.test(id)) return null
   if (i.tags.includes('component') || /^DA_Component_/.test(id)) return 'component'
   if (/EmblemItem$|^DA_.*Emblem/.test(id)) return 'emblem'
+  // Riot's support tag wins over id patterns: Randuin's Omen keeps an old Ornn-artifact id and
+  // Zz'Rot Portal's only tagged entry is its radiant one, but both are support items.
+  if (i.tags.includes(SUPPORT_TAG) || /Support$/.test(id)) return 'support'
   if (/_?Radiant$/.test(id) && !/PsyOps/.test(id) && (/^TFT\d*_Item_/.test(id) || id.startsWith('DA_'))) return 'radiant'
   if (/_Item_Artifact_|_Item_Ornn|^DA_Artifact_/.test(id)) return 'artifact'
-  if (i.tags.includes(SUPPORT_TAG) || /Support$/.test(id)) return 'support'
   if (i.composition.length === 2) return 'completed'
   return null
 }
