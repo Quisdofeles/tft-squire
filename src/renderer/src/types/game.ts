@@ -117,12 +117,16 @@ export interface SetManifest {
   setNumber: number
   /** Set name, when known (e.g. "Prismatic Tour"). */
   setName: string
-  /** Game patch the data comes from, e.g. "16.23". */
+  /**
+   * TFT patch, e.g. "19.1", taken from CommunityDragon's Unreal export build for this set.
+   * If that isn't available it falls back to the data source's own version (Data Dragon and
+   * CommunityDragon's en_us.json use League client numbering, e.g. "16.23").
+   */
   patch: string
   /** "latest" (live) or "pbe". */
   channel: 'latest' | 'pbe'
   /** Where each kind of data came from, most important first. */
-  sources: { name: string; url: string; used: string }[]
+  sources: { name: string; url: string; used: string; version?: string }[]
   /** ISO date-time the harvest ran. */
   harvestedAt: string
   counts: {

@@ -12,7 +12,7 @@ import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { SetManifest } from '../../src/renderer/src/types/game.ts'
-import { fillSplashFromUnreal } from './cdragon-unreal.ts'
+import { fillSplashFromUnreal, pickVersion } from './cdragon-unreal.ts'
 import {
   type Channel,
   convertCDragonSet,
@@ -170,6 +170,16 @@ async function main(): Promise<void> {
     await fillSplashFromUnreal(draft, channel, args.force)
   } catch (e) {
     draft.notes.push(`Unreal export lookup failed: ${e instanceof Error ? e.message : e}`)
+  }
+  // TFT patch: the Unreal export's version folder ("19.1.0" -> "19.1"). Data Dragon only has the
+  // League client version ("16.23"), which is what draft.patch holds until now.
+  try {
+    const ue = await pickVersion(target, channel)
+    const m = ue?.match(/^(\d+)\.(\d+)\./)
+    if (m && Number(m[1]) === target) draft.patch = `${m[1]}.${m[2]}`
+    else draft.notes.push(`TFT patch unknown; manifest "patch" is the data source version (${draft.patch}).`)
+  } catch (e) {
+    draft.notes.push(`TFT patch lookup failed: ${e instanceof Error ? e.message : e}`)
   }
   const overrides = await applyOverrides(draft, join(dataDir, 'overrides.json'))
   if (overrides) {

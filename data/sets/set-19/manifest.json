@@ -2,12 +2,13 @@
   "setId": "set-19",
   "setNumber": 19,
   "setName": "Prismatic Tour",
-  "patch": "16.23",
+  "patch": "19.1",
   "channel": "latest",
   "sources": [
     {
       "name": "Data Dragon",
       "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/",
+      "version": "16.23.1",
       "used": "champion names, costs, icons and tile art; trait, item and augment lists and icons; augment text"
     },
     {
@@ -18,7 +19,8 @@
     {
       "name": "CommunityDragon (Unreal export)",
       "url": "https://explore.communitydragon.org/tft/19.1.0/",
-      "used": "champion splash art"
+      "used": "champion splash art",
+      "version": "19.1.0"
     },
     {
       "name": "overrides.json",
@@ -26,11 +28,11 @@
       "used": "hand-maintained corrections (479 fields)"
     }
   ],
-  "harvestedAt": "2026-12-03T22:19:36.531Z",
+  "harvestedAt": "2026-12-03T22:30:48.764Z",
   "counts": {
     "champions": 94,
     "traits": 50,
-    "items": 141,
+    "items": 142,
     "augments": 345
   }
 }

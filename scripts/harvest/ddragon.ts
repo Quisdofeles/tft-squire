@@ -88,12 +88,16 @@ const img = (dd: DDragon, group: string, full: string): string =>
 const NOT_AN_ITEM =
   /Consumable|PrismaticQuestItem|_UniqueItem$|LuckyItemChest|MasterworkUpgrade|Reforger|Salvager|^DA_IonicSpark19_|^DA_Heavenscale19_/
 
+const isEmblem = (i: DDNamed): boolean => /_Emblem/.test(i.id) || / Emblem$/.test(i.name)
+
 /** Kind guessed from the id. 'completed' is the fallback and may be corrected later. */
 function itemKind(i: DDNamed): ItemKind | null {
+  // Emblems are always real items, even when their id looks like a trait mechanic
+  // (DA_IonicSpark19_Emblem shares its prefix with Ionic Spark's snack consumables).
+  if (isEmblem(i)) return 'emblem'
   if (NOT_AN_ITEM.test(i.id)) return null
   if (/_Component_/.test(i.id)) return 'component'
   if (/_?Radiant$/.test(i.id)) return 'radiant'
-  if (/_Emblem/.test(i.id) || / Emblem$/.test(i.name)) return 'emblem'
   if (/Artifact_/.test(i.id)) return 'artifact'
   return 'completed'
 }
@@ -165,6 +169,7 @@ export function convertDDragon(dd: DDragon): DraftSet {
       {
         name: 'Data Dragon',
         url: `${BASE}/cdn/${dd.version}/data/en_US/`,
+        version: dd.version,
         used: 'champion names, costs, icons and tile art; trait, item and augment lists and icons; augment text'
       }
     ],

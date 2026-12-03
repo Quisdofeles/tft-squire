@@ -438,7 +438,7 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_RenataGlasc19.png",
     "tilePath": "set-19/champions/tiles/DA_RenataGlasc19.webp",
-    "splashPath": null
+    "splashPath": "set-19/champions/splash/DA_RenataGlasc19.webp"
   },
   {
     "id": "DA_Renekton19",
@@ -469,7 +469,7 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Samira19.png",
     "tilePath": "set-19/champions/tiles/DA_Samira19.webp",
-    "splashPath": null
+    "splashPath": "set-19/champions/splash/DA_Samira19.webp"
   },
   {
     "id": "DA_Seraphine19_Indie",

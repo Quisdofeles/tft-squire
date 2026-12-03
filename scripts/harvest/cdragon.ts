@@ -297,7 +297,7 @@ export function convertCDragonSet(cd: CDragon, n: number): DraftSet {
     setNumber: n,
     setName: set.name,
     patch: cd.patch,
-    sources: [{ name: 'CommunityDragon', url: cd.sourceUrl, used: 'all game data and images' }],
+    sources: [{ name: 'CommunityDragon', url: cd.sourceUrl, used: 'all game data and images', version: cd.version }],
     champions,
     traits,
     items,

@@ -581,6 +581,14 @@
     "iconPath": "set-19/items/DA_IllBeats19_Emblem.png"
   },
   {
+    "id": "DA_IonicSpark19_Emblem",
+    "name": "Ionic Spark Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_Emblem.png"
+  },
+  {
     "id": "DA_Jazz19_Emblem",
     "name": "Jazz Emblem",
     "kind": "emblem",
