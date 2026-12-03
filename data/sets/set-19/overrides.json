@@ -1,0 +1,2710 @@
+{
+  "_about": "Hand-maintained Set 19 data that Data Dragon does not provide. The harvest merges this in last, so these values always win. Edit freely; re-run `npm run harvest` to apply. Keys starting with _ are notes and are ignored.",
+  "_sources": {
+    "champions": "Traits per champion: tft.ninja/sets/19/units (patch 19.1, 1 Dec 2026), cross-checked against op.gg/tft/set/19 (no disagreements). Ahri through Sett also verified verbatim on wiki.leagueoflegends.com/en-us/TFT:List_of_champions_in_Prismatic_Tour.",
+    "traits": "Breakpoints and styles: wiki.leagueoflegends.com/en-us/TFT:Prismatic_Tour (verbatim). Counts also match tft.ninja/sets/19/traits.",
+    "augments": "Tiers: tftactics.gg/db/augments only (single source, page mixes sets), matched to Data Dragon augment names. No other source (wiki, Mobalytics, MetaTFT, op.gg) listed Set 19 augment tiers."
+  },
+  "_flags": [
+    "K/DA breakpoints (3/5/7/10/13/15/21) count K/DA star levels, not units (wiki + tft.ninja).",
+    "Pentakill: wiki shows 3/5/7; tft.ninja also lists a 4th \"MOSH PIT\" row at 7. Kept 3/5/7.",
+    "True Damage: wiki shows 3/5 (A-Side 3/5, B-Side 3/5); tft.ninja lists A-Side as 3/5/7. Kept the wiki values.",
+    "Seraphine: wiki and tft.ninja list one Seraphine (Indie); op.gg lists three (Indie, Rising Star, Superstar). Data Dragon has one Seraphine unit but all three traits; Rising Star and Superstar are left without breakpoints.",
+    "Mystical Instrument (Composer / Baron Nashor mechanic) is a Data Dragon trait no champion has; left without breakpoints.",
+    "Augment tiers come from a single source (tftactics.gg). Unverified.",
+    "Prodigy Emblem has the placeholder id TFT_Emblem_CHANGEME in Data Dragon; it may change in a later patch.",
+    "Augments with conflicting tiers on tftactics.gg, left without tier: Tons of Stats!, TONS of Stats!.",
+    "Augment tiers found for 338 of 345 Data Dragon augments; 5 have no tier in any source."
+  ],
+  "set": {
+    "name": "Prismatic Tour"
+  },
+  "champions": {
+    "DA_Elise19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Gnar19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Katarina19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Kayn19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Kennen19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Bodyguard19"
+      ]
+    },
+    "DA_Kobuko19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Lillia19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Bodyguard19"
+      ]
+    },
+    "DA_Neeko19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Encore19",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_Olaf19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_DemonVision19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Sett19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Taric19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Varus19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Yunara19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Ziggs19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Arcanist19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Zoe19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Arcanist19"
+      ]
+    },
+    "DA_Annie19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Arcanist19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Ashe19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Camille19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Ezreal19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Gragas19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Illaoi19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Illbeats19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Jax19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_EDM19",
+        "DA_Bodyguard19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Karthus19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Arcanist19"
+      ]
+    },
+    "DA_Lucian19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Jazz19",
+        "DA_Hitmaker19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Lulu19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Lux19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_Nasus19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Bodyguard19"
+      ]
+    },
+    "DA_Qiyana19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Renegade19"
+      ]
+    },
+    "DA_RenataGlasc19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Renekton19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Samira19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Renegade19",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Seraphine19_Indie": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Seraphine19_IndieTrait"
+      ]
+    },
+    "DA_Tristana19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Hitmaker19"
+      ]
+    },
+    "DA_Amumu19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Amumu19_UniqueTrait"
+      ]
+    },
+    "DA_Bard19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Jazz19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Braum19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Illbeats19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Briar19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Draven19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Illbeats19",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Ekko19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Juggernaut19",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_Evelynn19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Renegade19"
+      ]
+    },
+    "DA_Galio19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Jazz19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_KSante19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Bodyguard19"
+      ]
+    },
+    "DA_Kaisa19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Malzahar19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Malzahar19_UniqueTrait",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_Senna19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Hitmaker19"
+      ]
+    },
+    "DA_Swain19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Arcanist19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Syndra19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Tibbers19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Bodyguard19"
+      ]
+    },
+    "DA_Viego19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Choreographer19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_19_Ahri": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Alistar19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Alistar19_UniqueTrait"
+      ]
+    },
+    "DA_Alune19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Manager19",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_Aurora19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Renegade19"
+      ]
+    },
+    "DA_Garen19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Garen19_UniqueTrait",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Graves19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Renegade19"
+      ]
+    },
+    "DA_Jhin19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Jinx19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Hitmaker19"
+      ]
+    },
+    "DA_Kayle19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Leona19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19",
+        "DA_Bodyguard19",
+        "DA_Manager19"
+      ]
+    },
+    "DA_Locke19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_Mel19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_RnB19",
+        "DA_Arcanist19"
+      ]
+    },
+    "DA_Shyvana19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Thresh19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Vayne19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Wukong19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Heavenscale19"
+      ]
+    },
+    "DA_Xayah19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Heavenscale19",
+        "DA_Hitmaker19"
+      ]
+    },
+    "DA_Yasuo19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Yone19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Yorick19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Yuumi19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Illbeats19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Zac19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_AkaliKDA19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_KDA19"
+      ]
+    },
+    "DA_Akali_TrueDamage19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Akali_TrueDamage19_UniqueTrait"
+      ]
+    },
+    "DA_Aphelios19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heartsteel19"
+      ]
+    },
+    "DA_DrMundo19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_DrMundo19_UniqueTrait",
+        "DA_Manager19"
+      ]
+    },
+    "DA_Gwen19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Gwen19_UniqueTrait"
+      ]
+    },
+    "DA_Janna19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Janna19_UniqueTrait",
+        "DA_Heavenscale19",
+        "DA_Prodigy19"
+      ]
+    },
+    "DA_LeeSin19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Heavenscale19"
+      ]
+    },
+    "DA_MissFortune19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_MissFortune19_UniqueTrait",
+        "DA_Hitmaker19"
+      ]
+    },
+    "DA_Mordekaiser19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Pentakill19"
+      ]
+    },
+    "DA_Nidalee19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Nidalee19_UniqueTrait",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Nunu19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Nunu19_UniqueTrait",
+        "DA_Frontman19"
+      ]
+    },
+    "DA_Pyke19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Renegade19"
+      ]
+    },
+    "DA_Rell19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_RnB19",
+        "DA_Rell19_UniqueTrait"
+      ]
+    },
+    "DA_Taliyah19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Encore19"
+      ]
+    },
+    "DA_Teemo19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Teemo19_UniqueTrait"
+      ]
+    },
+    "DA_TwistedFate19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_TwistedFate19_UniqueTrait",
+        "DA_Trickshot19"
+      ]
+    },
+    "DA_Vi19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_EDM19",
+        "DA_Juggernaut19"
+      ]
+    },
+    "DA_Vladimir19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Arcanist19"
+      ]
+    },
+    "DA_Zeri19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Zeri19_UniqueTrait",
+        "DA_Swiftstriker19"
+      ]
+    },
+    "DA_BaronNashor19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_BaronNashor19_UniqueTrait"
+      ]
+    },
+    "DA_Rakan19": {
+      "_source": "wiki + tft.ninja + op.gg",
+      "traits": [
+        "DA_Rakan19_UniqueTrait",
+        "DA_Choreographer19"
+      ]
+    },
+    "DA_Smeech19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Jazz19",
+        "DA_Mosher19"
+      ]
+    },
+    "DA_Sona19": {
+      "_source": "tft.ninja + op.gg",
+      "traits": [
+        "DA_Sona19_UniqueTrait",
+        "DA_Collab19"
+      ]
+    }
+  },
+  "traits": {
+    "DA_Arcanist19": {
+      "_name": "Arcanist",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_OceanSong19": {
+      "_name": "Beach Pop",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Bodyguard19": {
+      "_name": "Bodyguard",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Choreographer19": {
+      "_name": "Choreographer",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Virtuosos19": {
+      "_name": "Classical",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Collab19": {
+      "_name": "Collab",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_EDM19": {
+      "_name": "EDM",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Encore19": {
+      "_name": "Encore",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Frontman19": {
+      "_name": "Frontman",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Heavenscale19": {
+      "_name": "Gu Feng",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Heartsteel19": {
+      "_name": "Heartsteel",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Hitmaker19": {
+      "_name": "Hitmaker",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_GlitterBomb19": {
+      "_name": "Hyperpop",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Illbeats19": {
+      "_name": "Illbeats",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_IonicSpark19": {
+      "_name": "Ionic Spark",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "gold"
+        },
+        {
+          "count": 10,
+          "style": "prismatic"
+        }
+      ]
+    },
+    "DA_Jazz19": {
+      "_name": "Jazz",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Juggernaut19": {
+      "_name": "Juggernaut",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_KDA19": {
+      "_name": "K/DA",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "silver"
+        },
+        {
+          "count": 10,
+          "style": "silver"
+        },
+        {
+          "count": 13,
+          "style": "silver"
+        },
+        {
+          "count": 15,
+          "style": "gold"
+        },
+        {
+          "count": 21,
+          "style": "prismatic"
+        }
+      ]
+    },
+    "DA_Manager19": {
+      "_name": "Manager",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Pentakill19": {
+      "_name": "Pentakill",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Prodigy19": {
+      "_name": "Prodigy",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_RnB19": {
+      "_name": "R&B",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "bronze"
+        },
+        {
+          "count": 2,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Renegade19": {
+      "_name": "Renegade",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_DemonVision19": {
+      "_name": "Rock",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "silver"
+        },
+        {
+          "count": 7,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Mosher19": {
+      "_name": "Slayer",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 6,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Swiftstriker19": {
+      "_name": "Swiftstriker",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "silver"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_Trickshot19": {
+      "_name": "Trickshot",
+      "breakpoints": [
+        {
+          "count": 2,
+          "style": "bronze"
+        },
+        {
+          "count": 3,
+          "style": "silver"
+        },
+        {
+          "count": 4,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_TrueDamage19": {
+      "_name": "True Damage",
+      "breakpoints": [
+        {
+          "count": 3,
+          "style": "bronze"
+        },
+        {
+          "count": 5,
+          "style": "gold"
+        }
+      ]
+    },
+    "DA_MissFortune19_UniqueTrait": {
+      "_name": "8-Bit",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Rell19_UniqueTrait": {
+      "_name": "Beat Master",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Rakan19_UniqueTrait": {
+      "_name": "Boy Band",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Malzahar19_UniqueTrait": {
+      "_name": "Composer",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Alistar19_UniqueTrait": {
+      "_name": "Country",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Nunu19_UniqueTrait": {
+      "_name": "Disco",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Amumu19_UniqueTrait": {
+      "_name": "Emo",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Akali_TrueDamage19_UniqueTrait": {
+      "_name": "Freestyle",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Zeri19_UniqueTrait": {
+      "_name": "Goth",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Teemo19_UniqueTrait": {
+      "_name": "Hype Man",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Seraphine19_IndieTrait": {
+      "_name": "Indie",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Nidalee19_UniqueTrait": {
+      "_name": "Mariachi",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Gwen19_UniqueTrait": {
+      "_name": "Melodic Heart",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_BaronNashor19_UniqueTrait": {
+      "_name": "One Monster Band",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Sona19_UniqueTrait": {
+      "_name": "Producer",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_DrMundo19_UniqueTrait": {
+      "_name": "Record Mogul",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Garen19_UniqueTrait": {
+      "_name": "Synthwave",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_TwistedFate19_UniqueTrait": {
+      "_name": "Tango",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    },
+    "DA_Janna19_UniqueTrait": {
+      "_name": "Windblessed",
+      "breakpoints": [
+        {
+          "count": 1,
+          "style": "unique"
+        }
+      ]
+    }
+  },
+  "items": {},
+  "augments": {
+    "DA_18_FOURcing": {
+      "_name": "FOURcing",
+      "tier": "gold"
+    },
+    "DA_18_WeightTheWorth": {
+      "_name": "Weight The Worth",
+      "tier": "gold"
+    },
+    "DA_19_AimHigh": {
+      "_name": "Aim High",
+      "tier": "gold"
+    },
+    "DA_19_ArcanistCirclet": {
+      "_name": "Arcanist Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_ArcanistCrown": {
+      "_name": "Arcanist Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_ChoreographerCirclet": {
+      "_name": "Choreographer Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_ChoreographerCrown": {
+      "_name": "Choreographer Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_DemonVisionCirclet": {
+      "_name": "Rock Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_DemonVisionCrown": {
+      "_name": "Rock Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_HeartsteelCirclet": {
+      "_name": "Heartsteel Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_HeartsteelCrown": {
+      "_name": "Heartsteel Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_HeartsteelPrismaticTour": {
+      "_name": "Heartsteel Prismatic Tour",
+      "tier": "prismatic"
+    },
+    "DA_19_HeartsteelPrismaticTourPlus": {
+      "_name": "Heartsteel Prismatic Tour+",
+      "tier": "prismatic"
+    },
+    "DA_19_HitmakerCirclet": {
+      "_name": "Hitmaker Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_HitmakerCrown": {
+      "_name": "Hitmaker Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_IllBeatsCirclet": {
+      "_name": "Illbeats Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_IllBeatsCrown": {
+      "_name": "Illbeats Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_IonicSparkCirclet": {
+      "_name": "Ionic Spark Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_IonicSparkCrown": {
+      "_name": "Ionic Spark Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_IonicSparkPrismaticTour": {
+      "_name": "Ionic Spark Prismatic Tour",
+      "tier": "prismatic"
+    },
+    "DA_19_IonicSparkPrismaticTourPlus": {
+      "_name": "Ionic Spark Prismatic Tour+",
+      "tier": "prismatic"
+    },
+    "DA_19_JazzCirclet": {
+      "_name": "Jazz Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_JazzCrown": {
+      "_name": "Jazz Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_KDACirclet": {
+      "_name": "K/DA Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_KDACrown": {
+      "_name": "K/DA Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_KDAPrismaticTour": {
+      "_name": "K/DA Prismatic Tour",
+      "tier": "prismatic"
+    },
+    "DA_19_KDAPrismaticTourPlus": {
+      "_name": "K/DA Prismatic Tour+",
+      "tier": "prismatic"
+    },
+    "DA_19_MosherCirclet": {
+      "_name": "Slayer Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_MosherCrown": {
+      "_name": "Slayer Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_OceanSongCirclet": {
+      "_name": "Beach Pop Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_OceanSongCrown": {
+      "_name": "Beach Pop Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_PentakillCirclet": {
+      "_name": "Pentakill Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_PentakillCrown": {
+      "_name": "Pentakill Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_PentakillPrismaticTour": {
+      "_name": "Pentakill Prismatic Tour",
+      "tier": "prismatic"
+    },
+    "DA_19_PentakillPrismaticTourPlus": {
+      "_name": "Pentakill Prismatic Tour+",
+      "tier": "prismatic"
+    },
+    "DA_19_RareCollection": {
+      "_name": "Rare Collection",
+      "tier": "gold"
+    },
+    "DA_19_RenegadeCirclet": {
+      "_name": "Renegade Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_RenegadeCrown": {
+      "_name": "Renegade Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_SwiftstrikerCirclet": {
+      "_name": "Swiftstriker Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_SwiftstrikerCrown": {
+      "_name": "Swiftstriker Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_TrueDamageCirclet": {
+      "_name": "True Damage Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_TrueDamageCrown": {
+      "_name": "True Damage Crown",
+      "tier": "prismatic"
+    },
+    "DA_19_TrueDamagePrismaticTour": {
+      "_name": "True Damage Prismatic Tour",
+      "tier": "prismatic"
+    },
+    "DA_19_VirtuososCirclet": {
+      "_name": "Classical Circlet",
+      "tier": "prismatic"
+    },
+    "DA_19_VirtuososCrown": {
+      "_name": "Classical Crown",
+      "tier": "prismatic"
+    },
+    "DA_AdvancedLoan": {
+      "_name": "Advanced Loan",
+      "tier": "gold"
+    },
+    "DA_AdvancedLoanPlus": {
+      "_name": "Advanced Loan+",
+      "tier": "gold"
+    },
+    "DA_AllThatShimmers": {
+      "_name": "All That Shimmers",
+      "tier": "gold"
+    },
+    "DA_AllThatShimmers+": {
+      "_name": "All That Shimmers+",
+      "tier": "gold"
+    },
+    "DA_Annie19_HeroAugment": {
+      "_name": "Tibbers! I Can't See the Stage",
+      "tier": "gold"
+    },
+    "DA_ArcaneViktory": {
+      "_name": "Arcane Viktor-y",
+      "tier": "gold"
+    },
+    "DA_ArmedAndGenerous": {
+      "_name": "Armed and Generous",
+      "tier": "gold"
+    },
+    "DA_ArmorStand": {
+      "_name": "Armor Stand",
+      "tier": "gold"
+    },
+    "DA_Ascension": {
+      "_name": "Ascension",
+      "tier": "gold"
+    },
+    "DA_Augment19_Heartsteel_BigSolo": {
+      "_name": "Big Solo",
+      "tier": "gold"
+    },
+    "DA_Augment19_Heartsteel_SmallSquad": {
+      "_name": "Small Squad",
+      "tier": "gold"
+    },
+    "DA_Augment19_Manager_ManagementTrack": {
+      "_name": "Management Track",
+      "tier": "prismatic"
+    },
+    "DA_Augment19_Manager_StakeholderMeeting": {
+      "_name": "Stakeholder Management",
+      "tier": "gold"
+    },
+    "DA_Augment19_Manager_StakeholderMeetingLate": {
+      "_name": "Stakeholder Management+",
+      "tier": "gold"
+    },
+    "DA_AugmentedPower": {
+      "_name": "Augmented Power",
+      "tier": "silver"
+    },
+    "DA_BacklineBlueprint": {
+      "_name": "Backline Blueprint",
+      "tier": "gold"
+    },
+    "DA_BackupBows": {
+      "_name": "Backup Bows",
+      "tier": "silver"
+    },
+    "DA_BandOfThieves": {
+      "_name": "Band of Thieves",
+      "tier": "silver"
+    },
+    "DA_BandOfThievesII": {
+      "_name": "Band of Thieves II",
+      "tier": "prismatic"
+    },
+    "DA_BandOfThievesIIPlus": {
+      "_name": "Band of Thieves II+",
+      "tier": "prismatic"
+    },
+    "DA_BandOfThievesIIPlusPlus": {
+      "_name": "Band of Thieves II++",
+      "tier": "prismatic"
+    },
+    "DA_BaronsLair": {
+      "_name": "Baron's Lair",
+      "tier": "prismatic"
+    },
+    "DA_BattleOfTheBands": {
+      "_name": "Battle of the Bands",
+      "tier": "gold"
+    },
+    "DA_BeltOverflow": {
+      "_name": "Belt Overflow",
+      "tier": "prismatic"
+    },
+    "DA_BeltSmith1": {
+      "_name": "Beltsmith",
+      "tier": "silver"
+    },
+    "DA_BeltSmith2": {
+      "_name": "Beltsmith II",
+      "tier": "gold"
+    },
+    "DA_BigGrabBag": {
+      "_name": "Big Grab Bag",
+      "tier": "gold"
+    },
+    "DA_BirthdayPresent": {
+      "_name": "Birthday Present",
+      "tier": "prismatic"
+    },
+    "DA_BirthdayReunion": {
+      "_name": "Birthday Reunion",
+      "tier": "gold"
+    },
+    "DA_BodyguardTraining": {
+      "_name": "Bodyguard Training",
+      "tier": "gold"
+    },
+    "DA_BonusGift": {
+      "_name": "Bonus Gifts",
+      "tier": "gold"
+    },
+    "DA_BonusGiftPlus": {
+      "_name": "Bonus Gifts+",
+      "tier": "gold"
+    },
+    "DA_BoosterBox": {
+      "_name": "Booster Box",
+      "tier": "prismatic"
+    },
+    "DA_BoosterPack": {
+      "_name": "Booster Pack",
+      "tier": "gold"
+    },
+    "DA_BoosterPackPlus": {
+      "_name": "Booster Pack+",
+      "tier": "gold"
+    },
+    "DA_BoosterPackPlusPlus": {
+      "_name": "Booster Pack++",
+      "tier": "gold"
+    },
+    "DA_BoxingLessons": {
+      "_name": "Boxing Lessons",
+      "tier": "silver"
+    },
+    "DA_BranchingOut": {
+      "_name": "Branching Out",
+      "tier": "silver"
+    },
+    "DA_BranchingOutPlus": {
+      "_name": "Branching Out+",
+      "tier": "silver"
+    },
+    "DA_BuildABud": {
+      "_name": "Build A Bud",
+      "tier": "prismatic"
+    },
+    "DA_BuriedTreasuresIII": {
+      "_name": "Buried Treasures III",
+      "tier": "prismatic"
+    },
+    "DA_CalculatedLoss": {
+      "_name": "Calculated Loss",
+      "tier": "gold"
+    },
+    "DA_CalledShot": {
+      "_name": "Called Shot",
+      "tier": "silver"
+    },
+    "DA_CallToChaos": {
+      "_name": "Call To Chaos",
+      "tier": "prismatic"
+    },
+    "DA_CapitalGainsI": {
+      "_name": "Capital Gains",
+      "tier": "silver"
+    },
+    "DA_CapitalGainsII": {
+      "_name": "Capital Gains II",
+      "tier": "gold"
+    },
+    "DA_CaretakersAlly": {
+      "_name": "Caretaker's Ally",
+      "tier": "silver"
+    },
+    "DA_CaretakersFavor": {
+      "_name": "Caretaker's Favor",
+      "tier": "gold"
+    },
+    "DA_CarveAPath": {
+      "_name": "Carve a Path",
+      "tier": "silver"
+    },
+    "DA_CasterApprentice": {
+      "_name": "Caster Apprentice",
+      "tier": "silver"
+    },
+    "DA_CelestialBlessingI": {
+      "_name": "Celestial Blessing",
+      "tier": "silver"
+    },
+    "DA_CelestialBlessingII": {
+      "_name": "Celestial Blessing II",
+      "tier": "gold"
+    },
+    "DA_CelestialBlessingIII": {
+      "_name": "Celestial Blessing III",
+      "tier": "prismatic"
+    },
+    "DA_ChaliceOfPowerAugment": {
+      "_name": "Chalice of Power",
+      "tier": "gold"
+    },
+    "DA_ChampDelivery": {
+      "_name": "Champ Delivery",
+      "tier": "silver"
+    },
+    "DA_ChampDeliveryPlus": {
+      "_name": "Champ Delivery+",
+      "tier": "silver"
+    },
+    "DA_ChampDeliveryPlusPlus": {
+      "_name": "Champ Delivery++",
+      "tier": "silver"
+    },
+    "DA_ChampionAirdrop": {
+      "_name": "Champion Airdrop",
+      "tier": "gold"
+    },
+    "DA_CheatCode": {
+      "_name": "Cheat Code",
+      "tier": "silver"
+    },
+    "DA_CheatCodeGold": {
+      "_name": "Cheat Code II",
+      "tier": "gold"
+    },
+    "DA_CheatCodePrismatic": {
+      "_name": "Cheat Code III",
+      "tier": "prismatic"
+    },
+    "DA_Choreographer19_DanceParty": {
+      "_name": "Dance Party",
+      "tier": "gold"
+    },
+    "DA_Classical19_CombatAugment": {
+      "_name": "Immortalized in Theater",
+      "tier": "gold"
+    },
+    "DA_ClearMind": {
+      "_name": "Clear Mind",
+      "tier": "gold"
+    },
+    "DA_Cloning": {
+      "_name": "Cloning",
+      "tier": "prismatic"
+    },
+    "DA_ClutteredMind": {
+      "_name": "Cluttered Mind",
+      "tier": "gold"
+    },
+    "DA_CognitiveOverload": {
+      "_name": "Cognitive Overload",
+      "tier": "gold"
+    },
+    "DA_ComebackStory": {
+      "_name": "Comeback Story",
+      "tier": "prismatic"
+    },
+    "DA_CommerceCore": {
+      "_name": "Commerce Core",
+      "tier": "prismatic"
+    },
+    "DA_ComponentQuest": {
+      "_name": "Component Quest",
+      "tier": "prismatic"
+    },
+    "DA_ConstructACompanion": {
+      "_name": "Construct a Companion",
+      "tier": "gold"
+    },
+    "DA_CookingPot": {
+      "_name": "Cooking Pot",
+      "tier": "gold"
+    },
+    "DA_Corrosion": {
+      "_name": "Corrosion",
+      "tier": "silver"
+    },
+    "DA_CraftedCrafting": {
+      "_name": "Crafted Crafting",
+      "tier": "silver"
+    },
+    "DA_CritQuintessence": {
+      "_name": "Crit Rune+",
+      "tier": "silver"
+    },
+    "DA_CryMeARiver": {
+      "_name": "Cry Me A River",
+      "tier": "gold"
+    },
+    "DA_CursedCrown": {
+      "_name": "Cursed Crown",
+      "tier": "prismatic"
+    },
+    "DA_CyberneticImplants_Gold": {
+      "_name": "Cybernetic Implants",
+      "tier": "gold"
+    },
+    "DA_CyberneticUplink_Gold": {
+      "_name": "Cybernetic Uplink",
+      "tier": "gold"
+    },
+    "DA_DangerousDuet": {
+      "_name": "Strange Duet",
+      "tier": "silver"
+    },
+    "DA_DangerousDuetII": {
+      "_name": "Strange Duet II",
+      "tier": "gold"
+    },
+    "DA_DangerousDuetIII": {
+      "_name": "Strange Duet III",
+      "tier": "prismatic"
+    },
+    "DA_DeadlierBlades": {
+      "_name": "Deadlier Blades",
+      "tier": "prismatic"
+    },
+    "DA_DeadlierCaps": {
+      "_name": "Deadlier Caps",
+      "tier": "prismatic"
+    },
+    "DA_DemonVision19_Deathbringer": {
+      "_name": "Deathbringer",
+      "tier": "gold"
+    },
+    "DA_DemonVision19_RockAllNite": {
+      "_name": "Rock All Nite",
+      "tier": "gold"
+    },
+    "DA_DoubleTrouble": {
+      "_name": "Double Trouble",
+      "tier": "gold"
+    },
+    "DA_Dummify": {
+      "_name": "Dummify",
+      "tier": "silver"
+    },
+    "DA_DuoQueue": {
+      "_name": "Duo Queue",
+      "tier": "gold"
+    },
+    "DA_DuplicatorDeal": {
+      "_name": "Duplicator Deal",
+      "tier": "prismatic"
+    },
+    "DA_EarlyLearnings": {
+      "_name": "Early Learnings",
+      "tier": "gold"
+    },
+    "DA_ElectrochargeI": {
+      "_name": "Electrocharge",
+      "tier": "silver"
+    },
+    "DA_ElectrochargeII": {
+      "_name": "Electrocharge II",
+      "tier": "gold"
+    },
+    "DA_Elise19_HeroAugment": {
+      "_name": "Bite Marks",
+      "tier": "silver"
+    },
+    "DA_EpicRolldown": {
+      "_name": "Epic Rolldown",
+      "tier": "gold"
+    },
+    "DA_Epoch": {
+      "_name": "Epoch",
+      "tier": "gold"
+    },
+    "DA_EpochPlus": {
+      "_name": "Epoch+",
+      "tier": "gold"
+    },
+    "DA_ExclusiveCustomization": {
+      "_name": "Exclusive Customization",
+      "tier": "gold"
+    },
+    "DA_ExpectedUnexpectedness": {
+      "_name": "Expected Unexpectedness",
+      "tier": "prismatic"
+    },
+    "DA_Expedition": {
+      "_name": "Expedition",
+      "tier": "silver"
+    },
+    "DA_ExtraBuckles": {
+      "_name": "Extra Buckles",
+      "tier": "silver"
+    },
+    "DA_FeelingLucky": {
+      "_name": "Feeling Lucky+",
+      "tier": "silver"
+    },
+    "DA_FighterApprentice": {
+      "_name": "Fighter Apprentice",
+      "tier": "silver"
+    },
+    "DA_FighterFlight": {
+      "_name": "Fighter Flight",
+      "tier": "silver"
+    },
+    "DA_FighterFlightII": {
+      "_name": "Fighter Flight II",
+      "tier": "gold"
+    },
+    "DA_FindYourCenter": {
+      "_name": "Find Your Center",
+      "tier": "silver"
+    },
+    "DA_Flexible": {
+      "_name": "Flexible",
+      "tier": "prismatic"
+    },
+    "DA_FlowingTears": {
+      "_name": "Flowing Tears",
+      "tier": "silver"
+    },
+    "DA_FocusedFire": {
+      "_name": "Focused Fire",
+      "tier": "silver"
+    },
+    "DA_ForgeAFriend": {
+      "_name": "Forge A Friend",
+      "tier": "silver"
+    },
+    "DA_ForgedInStrength": {
+      "_name": "Forged In Strength",
+      "tier": "prismatic"
+    },
+    "DA_FourFourTime": {
+      "_name": "4/4 Time",
+      "tier": "silver"
+    },
+    "DA_FrontlineFoundation": {
+      "_name": "Frontline Foundation",
+      "tier": "gold"
+    },
+    "DA_FutureFocused": {
+      "_name": "Future Focused",
+      "tier": "silver"
+    },
+    "DA_GainGold": {
+      "_name": "Knowledge Download II",
+      "tier": "gold"
+    },
+    "DA_GiantAndMighty": {
+      "_name": "Giant and Mighty",
+      "tier": "prismatic"
+    },
+    "DA_GildedSteel": {
+      "_name": "Gilded Steel",
+      "tier": "gold"
+    },
+    "DA_GlassCannon_Gold": {
+      "_name": "Glass Cannon II",
+      "tier": "gold"
+    },
+    "DA_GlassCannon_Silver": {
+      "_name": "Glass Cannon",
+      "tier": "silver"
+    },
+    "DA_Glitterbomb19_RerollExe": {
+      "_name": "reroll.exe",
+      "tier": "gold"
+    },
+    "DA_GoldDestiny": {
+      "_name": "Gold Destiny",
+      "tier": "gold"
+    },
+    "DA_GoldDestinyPlus": {
+      "_name": "Gold Destiny+",
+      "tier": "gold"
+    },
+    "DA_GoldenEgg": {
+      "_name": "The Golden Egg",
+      "tier": "prismatic"
+    },
+    "DA_GoldenGamble": {
+      "_name": "Golden Gamble",
+      "tier": "prismatic"
+    },
+    "DA_GoldenGamblePlus": {
+      "_name": "Golden Gamble+",
+      "tier": "prismatic"
+    },
+    "DA_GoldenGamblePlusPlus": {
+      "_name": "Golden Gamble++",
+      "tier": "prismatic"
+    },
+    "DA_GoodForSomethingI": {
+      "_name": "Good For Something",
+      "tier": "silver"
+    },
+    "DA_GoodFOURtune": {
+      "_name": "Good FOURtune",
+      "tier": "gold"
+    },
+    "DA_GroupHugI": {
+      "_name": "Group Hug",
+      "tier": "silver"
+    },
+    "DA_GroupHugII": {
+      "_name": "Group Hug II",
+      "tier": "gold"
+    },
+    "DA_HardBargain": {
+      "_name": "Hard Bargain",
+      "tier": "gold"
+    },
+    "DA_HealingOrbsI": {
+      "_name": "Healing Orbs",
+      "tier": "silver"
+    },
+    "DA_HealingOrbsII": {
+      "_name": "Healing Orbs II",
+      "tier": "gold"
+    },
+    "DA_HeartOfSteel": {
+      "_name": "Heart of Steel",
+      "tier": "gold"
+    },
+    "DA_Heavenscale19_TheImmortalJourney": {
+      "_name": "The Immortal Journey",
+      "tier": "prismatic"
+    },
+    "DA_HedgeFund": {
+      "_name": "Hedge Fund",
+      "tier": "prismatic"
+    },
+    "DA_HeroicGrabBag": {
+      "_name": "Heroic Grab Bag",
+      "tier": "gold"
+    },
+    "DA_HeroicGrabBagPlus": {
+      "_name": "Heroic Grab Bag+",
+      "tier": "gold"
+    },
+    "DA_HeroicGrabBagPlusPlus": {
+      "_name": "Heroic Grab Bag++",
+      "tier": "gold"
+    },
+    "DA_HoldTheLine": {
+      "_name": "Hold the Line",
+      "tier": "prismatic"
+    },
+    "DA_Hustler": {
+      "_name": "Hustler",
+      "tier": "gold"
+    },
+    "DA_InfinityProtection": {
+      "_name": "Infinity Protection",
+      "tier": "gold"
+    },
+    "DA_InvestedPlus": {
+      "_name": "Invested+",
+      "tier": "prismatic"
+    },
+    "DA_InvestedPlusPlus": {
+      "_name": "Invested++",
+      "tier": "prismatic"
+    },
+    "DA_InvestmentStrategy": {
+      "_name": "Investment Strategy II",
+      "tier": "prismatic"
+    },
+    "DA_InvestmentStrategyI": {
+      "_name": "Investment Strategy",
+      "tier": "gold"
+    },
+    "DA_IonicSpark19_ForeverBurningBrighter": {
+      "_name": "Forever Burning Brighter",
+      "tier": "gold"
+    },
+    "DA_IonicSpark19_LightUpTheSky": {
+      "_name": "Light up the Sky",
+      "tier": "gold"
+    },
+    "DA_IonicSpark19_OurHeartsAligned": {
+      "_name": "Our Hearts Aligned",
+      "tier": "gold"
+    },
+    "DA_IronAssets": {
+      "_name": "Iron Assets",
+      "tier": "silver"
+    },
+    "DA_ItemGrabBag": {
+      "_name": "Item Grab Bag",
+      "tier": "silver"
+    },
+    "DA_ItsMeBaby": {
+      "_name": "It's Me, Baby",
+      "tier": "gold"
+    },
+    "DA_Jazz19_DigOnThis": {
+      "_name": "Dig on This",
+      "tier": "gold"
+    },
+    "DA_JeweledLotus_II": {
+      "_name": "Jeweled Lotus II",
+      "tier": "prismatic"
+    },
+    "DA_KDA19_RunningWild": {
+      "_name": "Running Wild",
+      "tier": "gold"
+    },
+    "DA_KDA19_StarPower": {
+      "_name": "Star Power",
+      "tier": "gold"
+    },
+    "DA_Kennen19_HeroAugment": {
+      "_name": "He's Electric",
+      "tier": "silver"
+    },
+    "DA_KickStart": {
+      "_name": "Kick Start",
+      "tier": "silver"
+    },
+    "DA_Kingslayer": {
+      "_name": "Kingslayer",
+      "tier": "silver"
+    },
+    "DA_KnowledgeDownload": {
+      "_name": "Knowledge Download",
+      "tier": "silver"
+    },
+    "DA_LateGameScaling": {
+      "_name": "Late Game Scaling",
+      "tier": "gold"
+    },
+    "DA_LateGameSpecialist": {
+      "_name": "Late Game Specialist",
+      "tier": "silver"
+    },
+    "DA_LatentForge": {
+      "_name": "Latent Forge",
+      "tier": "silver"
+    },
+    "DA_LegionOfThrees": {
+      "_name": "Legion Of Threes",
+      "tier": "gold"
+    },
+    "DA_LevelUp": {
+      "_name": "Level Up!",
+      "tier": "prismatic"
+    },
+    "DA_Lillia19_HeroAugment": {
+      "_name": "Dancin' n' Prancin'",
+      "tier": "silver"
+    },
+    "DA_LivingForge": {
+      "_name": "Living Forge",
+      "tier": "prismatic"
+    },
+    "DA_LuckyGloves": {
+      "_name": "Lucky Gloves",
+      "tier": "prismatic"
+    },
+    "DA_LuckyGlovesPlus": {
+      "_name": "Lucky Gloves+",
+      "tier": "prismatic"
+    },
+    "DA_LuxurySubscription": {
+      "_name": "Luxury Subscription",
+      "tier": "prismatic"
+    },
+    "DA_MadScience": {
+      "_name": "Mad Science",
+      "tier": "prismatic"
+    },
+    "DA_MagicRoll": {
+      "_name": "Magic Roll",
+      "tier": "gold"
+    },
+    "DA_MakeshiftArmorI": {
+      "_name": "Makeshift Armor",
+      "tier": "silver"
+    },
+    "DA_MakeshiftArmorII": {
+      "_name": "Makeshift Armor II",
+      "tier": "gold"
+    },
+    "DA_MarksmanApprentice": {
+      "_name": "Marksman Apprentice",
+      "tier": "silver"
+    },
+    "DA_MaxBuild": {
+      "_name": "Max Build",
+      "tier": "gold"
+    },
+    "DA_Min_Max": {
+      "_name": "Min-Max",
+      "tier": "prismatic"
+    },
+    "DA_MissedConnections": {
+      "_name": "Missed Connections",
+      "tier": "silver"
+    },
+    "DA_MoneyHungry_NotBroken": {
+      "_name": "Money Hungry",
+      "tier": "gold"
+    },
+    "DA_MoneyHungryPlus": {
+      "_name": "Money Hungry+",
+      "tier": "gold"
+    },
+    "DA_MoneyMonsoon": {
+      "_name": "Money Monsoon",
+      "tier": "prismatic"
+    },
+    "DA_NestingAnvils": {
+      "_name": "Nesting Anvils",
+      "tier": "prismatic"
+    },
+    "DA_NestingAnvilsPlus": {
+      "_name": "Nesting Anvils+",
+      "tier": "prismatic"
+    },
+    "DA_NoScoutNoPivot": {
+      "_name": "NO SCOUT NO PIVOT",
+      "tier": "gold"
+    },
+    "DA_Oceansong19_EconAugment": {
+      "_name": "Unearthed Treasure",
+      "tier": "prismatic"
+    },
+    "DA_Olaf19_HeroAugment": {
+      "_name": "Axe Crescendo",
+      "tier": "silver"
+    },
+    "DA_Omelas": {
+      "_name": "Sacrificial Dummy",
+      "tier": "gold"
+    },
+    "DA_OneBuffTwoBuff": {
+      "_name": "One Buff Two Buff",
+      "tier": "prismatic"
+    },
+    "DA_OneTwoFive": {
+      "_name": "One, Two, Five!",
+      "tier": "silver"
+    },
+    "DA_OneTwosThree": {
+      "_name": "One Twos Three",
+      "tier": "silver"
+    },
+    "DA_PandorasBench": {
+      "_name": "Pandora's Bench",
+      "tier": "silver"
+    },
+    "DA_PandorasBox": {
+      "_name": "Pandora's Box",
+      "tier": "prismatic"
+    },
+    "DA_PandorasItemsI": {
+      "_name": "Pandora's Items",
+      "tier": "silver"
+    },
+    "DA_PandorasItemsIII": {
+      "_name": "Pandora's Items III",
+      "tier": "prismatic"
+    },
+    "DA_PandorasItemsIIMinus": {
+      "_name": "Pandora's Items II",
+      "tier": "gold"
+    },
+    "DA_PandorasItemsIIPlus": {
+      "_name": "Pandora's Items II+",
+      "tier": "gold"
+    },
+    "DA_PartialAscension": {
+      "_name": "Partial Ascension",
+      "tier": "silver"
+    },
+    "DA_PatienceIsAVirtue": {
+      "_name": "Patience Is A Virtue",
+      "tier": "silver"
+    },
+    "DA_PatientStudy": {
+      "_name": "Patient Study",
+      "tier": "gold"
+    },
+    "DA_Pentakill19_GatheringStorm": {
+      "_name": "Gathering Storm",
+      "tier": "gold"
+    },
+    "DA_Pilfer": {
+      "_name": "Pilfer",
+      "tier": "gold"
+    },
+    "DA_Pinata": {
+      "_name": "Piñata",
+      "tier": "gold"
+    },
+    "DA_PlotArmor": {
+      "_name": "Plot Armor",
+      "tier": "gold"
+    },
+    "DA_PortableForge": {
+      "_name": "Portable Forge",
+      "tier": "gold"
+    },
+    "DA_PrismaticDestiny": {
+      "_name": "Prismatic Destiny",
+      "tier": "prismatic"
+    },
+    "DA_PrismaticDestinyPlus": {
+      "_name": "Prismatic Destiny+",
+      "tier": "prismatic"
+    },
+    "DA_PrismaticTicket": {
+      "_name": "Prismatic Ticket",
+      "tier": "prismatic"
+    },
+    "DA_PromisedProtection": {
+      "_name": "Promised Protection",
+      "tier": "gold"
+    },
+    "DA_QuickStreaks": {
+      "_name": "Quick Streaks",
+      "tier": "silver"
+    },
+    "DA_RadiantRascal": {
+      "_name": "Radiant Rascal",
+      "tier": "prismatic"
+    },
+    "DA_RadiantRelic": {
+      "_name": "Radiant Relics",
+      "tier": "prismatic"
+    },
+    "DA_RanduinsOmenAugment": {
+      "_name": "Randuin's Omen",
+      "tier": "gold"
+    },
+    "DA_Recombobulator": {
+      "_name": "Recombobulator",
+      "tier": "silver"
+    },
+    "DA_Renegade19_HighRolling": {
+      "_name": "High Rolling",
+      "tier": "gold"
+    },
+    "DA_Renekton19_HeroAugment": {
+      "_name": "Lifeguard on Duty",
+      "tier": "gold"
+    },
+    "DA_Replication": {
+      "_name": "Replication",
+      "tier": "gold"
+    },
+    "DA_ReunionShowI": {
+      "_name": "Reunion Show",
+      "tier": "silver"
+    },
+    "DA_ReunionShowII": {
+      "_name": "Reunion Show II",
+      "tier": "gold"
+    },
+    "DA_RollingForDays": {
+      "_name": "Rolling For Days",
+      "tier": "silver"
+    },
+    "DA_Royalties": {
+      "_name": "Royalties",
+      "tier": "prismatic"
+    },
+    "DA_SalvageBin": {
+      "_name": "Salvage Bin",
+      "tier": "gold"
+    },
+    "DA_SalvageBinPlus": {
+      "_name": "Salvage Bin+",
+      "tier": "gold"
+    },
+    "DA_SeraphimsStaff": {
+      "_name": "Seraphim's Staff",
+      "tier": "gold"
+    },
+    "DA_Sett19_HeroAugment": {
+      "_name": "Punch Line",
+      "tier": "silver"
+    },
+    "DA_ShimmerscaleEssence": {
+      "_name": "Shimmerscale Essence",
+      "tier": "prismatic"
+    },
+    "DA_ShoppingSpree": {
+      "_name": "Shopping Spree",
+      "tier": "prismatic"
+    },
+    "DA_SilverDestiny": {
+      "_name": "Silver Destiny",
+      "tier": "silver"
+    },
+    "DA_SilverDestinyPlus": {
+      "_name": "Silver Destiny+",
+      "tier": "silver"
+    },
+    "DA_SilverDestinyPlusPlus": {
+      "_name": "Silver Destiny++",
+      "tier": "silver"
+    },
+    "DA_SilverSpoon": {
+      "_name": "Silver Spoon",
+      "tier": "silver"
+    },
+    "DA_Slammin": {
+      "_name": "Slammin'",
+      "tier": "gold"
+    },
+    "DA_SlamminPlus": {
+      "_name": "Slammin'+",
+      "tier": "gold"
+    },
+    "DA_SliceOfLife": {
+      "_name": "Slice of Life",
+      "tier": "silver"
+    },
+    "DA_SlightlyMagicRoll": {
+      "_name": "Slightly Magic Roll",
+      "tier": "silver"
+    },
+    "DA_SmallGrabBag": {
+      "_name": "Small Grab Bag",
+      "tier": "silver"
+    },
+    "DA_SoloLeveling": {
+      "_name": "Solo Leveling",
+      "tier": "gold"
+    },
+    "DA_SoloPlate": {
+      "_name": "Solo Plate",
+      "tier": "gold"
+    },
+    "DA_SoulAwakening": {
+      "_name": "Soul Awakening",
+      "tier": "prismatic"
+    },
+    "DA_SpeedyDoubleKill": {
+      "_name": "Speedy Double Kill",
+      "tier": "gold"
+    },
+    "DA_SpiritOfRedemption": {
+      "_name": "Spirit Of Redemption",
+      "tier": "gold"
+    },
+    "DA_SpreadingRoots": {
+      "_name": "Spreading Roots",
+      "tier": "gold"
+    },
+    "DA_SpreadingRootsPlus": {
+      "_name": "Spreading Roots+",
+      "tier": "gold"
+    },
+    "DA_Staffsmith": {
+      "_name": "Staffsmith II",
+      "tier": "gold"
+    },
+    "DA_StaffSmith1": {
+      "_name": "Staffsmith",
+      "tier": "silver"
+    },
+    "DA_StarOfTheShow": {
+      "_name": "Star of the Show",
+      "tier": "prismatic"
+    },
+    "DA_StatsOnStats": {
+      "_name": "Stats On Stats",
+      "tier": "silver"
+    },
+    "DA_StatsOnStatsII": {
+      "_name": "Stats On Stats II",
+      "tier": "gold"
+    },
+    "DA_Steamroll": {
+      "_name": "Keeping Tempo",
+      "tier": "silver"
+    },
+    "DA_SubmitToThePit": {
+      "_name": "Submit to the Pit",
+      "tier": "gold"
+    },
+    "DA_SweetTreats": {
+      "_name": "Sweet Treats",
+      "tier": "prismatic"
+    },
+    "DA_Swiftstriker19_DeathByAThousandCuts": {
+      "_name": "Death by a Thousand Cuts",
+      "tier": "gold"
+    },
+    "DA_SwordOverflow": {
+      "_name": "Sword Overflow",
+      "tier": "prismatic"
+    },
+    "DA_Swordsmith": {
+      "_name": "Swordsmith II",
+      "tier": "gold"
+    },
+    "DA_SwordSmith1": {
+      "_name": "Swordsmith",
+      "tier": "silver"
+    },
+    "DA_TacticiansKitchen": {
+      "_name": "Tactician's Kitchen",
+      "tier": "prismatic"
+    },
+    "DA_TankApprentice": {
+      "_name": "Tank Apprentice",
+      "tier": "silver"
+    },
+    "DA_TeamBuilding": {
+      "_name": "Team Building",
+      "tier": "silver"
+    },
+    "DA_ThatsThatEspresso": {
+      "_name": "Espresso",
+      "tier": "gold"
+    },
+    "DA_TheDrop": {
+      "_name": "The Drop",
+      "tier": "silver"
+    },
+    "DA_TheDropGold": {
+      "_name": "The Drop II",
+      "tier": "gold"
+    },
+    "DA_TheGoldenDragon": {
+      "_name": "The Golden Dragon",
+      "tier": "gold"
+    },
+    "DA_TheTower": {
+      "_name": "The Tower",
+      "tier": "silver"
+    },
+    "DA_TheTraitTree": {
+      "_name": "The Trait Tree",
+      "tier": "prismatic"
+    },
+    "DA_TheTraitTreePlus": {
+      "_name": "The Trait Tree+",
+      "tier": "prismatic"
+    },
+    "DA_ThreeFourTime": {
+      "_name": "3/4 Time",
+      "tier": "silver"
+    },
+    "DA_ThreeStepsAhead": {
+      "_name": "Three Steps Ahead",
+      "tier": "prismatic"
+    },
+    "DA_TimeSkip": {
+      "_name": "Time Skip",
+      "tier": "gold"
+    },
+    "DA_TradeSector": {
+      "_name": "Trade Sector",
+      "tier": "gold"
+    },
+    "DA_TradeSectorPlus": {
+      "_name": "Trade Sector+",
+      "tier": "gold"
+    },
+    "DA_TraitLadder": {
+      "_name": "Trait Ladder",
+      "tier": "prismatic"
+    },
+    "DA_TrueDamage19_PainIntoPassion": {
+      "_name": "Pain into Passion",
+      "tier": "prismatic"
+    },
+    "DA_TwinGuardians": {
+      "_name": "Twin Guardians",
+      "tier": "silver"
+    },
+    "DA_UpwardMobility": {
+      "_name": "Upward Mobility",
+      "tier": "prismatic"
+    },
+    "DA_URF": {
+      "_name": "U.R.F",
+      "tier": "gold"
+    },
+    "DA_UrfsGrabBag": {
+      "_name": "Urf's Grab Bag",
+      "tier": "prismatic"
+    },
+    "DA_VerticalityI": {
+      "_name": "Verticality",
+      "tier": "silver"
+    },
+    "DA_VerticalityII": {
+      "_name": "Verticality II",
+      "tier": "gold"
+    },
+    "DA_VerticalityIII": {
+      "_name": "Verticality III",
+      "tier": "prismatic"
+    },
+    "DA_VIPAccess": {
+      "_name": "Blind Box",
+      "tier": "silver"
+    },
+    "DA_VIPAccessII": {
+      "_name": "Blind Box II",
+      "tier": "gold"
+    },
+    "DA_VIPAccessIIPlus": {
+      "_name": "Blind Box II",
+      "tier": "gold"
+    },
+    "DA_VIPAccessPlus": {
+      "_name": "Blind Box",
+      "tier": "silver"
+    },
+    "DA_VIPAccessPlusPlus": {
+      "_name": "Blind Box",
+      "tier": "silver"
+    },
+    "DA_WandOverflow": {
+      "_name": "Wand Overflow",
+      "tier": "prismatic"
+    },
+    "DA_Warpath": {
+      "_name": "Warpath",
+      "tier": "gold"
+    },
+    "DA_WeStickTogether": {
+      "_name": "We Stick Together",
+      "tier": "prismatic"
+    },
+    "DA_WorldTour": {
+      "_name": "World Tour",
+      "tier": "silver"
+    },
+    "DA_WorththeWait": {
+      "_name": "Worth the Wait",
+      "tier": "gold"
+    },
+    "DA_WorththeWaitII": {
+      "_name": "Worth the Wait II",
+      "tier": "prismatic"
+    },
+    "DA_WovenMagic": {
+      "_name": "Woven Magic",
+      "tier": "gold"
+    },
+    "DA_YoungAndWildAndFree": {
+      "_name": "Young and Wild and Free",
+      "tier": "silver"
+    },
+    "DA_ZekesHeraldAugment": {
+      "_name": "Zeke's Herald",
+      "tier": "gold"
+    },
+    "DA_ZZRotAugment": {
+      "_name": "Zz'Rot Portal",
+      "tier": "gold"
+    }
+  }
+}

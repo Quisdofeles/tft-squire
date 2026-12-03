@@ -175,3 +175,61 @@ a {
 .text-danger {
   color: var(--color-danger);
 }
+
+/* ---- Champion grid (Team Builder) ---- */
+
+.champion-group {
+  margin-bottom: var(--space-5);
+}
+
+.champion-group__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.champion-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.champion-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: calc(var(--size-champion-icon) + var(--space-4));
+}
+
+.champion-tile__icon {
+  display: block;
+  width: var(--size-champion-icon);
+  height: var(--size-champion-icon);
+  border: var(--border-width-strong) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-2);
+}
+
+.champion-tile__icon--cost-1 { border-color: var(--color-cost-1); }
+.champion-tile__icon--cost-2 { border-color: var(--color-cost-2); }
+.champion-tile__icon--cost-3 { border-color: var(--color-cost-3); }
+.champion-tile__icon--cost-4 { border-color: var(--color-cost-4); }
+.champion-tile__icon--cost-5 { border-color: var(--color-cost-5); }
+.champion-tile__icon--cost-7 { border-color: var(--color-cost-7); }
+
+.champion-tile__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

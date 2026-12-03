@@ -17,7 +17,8 @@ files:
 extraResources:
   - from: data
     to: data
-    filter: ['**/*.json']
+    # overrides.json is only an input to the harvest script; the app reads the generated files.
+    filter: ['**/*.json', '!**/overrides.json']
   - from: assets
     to: assets
     filter: ['**/*', '!README.md']

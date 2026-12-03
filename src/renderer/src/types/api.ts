@@ -1,4 +1,5 @@
 import type { Comp } from './comp'
+import type { SetData, SetManifest } from './game'
 
 // The contract between the renderer (React) and the main process.
 // The preload script implements this and exposes it as window.squire.
@@ -12,6 +13,12 @@ export interface SquireApi {
   comps: {
     /** All comps found in data/comps/. */
     list: () => Promise<Comp[]>
+  }
+  sets: {
+    /** Manifests of every harvested set in data/sets/, newest set first. */
+    list: () => Promise<SetManifest[]>
+    /** All game data for one set, e.g. get('set-19'). Image paths go through assetUrl(). */
+    get: (setId: string) => Promise<SetData>
   }
   updates: {
     /** Version of an update that has finished downloading, or null if none yet. */
@@ -27,8 +34,17 @@ export interface SquireApi {
 export const IpcChannels = {
   appGetVersion: 'app:get-version',
   compsList: 'comps:list',
+  setsList: 'sets:list',
+  setsGet: 'sets:get',
   updatesGetDownloaded: 'updates:get-downloaded',
   updatesRestartAndInstall: 'updates:restart-and-install',
   /** Main -> renderer push event. */
   updatesDownloaded: 'updates:downloaded'
 } as const
+
+/**
+ * Custom URL scheme the main process uses to serve files from the assets/ folder, e.g.
+ * squire-asset://assets/set-19/champions/icons/DA_Leona19.png. Works the same in dev and in the
+ * installed app, and is the only extra image source the Content-Security-Policy allows.
+ */
+export const ASSET_SCHEME = 'squire-asset'

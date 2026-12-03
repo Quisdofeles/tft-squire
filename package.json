@@ -10,12 +10,13 @@
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc -p tsconfig.scripts.json",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
     "package": "npm run build && electron-builder --win",
     "release": "npm run build && electron-builder --win --publish always",
-    "postinstall": "electron-builder install-app-deps"
+    "postinstall": "electron-builder install-app-deps",
+    "harvest": "node scripts/harvest/index.ts"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -31,6 +32,7 @@
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }

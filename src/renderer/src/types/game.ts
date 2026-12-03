@@ -1,8 +1,38 @@
-// Core game entities for one TFT set. These mirror the JSON files in data/sets/<set-id>/.
-// Icon and splash paths are relative to the assets/ folder, e.g. "set-XX/champions/foo.png".
+// Core game entities for one TFT set. These mirror the JSON files in data/sets/<set-id>/,
+// which are written by the harvest script (scripts/harvest/). Don't edit those JSON files by hand:
+// put corrections in data/sets/<set-id>/overrides.json instead, which the harvest merges in.
+//
+// Ids are Riot's internal ids (e.g. "DA_Leona19"); comps reference these ids.
+// Image paths are relative to the assets/ folder, e.g. "set-19/champions/icons/DA_Leona19.png",
+// and are null when no image was available.
+//
+// Text fields (`description`) are kept as the game ships them and may contain markup or
+// @Variable@ placeholders. Rendering them nicely is a UI job for later.
 
-/** Unit cost tier. TFT units cost 1 to 5 gold. */
-export type ChampionCost = 1 | 2 | 3 | 4 | 5
+/** Unit cost. Most units cost 1 to 5 gold; some sets add special 7-cost units. */
+export type ChampionCost = 1 | 2 | 3 | 4 | 5 | 7
+
+/** Base combat stats at 1 star. */
+export interface ChampionStats {
+  hp: number
+  mana: number
+  initialMana: number
+  damage: number
+  attackSpeed: number
+  armor: number
+  magicResist: number
+  critChance: number
+  critMultiplier: number
+  /** In hexes. */
+  range: number
+}
+
+export interface ChampionAbility {
+  name: string
+  description: string
+  /** Placeholder values, one array per variable. Index 1 = 1 star, 2 = 2 stars, 3 = 3 stars. */
+  variables: Record<string, number[]>
+}
 
 export interface Champion {
   id: string
@@ -10,32 +40,63 @@ export interface Champion {
   cost: ChampionCost
   /** Trait ids (see Trait.id). */
   traits: string[]
-  iconPath: string
-  splashPath: string
+  /** Riot's role tag, e.g. "APTank". Null when unknown. */
+  role: string | null
+  /** Null when the data source doesn't provide stats. */
+  stats: ChampionStats | null
+  /** Null when the data source doesn't provide ability info. */
+  ability: ChampionAbility | null
+  /** Small square icon (PNG). */
+  iconPath: string | null
+  /** Shop tile art (WebP). */
+  tilePath: string | null
+  /** Large splash art (WebP). */
+  splashPath: string | null
 }
 
-/** Visual style a trait shows when a breakpoint is active. */
-export type TraitStyle = 'bronze' | 'silver' | 'gold' | 'prismatic'
+/**
+ * Visual style a trait shows when a breakpoint is active.
+ * 'unique' is the style of one-unit traits (e.g. a 5-cost's personal trait).
+ */
+export type TraitStyle = 'bronze' | 'silver' | 'gold' | 'prismatic' | 'unique'
 
 export interface TraitBreakpoint {
   /** Number of unique units needed to activate this breakpoint. */
   count: number
   style: TraitStyle
+  /** Values for this breakpoint's @Variable@ placeholders, when the source provides them. */
+  variables?: Record<string, number>
 }
 
 export interface Trait {
   id: string
   name: string
+  /** Empty when the data source doesn't provide it. */
+  description: string
+  /** Empty when unknown. */
   breakpoints: TraitBreakpoint[]
-  iconPath: string
+  iconPath: string | null
 }
+
+/**
+ * - component: the basic pieces (B.F. Sword, Recurve Bow...)
+ * - completed: built from two components
+ * - emblem: grants a trait
+ * - radiant: upgraded version of a completed item
+ * - artifact: Ornn / artifact items
+ * - support: support items (Zeke's Herald, Chalice of Power...)
+ */
+export type ItemKind = 'component' | 'completed' | 'emblem' | 'radiant' | 'artifact' | 'support'
 
 export interface Item {
   id: string
   name: string
-  /** Ids of the two component items this is built from. Empty for components themselves. */
+  kind: ItemKind
+  /** Empty when the data source doesn't provide it. */
+  description: string
+  /** Ids of the two component items this is built from. Empty when it can't be crafted or is unknown. */
   components: string[]
-  iconPath: string
+  iconPath: string | null
 }
 
 export type AugmentTier = 'silver' | 'gold' | 'prismatic'
@@ -43,6 +104,40 @@ export type AugmentTier = 'silver' | 'gold' | 'prismatic'
 export interface Augment {
   id: string
   name: string
-  tier: AugmentTier
-  iconPath: string
+  /** Null when no source gave a tier. */
+  tier: AugmentTier | null
+  description: string
+  iconPath: string | null
+}
+
+/** data/sets/<set-id>/manifest.json: what was harvested, from where, and when. */
+export interface SetManifest {
+  /** Folder name and the id comps use in `setId`, e.g. "set-19". */
+  setId: string
+  setNumber: number
+  /** Set name, when known (e.g. "Prismatic Tour"). */
+  setName: string
+  /** Game patch the data comes from, e.g. "16.23". */
+  patch: string
+  /** "latest" (live) or "pbe". */
+  channel: 'latest' | 'pbe'
+  /** Where each kind of data came from, most important first. */
+  sources: { name: string; url: string; used: string }[]
+  /** ISO date-time the harvest ran. */
+  harvestedAt: string
+  counts: {
+    champions: number
+    traits: number
+    items: number
+    augments: number
+  }
+}
+
+/** Everything the app knows about one set, as returned by window.squire.sets.get(). */
+export interface SetData {
+  manifest: SetManifest
+  champions: Champion[]
+  traits: Trait[]
+  items: Item[]
+  augments: Augment[]
 }

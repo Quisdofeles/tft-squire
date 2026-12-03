@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme, shell } from 'electron'
+import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { registerIpc } from './ipc'
 import { initAutoUpdates } from './updater'
 
@@ -43,12 +44,16 @@ function createWindow(): void {
   }
 }
 
+// The squire-asset:// image scheme has to be declared before the app is ready.
+registerAssetScheme()
+
 // Dark native title bar on Windows.
 nativeTheme.themeSource = 'dark'
 
 app.whenReady().then(() => {
   app.setAppUserModelId('com.quisdofeles.tftsquire')
   registerIpc()
+  handleAssetProtocol()
   createWindow()
   initAutoUpdates()
 

@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <title>TFT Squire</title>
-    <!-- Only allow code and styles from the app itself. https://www.electronjs.org/docs/latest/tutorial/security#7-define-a-content-security-policy -->
+    <!-- Only allow code and styles from the app itself. https://www.electronjs.org/docs/latest/tutorial/security#7-define-a-content-security-policy
+         Images may also come from squire-asset:, the app's own scheme for files in assets/ (src/main/asset-protocol.ts). -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: squire-asset:"
     />
   </head>
   <body>

@@ -1,0 +1,4 @@
+{
+  "//": "Makes Node treat the dev scripts in this folder as ES modules (import/export).",
+  "type": "module"
+}

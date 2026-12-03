@@ -45,6 +45,8 @@
   --color-cost-3: #3d8fe0;
   --color-cost-4: #b05ce6;
   --color-cost-5: #f0b43c;
+  /* Special 7-cost units (e.g. Set 19's unlockable headliners). */
+  --color-cost-7: #ff6fb5;
 
   /* ---- Comp tier colors (S/A/B/C/X) ---- */
   --color-tier-s: #ff6b6b;
@@ -88,8 +90,13 @@
   --radius-lg: 12px;
   --radius-full: 999px;
 
+  /* ---- Borders ---- */
+  --border-width-strong: 2px;
+
   /* ---- Layout ---- */
   --sidebar-width: 220px;
+  /* Champion square icon in grids (source images are 128px). */
+  --size-champion-icon: 64px;
 
   /* ---- Motion ---- */
   --duration-fast: 120ms;

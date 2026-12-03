@@ -1,0 +1,1247 @@
+[
+  {
+    "id": "DA_Component_BFSword",
+    "name": "B.F. Sword",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_BFSword.png"
+  },
+  {
+    "id": "DA_Component_ChainVest",
+    "name": "Chain Vest",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_ChainVest.png"
+  },
+  {
+    "id": "DA_Component_FryingPan",
+    "name": "Frying Pan",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_FryingPan.png"
+  },
+  {
+    "id": "DA_Component_GiantsBelt",
+    "name": "Giant's Belt",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_GiantsBelt.png"
+  },
+  {
+    "id": "DA_Component_NeedlesslyLargeRod",
+    "name": "Needlessly Large Rod",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_NeedlesslyLargeRod.png"
+  },
+  {
+    "id": "DA_Component_NegatronCloak",
+    "name": "Negatron Cloak",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_NegatronCloak.png"
+  },
+  {
+    "id": "DA_Component_RecurveBow",
+    "name": "Recurve Bow",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_RecurveBow.png"
+  },
+  {
+    "id": "DA_Component_SparringGloves",
+    "name": "Sparring Gloves",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_SparringGloves.png"
+  },
+  {
+    "id": "DA_Component_Spatula",
+    "name": "Spatula",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_Spatula.png"
+  },
+  {
+    "id": "DA_Component_TearOfTheGoddess",
+    "name": "Tear Of The Goddess",
+    "kind": "component",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Component_TearOfTheGoddess.png"
+  },
+  {
+    "id": "DA_AdaptiveHelm",
+    "name": "Adaptive Helm",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "iconPath": "set-19/items/DA_AdaptiveHelm.png"
+  },
+  {
+    "id": "DA_ArchangelsStaff",
+    "name": "Archangel's Staff",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "iconPath": "set-19/items/DA_ArchangelsStaff.png"
+  },
+  {
+    "id": "DA_Bloodthirster",
+    "name": "Bloodthirster",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_NegatronCloak"
+    ],
+    "iconPath": "set-19/items/DA_Bloodthirster.png"
+  },
+  {
+    "id": "DA_BlueBuff",
+    "name": "Blue Buff",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "iconPath": "set-19/items/DA_BlueBuff.png"
+  },
+  {
+    "id": "DA_BrambleVest",
+    "name": "Bramble Vest",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_ChainVest"
+    ],
+    "iconPath": "set-19/items/DA_BrambleVest.png"
+  },
+  {
+    "id": "DA_Crownguard",
+    "name": "Crownguard",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_ChainVest"
+    ],
+    "iconPath": "set-19/items/DA_Crownguard.png"
+  },
+  {
+    "id": "DA_Deathblade",
+    "name": "Deathblade",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_BFSword"
+    ],
+    "iconPath": "set-19/items/DA_Deathblade.png"
+  },
+  {
+    "id": "DA_DragonsClaw",
+    "name": "Dragon's Claw",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_NegatronCloak"
+    ],
+    "iconPath": "set-19/items/DA_DragonsClaw.png"
+  },
+  {
+    "id": "DA_EdgeOfNight",
+    "name": "Edge of Night",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_ChainVest"
+    ],
+    "iconPath": "set-19/items/DA_EdgeOfNight.png"
+  },
+  {
+    "id": "DA_Evenshroud",
+    "name": "Evenshroud",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_Evenshroud.png"
+  },
+  {
+    "id": "DA_GargoyleStoneplate",
+    "name": "Gargoyle Stoneplate",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_NegatronCloak"
+    ],
+    "iconPath": "set-19/items/DA_GargoyleStoneplate.png"
+  },
+  {
+    "id": "DA_GiantSlayer",
+    "name": "Giant Slayer",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_RecurveBow"
+    ],
+    "iconPath": "set-19/items/DA_GiantSlayer.png"
+  },
+  {
+    "id": "DA_GuinsoosRageblade",
+    "name": "Guinsoo's Rageblade",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "iconPath": "set-19/items/DA_GuinsoosRageblade.png"
+  },
+  {
+    "id": "DA_HandOfJustice",
+    "name": "Hand Of Justice",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_HandOfJustice.png"
+  },
+  {
+    "id": "DA_HextechGunblade",
+    "name": "Hextech Gunblade",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "iconPath": "set-19/items/DA_HextechGunblade.png"
+  },
+  {
+    "id": "DA_InfinityEdge",
+    "name": "Infinity Edge",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_InfinityEdge.png"
+  },
+  {
+    "id": "DA_IonicSpark",
+    "name": "Ionic Spark",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NegatronCloak"
+    ],
+    "iconPath": "set-19/items/DA_IonicSpark.png"
+  },
+  {
+    "id": "DA_JeweledGauntlet",
+    "name": "Jeweled Gauntlet",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_JeweledGauntlet.png"
+  },
+  {
+    "id": "DA_KrakensFury",
+    "name": "Kraken's Fury",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_RecurveBow"
+    ],
+    "iconPath": "set-19/items/DA_KrakensFury.png"
+  },
+  {
+    "id": "DA_LastWhisper",
+    "name": "Last Whisper",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_LastWhisper.png"
+  },
+  {
+    "id": "DA_Morellonomicon",
+    "name": "Morellonomicon",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_Morellonomicon.png"
+  },
+  {
+    "id": "DA_NashorsTooth",
+    "name": "Nashor's Tooth",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_NashorsTooth.png"
+  },
+  {
+    "id": "DA_ProtectorsVow",
+    "name": "Protector's Vow",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_ChainVest"
+    ],
+    "iconPath": "set-19/items/DA_ProtectorsVow.png"
+  },
+  {
+    "id": "DA_Quicksilver",
+    "name": "Quicksilver",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_SparringGloves",
+      "DA_Component_NegatronCloak"
+    ],
+    "iconPath": "set-19/items/DA_Quicksilver.png"
+  },
+  {
+    "id": "DA_RabadonsDeathcap",
+    "name": "Rabadon's Deathcap",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "iconPath": "set-19/items/DA_RabadonsDeathcap.png"
+  },
+  {
+    "id": "DA_RedBuff",
+    "name": "Red Buff",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_RecurveBow"
+    ],
+    "iconPath": "set-19/items/DA_RedBuff.png"
+  },
+  {
+    "id": "DA_SpearOfShojin",
+    "name": "Spear of Shojin",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "iconPath": "set-19/items/DA_SpearOfShojin.png"
+  },
+  {
+    "id": "DA_SpiritVisage",
+    "name": "Spirit Visage",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_SpiritVisage.png"
+  },
+  {
+    "id": "DA_SteadfastHeart",
+    "name": "Steadfast Heart",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_SteadfastHeart.png"
+  },
+  {
+    "id": "DA_SteraksGage",
+    "name": "Sterak's Gage",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_SteraksGage.png"
+  },
+  {
+    "id": "DA_StrikersFlail",
+    "name": "Striker's Flail",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_StrikersFlail.png"
+  },
+  {
+    "id": "DA_SunfireCape",
+    "name": "Sunfire Cape",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_SunfireCape.png"
+  },
+  {
+    "id": "DA_TacticiansCape",
+    "name": "Tactician's Cape",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_Spatula",
+      "DA_Component_FryingPan"
+    ],
+    "iconPath": "set-19/items/DA_TacticiansCape.png"
+  },
+  {
+    "id": "DA_TacticiansCrown",
+    "name": "Tacticians Crown",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_Spatula",
+      "DA_Component_Spatula"
+    ],
+    "iconPath": "set-19/items/DA_TacticiansCrown.png"
+  },
+  {
+    "id": "DA_TacticiansShield",
+    "name": "Tacticians Shield",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_FryingPan"
+    ],
+    "iconPath": "set-19/items/DA_TacticiansShield.png"
+  },
+  {
+    "id": "DA_ThiefsGloves",
+    "name": "Thief's Gloves",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_SparringGloves",
+      "DA_Component_SparringGloves"
+    ],
+    "iconPath": "set-19/items/DA_ThiefsGloves.png"
+  },
+  {
+    "id": "DA_TitansResolve",
+    "name": "Titan's Resolve",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_RecurveBow"
+    ],
+    "iconPath": "set-19/items/DA_TitansResolve.png"
+  },
+  {
+    "id": "DA_VoidStaff",
+    "name": "Void Staff",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "iconPath": "set-19/items/DA_VoidStaff.png"
+  },
+  {
+    "id": "DA_WarmogsArmor",
+    "name": "Warmog's Armor",
+    "kind": "completed",
+    "description": "",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_GiantsBelt"
+    ],
+    "iconPath": "set-19/items/DA_WarmogsArmor.png"
+  },
+  {
+    "id": "DA_Arcanist19_Emblem",
+    "name": "Arcanist Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Arcanist19_Emblem.png"
+  },
+  {
+    "id": "DA_Oceansong19_Emblem",
+    "name": "Beach Pop Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Oceansong19_Emblem.png"
+  },
+  {
+    "id": "DA_Bodyguard19_Emblem",
+    "name": "Bodyguard Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Bodyguard19_Emblem.png"
+  },
+  {
+    "id": "DA_Choreographer19_Emblem",
+    "name": "Choreographer Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Choreographer19_Emblem.png"
+  },
+  {
+    "id": "DA_Virtuosos19_Emblem",
+    "name": "Classical Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Virtuosos19_Emblem.png"
+  },
+  {
+    "id": "DA_Frontman19_Emblem",
+    "name": "Frontman Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Frontman19_Emblem.png"
+  },
+  {
+    "id": "DA_Heartsteel19_Emblem",
+    "name": "Heartsteel Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Heartsteel19_Emblem.png"
+  },
+  {
+    "id": "DA_Hitmaker19_Emblem",
+    "name": "Hitmaker Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Hitmaker19_Emblem.png"
+  },
+  {
+    "id": "DA_IllBeats19_Emblem",
+    "name": "IllBeats Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IllBeats19_Emblem.png"
+  },
+  {
+    "id": "DA_Jazz19_Emblem",
+    "name": "Jazz Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Jazz19_Emblem.png"
+  },
+  {
+    "id": "DA_Juggernaut19_Emblem",
+    "name": "Juggernaut Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Juggernaut19_Emblem.png"
+  },
+  {
+    "id": "DA_KDA19_Emblem",
+    "name": "K/DA Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_KDA19_Emblem.png"
+  },
+  {
+    "id": "DA_Manager19_Emblem",
+    "name": "Manager Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Manager19_Emblem.png"
+  },
+  {
+    "id": "DA_Pentakill19_Emblem",
+    "name": "Pentakill Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Pentakill19_Emblem.png"
+  },
+  {
+    "id": "TFT_Emblem_CHANGEME",
+    "name": "Prodigy Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/TFT_Emblem_CHANGEME.png"
+  },
+  {
+    "id": "DA_Renegade19_Emblem",
+    "name": "Renegade Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Renegade19_Emblem.png"
+  },
+  {
+    "id": "DA_DemonVision19_Emblem",
+    "name": "Rock Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_DemonVision19_Emblem.png"
+  },
+  {
+    "id": "DA_Mosher19_Emblem",
+    "name": "Slayer Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Mosher19_Emblem.png"
+  },
+  {
+    "id": "DA_Swiftstriker19_Emblem",
+    "name": "Swiftstriker Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Swiftstriker19_Emblem.png"
+  },
+  {
+    "id": "DA_TrueDamage19_Emblem",
+    "name": "True Damage Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_TrueDamage19_Emblem.png"
+  },
+  {
+    "id": "DA_CrownguardRadiant",
+    "name": "Prismatic Crownguard",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_CrownguardRadiant.png"
+  },
+  {
+    "id": "DA_AdaptiveHelm_Radiant",
+    "name": "Radiant Adaptive Helm",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_AdaptiveHelm_Radiant.png"
+  },
+  {
+    "id": "DA_ArchangelsStaffRadiant",
+    "name": "Radiant Archangel's Staff",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ArchangelsStaffRadiant.png"
+  },
+  {
+    "id": "DA_BloodthirsterRadiant",
+    "name": "Radiant Bloodthirster",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_BloodthirsterRadiant.png"
+  },
+  {
+    "id": "DA_BlueBuffRadiant",
+    "name": "Radiant Blue Buff",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_BlueBuffRadiant.png"
+  },
+  {
+    "id": "DA_BrambleVestRadiant",
+    "name": "Radiant Bramble Vest",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_BrambleVestRadiant.png"
+  },
+  {
+    "id": "DA_DeathbladeRadiant",
+    "name": "Radiant Deathblade",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_DeathbladeRadiant.png"
+  },
+  {
+    "id": "DA_DragonsClawRadiant",
+    "name": "Radiant Dragon's Claw",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_DragonsClawRadiant.png"
+  },
+  {
+    "id": "DA_EdgeOfNightRadiant",
+    "name": "Radiant Edge of Night",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_EdgeOfNightRadiant.png"
+  },
+  {
+    "id": "DA_EvenshroudRadiant",
+    "name": "Radiant Evenshroud",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_EvenshroudRadiant.png"
+  },
+  {
+    "id": "DA_GargoyleStoneplate_Radiant",
+    "name": "Radiant Gargoyle Stoneplate",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_GargoyleStoneplate_Radiant.png"
+  },
+  {
+    "id": "DA_GiantSlayer_Radiant",
+    "name": "Radiant Giant Slayer",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_GiantSlayer_Radiant.png"
+  },
+  {
+    "id": "DA_GuinsoosRagebladeRadiant",
+    "name": "Radiant Guinsoo's Rageblade",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_GuinsoosRagebladeRadiant.png"
+  },
+  {
+    "id": "DA_HandOfJusticeRadiant",
+    "name": "Radiant Hand of Justice",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_HandOfJusticeRadiant.png"
+  },
+  {
+    "id": "DA_HextechGunbladeRadiant",
+    "name": "Radiant Hextech Gunblade",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_HextechGunbladeRadiant.png"
+  },
+  {
+    "id": "DA_InfinityEdgeRadiant",
+    "name": "Radiant Infinity Edge",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_InfinityEdgeRadiant.png"
+  },
+  {
+    "id": "DA_IonicSparkRadiant",
+    "name": "Radiant Ionic Spark",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSparkRadiant.png"
+  },
+  {
+    "id": "DA_JeweledGauntletRadiant",
+    "name": "Radiant Jeweled Gauntlet",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_JeweledGauntletRadiant.png"
+  },
+  {
+    "id": "DA_KrakensFury_Radiant",
+    "name": "Radiant Kraken's Fury",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_KrakensFury_Radiant.png"
+  },
+  {
+    "id": "DA_LastWhisperRadiant",
+    "name": "Radiant Last Whisper",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_LastWhisperRadiant.png"
+  },
+  {
+    "id": "DA_MorellonomiconRadiant",
+    "name": "Radiant Morellonomicon",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_MorellonomiconRadiant.png"
+  },
+  {
+    "id": "DA_NashorsToothRadiant",
+    "name": "Radiant Nashor's Tooth",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_NashorsToothRadiant.png"
+  },
+  {
+    "id": "DA_ProtectorsVowRadiant",
+    "name": "Radiant Protector's Vow",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ProtectorsVowRadiant.png"
+  },
+  {
+    "id": "DA_QuicksilverRadiant",
+    "name": "Radiant Quicksilver",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_QuicksilverRadiant.png"
+  },
+  {
+    "id": "DA_RabadonsDeathcap_Radiant",
+    "name": "Radiant Rabadon's Deathcap",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_RabadonsDeathcap_Radiant.png"
+  },
+  {
+    "id": "DA_RedBuffRadiant",
+    "name": "Radiant Red Buff",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_RedBuffRadiant.png"
+  },
+  {
+    "id": "DA_SpearOfShojinRadiant",
+    "name": "Radiant Spear of Shojin",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_SpearOfShojinRadiant.png"
+  },
+  {
+    "id": "DA_SpiritVisage_Radiant",
+    "name": "Radiant Spirit Visage",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_SpiritVisage_Radiant.png"
+  },
+  {
+    "id": "DA_SteadfastHeartRadiant",
+    "name": "Radiant Steadfast Heart",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_SteadfastHeartRadiant.png"
+  },
+  {
+    "id": "DA_SteraksGageRadiant",
+    "name": "Radiant Sterak's Gage",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_SteraksGageRadiant.png"
+  },
+  {
+    "id": "DA_StrikersFlailRadiant",
+    "name": "Radiant Striker's Flail",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_StrikersFlailRadiant.png"
+  },
+  {
+    "id": "DA_SunfireCape_Radiant",
+    "name": "Radiant Sunfire Cape",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_SunfireCape_Radiant.png"
+  },
+  {
+    "id": "DA_ThiefsGlovesRadiant",
+    "name": "Radiant Thief's Gloves",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ThiefsGlovesRadiant.png"
+  },
+  {
+    "id": "DA_TitansResolve_Radiant",
+    "name": "Radiant Titan's Resolve",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_TitansResolve_Radiant.png"
+  },
+  {
+    "id": "DA_VoidStaffRadiant",
+    "name": "Radiant Void Staff",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_VoidStaffRadiant.png"
+  },
+  {
+    "id": "DA_WarmogsArmorRadiant",
+    "name": "Radiant Warmog's Armor",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_WarmogsArmorRadiant.png"
+  },
+  {
+    "id": "DA_ZZRotPortal",
+    "name": "Zz'Rot Portal",
+    "kind": "radiant",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ZZRotPortal.png"
+  },
+  {
+    "id": "DA_Artifact_AegisOfDawn",
+    "name": "Aegis of Dawn",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_AegisOfDawn.png"
+  },
+  {
+    "id": "DA_Artifact_AegisOfDusk",
+    "name": "Aegis of Dusk",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_AegisOfDusk.png"
+  },
+  {
+    "id": "DA_Artifact_BlightingJewel",
+    "name": "Blighting Jewel",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_BlightingJewel.png"
+  },
+  {
+    "id": "DA_Artifact_CappaJuice",
+    "name": "Cappa Juice",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_CappaJuice.png"
+  },
+  {
+    "id": "DA_Artifact_Dawncore",
+    "name": "Dawncore",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_Dawncore.png"
+  },
+  {
+    "id": "DA_Artifact_DeathsDefiance",
+    "name": "Death's Defiance",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_DeathsDefiance.png"
+  },
+  {
+    "id": "DA_Artifact_EternalPact",
+    "name": "Eternal Pact",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_EternalPact.png"
+  },
+  {
+    "id": "DA_Artifact_Fishbones",
+    "name": "Fishbones",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_Fishbones.png"
+  },
+  {
+    "id": "DA_Artifact_NavoriFlickerblade",
+    "name": "Flickerblades",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_NavoriFlickerblade.png"
+  },
+  {
+    "id": "DA_Artifact_ForbiddenIdol",
+    "name": "Forbidden Idol",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_ForbiddenIdol.png"
+  },
+  {
+    "id": "DA_Artifact_GamblersBlade",
+    "name": "Gambler's Blade",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_GamblersBlade.png"
+  },
+  {
+    "id": "DA_Artifact_GoldCollector",
+    "name": "Gold Collector",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_GoldCollector.png"
+  },
+  {
+    "id": "DA_Artifact_HellfireHatchet",
+    "name": "Hellfire Hatchet",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_HellfireHatchet.png"
+  },
+  {
+    "id": "DA_Artifact_HorizonFocus",
+    "name": "Horizon Focus",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_HorizonFocus.png"
+  },
+  {
+    "id": "DA_Artifact_Hullcrusher",
+    "name": "Hullcrusher",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_Hullcrusher.png"
+  },
+  {
+    "id": "DA_Artifact_InfinityForce",
+    "name": "Infinity Force",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_InfinityForce.png"
+  },
+  {
+    "id": "DA_Artifact_LichBane",
+    "name": "Lich Bane",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_LichBane.png"
+  },
+  {
+    "id": "DA_Artifact_LightshieldCrest",
+    "name": "Lightshield Crest",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_LightshieldCrest.png"
+  },
+  {
+    "id": "DA_Artifact_LudensTempest",
+    "name": "Luden's Tempest",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_LudensTempest.png"
+  },
+  {
+    "id": "DA_Artifact_Manazane",
+    "name": "Manazane",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_Manazane.png"
+  },
+  {
+    "id": "DA_Artifact_Mittens",
+    "name": "Mittens",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_Mittens.png"
+  },
+  {
+    "id": "DA_Artifact_MogulsMail",
+    "name": "Mogul's Mail",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_MogulsMail.png"
+  },
+  {
+    "id": "DA_RanduinsOmen",
+    "name": "Randuin's Omen",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_RanduinsOmen.png"
+  },
+  {
+    "id": "DA_Artifact_RapidFireCannon",
+    "name": "Rapid Firecannon",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_RapidFireCannon.png"
+  },
+  {
+    "id": "DA_Artifact_SeekersArmguard",
+    "name": "Seeker's Armguard",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_SeekersArmguard.png"
+  },
+  {
+    "id": "DA_Artifact_SilvermereDawn",
+    "name": "Silvermere Dawn",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_SilvermereDawn.png"
+  },
+  {
+    "id": "DA_Artifact_StatikkShiv",
+    "name": "Statikk Shiv",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_StatikkShiv.png"
+  },
+  {
+    "id": "DA_Item_Artifact_TalismanOfAscension",
+    "name": "Talisman of Ascension",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Item_Artifact_TalismanOfAscension.png"
+  },
+  {
+    "id": "DA_Artifact_TheIndomitable",
+    "name": "The Indomitable",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_TheIndomitable.png"
+  },
+  {
+    "id": "DA_Artifact_TitanicHydra",
+    "name": "Titanic Hydra",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_TitanicHydra.png"
+  },
+  {
+    "id": "DA_Artifact_VoidGauntlet",
+    "name": "Void Gauntlet",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_VoidGauntlet.png"
+  },
+  {
+    "id": "DA_Artifact_WitsEnd",
+    "name": "Wit's End",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_WitsEnd.png"
+  },
+  {
+    "id": "DA_Artifact_ZhonyasParadox",
+    "name": "Zhonya's Paradox",
+    "kind": "artifact",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Artifact_ZhonyasParadox.png"
+  },
+  {
+    "id": "DA_ChaliceOfPower",
+    "name": "Chalice of Power",
+    "kind": "support",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ChaliceOfPower.png"
+  },
+  {
+    "id": "DA_ZekesHerald",
+    "name": "Zeke's Herald",
+    "kind": "support",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ZekesHerald.png"
+  }
+]

@@ -1,0 +1,1416 @@
+[
+  {
+    "id": "DA_Elise19",
+    "name": "Elise",
+    "cost": 1,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Elise19.png",
+    "tilePath": "set-19/champions/tiles/DA_Elise19.webp",
+    "splashPath": "set-19/champions/splash/DA_Elise19.webp"
+  },
+  {
+    "id": "DA_Gnar19",
+    "name": "Gnar",
+    "cost": 1,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Gnar19.png",
+    "tilePath": "set-19/champions/tiles/DA_Gnar19.webp",
+    "splashPath": "set-19/champions/splash/DA_Gnar19.webp"
+  },
+  {
+    "id": "DA_Katarina19",
+    "name": "Katarina",
+    "cost": 1,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Katarina19.png",
+    "tilePath": "set-19/champions/tiles/DA_Katarina19.webp",
+    "splashPath": "set-19/champions/splash/DA_Katarina19.webp"
+  },
+  {
+    "id": "DA_Kayn19",
+    "name": "Kayn",
+    "cost": 1,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Kayn19.png",
+    "tilePath": "set-19/champions/tiles/DA_Kayn19.webp",
+    "splashPath": "set-19/champions/splash/DA_Kayn19.webp"
+  },
+  {
+    "id": "DA_Kennen19",
+    "name": "Kennen",
+    "cost": 1,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Bodyguard19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Kennen19.png",
+    "tilePath": "set-19/champions/tiles/DA_Kennen19.webp",
+    "splashPath": "set-19/champions/splash/DA_Kennen19.webp"
+  },
+  {
+    "id": "DA_Kobuko19",
+    "name": "Kobuko",
+    "cost": 1,
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Kobuko19.png",
+    "tilePath": "set-19/champions/tiles/DA_Kobuko19.webp",
+    "splashPath": "set-19/champions/splash/DA_Kobuko19.webp"
+  },
+  {
+    "id": "DA_Lillia19",
+    "name": "Lillia",
+    "cost": 1,
+    "traits": [
+      "DA_KDA19",
+      "DA_Bodyguard19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Lillia19.png",
+    "tilePath": "set-19/champions/tiles/DA_Lillia19.webp",
+    "splashPath": "set-19/champions/splash/DA_Lillia19.webp"
+  },
+  {
+    "id": "DA_Neeko19",
+    "name": "Neeko",
+    "cost": 1,
+    "traits": [
+      "DA_KDA19",
+      "DA_Encore19",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Neeko19.png",
+    "tilePath": "set-19/champions/tiles/DA_Neeko19.webp",
+    "splashPath": "set-19/champions/splash/DA_Neeko19.webp"
+  },
+  {
+    "id": "DA_Olaf19",
+    "name": "Olaf",
+    "cost": 1,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_DemonVision19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Olaf19.png",
+    "tilePath": "set-19/champions/tiles/DA_Olaf19.webp",
+    "splashPath": "set-19/champions/splash/DA_Olaf19.webp"
+  },
+  {
+    "id": "DA_Sett19",
+    "name": "Sett",
+    "cost": 1,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Sett19.png",
+    "tilePath": "set-19/champions/tiles/DA_Sett19.webp",
+    "splashPath": "set-19/champions/splash/DA_Sett19.webp"
+  },
+  {
+    "id": "DA_Taric19",
+    "name": "Taric",
+    "cost": 1,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Taric19.png",
+    "tilePath": "set-19/champions/tiles/DA_Taric19.webp",
+    "splashPath": "set-19/champions/splash/DA_Taric19.webp"
+  },
+  {
+    "id": "DA_Varus19",
+    "name": "Varus",
+    "cost": 1,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Varus19.png",
+    "tilePath": "set-19/champions/tiles/DA_Varus19.webp",
+    "splashPath": "set-19/champions/splash/DA_Varus19.webp"
+  },
+  {
+    "id": "DA_Yunara19",
+    "name": "Yunara",
+    "cost": 1,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Yunara19.png",
+    "tilePath": "set-19/champions/tiles/DA_Yunara19.webp",
+    "splashPath": "set-19/champions/splash/DA_Yunara19.webp"
+  },
+  {
+    "id": "DA_Ziggs19",
+    "name": "Ziggs",
+    "cost": 1,
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Arcanist19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Ziggs19.png",
+    "tilePath": "set-19/champions/tiles/DA_Ziggs19.webp",
+    "splashPath": "set-19/champions/splash/DA_Ziggs19.webp"
+  },
+  {
+    "id": "DA_Zoe19",
+    "name": "Zoe",
+    "cost": 1,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Arcanist19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Zoe19.png",
+    "tilePath": "set-19/champions/tiles/DA_Zoe19.webp",
+    "splashPath": "set-19/champions/splash/DA_Zoe19.webp"
+  },
+  {
+    "id": "DA_Annie19",
+    "name": "Annie",
+    "cost": 2,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Arcanist19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Annie19.png",
+    "tilePath": "set-19/champions/tiles/DA_Annie19.webp",
+    "splashPath": "set-19/champions/splash/DA_Annie19.webp"
+  },
+  {
+    "id": "DA_Ashe19",
+    "name": "Ashe",
+    "cost": 2,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Ashe19.png",
+    "tilePath": "set-19/champions/tiles/DA_Ashe19.webp",
+    "splashPath": "set-19/champions/splash/DA_Ashe19.webp"
+  },
+  {
+    "id": "DA_Camille19",
+    "name": "Camille",
+    "cost": 2,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Camille19.png",
+    "tilePath": "set-19/champions/tiles/DA_Camille19.webp",
+    "splashPath": "set-19/champions/splash/DA_Camille19.webp"
+  },
+  {
+    "id": "DA_Ezreal19",
+    "name": "Ezreal",
+    "cost": 2,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Ezreal19.png",
+    "tilePath": "set-19/champions/tiles/DA_Ezreal19.webp",
+    "splashPath": "set-19/champions/splash/DA_Ezreal19.webp"
+  },
+  {
+    "id": "DA_Gragas19",
+    "name": "Gragas",
+    "cost": 2,
+    "traits": [
+      "DA_KDA19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Gragas19.png",
+    "tilePath": "set-19/champions/tiles/DA_Gragas19.webp",
+    "splashPath": "set-19/champions/splash/DA_Gragas19.webp"
+  },
+  {
+    "id": "DA_Illaoi19",
+    "name": "Illaoi",
+    "cost": 2,
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Illaoi19.png",
+    "tilePath": "set-19/champions/tiles/DA_Illaoi19.webp",
+    "splashPath": "set-19/champions/splash/DA_Illaoi19.webp"
+  },
+  {
+    "id": "DA_Jax19",
+    "name": "Jax",
+    "cost": 2,
+    "traits": [
+      "DA_EDM19",
+      "DA_Bodyguard19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Jax19.png",
+    "tilePath": "set-19/champions/tiles/DA_Jax19.webp",
+    "splashPath": "set-19/champions/splash/DA_Jax19.webp"
+  },
+  {
+    "id": "DA_Karthus19",
+    "name": "Karthus",
+    "cost": 2,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Arcanist19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Karthus19.png",
+    "tilePath": "set-19/champions/tiles/DA_Karthus19.webp",
+    "splashPath": "set-19/champions/splash/DA_Karthus19.webp"
+  },
+  {
+    "id": "DA_Lucian19",
+    "name": "Lucian",
+    "cost": 2,
+    "traits": [
+      "DA_Jazz19",
+      "DA_Hitmaker19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Lucian19.png",
+    "tilePath": "set-19/champions/tiles/DA_Lucian19.webp",
+    "splashPath": "set-19/champions/splash/DA_Lucian19.webp"
+  },
+  {
+    "id": "DA_Lulu19",
+    "name": "Lulu",
+    "cost": 2,
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Lulu19.png",
+    "tilePath": "set-19/champions/tiles/DA_Lulu19.webp",
+    "splashPath": "set-19/champions/splash/DA_Lulu19.webp"
+  },
+  {
+    "id": "DA_Lux19",
+    "name": "Lux",
+    "cost": 2,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Lux19.png",
+    "tilePath": "set-19/champions/tiles/DA_Lux19.webp",
+    "splashPath": "set-19/champions/splash/DA_Lux19.webp"
+  },
+  {
+    "id": "DA_Nasus19",
+    "name": "Nasus",
+    "cost": 2,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Bodyguard19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Nasus19.png",
+    "tilePath": "set-19/champions/tiles/DA_Nasus19.webp",
+    "splashPath": "set-19/champions/splash/DA_Nasus19.webp"
+  },
+  {
+    "id": "DA_Qiyana19",
+    "name": "Qiyana",
+    "cost": 2,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Renegade19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Qiyana19.png",
+    "tilePath": "set-19/champions/tiles/DA_Qiyana19.webp",
+    "splashPath": "set-19/champions/splash/DA_Qiyana19.webp"
+  },
+  {
+    "id": "DA_RenataGlasc19",
+    "name": "Renata Glasc",
+    "cost": 2,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_RenataGlasc19.png",
+    "tilePath": "set-19/champions/tiles/DA_RenataGlasc19.webp",
+    "splashPath": null
+  },
+  {
+    "id": "DA_Renekton19",
+    "name": "Renekton",
+    "cost": 2,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Renekton19.png",
+    "tilePath": "set-19/champions/tiles/DA_Renekton19.webp",
+    "splashPath": "set-19/champions/splash/DA_Renekton19.webp"
+  },
+  {
+    "id": "DA_Samira19",
+    "name": "Samira",
+    "cost": 2,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Renegade19",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Samira19.png",
+    "tilePath": "set-19/champions/tiles/DA_Samira19.webp",
+    "splashPath": null
+  },
+  {
+    "id": "DA_Seraphine19_Indie",
+    "name": "Seraphine",
+    "cost": 2,
+    "traits": [
+      "DA_Seraphine19_IndieTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Seraphine19_Indie.png",
+    "tilePath": "set-19/champions/tiles/DA_Seraphine19_Indie.webp",
+    "splashPath": "set-19/champions/splash/DA_Seraphine19_Indie.webp"
+  },
+  {
+    "id": "DA_Tristana19",
+    "name": "Tristana",
+    "cost": 2,
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Hitmaker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Tristana19.png",
+    "tilePath": "set-19/champions/tiles/DA_Tristana19.webp",
+    "splashPath": "set-19/champions/splash/DA_Tristana19.webp"
+  },
+  {
+    "id": "DA_Amumu19",
+    "name": "Amumu",
+    "cost": 3,
+    "traits": [
+      "DA_Amumu19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Amumu19.png",
+    "tilePath": "set-19/champions/tiles/DA_Amumu19.webp",
+    "splashPath": "set-19/champions/splash/DA_Amumu19.webp"
+  },
+  {
+    "id": "DA_Bard19",
+    "name": "Bard",
+    "cost": 3,
+    "traits": [
+      "DA_Jazz19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Bard19.png",
+    "tilePath": "set-19/champions/tiles/DA_Bard19.webp",
+    "splashPath": "set-19/champions/splash/DA_Bard19.webp"
+  },
+  {
+    "id": "DA_Braum19",
+    "name": "Braum",
+    "cost": 3,
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Braum19.png",
+    "tilePath": "set-19/champions/tiles/DA_Braum19.webp",
+    "splashPath": "set-19/champions/splash/DA_Braum19.webp"
+  },
+  {
+    "id": "DA_Briar19",
+    "name": "Briar",
+    "cost": 3,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Briar19.png",
+    "tilePath": "set-19/champions/tiles/DA_Briar19.webp",
+    "splashPath": "set-19/champions/splash/DA_Briar19.webp"
+  },
+  {
+    "id": "DA_Draven19",
+    "name": "Draven",
+    "cost": 3,
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Draven19.png",
+    "tilePath": "set-19/champions/tiles/DA_Draven19.webp",
+    "splashPath": "set-19/champions/splash/DA_Draven19.webp"
+  },
+  {
+    "id": "DA_Ekko19",
+    "name": "Ekko",
+    "cost": 3,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Juggernaut19",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Ekko19.png",
+    "tilePath": "set-19/champions/tiles/DA_Ekko19.webp",
+    "splashPath": "set-19/champions/splash/DA_Ekko19.webp"
+  },
+  {
+    "id": "DA_Evelynn19",
+    "name": "Evelynn",
+    "cost": 3,
+    "traits": [
+      "DA_KDA19",
+      "DA_Renegade19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Evelynn19.png",
+    "tilePath": "set-19/champions/tiles/DA_Evelynn19.webp",
+    "splashPath": "set-19/champions/splash/DA_Evelynn19.webp"
+  },
+  {
+    "id": "DA_Galio19",
+    "name": "Galio",
+    "cost": 3,
+    "traits": [
+      "DA_Jazz19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Galio19.png",
+    "tilePath": "set-19/champions/tiles/DA_Galio19.webp",
+    "splashPath": "set-19/champions/splash/DA_Galio19.webp"
+  },
+  {
+    "id": "DA_KSante19",
+    "name": "K'Sante",
+    "cost": 3,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Bodyguard19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_KSante19.png",
+    "tilePath": "set-19/champions/tiles/DA_KSante19.webp",
+    "splashPath": "set-19/champions/splash/DA_KSante19.webp"
+  },
+  {
+    "id": "DA_Kaisa19",
+    "name": "Kai'Sa",
+    "cost": 3,
+    "traits": [
+      "DA_KDA19",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Kaisa19.png",
+    "tilePath": "set-19/champions/tiles/DA_Kaisa19.webp",
+    "splashPath": "set-19/champions/splash/DA_Kaisa19.webp"
+  },
+  {
+    "id": "DA_Malzahar19",
+    "name": "Malzahar",
+    "cost": 3,
+    "traits": [
+      "DA_Malzahar19_UniqueTrait",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Malzahar19.png",
+    "tilePath": "set-19/champions/tiles/DA_Malzahar19.webp",
+    "splashPath": "set-19/champions/splash/DA_Malzahar19.webp"
+  },
+  {
+    "id": "DA_Senna19",
+    "name": "Senna",
+    "cost": 3,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Hitmaker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Senna19.png",
+    "tilePath": "set-19/champions/tiles/DA_Senna19.webp",
+    "splashPath": "set-19/champions/splash/DA_Senna19.webp"
+  },
+  {
+    "id": "DA_Swain19",
+    "name": "Swain",
+    "cost": 3,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Arcanist19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Swain19.png",
+    "tilePath": "set-19/champions/tiles/DA_Swain19.webp",
+    "splashPath": "set-19/champions/splash/DA_Swain19.webp"
+  },
+  {
+    "id": "DA_Syndra19",
+    "name": "Syndra",
+    "cost": 3,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Syndra19.png",
+    "tilePath": "set-19/champions/tiles/DA_Syndra19.webp",
+    "splashPath": "set-19/champions/splash/DA_Syndra19.webp"
+  },
+  {
+    "id": "DA_Tibbers19",
+    "name": "Tibbers",
+    "cost": 3,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Bodyguard19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Tibbers19.png",
+    "tilePath": "set-19/champions/tiles/DA_Tibbers19.webp",
+    "splashPath": "set-19/champions/splash/DA_Tibbers19.webp"
+  },
+  {
+    "id": "DA_Viego19",
+    "name": "Viego",
+    "cost": 3,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Choreographer19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Viego19.png",
+    "tilePath": "set-19/champions/tiles/DA_Viego19.webp",
+    "splashPath": "set-19/champions/splash/DA_Viego19.webp"
+  },
+  {
+    "id": "DA_19_Ahri",
+    "name": "Ahri",
+    "cost": 4,
+    "traits": [
+      "DA_KDA19",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_19_Ahri.png",
+    "tilePath": "set-19/champions/tiles/DA_19_Ahri.webp",
+    "splashPath": "set-19/champions/splash/DA_19_Ahri.webp"
+  },
+  {
+    "id": "DA_Alistar19",
+    "name": "Alistar",
+    "cost": 4,
+    "traits": [
+      "DA_Alistar19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Alistar19.png",
+    "tilePath": "set-19/champions/tiles/DA_Alistar19.webp",
+    "splashPath": "set-19/champions/splash/DA_Alistar19.webp"
+  },
+  {
+    "id": "DA_Alune19",
+    "name": "Alune",
+    "cost": 4,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Manager19",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Alune19.png",
+    "tilePath": "set-19/champions/tiles/DA_Alune19.webp",
+    "splashPath": "set-19/champions/splash/DA_Alune19.webp"
+  },
+  {
+    "id": "DA_Aurora19",
+    "name": "Aurora",
+    "cost": 4,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Renegade19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Aurora19.png",
+    "tilePath": "set-19/champions/tiles/DA_Aurora19.webp",
+    "splashPath": "set-19/champions/splash/DA_Aurora19.webp"
+  },
+  {
+    "id": "DA_Garen19",
+    "name": "Garen",
+    "cost": 4,
+    "traits": [
+      "DA_Garen19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Garen19.png",
+    "tilePath": "set-19/champions/tiles/DA_Garen19.webp",
+    "splashPath": "set-19/champions/splash/DA_Garen19.webp"
+  },
+  {
+    "id": "DA_Graves19",
+    "name": "Graves",
+    "cost": 4,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Renegade19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Graves19.png",
+    "tilePath": "set-19/champions/tiles/DA_Graves19.webp",
+    "splashPath": "set-19/champions/splash/DA_Graves19.webp"
+  },
+  {
+    "id": "DA_Jhin19",
+    "name": "Jhin",
+    "cost": 4,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Jhin19.png",
+    "tilePath": "set-19/champions/tiles/DA_Jhin19.webp",
+    "splashPath": "set-19/champions/splash/DA_Jhin19.webp"
+  },
+  {
+    "id": "DA_Jinx19",
+    "name": "Jinx",
+    "cost": 4,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Hitmaker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Jinx19.png",
+    "tilePath": "set-19/champions/tiles/DA_Jinx19.webp",
+    "splashPath": "set-19/champions/splash/DA_Jinx19.webp"
+  },
+  {
+    "id": "DA_Kayle19",
+    "name": "Kayle",
+    "cost": 4,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Kayle19.png",
+    "tilePath": "set-19/champions/tiles/DA_Kayle19.webp",
+    "splashPath": "set-19/champions/splash/DA_Kayle19.webp"
+  },
+  {
+    "id": "DA_Leona19",
+    "name": "Leona",
+    "cost": 4,
+    "traits": [
+      "DA_KDA19",
+      "DA_Bodyguard19",
+      "DA_Manager19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Leona19.png",
+    "tilePath": "set-19/champions/tiles/DA_Leona19.webp",
+    "splashPath": "set-19/champions/splash/DA_Leona19.webp"
+  },
+  {
+    "id": "DA_Locke19",
+    "name": "Locke",
+    "cost": 4,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Locke19.png",
+    "tilePath": "set-19/champions/tiles/DA_Locke19.webp",
+    "splashPath": "set-19/champions/splash/DA_Locke19.webp"
+  },
+  {
+    "id": "DA_Mel19",
+    "name": "Mel",
+    "cost": 4,
+    "traits": [
+      "DA_RnB19",
+      "DA_Arcanist19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Mel19.png",
+    "tilePath": "set-19/champions/tiles/DA_Mel19.webp",
+    "splashPath": "set-19/champions/splash/DA_Mel19.webp"
+  },
+  {
+    "id": "DA_Shyvana19",
+    "name": "Shyvana",
+    "cost": 4,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Shyvana19.png",
+    "tilePath": "set-19/champions/tiles/DA_Shyvana19.webp",
+    "splashPath": "set-19/champions/splash/DA_Shyvana19.webp"
+  },
+  {
+    "id": "DA_Thresh19",
+    "name": "Thresh",
+    "cost": 4,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Thresh19.png",
+    "tilePath": "set-19/champions/tiles/DA_Thresh19.webp",
+    "splashPath": "set-19/champions/splash/DA_Thresh19.webp"
+  },
+  {
+    "id": "DA_Vayne19",
+    "name": "Vayne",
+    "cost": 4,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Vayne19.png",
+    "tilePath": "set-19/champions/tiles/DA_Vayne19.webp",
+    "splashPath": "set-19/champions/splash/DA_Vayne19.webp"
+  },
+  {
+    "id": "DA_Wukong19",
+    "name": "Wukong",
+    "cost": 4,
+    "traits": [
+      "DA_Heavenscale19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Wukong19.png",
+    "tilePath": "set-19/champions/tiles/DA_Wukong19.webp",
+    "splashPath": "set-19/champions/splash/DA_Wukong19.webp"
+  },
+  {
+    "id": "DA_Xayah19",
+    "name": "Xayah",
+    "cost": 4,
+    "traits": [
+      "DA_Heavenscale19",
+      "DA_Hitmaker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Xayah19.png",
+    "tilePath": "set-19/champions/tiles/DA_Xayah19.webp",
+    "splashPath": "set-19/champions/splash/DA_Xayah19.webp"
+  },
+  {
+    "id": "DA_Yasuo19",
+    "name": "Yasuo",
+    "cost": 4,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Yasuo19.png",
+    "tilePath": "set-19/champions/tiles/DA_Yasuo19.webp",
+    "splashPath": "set-19/champions/splash/DA_Yasuo19.webp"
+  },
+  {
+    "id": "DA_Yone19",
+    "name": "Yone",
+    "cost": 4,
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Yone19.png",
+    "tilePath": "set-19/champions/tiles/DA_Yone19.webp",
+    "splashPath": "set-19/champions/splash/DA_Yone19.webp"
+  },
+  {
+    "id": "DA_Yorick19",
+    "name": "Yorick",
+    "cost": 4,
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Yorick19.png",
+    "tilePath": "set-19/champions/tiles/DA_Yorick19.webp",
+    "splashPath": "set-19/champions/splash/DA_Yorick19.webp"
+  },
+  {
+    "id": "DA_Yuumi19",
+    "name": "Yuumi",
+    "cost": 4,
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Yuumi19.png",
+    "tilePath": "set-19/champions/tiles/DA_Yuumi19.webp",
+    "splashPath": "set-19/champions/splash/DA_Yuumi19.webp"
+  },
+  {
+    "id": "DA_Zac19",
+    "name": "Zac",
+    "cost": 4,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Zac19.png",
+    "tilePath": "set-19/champions/tiles/DA_Zac19.webp",
+    "splashPath": "set-19/champions/splash/DA_Zac19.webp"
+  },
+  {
+    "id": "DA_Akali_TrueDamage19",
+    "name": "Akali",
+    "cost": 5,
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Akali_TrueDamage19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Akali_TrueDamage19.png",
+    "tilePath": "set-19/champions/tiles/DA_Akali_TrueDamage19.webp",
+    "splashPath": "set-19/champions/splash/DA_Akali_TrueDamage19.webp"
+  },
+  {
+    "id": "DA_AkaliKDA19",
+    "name": "Akali",
+    "cost": 5,
+    "traits": [
+      "DA_KDA19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_AkaliKDA19.png",
+    "tilePath": "set-19/champions/tiles/DA_AkaliKDA19.webp",
+    "splashPath": "set-19/champions/splash/DA_AkaliKDA19.webp"
+  },
+  {
+    "id": "DA_Aphelios19",
+    "name": "Aphelios",
+    "cost": 5,
+    "traits": [
+      "DA_Heartsteel19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Aphelios19.png",
+    "tilePath": "set-19/champions/tiles/DA_Aphelios19.webp",
+    "splashPath": "set-19/champions/splash/DA_Aphelios19.webp"
+  },
+  {
+    "id": "DA_DrMundo19",
+    "name": "Dr. Mundo",
+    "cost": 5,
+    "traits": [
+      "DA_DrMundo19_UniqueTrait",
+      "DA_Manager19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_DrMundo19.png",
+    "tilePath": "set-19/champions/tiles/DA_DrMundo19.webp",
+    "splashPath": "set-19/champions/splash/DA_DrMundo19.webp"
+  },
+  {
+    "id": "DA_Gwen19",
+    "name": "Gwen",
+    "cost": 5,
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Gwen19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Gwen19.png",
+    "tilePath": "set-19/champions/tiles/DA_Gwen19.webp",
+    "splashPath": "set-19/champions/splash/DA_Gwen19.webp"
+  },
+  {
+    "id": "DA_Janna19",
+    "name": "Janna",
+    "cost": 5,
+    "traits": [
+      "DA_Janna19_UniqueTrait",
+      "DA_Heavenscale19",
+      "DA_Prodigy19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Janna19.png",
+    "tilePath": "set-19/champions/tiles/DA_Janna19.webp",
+    "splashPath": "set-19/champions/splash/DA_Janna19.webp"
+  },
+  {
+    "id": "DA_LeeSin19",
+    "name": "Lee Sin",
+    "cost": 5,
+    "traits": [
+      "DA_Heavenscale19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_LeeSin19.png",
+    "tilePath": "set-19/champions/tiles/DA_LeeSin19.webp",
+    "splashPath": "set-19/champions/splash/DA_LeeSin19.webp"
+  },
+  {
+    "id": "DA_MissFortune19",
+    "name": "Miss Fortune",
+    "cost": 5,
+    "traits": [
+      "DA_MissFortune19_UniqueTrait",
+      "DA_Hitmaker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_MissFortune19.png",
+    "tilePath": "set-19/champions/tiles/DA_MissFortune19.webp",
+    "splashPath": "set-19/champions/splash/DA_MissFortune19.webp"
+  },
+  {
+    "id": "DA_Mordekaiser19",
+    "name": "Mordekaiser",
+    "cost": 5,
+    "traits": [
+      "DA_Pentakill19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Mordekaiser19.png",
+    "tilePath": "set-19/champions/tiles/DA_Mordekaiser19.webp",
+    "splashPath": "set-19/champions/splash/DA_Mordekaiser19.webp"
+  },
+  {
+    "id": "DA_Nidalee19",
+    "name": "Nidalee",
+    "cost": 5,
+    "traits": [
+      "DA_Nidalee19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Nidalee19.png",
+    "tilePath": "set-19/champions/tiles/DA_Nidalee19.webp",
+    "splashPath": "set-19/champions/splash/DA_Nidalee19.webp"
+  },
+  {
+    "id": "DA_Nunu19",
+    "name": "Nunu & Willump",
+    "cost": 5,
+    "traits": [
+      "DA_Nunu19_UniqueTrait",
+      "DA_Frontman19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Nunu19.png",
+    "tilePath": "set-19/champions/tiles/DA_Nunu19.webp",
+    "splashPath": "set-19/champions/splash/DA_Nunu19.webp"
+  },
+  {
+    "id": "DA_Pyke19",
+    "name": "Pyke",
+    "cost": 5,
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Renegade19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Pyke19.png",
+    "tilePath": "set-19/champions/tiles/DA_Pyke19.webp",
+    "splashPath": "set-19/champions/splash/DA_Pyke19.webp"
+  },
+  {
+    "id": "DA_Rell19",
+    "name": "Rell",
+    "cost": 5,
+    "traits": [
+      "DA_RnB19",
+      "DA_Rell19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Rell19.png",
+    "tilePath": "set-19/champions/tiles/DA_Rell19.webp",
+    "splashPath": "set-19/champions/splash/DA_Rell19.webp"
+  },
+  {
+    "id": "DA_Taliyah19",
+    "name": "Taliyah",
+    "cost": 5,
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Encore19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Taliyah19.png",
+    "tilePath": "set-19/champions/tiles/DA_Taliyah19.webp",
+    "splashPath": "set-19/champions/splash/DA_Taliyah19.webp"
+  },
+  {
+    "id": "DA_Teemo19",
+    "name": "Teemo",
+    "cost": 5,
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Teemo19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Teemo19.png",
+    "tilePath": "set-19/champions/tiles/DA_Teemo19.webp",
+    "splashPath": "set-19/champions/splash/DA_Teemo19.webp"
+  },
+  {
+    "id": "DA_TwistedFate19",
+    "name": "Twisted Fate",
+    "cost": 5,
+    "traits": [
+      "DA_TwistedFate19_UniqueTrait",
+      "DA_Trickshot19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_TwistedFate19.png",
+    "tilePath": "set-19/champions/tiles/DA_TwistedFate19.webp",
+    "splashPath": "set-19/champions/splash/DA_TwistedFate19.webp"
+  },
+  {
+    "id": "DA_Vi19",
+    "name": "Vi",
+    "cost": 5,
+    "traits": [
+      "DA_EDM19",
+      "DA_Juggernaut19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Vi19.png",
+    "tilePath": "set-19/champions/tiles/DA_Vi19.webp",
+    "splashPath": "set-19/champions/splash/DA_Vi19.webp"
+  },
+  {
+    "id": "DA_Vladimir19",
+    "name": "Vladimir",
+    "cost": 5,
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Arcanist19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Vladimir19.png",
+    "tilePath": "set-19/champions/tiles/DA_Vladimir19.webp",
+    "splashPath": "set-19/champions/splash/DA_Vladimir19.webp"
+  },
+  {
+    "id": "DA_Zeri19",
+    "name": "Zeri",
+    "cost": 5,
+    "traits": [
+      "DA_Zeri19_UniqueTrait",
+      "DA_Swiftstriker19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Zeri19.png",
+    "tilePath": "set-19/champions/tiles/DA_Zeri19.webp",
+    "splashPath": "set-19/champions/splash/DA_Zeri19.webp"
+  },
+  {
+    "id": "DA_BaronNashor19",
+    "name": "Baron Nashor",
+    "cost": 7,
+    "traits": [
+      "DA_BaronNashor19_UniqueTrait"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_BaronNashor19.png",
+    "tilePath": "set-19/champions/tiles/DA_BaronNashor19.webp",
+    "splashPath": "set-19/champions/splash/DA_BaronNashor19.webp"
+  },
+  {
+    "id": "DA_Rakan19",
+    "name": "Rakan",
+    "cost": 7,
+    "traits": [
+      "DA_Rakan19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Rakan19.png",
+    "tilePath": "set-19/champions/tiles/DA_Rakan19.webp",
+    "splashPath": "set-19/champions/splash/DA_Rakan19.webp"
+  },
+  {
+    "id": "DA_Smeech19",
+    "name": "Smeech",
+    "cost": 7,
+    "traits": [
+      "DA_Jazz19",
+      "DA_Mosher19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Smeech19.png",
+    "tilePath": "set-19/champions/tiles/DA_Smeech19.webp",
+    "splashPath": "set-19/champions/splash/DA_Smeech19.webp"
+  },
+  {
+    "id": "DA_Sona19",
+    "name": "Sona",
+    "cost": 7,
+    "traits": [
+      "DA_Sona19_UniqueTrait",
+      "DA_Collab19"
+    ],
+    "role": null,
+    "stats": null,
+    "ability": null,
+    "iconPath": "set-19/champions/icons/DA_Sona19.png",
+    "tilePath": "set-19/champions/tiles/DA_Sona19.webp",
+    "splashPath": "set-19/champions/splash/DA_Sona19.webp"
+  }
+]
