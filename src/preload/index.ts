@@ -9,7 +9,9 @@ const api: SquireApi = {
     getVersion: () => ipcRenderer.invoke(IpcChannels.appGetVersion)
   },
   comps: {
-    list: () => ipcRenderer.invoke(IpcChannels.compsList)
+    list: () => ipcRenderer.invoke(IpcChannels.compsList),
+    save: (comp) => ipcRenderer.invoke(IpcChannels.compsSave, comp),
+    delete: (id) => ipcRenderer.invoke(IpcChannels.compsDelete, id)
   },
   sets: {
     list: () => ipcRenderer.invoke(IpcChannels.setsList),

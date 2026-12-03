@@ -4,9 +4,11 @@
 // Shape (every section optional; entries are keyed by id and only the listed fields are used):
 // {
 //   "set":       { "name": "Prismatic Tour" },
-//   "champions": { "<id>": { "name"?, "cost"?, "traits"?: ["<trait id>"], "role"? } },
-//   "traits":    { "<id>": { "name"?, "description"?, "breakpoints"?: [{ "count": 2, "style": "bronze" }] } },
-//   "items":     { "<id>": { "name"?, "kind"?, "components"?: ["<item id>"], "exclude"?: true } },
+//   "champions": { "<id>": { "name"?, "cost"?, "traits"?: ["<trait id>"], "role"?,
+//                            "unlockable"?: true, "unlockCondition"?, "teamSlots"?: 2 } },
+//   "traits":    { "<id>": { "name"?, "description"?, "breakpoints"?: [{ "count": 2, "style": "bronze" }],
+//                            "countBy"?: "stars" } },
+//   "items":     { "<id>": { "name"?, "kind"?, "components"?: ["<item id>"], "trait"?, "exclude"?: true } },
 //   "augments":  { "<id>": { "name"?, "tier"?: "silver" | "gold" | "prismatic" } }
 // }
 // Any key starting with "_" (e.g. "_source", "_note") is documentation and ignored by the script.
@@ -24,9 +26,9 @@ interface Overrides {
 }
 
 const ALLOWED = {
-  champions: ['name', 'cost', 'traits', 'role'],
-  traits: ['name', 'description', 'breakpoints'],
-  items: ['name', 'kind', 'components'],
+  champions: ['name', 'cost', 'traits', 'role', 'unlockable', 'unlockCondition', 'teamSlots'],
+  traits: ['name', 'description', 'breakpoints', 'countBy'],
+  items: ['name', 'kind', 'components', 'trait'],
   augments: ['name', 'tier']
 } as const
 

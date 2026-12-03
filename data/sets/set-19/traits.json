@@ -501,7 +501,8 @@
         "style": "prismatic"
       }
     ],
-    "iconPath": "set-19/traits/DA_KDA19.png"
+    "iconPath": "set-19/traits/DA_KDA19.png",
+    "countBy": "stars"
   },
   {
     "id": "DA_Manager19",

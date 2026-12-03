@@ -10,7 +10,7 @@ export default function CompsPage() {
   useEffect(() => {
     window.squire.comps
       .list()
-      .then(setComps)
+      .then((list) => setComps(list.entries.map((e) => e.comp)))
       .catch((err: unknown) => setError(String(err)))
   }, [])
 

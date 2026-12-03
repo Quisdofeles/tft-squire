@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, nativeTheme, shell } from 'electron'
+import { app, BrowserWindow, dialog, nativeTheme, shell } from 'electron'
 import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { registerIpc } from './ipc'
 import { initAutoUpdates } from './updater'
@@ -27,6 +27,21 @@ function createWindow(): void {
   })
 
   win.once('ready-to-show', () => win.show())
+
+  // The page blocks closing (via beforeunload) while it has unsaved changes. Electron then asks
+  // us what to do; show a native dialog. preventDefault() here means "close anyway".
+  win.webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'question',
+      buttons: ['Discard changes', 'Keep editing'],
+      defaultId: 1,
+      cancelId: 1,
+      title: 'Unsaved changes',
+      message: 'You have unsaved changes in the Team Builder.',
+      detail: 'Close anyway and lose them?'
+    })
+    if (choice === 0) event.preventDefault()
+  })
 
   // Links that would open a new window open in the user's browser instead.
   win.webContents.setWindowOpenHandler(({ url }) => {

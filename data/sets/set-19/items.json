@@ -514,7 +514,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Arcanist19_Emblem.png"
+    "iconPath": "set-19/items/DA_Arcanist19_Emblem.png",
+    "trait": "DA_Arcanist19"
   },
   {
     "id": "DA_Oceansong19_Emblem",
@@ -522,7 +523,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Oceansong19_Emblem.png"
+    "iconPath": "set-19/items/DA_Oceansong19_Emblem.png",
+    "trait": "DA_OceanSong19"
   },
   {
     "id": "DA_Bodyguard19_Emblem",
@@ -530,7 +532,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Bodyguard19_Emblem.png"
+    "iconPath": "set-19/items/DA_Bodyguard19_Emblem.png",
+    "trait": "DA_Bodyguard19"
   },
   {
     "id": "DA_Choreographer19_Emblem",
@@ -538,7 +541,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Choreographer19_Emblem.png"
+    "iconPath": "set-19/items/DA_Choreographer19_Emblem.png",
+    "trait": "DA_Choreographer19"
   },
   {
     "id": "DA_Virtuosos19_Emblem",
@@ -546,7 +550,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Virtuosos19_Emblem.png"
+    "iconPath": "set-19/items/DA_Virtuosos19_Emblem.png",
+    "trait": "DA_Virtuosos19"
   },
   {
     "id": "DA_Frontman19_Emblem",
@@ -554,7 +559,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Frontman19_Emblem.png"
+    "iconPath": "set-19/items/DA_Frontman19_Emblem.png",
+    "trait": "DA_Frontman19"
   },
   {
     "id": "DA_Heartsteel19_Emblem",
@@ -562,7 +568,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Heartsteel19_Emblem.png"
+    "iconPath": "set-19/items/DA_Heartsteel19_Emblem.png",
+    "trait": "DA_Heartsteel19"
   },
   {
     "id": "DA_Hitmaker19_Emblem",
@@ -570,7 +577,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Hitmaker19_Emblem.png"
+    "iconPath": "set-19/items/DA_Hitmaker19_Emblem.png",
+    "trait": "DA_Hitmaker19"
   },
   {
     "id": "DA_IllBeats19_Emblem",
@@ -578,7 +586,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_IllBeats19_Emblem.png"
+    "iconPath": "set-19/items/DA_IllBeats19_Emblem.png",
+    "trait": "DA_Illbeats19"
   },
   {
     "id": "DA_IonicSpark19_Emblem",
@@ -586,7 +595,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_IonicSpark19_Emblem.png"
+    "iconPath": "set-19/items/DA_IonicSpark19_Emblem.png",
+    "trait": "DA_IonicSpark19"
   },
   {
     "id": "DA_Jazz19_Emblem",
@@ -594,7 +604,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Jazz19_Emblem.png"
+    "iconPath": "set-19/items/DA_Jazz19_Emblem.png",
+    "trait": "DA_Jazz19"
   },
   {
     "id": "DA_Juggernaut19_Emblem",
@@ -602,7 +613,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Juggernaut19_Emblem.png"
+    "iconPath": "set-19/items/DA_Juggernaut19_Emblem.png",
+    "trait": "DA_Juggernaut19"
   },
   {
     "id": "DA_KDA19_Emblem",
@@ -610,7 +622,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_KDA19_Emblem.png"
+    "iconPath": "set-19/items/DA_KDA19_Emblem.png",
+    "trait": "DA_KDA19"
   },
   {
     "id": "DA_Manager19_Emblem",
@@ -618,7 +631,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Manager19_Emblem.png"
+    "iconPath": "set-19/items/DA_Manager19_Emblem.png",
+    "trait": "DA_Manager19"
   },
   {
     "id": "DA_Pentakill19_Emblem",
@@ -626,7 +640,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Pentakill19_Emblem.png"
+    "iconPath": "set-19/items/DA_Pentakill19_Emblem.png",
+    "trait": "DA_Pentakill19"
   },
   {
     "id": "TFT_Emblem_CHANGEME",
@@ -634,7 +649,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/TFT_Emblem_CHANGEME.png"
+    "iconPath": "set-19/items/TFT_Emblem_CHANGEME.png",
+    "trait": "DA_Prodigy19"
   },
   {
     "id": "DA_Renegade19_Emblem",
@@ -642,7 +658,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Renegade19_Emblem.png"
+    "iconPath": "set-19/items/DA_Renegade19_Emblem.png",
+    "trait": "DA_Renegade19"
   },
   {
     "id": "DA_DemonVision19_Emblem",
@@ -650,7 +667,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_DemonVision19_Emblem.png"
+    "iconPath": "set-19/items/DA_DemonVision19_Emblem.png",
+    "trait": "DA_DemonVision19"
   },
   {
     "id": "DA_Mosher19_Emblem",
@@ -658,7 +676,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Mosher19_Emblem.png"
+    "iconPath": "set-19/items/DA_Mosher19_Emblem.png",
+    "trait": "DA_Mosher19"
   },
   {
     "id": "DA_Swiftstriker19_Emblem",
@@ -666,7 +685,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Swiftstriker19_Emblem.png"
+    "iconPath": "set-19/items/DA_Swiftstriker19_Emblem.png",
+    "trait": "DA_Swiftstriker19"
   },
   {
     "id": "DA_TrueDamage19_Emblem",
@@ -674,7 +694,8 @@
     "kind": "emblem",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_TrueDamage19_Emblem.png"
+    "iconPath": "set-19/items/DA_TrueDamage19_Emblem.png",
+    "trait": "DA_TrueDamage19"
   },
   {
     "id": "DA_CrownguardRadiant",

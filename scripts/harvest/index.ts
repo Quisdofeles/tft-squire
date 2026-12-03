@@ -186,6 +186,15 @@ async function main(): Promise<void> {
     draft.sources.push({ name: 'overrides.json', url: `data/sets/${setId}/overrides.json`, used: `hand-maintained corrections (${overrides} fields)` })
   }
 
+  // Emblems: link each to the trait it grants, by name ("Rock Emblem" -> trait named "Rock").
+  const traitByName = new Map(draft.traits.map((t) => [normName(t.name), t.id]))
+  for (const i of draft.items) {
+    if (i.kind !== 'emblem' || i.trait) continue
+    const t = traitByName.get(normName(i.name.replace(/\s*Emblem$/i, '')))
+    if (t) i.trait = t
+    else draft.notes.push(`Emblem ${i.name} doesn't match any trait name.`)
+  }
+
   // Integrity checks: references that point nowhere.
   const traitIds = new Set(draft.traits.map((t) => t.id))
   const itemIds = new Set(draft.items.map((i) => i.id))

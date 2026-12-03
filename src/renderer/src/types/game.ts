@@ -52,6 +52,12 @@ export interface Champion {
   tilePath: string | null
   /** Large splash art (WebP). */
   splashPath: string | null
+  /** True when the champion only appears in shops after an in-game unlock condition is met. */
+  unlockable?: boolean
+  /** What unlocks it, when known. */
+  unlockCondition?: string
+  /** Team slots the unit uses toward the level cap. Absent = 1 (e.g. Baron Nashor uses 2). */
+  teamSlots?: number
 }
 
 /**
@@ -75,6 +81,11 @@ export interface Trait {
   description: string
   /** Empty when unknown. */
   breakpoints: TraitBreakpoint[]
+  /**
+   * What the breakpoint counts. Absent/'units' = unique champions with the trait;
+   * 'stars' = summed star levels of unique champions (e.g. K/DA).
+   */
+  countBy?: 'units' | 'stars'
   iconPath: string | null
 }
 
@@ -96,6 +107,8 @@ export interface Item {
   description: string
   /** Ids of the two component items this is built from. Empty when it can't be crafted or is unknown. */
   components: string[]
+  /** Emblems only: the trait id it gives its holder. */
+  trait?: string
   iconPath: string | null
 }
 

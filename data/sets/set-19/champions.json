@@ -87,7 +87,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kobuko19.png",
     "tilePath": "set-19/champions/tiles/DA_Kobuko19.webp",
-    "splashPath": "set-19/champions/splash/DA_Kobuko19.webp"
+    "splashPath": "set-19/champions/splash/DA_Kobuko19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field a 2-star Ziggs holding 1 item."
   },
   {
     "id": "DA_Lillia19",
@@ -256,7 +258,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Ashe19.png",
     "tilePath": "set-19/champions/tiles/DA_Ashe19.webp",
-    "splashPath": "set-19/champions/splash/DA_Ashe19.webp"
+    "splashPath": "set-19/champions/splash/DA_Ashe19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field a Beach Pop champion holding 2 items."
   },
   {
     "id": "DA_Camille19",
@@ -378,7 +382,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Lulu19.png",
     "tilePath": "set-19/champions/tiles/DA_Lulu19.webp",
-    "splashPath": "set-19/champions/splash/DA_Lulu19.webp"
+    "splashPath": "set-19/champions/splash/DA_Lulu19.webp",
+    "unlockable": true,
+    "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active."
   },
   {
     "id": "DA_Lux19",
@@ -469,7 +475,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Samira19.png",
     "tilePath": "set-19/champions/tiles/DA_Samira19.webp",
-    "splashPath": "set-19/champions/splash/DA_Samira19.webp"
+    "splashPath": "set-19/champions/splash/DA_Samira19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items."
   },
   {
     "id": "DA_Seraphine19_Indie",
@@ -483,7 +491,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Seraphine19_Indie.png",
     "tilePath": "set-19/champions/tiles/DA_Seraphine19_Indie.webp",
-    "splashPath": "set-19/champions/splash/DA_Seraphine19_Indie.webp"
+    "splashPath": "set-19/champions/splash/DA_Seraphine19_Indie.webp",
+    "unlockable": true,
+    "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel."
   },
   {
     "id": "DA_Tristana19",
@@ -498,7 +508,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Tristana19.png",
     "tilePath": "set-19/champions/tiles/DA_Tristana19.webp",
-    "splashPath": "set-19/champions/splash/DA_Tristana19.webp"
+    "splashPath": "set-19/champions/splash/DA_Tristana19.webp",
+    "unlockable": true,
+    "unlockCondition": "Get 5 kills while Hyperpop is active."
   },
   {
     "id": "DA_Amumu19",
@@ -603,7 +615,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Evelynn19.png",
     "tilePath": "set-19/champions/tiles/DA_Evelynn19.webp",
-    "splashPath": "set-19/champions/splash/DA_Evelynn19.webp"
+    "splashPath": "set-19/champions/splash/DA_Evelynn19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field 3 unique K/DA or Renegade champions."
   },
   {
     "id": "DA_Galio19",
@@ -724,7 +738,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Tibbers19.png",
     "tilePath": "set-19/champions/tiles/DA_Tibbers19.webp",
-    "splashPath": "set-19/champions/splash/DA_Tibbers19.webp"
+    "splashPath": "set-19/champions/splash/DA_Tibbers19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field a 2-star Annie holding 1 item."
   },
   {
     "id": "DA_Viego19",
@@ -769,7 +785,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Alistar19.png",
     "tilePath": "set-19/champions/tiles/DA_Alistar19.webp",
-    "splashPath": "set-19/champions/splash/DA_Alistar19.webp"
+    "splashPath": "set-19/champions/splash/DA_Alistar19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest."
   },
   {
     "id": "DA_Alune19",
@@ -785,7 +803,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Alune19.png",
     "tilePath": "set-19/champions/tiles/DA_Alune19.webp",
-    "splashPath": "set-19/champions/splash/DA_Alune19.webp"
+    "splashPath": "set-19/champions/splash/DA_Alune19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions."
   },
   {
     "id": "DA_Aurora19",
@@ -860,7 +880,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Jinx19.png",
     "tilePath": "set-19/champions/tiles/DA_Jinx19.webp",
-    "splashPath": "set-19/champions/splash/DA_Jinx19.webp"
+    "splashPath": "set-19/champions/splash/DA_Jinx19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items."
   },
   {
     "id": "DA_Kayle19",
@@ -875,7 +897,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kayle19.png",
     "tilePath": "set-19/champions/tiles/DA_Kayle19.webp",
-    "splashPath": "set-19/champions/splash/DA_Kayle19.webp"
+    "splashPath": "set-19/champions/splash/DA_Kayle19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions."
   },
   {
     "id": "DA_Leona19",
@@ -951,7 +975,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Thresh19.png",
     "tilePath": "set-19/champions/tiles/DA_Thresh19.webp",
-    "splashPath": "set-19/champions/splash/DA_Thresh19.webp"
+    "splashPath": "set-19/champions/splash/DA_Thresh19.webp",
+    "unlockable": true,
+    "unlockCondition": "Enemies spend 275 seconds Captivated by Classical."
   },
   {
     "id": "DA_Vayne19",
@@ -966,7 +992,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Vayne19.png",
     "tilePath": "set-19/champions/tiles/DA_Vayne19.webp",
-    "splashPath": "set-19/champions/splash/DA_Vayne19.webp"
+    "splashPath": "set-19/champions/splash/DA_Vayne19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions."
   },
   {
     "id": "DA_Wukong19",
@@ -980,7 +1008,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Wukong19.png",
     "tilePath": "set-19/champions/tiles/DA_Wukong19.webp",
-    "splashPath": "set-19/champions/splash/DA_Wukong19.webp"
+    "splashPath": "set-19/champions/splash/DA_Wukong19.webp",
+    "unlockable": true,
+    "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded."
   },
   {
     "id": "DA_Xayah19",
@@ -1010,7 +1040,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yasuo19.png",
     "tilePath": "set-19/champions/tiles/DA_Yasuo19.webp",
-    "splashPath": "set-19/champions/splash/DA_Yasuo19.webp"
+    "splashPath": "set-19/champions/splash/DA_Yasuo19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions."
   },
   {
     "id": "DA_Yone19",
@@ -1070,7 +1102,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Zac19.png",
     "tilePath": "set-19/champions/tiles/DA_Zac19.webp",
-    "splashPath": "set-19/champions/splash/DA_Zac19.webp"
+    "splashPath": "set-19/champions/splash/DA_Zac19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions."
   },
   {
     "id": "DA_Akali_TrueDamage19",
@@ -1085,7 +1119,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Akali_TrueDamage19.png",
     "tilePath": "set-19/champions/tiles/DA_Akali_TrueDamage19.webp",
-    "splashPath": "set-19/champions/splash/DA_Akali_TrueDamage19.webp"
+    "splashPath": "set-19/champions/splash/DA_Akali_TrueDamage19.webp",
+    "unlockable": true,
+    "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked."
   },
   {
     "id": "DA_AkaliKDA19",
@@ -1099,7 +1135,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_AkaliKDA19.png",
     "tilePath": "set-19/champions/tiles/DA_AkaliKDA19.webp",
-    "splashPath": "set-19/champions/splash/DA_AkaliKDA19.webp"
+    "splashPath": "set-19/champions/splash/DA_AkaliKDA19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked."
   },
   {
     "id": "DA_Aphelios19",
@@ -1113,7 +1151,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Aphelios19.png",
     "tilePath": "set-19/champions/tiles/DA_Aphelios19.webp",
-    "splashPath": "set-19/champions/splash/DA_Aphelios19.webp"
+    "splashPath": "set-19/champions/splash/DA_Aphelios19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field a 2-star Alune or Yone."
   },
   {
     "id": "DA_DrMundo19",
@@ -1143,7 +1183,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Gwen19.png",
     "tilePath": "set-19/champions/tiles/DA_Gwen19.webp",
-    "splashPath": "set-19/champions/splash/DA_Gwen19.webp"
+    "splashPath": "set-19/champions/splash/DA_Gwen19.webp",
+    "unlockable": true,
+    "unlockCondition": "Ionic Spark fans cheer 250 times."
   },
   {
     "id": "DA_Janna19",
@@ -1159,7 +1201,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Janna19.png",
     "tilePath": "set-19/champions/tiles/DA_Janna19.webp",
-    "splashPath": "set-19/champions/splash/DA_Janna19.webp"
+    "splashPath": "set-19/champions/splash/DA_Janna19.webp",
+    "unlockable": true,
+    "unlockCondition": "Earn 25 interest while Xayah is fielded."
   },
   {
     "id": "DA_LeeSin19",
@@ -1173,7 +1217,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_LeeSin19.png",
     "tilePath": "set-19/champions/tiles/DA_LeeSin19.webp",
-    "splashPath": "set-19/champions/splash/DA_LeeSin19.webp"
+    "splashPath": "set-19/champions/splash/DA_LeeSin19.webp",
+    "unlockable": true,
+    "unlockCondition": "Deal 40 player damage while Xayah is fielded."
   },
   {
     "id": "DA_MissFortune19",
@@ -1202,7 +1248,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Mordekaiser19.png",
     "tilePath": "set-19/champions/tiles/DA_Mordekaiser19.webp",
-    "splashPath": "set-19/champions/splash/DA_Mordekaiser19.webp"
+    "splashPath": "set-19/champions/splash/DA_Mordekaiser19.webp",
+    "unlockable": true,
+    "unlockCondition": "Field 9 unique star levels of Pentakill."
   },
   {
     "id": "DA_Nidalee19",
@@ -1247,7 +1295,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Pyke19.png",
     "tilePath": "set-19/champions/tiles/DA_Pyke19.webp",
-    "splashPath": "set-19/champions/splash/DA_Pyke19.webp"
+    "splashPath": "set-19/champions/splash/DA_Pyke19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 7, end a combat with 85 or more gold."
   },
   {
     "id": "DA_Rell19",
@@ -1277,7 +1327,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Taliyah19.png",
     "tilePath": "set-19/champions/tiles/DA_Taliyah19.webp",
-    "splashPath": "set-19/champions/splash/DA_Taliyah19.webp"
+    "splashPath": "set-19/champions/splash/DA_Taliyah19.webp",
+    "unlockable": true,
+    "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex."
   },
   {
     "id": "DA_Teemo19",
@@ -1292,7 +1344,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Teemo19.png",
     "tilePath": "set-19/champions/tiles/DA_Teemo19.webp",
-    "splashPath": "set-19/champions/splash/DA_Teemo19.webp"
+    "splashPath": "set-19/champions/splash/DA_Teemo19.webp",
+    "unlockable": true,
+    "unlockCondition": "Collect 900 Hyperpop Hype."
   },
   {
     "id": "DA_TwistedFate19",
@@ -1337,7 +1391,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Vladimir19.png",
     "tilePath": "set-19/champions/tiles/DA_Vladimir19.webp",
-    "splashPath": "set-19/champions/splash/DA_Vladimir19.webp"
+    "splashPath": "set-19/champions/splash/DA_Vladimir19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 8, field only 1 champion in the 2 front rows."
   },
   {
     "id": "DA_Zeri19",
@@ -1366,7 +1422,10 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_BaronNashor19.png",
     "tilePath": "set-19/champions/tiles/DA_BaronNashor19.webp",
-    "splashPath": "set-19/champions/splash/DA_BaronNashor19.webp"
+    "splashPath": "set-19/champions/splash/DA_BaronNashor19.webp",
+    "unlockable": true,
+    "unlockCondition": "Collect all 5 members of Baron's ensemble and deal 60,000 damage with your strongest Malzahar.",
+    "teamSlots": 2
   },
   {
     "id": "DA_Rakan19",
@@ -1381,7 +1440,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Rakan19.png",
     "tilePath": "set-19/champions/tiles/DA_Rakan19.webp",
-    "splashPath": "set-19/champions/splash/DA_Rakan19.webp"
+    "splashPath": "set-19/champions/splash/DA_Rakan19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row."
   },
   {
     "id": "DA_Smeech19",
@@ -1396,7 +1457,9 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Smeech19.png",
     "tilePath": "set-19/champions/tiles/DA_Smeech19.webp",
-    "splashPath": "set-19/champions/splash/DA_Smeech19.webp"
+    "splashPath": "set-19/champions/splash/DA_Smeech19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 9, have 9 or more non-unique traits active."
   },
   {
     "id": "DA_Sona19",
@@ -1411,6 +1474,8 @@
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Sona19.png",
     "tilePath": "set-19/champions/tiles/DA_Sona19.webp",
-    "splashPath": "set-19/champions/splash/DA_Sona19.webp"
+    "splashPath": "set-19/champions/splash/DA_Sona19.webp",
+    "unlockable": true,
+    "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat."
   }
 ]

@@ -25,10 +25,10 @@
     {
       "name": "overrides.json",
       "url": "data/sets/set-19/overrides.json",
-      "used": "hand-maintained corrections (479 fields)"
+      "used": "hand-maintained corrections (545 fields)"
     }
   ],
-  "harvestedAt": "2026-12-03T22:59:55.561Z",
+  "harvestedAt": "2026-12-03T23:37:23.741Z",
   "counts": {
     "champions": 94,
     "traits": 50,

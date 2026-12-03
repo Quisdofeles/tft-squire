@@ -1,4 +1,4 @@
-import type { Comp } from './comp'
+import type { Comp, CompEntry, CompList } from './comp'
 import type { SetData, SetManifest } from './game'
 
 // The contract between the renderer (React) and the main process.
@@ -11,8 +11,12 @@ export interface SquireApi {
     getVersion: () => Promise<string>
   }
   comps: {
-    /** All comps found in data/comps/. */
-    list: () => Promise<Comp[]>
+    /** Shipped comps (data/comps/) and comps saved on this PC, plus where Save writes. */
+    list: () => Promise<CompList>
+    /** Save (create or overwrite by id). Dev: data/comps/. Installed app: the user data folder. */
+    save: (comp: Comp) => Promise<CompEntry>
+    /** Delete a comp from the folder Save writes to. */
+    delete: (id: string) => Promise<void>
   }
   sets: {
     /** Manifests of every harvested set in data/sets/, newest set first. */
@@ -34,6 +38,8 @@ export interface SquireApi {
 export const IpcChannels = {
   appGetVersion: 'app:get-version',
   compsList: 'comps:list',
+  compsSave: 'comps:save',
+  compsDelete: 'comps:delete',
   setsList: 'sets:list',
   setsGet: 'sets:get',
   updatesGetDownloaded: 'updates:get-downloaded',

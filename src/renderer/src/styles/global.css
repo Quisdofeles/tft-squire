@@ -66,6 +66,8 @@ a {
 
 .sidebar__brand {
   padding: 0 var(--space-3);
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   color: var(--color-accent);
@@ -149,6 +151,8 @@ a {
 /* ---- Page ---- */
 
 .page__title {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
   margin-bottom: var(--space-2);

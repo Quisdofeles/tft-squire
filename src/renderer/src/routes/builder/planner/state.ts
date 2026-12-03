@@ -1,0 +1,171 @@
+// Team planner state: the board being edited, plus undo history.
+// Every edit goes through `plannerReducer`, which pushes the previous board onto `past`, so any
+// change can be undone (up to HISTORY_LIMIT steps, back to the session start or last load).
+
+import type { HexPosition } from '../../../types'
+
+export const SLOT_COUNT = 10 // Slots view: two rows of 5
+export const HEX_ROWS = 4 // Hex view: row 0 is the front row
+export const HEX_COLS = 7
+export const MAX_ITEMS = 3
+export const MAX_UNITS = SLOT_COUNT
+export const HISTORY_LIMIT = 100
+
+export type Star = 1 | 2 | 3
+
+export interface PlannerUnit {
+  /** Unique per placed unit (the same champion can be placed twice). */
+  uid: string
+  championId: string
+  star: Star
+  itemIds: string[]
+  slot: number
+  hex: HexPosition
+  carry: boolean
+  core: boolean
+}
+
+/** Everything undo covers. */
+export interface PlannerDoc {
+  name: string
+  level: number
+  units: PlannerUnit[]
+}
+
+export interface PlannerState {
+  past: PlannerDoc[]
+  present: PlannerDoc
+  future: PlannerDoc[]
+}
+
+export type DropTarget = { kind: 'slot'; slot: number } | { kind: 'hex'; hex: HexPosition }
+
+export type PlannerAction =
+  | { type: 'add'; championId: string; target?: DropTarget }
+  | { type: 'move'; uid: string; target: DropTarget }
+  | { type: 'remove'; uid: string }
+  | { type: 'cycleStar'; uid: string }
+  | { type: 'toggleFlag'; uid: string; flag: 'carry' | 'core' }
+  | { type: 'addItem'; uid: string; itemId: string }
+  | { type: 'removeItem'; uid: string; index: number }
+  | { type: 'clear' }
+  | { type: 'setName'; name: string }
+  | { type: 'setLevel'; level: number }
+  | { type: 'undo' }
+  | { type: 'load'; doc: PlannerDoc }
+
+export const emptyDoc = (): PlannerDoc => ({ name: 'New comp', level: 8, units: [] })
+export const initialState = (doc: PlannerDoc = emptyDoc()): PlannerState => ({ past: [], present: doc, future: [] })
+
+let uidCounter = 0
+export const newUid = (): string => `u${Date.now().toString(36)}${(uidCounter++).toString(36)}`
+
+const sameHex = (a: HexPosition, b: HexPosition): boolean => a.row === b.row && a.col === b.col
+
+export function firstFreeSlot(units: PlannerUnit[]): number {
+  for (let s = 0; s < SLOT_COUNT; s++) if (!units.some((u) => u.slot === s)) return s
+  return -1
+}
+
+export function firstFreeHex(units: PlannerUnit[]): HexPosition | null {
+  for (let row = 0; row < HEX_ROWS; row++)
+    for (let col = 0; col < HEX_COLS; col++) if (!units.some((u) => sameHex(u.hex, { row, col }))) return { row, col }
+  return null
+}
+
+export const unitAtSlot = (units: PlannerUnit[], slot: number): PlannerUnit | undefined => units.find((u) => u.slot === slot)
+export const unitAtHex = (units: PlannerUnit[], hex: HexPosition): PlannerUnit | undefined =>
+  units.find((u) => sameHex(u.hex, hex))
+
+/** Apply one edit to a board. Returns the same object when nothing changed (so no undo step). */
+function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
+  const units = doc.units
+  const update = (uid: string, fn: (u: PlannerUnit) => PlannerUnit): PlannerDoc => ({
+    ...doc,
+    units: units.map((u) => (u.uid === uid ? fn(u) : u))
+  })
+
+  switch (action.type) {
+    case 'add': {
+      const target = action.target
+      // Dropping on an occupied spot replaces that unit (like the in-game planner).
+      const replaced = target
+        ? target.kind === 'slot'
+          ? unitAtSlot(units, target.slot)
+          : unitAtHex(units, target.hex)
+        : undefined
+      const rest = replaced ? units.filter((u) => u !== replaced) : units
+      if (rest.length >= MAX_UNITS) return doc
+      const slot = target?.kind === 'slot' ? target.slot : (replaced?.slot ?? firstFreeSlot(rest))
+      const hex = target?.kind === 'hex' ? target.hex : (replaced?.hex ?? firstFreeHex(rest))
+      if (slot < 0 || !hex) return doc
+      const unit: PlannerUnit = {
+        uid: newUid(),
+        championId: action.championId,
+        star: 1,
+        itemIds: [],
+        slot,
+        hex,
+        carry: false,
+        core: false
+      }
+      return { ...doc, units: [...rest, unit] }
+    }
+    case 'move': {
+      const moving = units.find((u) => u.uid === action.uid)
+      if (!moving) return doc
+      const t = action.target
+      if (t.kind === 'slot') {
+        if (moving.slot === t.slot) return doc
+        const other = unitAtSlot(units, t.slot)
+        return {
+          ...doc,
+          units: units.map((u) =>
+            u === moving ? { ...u, slot: t.slot } : u === other ? { ...u, slot: moving.slot } : u
+          )
+        }
+      }
+      if (sameHex(moving.hex, t.hex)) return doc
+      const other = unitAtHex(units, t.hex)
+      return {
+        ...doc,
+        units: units.map((u) => (u === moving ? { ...u, hex: t.hex } : u === other ? { ...u, hex: moving.hex } : u))
+      }
+    }
+    case 'remove':
+      return units.some((u) => u.uid === action.uid) ? { ...doc, units: units.filter((u) => u.uid !== action.uid) } : doc
+    case 'cycleStar':
+      return update(action.uid, (u) => ({ ...u, star: ((u.star % 3) + 1) as Star }))
+    case 'toggleFlag':
+      return update(action.uid, (u) => ({ ...u, [action.flag]: !u[action.flag] }))
+    case 'addItem': {
+      const unit = units.find((u) => u.uid === action.uid)
+      if (!unit || unit.itemIds.length >= MAX_ITEMS) return doc
+      return update(action.uid, (u) => ({ ...u, itemIds: [...u.itemIds, action.itemId] }))
+    }
+    case 'removeItem':
+      return update(action.uid, (u) => ({ ...u, itemIds: u.itemIds.filter((_, i) => i !== action.index) }))
+    case 'clear':
+      return units.length ? { ...doc, units: [] } : doc
+    case 'setName':
+      return action.name === doc.name ? doc : { ...doc, name: action.name }
+    case 'setLevel': {
+      const level = Math.max(1, Math.min(10, Math.round(action.level)))
+      return level === doc.level ? doc : { ...doc, level }
+    }
+    default:
+      return doc
+  }
+}
+
+export function plannerReducer(state: PlannerState, action: PlannerAction): PlannerState {
+  if (action.type === 'load') return initialState(action.doc)
+  if (action.type === 'undo') {
+    if (!state.past.length) return state
+    const previous = state.past[state.past.length - 1]
+    return { past: state.past.slice(0, -1), present: previous, future: [state.present, ...state.future] }
+  }
+  const next = edit(state.present, action)
+  if (next === state.present) return state
+  return { past: [...state.past, state.present].slice(-HISTORY_LIMIT), present: next, future: [] }
+}

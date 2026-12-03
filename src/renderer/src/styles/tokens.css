@@ -1,34 +1,57 @@
 /*
  * TFT Squire design tokens. The ONLY place colors, type, spacing and radii are defined.
  * Components reference these variables; never hard-code values in component CSS.
- * Starter values; final design comes later.
+ * Visual direction (set by the Team Builder): dark navy/teal surfaces, thin antique-gold borders,
+ * serif small-caps display headings, cream body text.
  */
+
+/* Display font: Cinzel (SIL Open Font License, see assets/fonts/OFL.txt). Bundled, no CDN. */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('../assets/fonts/Cinzel-Variable.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 :root {
-  /* ---- Surfaces: near-black, layered (0 = window background, higher = raised) ---- */
-  --color-bg-0: #0b0c10;
-  --color-bg-1: #121319;
-  --color-bg-2: #191b23;
-  --color-bg-3: #22252f;
-  --color-border: #2c303c;
-  --color-border-strong: #3d4252;
+  /* ---- Surfaces: deep navy/teal, layered (0 = window background, higher = raised) ---- */
+  --color-bg-0: #091018;
+  --color-bg-1: #0e1822;
+  --color-bg-2: #13202b;
+  --color-bg-3: #1a2a37;
+  --color-bg-inset: #070c12;
+  --color-border: #2a3a44;
+  --color-border-strong: #3c4e58;
+
+  /* ---- Antique gold (frames, dividers, outlined buttons) ---- */
+  --color-gold: #c8aa6e;
+  --color-gold-bright: #f0d9a0;
+  --color-gold-dim: #785a28;
+  --color-gold-faint: rgba(200, 170, 110, 0.25);
+
+  /* ---- Teal (toggles, focus) ---- */
+  --color-teal: #0ac8b9;
+  --color-teal-dim: #0a5d5c;
 
   /* ---- Text ---- */
-  --color-text: #f2f3f7;
-  --color-text-muted: #a3a8b8;
-  --color-text-faint: #6b7184;
-  --color-text-on-accent: #0b0c10;
+  --color-text: #f0e6d2;
+  --color-text-muted: #a09b8c;
+  --color-text-faint: #5b5a56;
+  --color-text-on-accent: #091018;
 
   /* ---- Accent / state ---- */
-  --color-accent: #e8b860;
-  --color-accent-hover: #f2c97c;
-  --color-focus: #7cc4ff;
+  --color-accent: var(--color-gold);
+  --color-accent-hover: var(--color-gold-bright);
+  --color-focus: var(--color-teal);
   --color-success: #5fd39a;
   --color-warning: #f0b14a;
-  --color-danger: #f06464;
+  --color-danger: #e84057;
+  --color-overlay: rgba(4, 8, 12, 0.72);
+  --color-scrim-bottom: linear-gradient(180deg, rgba(7, 12, 18, 0) 0%, rgba(7, 12, 18, 0.92) 100%);
 
   /* ---- Tier gradients (traits, augments) ---- */
   --gradient-bronze: linear-gradient(135deg, #8a5a3b 0%, #c78a5c 50%, #7a4c30 100%);
-  --gradient-silver: linear-gradient(135deg, #8c96a3 0%, #dfe5ec 50%, #7d8794 100%);
+  --gradient-silver: linear-gradient(135deg, #7f9aa6 0%, #d6e4ea 50%, #6d8692 100%);
   --gradient-gold: linear-gradient(135deg, #b8862b 0%, #f5d77a 50%, #a8761f 100%);
   --gradient-prismatic: linear-gradient(
     135deg,
@@ -38,15 +61,34 @@
     #ffb3c7 75%,
     #fff1a8 100%
   );
+  --gradient-unique: linear-gradient(135deg, #c4541c 0%, #ff9a3c 50%, #b5470f 100%);
+  --gradient-none: linear-gradient(135deg, #1f2b35 0%, #2c3a45 50%, #1b262f 100%);
 
-  /* ---- Unit cost colors (1 to 5 gold) ---- */
-  --color-cost-1: #9aa3ad;
-  --color-cost-2: #3fbf6f;
-  --color-cost-3: #3d8fe0;
-  --color-cost-4: #b05ce6;
-  --color-cost-5: #f0b43c;
-  /* Special 7-cost units (e.g. Set 19's unlockable headliners). */
-  --color-cost-7: #ff6fb5;
+  /* Trait tier text/border colors (badge outlines, highlighted breakpoints). */
+  --color-tier-bronze: #c78a5c;
+  --color-tier-silver: #b9cdd6;
+  --color-tier-gold: #f0c85a;
+  --color-tier-prismatic: #e0b8ff;
+  --color-tier-unique: #ff9a3c;
+  --color-tier-none: #4b5a66;
+
+  /* ---- Unit cost colors ---- */
+  --color-cost-1: #808b96;
+  --color-cost-2: #11b288;
+  --color-cost-3: #207ac7;
+  --color-cost-4: #c440da;
+  --color-cost-5: #ffb93b;
+  /* Special 7-cost units get a prismatic treatment; the flat color is for thin lines/text. */
+  --color-cost-7: #e0b8ff;
+  --gradient-cost-7: linear-gradient(135deg, #5ad7ff 0%, #9a7dff 35%, #ff7ad9 65%, #ffd36e 100%);
+
+  /* Name-bar fills on unit cards (deeper versions of the cost colors). */
+  --fill-cost-1: linear-gradient(180deg, #5d666f 0%, #434a52 100%);
+  --fill-cost-2: linear-gradient(180deg, #0f8f6e 0%, #0b6b53 100%);
+  --fill-cost-3: linear-gradient(180deg, #1d68aa 0%, #154d80 100%);
+  --fill-cost-4: linear-gradient(180deg, #a334b6 0%, #7a2689 100%);
+  --fill-cost-5: linear-gradient(180deg, #d99a2b 0%, #a7731c 100%);
+  --fill-cost-7: var(--gradient-cost-7);
 
   /* ---- Comp tier colors (S/A/B/C/X) ---- */
   --color-tier-s: #ff6b6b;
@@ -57,8 +99,10 @@
 
   /* ---- Typography ---- */
   --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-mono: 'Cascadia Code', Consolas, monospace;
 
+  --text-2xs: 0.6875rem; /* 11px */
   --text-xs: 0.75rem; /* 12px */
   --text-sm: 0.875rem; /* 14px */
   --text-md: 1rem; /* 16px */
@@ -73,8 +117,10 @@
 
   --leading-tight: 1.2;
   --leading-normal: 1.5;
+  --tracking-display: 0.06em;
 
   /* ---- Spacing (4px base) ---- */
+  --space-0: 0.125rem; /* 2px */
   --space-1: 0.25rem; /* 4px */
   --space-2: 0.5rem; /* 8px */
   --space-3: 0.75rem; /* 12px */
@@ -85,20 +131,76 @@
   --space-8: 4rem; /* 64px */
 
   /* ---- Radius ---- */
+  --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-full: 999px;
 
   /* ---- Borders ---- */
+  --border-width: 1px;
   --border-width-strong: 2px;
+
+  /* ---- Shadows & glows ---- */
+  --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --glow-gold: 0 0 0 1px var(--color-gold), 0 0 12px rgba(200, 170, 110, 0.45);
+  --glow-teal: 0 0 0 1px var(--color-teal), 0 0 12px rgba(10, 200, 185, 0.4);
+  --glow-soft: 0 0 10px rgba(240, 217, 160, 0.25);
+  --blur-glow: 10px;
+  --blur-glow-sm: 4px;
+  --shadow-text: 0 1px 2px var(--color-bg-inset);
+  --shadow-icon: 0 1px 1px var(--color-bg-inset);
 
   /* ---- Layout ---- */
   --sidebar-width: 220px;
-  /* Champion square icon in grids (source images are 128px). */
+  /* Champion square icon in simple grids (source images are 128px). */
   --size-champion-icon: 64px;
+
+  /* Team Builder */
+  --size-pool-card: 76px;
+  --size-pool-card-min: 62px;
+  --size-trait-hex: 34px;
+  --size-trait-hex-icon: 18px;
+  --size-card-trait-icon: 18px;
+  --size-badge: 22px;
+  --size-item-icon: 22px;
+  --size-item-tile: 44px;
+  --size-hex: 64px;
+  --width-trait-column: 84px;
+  --width-pool: minmax(300px, 0.9fr);
+  --width-board: minmax(440px, 1.6fr);
+  --aspect-unit-card: 3 / 4;
+  --height-name-bar: 22px;
+  --scrollbar-width: 6px;
+
+  /* UI icon / marker sizes */
+  --size-icon: 18px;
+  --size-icon-sm: 14px;
+  --size-icon-xs: 12px;
+  --size-icon-2xs: 11px;
+  --size-star: 13px;
+  --size-star-sm: 10px;
+  --size-item-icon-sm: 14px;
+  --size-flag-sm: 16px;
+  --size-dot: 8px;
+  --size-dot-sm: 6px;
+  --width-tooltip: 300px;
+  --width-modal: 640px;
 
   /* ---- Motion ---- */
   --duration-fast: 120ms;
+  --duration-medium: 200ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- Layers ---- */
+  --z-popover: 20;
+  --z-tooltip: 30;
+  --z-drag: 40;
+  --z-dialog: 50;
+
+  /* ---- States ---- */
+  --opacity-disabled: 0.38;
+  --opacity-dimmed: 0.28;
+  --brightness-hover: 1.12;
 }
