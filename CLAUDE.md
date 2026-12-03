@@ -123,8 +123,8 @@ are only logged to `%APPDATA%\TFT Squire\logs\main.log`, never shown as popups.
 
 Prompts are planned in a separate chat and brought here. Each prompt is one focused task.
 
-- When a task works, commit with a clear message, then push to GitHub.
+- When a task works, commit with a clear message.
+- **Before every push, ask the owner first** with a simple yes / no / other question (e.g.
+  "Push commit `abc123` 'Message' to origin/main?"). Only push on a yes, every time; an earlier
+  yes does not cover later pushes.
 - **Never run `npm run release` unless the owner asks for a release in the prompt.**
-
-Note for this machine: `git` is not on PATH; GitHub Desktop's bundled git is at
-`%LOCALAPPDATA%\GitHubDesktop\app-<version>\resources\app\git\cmd\git.exe`.
