@@ -1,0 +1,62 @@
+import { join } from 'node:path'
+import { app, BrowserWindow, nativeTheme, shell } from 'electron'
+import { registerIpc } from './ipc'
+import { initAutoUpdates } from './updater'
+
+// The main process: owns windows, the file system and anything else Node can do.
+// The React UI never touches these directly; it asks through window.squire (see src/preload).
+
+function createWindow(): void {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 960,
+    minHeight: 600,
+    show: false,
+    title: 'TFT Squire',
+    // Matches --color-bg-0 in tokens.css so there is no white flash before the page paints.
+    backgroundColor: '#0b0c10',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  })
+
+  win.once('ready-to-show', () => win.show())
+
+  // Links that would open a new window open in the user's browser instead.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  // In dev, electron-vite runs a Vite dev server (with hot reload) and sets this URL.
+  // In the built app we load the static files from out/renderer.
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (!app.isPackaged && devUrl) {
+    win.loadURL(devUrl)
+  } else {
+    win.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+}
+
+// Dark native title bar on Windows.
+nativeTheme.themeSource = 'dark'
+
+app.whenReady().then(() => {
+  app.setAppUserModelId('com.quisdofeles.tftsquire')
+  registerIpc()
+  createWindow()
+  initAutoUpdates()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})

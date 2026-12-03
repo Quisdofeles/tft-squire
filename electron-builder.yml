@@ -1,0 +1,46 @@
+# electron-builder: turns the built app (out/) into a Windows installer.
+# Docs: https://www.electron.build/configuration
+appId: com.quisdofeles.tftsquire
+productName: TFT Squire
+directories:
+  buildResources: build
+  output: dist
+
+# Only ship the compiled app. Source, docs, scripts and the engine stay out of the installer.
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+
+# Game data and assets are copied next to the app as plain files (resources/data, resources/assets)
+# instead of inside app.asar, so the main process can read them like normal folders.
+extraResources:
+  - from: data
+    to: data
+    filter: ['**/*.json']
+  - from: assets
+    to: assets
+    filter: ['**/*', '!README.md']
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: TFT Squire
+  artifactName: ${name}-setup-${version}.${ext}
+  uninstallDisplayName: ${productName}
+
+# electron-updater reads this to find new versions on GitHub Releases.
+publish:
+  provider: github
+  owner: Quisdofeles
+  repo: tft-squire
+  releaseType: release

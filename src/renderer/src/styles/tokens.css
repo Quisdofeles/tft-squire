@@ -1,0 +1,97 @@
+/*
+ * TFT Squire design tokens. The ONLY place colors, type, spacing and radii are defined.
+ * Components reference these variables; never hard-code values in component CSS.
+ * Starter values; final design comes later.
+ */
+:root {
+  /* ---- Surfaces: near-black, layered (0 = window background, higher = raised) ---- */
+  --color-bg-0: #0b0c10;
+  --color-bg-1: #121319;
+  --color-bg-2: #191b23;
+  --color-bg-3: #22252f;
+  --color-border: #2c303c;
+  --color-border-strong: #3d4252;
+
+  /* ---- Text ---- */
+  --color-text: #f2f3f7;
+  --color-text-muted: #a3a8b8;
+  --color-text-faint: #6b7184;
+  --color-text-on-accent: #0b0c10;
+
+  /* ---- Accent / state ---- */
+  --color-accent: #e8b860;
+  --color-accent-hover: #f2c97c;
+  --color-focus: #7cc4ff;
+  --color-success: #5fd39a;
+  --color-warning: #f0b14a;
+  --color-danger: #f06464;
+
+  /* ---- Tier gradients (traits, augments) ---- */
+  --gradient-bronze: linear-gradient(135deg, #8a5a3b 0%, #c78a5c 50%, #7a4c30 100%);
+  --gradient-silver: linear-gradient(135deg, #8c96a3 0%, #dfe5ec 50%, #7d8794 100%);
+  --gradient-gold: linear-gradient(135deg, #b8862b 0%, #f5d77a 50%, #a8761f 100%);
+  --gradient-prismatic: linear-gradient(
+    135deg,
+    #7ef0e0 0%,
+    #9ab8ff 25%,
+    #e09bff 50%,
+    #ffb3c7 75%,
+    #fff1a8 100%
+  );
+
+  /* ---- Unit cost colors (1 to 5 gold) ---- */
+  --color-cost-1: #9aa3ad;
+  --color-cost-2: #3fbf6f;
+  --color-cost-3: #3d8fe0;
+  --color-cost-4: #b05ce6;
+  --color-cost-5: #f0b43c;
+
+  /* ---- Comp tier colors (S/A/B/C/X) ---- */
+  --color-tier-s: #ff6b6b;
+  --color-tier-a: #ffa94d;
+  --color-tier-b: #ffd43b;
+  --color-tier-c: #69db7c;
+  --color-tier-x: #8b93a7;
+
+  /* ---- Typography ---- */
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, monospace;
+
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  --text-2xl: 2rem; /* 32px */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.5rem; /* 24px */
+  --space-6: 2rem; /* 32px */
+  --space-7: 3rem; /* 48px */
+  --space-8: 4rem; /* 64px */
+
+  /* ---- Radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ---- Layout ---- */
+  --sidebar-width: 220px;
+
+  /* ---- Motion ---- */
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
