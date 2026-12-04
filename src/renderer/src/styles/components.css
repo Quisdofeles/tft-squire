@@ -665,6 +665,7 @@ textarea.field {
 .page-state {
   display: grid;
   place-items: center;
+  align-content: center;
   gap: var(--sp-4);
   min-height: 24rem;
   padding: var(--sp-10);
