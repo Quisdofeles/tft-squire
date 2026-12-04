@@ -1,0 +1,271 @@
+/*
+ * Comp overview. Reference: docs/reference/redesign/comp-overview.png. Tokens only.
+ * Left: hero, strong augments, stats. Right: header, final board, positioning + item
+ * priority, how to play.
+ */
+
+.overview {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.overview__side,
+.overview__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.overview__empty {
+  padding: var(--sp-2) 0;
+}
+
+/* ---- Hero ---- */
+
+.hero {
+  align-items: center;
+  overflow: hidden;
+  padding-top: var(--sp-8);
+  text-align: center;
+}
+
+.hero__letter {
+  position: absolute;
+  top: -3.5rem;
+  left: -1.5rem;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  font-size: var(--fs-giant);
+  line-height: 1;
+  color: var(--tier);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.hero__glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18rem;
+  height: 18rem;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 42%, transparent), transparent 62%);
+  pointer-events: none;
+}
+
+.hero__hex {
+  position: relative;
+  margin-bottom: var(--sp-4);
+}
+
+.hero__nohex {
+  display: block;
+  width: var(--hero-hex);
+  height: calc(var(--hero-hex) * 1.1547);
+  clip-path: var(--hex-shape);
+  background: var(--fill-inactive);
+}
+
+.hero__name {
+  position: relative;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: var(--fs-comp);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.hero__style {
+  position: relative;
+  margin-top: var(--sp-1);
+  color: var(--tier);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-sm);
+}
+
+.hero__chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-4);
+}
+
+/* ---- Augments, stats ---- */
+
+.ov-augs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-2);
+  justify-items: center;
+}
+
+.ov-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.ov-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+}
+
+.ov-stat__value {
+  font-size: var(--fs-stat);
+  font-weight: var(--w-medium);
+}
+
+.ov-stat__value[data-empty] {
+  color: var(--c-mute-2);
+}
+
+.ov-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+/* ---- Header ---- */
+
+.ov-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--btn-h);
+}
+
+.ov-header__meta {
+  margin-right: auto;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}
+
+/* ---- Final board strip ---- */
+
+.ov-strip {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+}
+
+/* ---- Positioning + item priority ---- */
+
+.overview__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--sp-4);
+  align-items: stretch;
+}
+
+.ov-pos__names {
+  margin-left: auto;
+}
+
+.ov-pos__board {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-3) 0 var(--sp-2);
+}
+
+.hex-board--overview {
+  --hex-w: 4.4rem;
+}
+
+.hex-board--overview .hex-cell__art {
+  cursor: default;
+}
+
+.ov-caption {
+  margin-top: var(--sp-3);
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.ov-prio__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ov-prio__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+}
+
+.ov-prio__who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.ov-prio__name {
+  font-weight: var(--w-bold);
+}
+
+.ov-prio__name[data-carry] {
+  color: var(--c-gold);
+}
+
+.ov-prio__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ov-prio__step {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ov-prio__item {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--r-item);
+  overflow: hidden;
+}
+
+/* ---- How to play ---- */
+
+.ov-howto__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.ov-howto__head .card__title {
+  margin-right: var(--sp-3);
+}
+
+.ov-howto__notes {
+  color: var(--c-ink-2);
+  font-size: var(--fs-lg);
+  white-space: pre-line;
+  user-select: text;
+}
+
+.page-state__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+}

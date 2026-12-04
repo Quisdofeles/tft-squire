@@ -1,3 +1,5 @@
+// Global styles first, so page stylesheets (imported by the pages) come after them and win.
+import './styles/global.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, Navigate, RouterProvider } from 'react-router'
@@ -6,7 +8,6 @@ import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
 import LiveGamePage from './routes/live-game/LiveGamePage'
 import TierListPage from './routes/tier-list/TierListPage'
-import './styles/global.css'
 
 // Hash URLs (#/tier-list) work when the app is loaded from a local file in production, where
 // there is no web server to handle real paths. createHashRouter (a "data router") is used

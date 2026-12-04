@@ -14,7 +14,7 @@
 //    if the shape changes.
 
 import type { BoardUnit } from '../../../types'
-import type { PlannerDoc, PlannerUnit } from './state'
+import type { PlannerDoc } from './state'
 import type { Lookups } from '../../../lib/game/traits'
 
 // ---------- In-game Team Planner codes ----------
@@ -30,7 +30,7 @@ export interface GameExport {
 }
 
 /** Encode the board (in slot order) as an in-game Team Planner code. */
-export function encodeGameCode(units: PlannerUnit[], lk: Lookups, setSuffix: string): GameExport {
+export function encodeGameCode(units: { championId: string; slot: number }[], lk: Lookups, setSuffix: string): GameExport {
   const skipped: string[] = []
   const seen = new Set<string>()
   const codes: number[] = []
