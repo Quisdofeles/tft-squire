@@ -7,12 +7,15 @@
       "DA_IonicSpark19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Elise19.png",
     "tilePath": "set-19/champions/tiles/DA_Elise19.webp",
-    "splashPath": "set-19/champions/splash/DA_Elise19.webp"
+    "splashPath": "set-19/champions/splash/DA_Elise19.webp",
+    "teamPlannerCode": 1021,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Elise19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Elise19.webp"
   },
   {
     "id": "DA_Gnar19",
@@ -22,12 +25,15 @@
       "DA_Pentakill19",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Hybrid Specialist",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Gnar19.png",
     "tilePath": "set-19/champions/tiles/DA_Gnar19.webp",
-    "splashPath": "set-19/champions/splash/DA_Gnar19.webp"
+    "splashPath": "set-19/champions/splash/DA_Gnar19.webp",
+    "teamPlannerCode": 1026,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gnar19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Gnar19.webp"
   },
   {
     "id": "DA_Katarina19",
@@ -37,12 +43,15 @@
       "DA_Virtuosos19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Katarina19.png",
     "tilePath": "set-19/champions/tiles/DA_Katarina19.webp",
-    "splashPath": "set-19/champions/splash/DA_Katarina19.webp"
+    "splashPath": "set-19/champions/splash/DA_Katarina19.webp",
+    "teamPlannerCode": 1036,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Katarina19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Katarina19.webp"
   },
   {
     "id": "DA_Kayn19",
@@ -52,12 +61,15 @@
       "DA_Heartsteel19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kayn19.png",
     "tilePath": "set-19/champions/tiles/DA_Kayn19.webp",
-    "splashPath": "set-19/champions/splash/DA_Kayn19.webp"
+    "splashPath": "set-19/champions/splash/DA_Kayn19.webp",
+    "teamPlannerCode": 1038,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kayn19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Kayn19.webp"
   },
   {
     "id": "DA_Kennen19",
@@ -67,12 +79,15 @@
       "DA_TrueDamage19",
       "DA_Bodyguard19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kennen19.png",
     "tilePath": "set-19/champions/tiles/DA_Kennen19.webp",
-    "splashPath": "set-19/champions/splash/DA_Kennen19.webp"
+    "splashPath": "set-19/champions/splash/DA_Kennen19.webp",
+    "teamPlannerCode": 1039,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kennen19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Kennen19.webp"
   },
   {
     "id": "DA_Kobuko19",
@@ -82,14 +97,17 @@
       "DA_GlitterBomb19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kobuko19.png",
     "tilePath": "set-19/champions/tiles/DA_Kobuko19.webp",
     "splashPath": "set-19/champions/splash/DA_Kobuko19.webp",
     "unlockable": true,
-    "unlockCondition": "Field a 2-star Ziggs holding 1 item."
+    "unlockCondition": "Field a 2-star Ziggs holding 1 item.",
+    "teamPlannerCode": 1040,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kobuko19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Kobuko19.webp"
   },
   {
     "id": "DA_Lillia19",
@@ -99,12 +117,15 @@
       "DA_KDA19",
       "DA_Bodyguard19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Lillia19.png",
     "tilePath": "set-19/champions/tiles/DA_Lillia19.webp",
-    "splashPath": "set-19/champions/splash/DA_Lillia19.webp"
+    "splashPath": "set-19/champions/splash/DA_Lillia19.webp",
+    "teamPlannerCode": 1043,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lillia19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Lillia19.webp"
   },
   {
     "id": "DA_Neeko19",
@@ -115,12 +136,15 @@
       "DA_Encore19",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Neeko19.png",
     "tilePath": "set-19/champions/tiles/DA_Neeko19.webp",
-    "splashPath": "set-19/champions/splash/DA_Neeko19.webp"
+    "splashPath": "set-19/champions/splash/DA_Neeko19.webp",
+    "teamPlannerCode": 1052,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Neeko19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Neeko19.webp"
   },
   {
     "id": "DA_Olaf19",
@@ -131,12 +155,15 @@
       "DA_DemonVision19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Olaf19.png",
     "tilePath": "set-19/champions/tiles/DA_Olaf19.webp",
-    "splashPath": "set-19/champions/splash/DA_Olaf19.webp"
+    "splashPath": "set-19/champions/splash/DA_Olaf19.webp",
+    "teamPlannerCode": 1095,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Olaf19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Olaf19.webp"
   },
   {
     "id": "DA_Sett19",
@@ -146,12 +173,15 @@
       "DA_Heartsteel19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Sett19.png",
     "tilePath": "set-19/champions/tiles/DA_Sett19.webp",
-    "splashPath": "set-19/champions/splash/DA_Sett19.webp"
+    "splashPath": "set-19/champions/splash/DA_Sett19.webp",
+    "teamPlannerCode": 1064,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Sett19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Sett19.webp"
   },
   {
     "id": "DA_Taric19",
@@ -161,12 +191,15 @@
       "DA_OceanSong19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Taric19.png",
     "tilePath": "set-19/champions/tiles/DA_Taric19.webp",
-    "splashPath": "set-19/champions/splash/DA_Taric19.webp"
+    "splashPath": "set-19/champions/splash/DA_Taric19.webp",
+    "teamPlannerCode": 1072,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Taric19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Taric19.webp"
   },
   {
     "id": "DA_Varus19",
@@ -176,12 +209,15 @@
       "DA_DemonVision19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Varus19.png",
     "tilePath": "set-19/champions/tiles/DA_Varus19.webp",
-    "splashPath": "set-19/champions/splash/DA_Varus19.webp"
+    "splashPath": "set-19/champions/splash/DA_Varus19.webp",
+    "teamPlannerCode": 1078,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Varus19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Varus19.webp"
   },
   {
     "id": "DA_Yunara19",
@@ -191,12 +227,15 @@
       "DA_IonicSpark19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yunara19.png",
     "tilePath": "set-19/champions/tiles/DA_Yunara19.webp",
-    "splashPath": "set-19/champions/splash/DA_Yunara19.webp"
+    "splashPath": "set-19/champions/splash/DA_Yunara19.webp",
+    "teamPlannerCode": 1088,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yunara19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Yunara19.webp"
   },
   {
     "id": "DA_Ziggs19",
@@ -207,12 +246,15 @@
       "DA_Arcanist19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Magic Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Ziggs19.png",
     "tilePath": "set-19/champions/tiles/DA_Ziggs19.webp",
-    "splashPath": "set-19/champions/splash/DA_Ziggs19.webp"
+    "splashPath": "set-19/champions/splash/DA_Ziggs19.webp",
+    "teamPlannerCode": 1092,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ziggs19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Ziggs19.webp"
   },
   {
     "id": "DA_Zoe19",
@@ -222,12 +264,15 @@
       "DA_OceanSong19",
       "DA_Arcanist19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Zoe19.png",
     "tilePath": "set-19/champions/tiles/DA_Zoe19.webp",
-    "splashPath": "set-19/champions/splash/DA_Zoe19.webp"
+    "splashPath": "set-19/champions/splash/DA_Zoe19.webp",
+    "teamPlannerCode": 1093,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zoe19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Zoe19.webp"
   },
   {
     "id": "DA_Annie19",
@@ -238,12 +283,15 @@
       "DA_Arcanist19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Annie19.png",
     "tilePath": "set-19/champions/tiles/DA_Annie19.webp",
-    "splashPath": "set-19/champions/splash/DA_Annie19.webp"
+    "splashPath": "set-19/champions/splash/DA_Annie19.webp",
+    "teamPlannerCode": 1008,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Annie19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Annie19.webp"
   },
   {
     "id": "DA_Ashe19",
@@ -253,14 +301,17 @@
       "DA_OceanSong19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Ashe19.png",
     "tilePath": "set-19/champions/tiles/DA_Ashe19.webp",
     "splashPath": "set-19/champions/splash/DA_Ashe19.webp",
     "unlockable": true,
-    "unlockCondition": "Field a Beach Pop champion holding 2 items."
+    "unlockCondition": "Field a Beach Pop champion holding 2 items.",
+    "teamPlannerCode": 1010,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ashe19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Ashe19.webp"
   },
   {
     "id": "DA_Camille19",
@@ -270,12 +321,15 @@
       "DA_DemonVision19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Camille19.png",
     "tilePath": "set-19/champions/tiles/DA_Camille19.webp",
-    "splashPath": "set-19/champions/splash/DA_Camille19.webp"
+    "splashPath": "set-19/champions/splash/DA_Camille19.webp",
+    "teamPlannerCode": 1016,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Camille19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Camille19.webp"
   },
   {
     "id": "DA_Ezreal19",
@@ -285,12 +339,15 @@
       "DA_Heartsteel19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Ezreal19.png",
     "tilePath": "set-19/champions/tiles/DA_Ezreal19.webp",
-    "splashPath": "set-19/champions/splash/DA_Ezreal19.webp"
+    "splashPath": "set-19/champions/splash/DA_Ezreal19.webp",
+    "teamPlannerCode": 1023,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ezreal19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Ezreal19.webp"
   },
   {
     "id": "DA_Gragas19",
@@ -300,12 +357,15 @@
       "DA_KDA19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Gragas19.png",
     "tilePath": "set-19/champions/tiles/DA_Gragas19.webp",
-    "splashPath": "set-19/champions/splash/DA_Gragas19.webp"
+    "splashPath": "set-19/champions/splash/DA_Gragas19.webp",
+    "teamPlannerCode": 1027,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gragas19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Gragas19.webp"
   },
   {
     "id": "DA_Illaoi19",
@@ -315,12 +375,15 @@
       "DA_Illbeats19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Illaoi19.png",
     "tilePath": "set-19/champions/tiles/DA_Illaoi19.webp",
-    "splashPath": "set-19/champions/splash/DA_Illaoi19.webp"
+    "splashPath": "set-19/champions/splash/DA_Illaoi19.webp",
+    "teamPlannerCode": 1029,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Illaoi19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Illaoi19.webp"
   },
   {
     "id": "DA_Jax19",
@@ -331,12 +394,15 @@
       "DA_Bodyguard19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Jax19.png",
     "tilePath": "set-19/champions/tiles/DA_Jax19.webp",
-    "splashPath": "set-19/champions/splash/DA_Jax19.webp"
+    "splashPath": "set-19/champions/splash/DA_Jax19.webp",
+    "teamPlannerCode": 1031,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jax19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Jax19.webp"
   },
   {
     "id": "DA_Karthus19",
@@ -346,12 +412,15 @@
       "DA_Pentakill19",
       "DA_Arcanist19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Karthus19.png",
     "tilePath": "set-19/champions/tiles/DA_Karthus19.webp",
-    "splashPath": "set-19/champions/splash/DA_Karthus19.webp"
+    "splashPath": "set-19/champions/splash/DA_Karthus19.webp",
+    "teamPlannerCode": 1035,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Karthus19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Karthus19.webp"
   },
   {
     "id": "DA_Lucian19",
@@ -362,12 +431,15 @@
       "DA_Hitmaker19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Lucian19.png",
     "tilePath": "set-19/champions/tiles/DA_Lucian19.webp",
-    "splashPath": "set-19/champions/splash/DA_Lucian19.webp"
+    "splashPath": "set-19/champions/splash/DA_Lucian19.webp",
+    "teamPlannerCode": 1045,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lucian19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Lucian19.webp"
   },
   {
     "id": "DA_Lulu19",
@@ -377,14 +449,17 @@
       "DA_GlitterBomb19",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Lulu19.png",
     "tilePath": "set-19/champions/tiles/DA_Lulu19.webp",
     "splashPath": "set-19/champions/splash/DA_Lulu19.webp",
     "unlockable": true,
-    "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active."
+    "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active.",
+    "teamPlannerCode": 1046,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lulu19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Lulu19.webp"
   },
   {
     "id": "DA_Lux19",
@@ -394,12 +469,15 @@
       "DA_IonicSpark19",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Lux19.png",
     "tilePath": "set-19/champions/tiles/DA_Lux19.webp",
-    "splashPath": "set-19/champions/splash/DA_Lux19.webp"
+    "splashPath": "set-19/champions/splash/DA_Lux19.webp",
+    "teamPlannerCode": 1047,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lux19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Lux19.webp"
   },
   {
     "id": "DA_Nasus19",
@@ -409,12 +487,15 @@
       "DA_Virtuosos19",
       "DA_Bodyguard19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Nasus19.png",
     "tilePath": "set-19/champions/tiles/DA_Nasus19.webp",
-    "splashPath": "set-19/champions/splash/DA_Nasus19.webp"
+    "splashPath": "set-19/champions/splash/DA_Nasus19.webp",
+    "teamPlannerCode": 1098,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Nasus19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Nasus19.webp"
   },
   {
     "id": "DA_Qiyana19",
@@ -424,12 +505,15 @@
       "DA_TrueDamage19",
       "DA_Renegade19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Qiyana19.png",
     "tilePath": "set-19/champions/tiles/DA_Qiyana19.webp",
-    "splashPath": "set-19/champions/splash/DA_Qiyana19.webp"
+    "splashPath": "set-19/champions/splash/DA_Qiyana19.webp",
+    "teamPlannerCode": 1057,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Qiyana19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Qiyana19.webp"
   },
   {
     "id": "DA_RenataGlasc19",
@@ -439,12 +523,15 @@
       "DA_Virtuosos19",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_RenataGlasc19.png",
     "tilePath": "set-19/champions/tiles/DA_RenataGlasc19.webp",
-    "splashPath": "set-19/champions/splash/DA_RenataGlasc19.webp"
+    "splashPath": "set-19/champions/splash/DA_RenataGlasc19.webp",
+    "teamPlannerCode": 1059,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_RenataGlasc19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_RenataGlasc19.webp"
   },
   {
     "id": "DA_Renekton19",
@@ -454,12 +541,15 @@
       "DA_OceanSong19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Renekton19.png",
     "tilePath": "set-19/champions/tiles/DA_Renekton19.webp",
-    "splashPath": "set-19/champions/splash/DA_Renekton19.webp"
+    "splashPath": "set-19/champions/splash/DA_Renekton19.webp",
+    "teamPlannerCode": 1060,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Renekton19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Renekton19.webp"
   },
   {
     "id": "DA_Samira19",
@@ -470,14 +560,17 @@
       "DA_Renegade19",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Samira19.png",
     "tilePath": "set-19/champions/tiles/DA_Samira19.webp",
     "splashPath": "set-19/champions/splash/DA_Samira19.webp",
     "unlockable": true,
-    "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items."
+    "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items.",
+    "teamPlannerCode": 1061,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Samira19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Samira19.webp"
   },
   {
     "id": "DA_Seraphine19_Indie",
@@ -486,14 +579,17 @@
     "traits": [
       "DA_Seraphine19_IndieTrait"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Seraphine19_Indie.png",
     "tilePath": "set-19/champions/tiles/DA_Seraphine19_Indie.webp",
     "splashPath": "set-19/champions/splash/DA_Seraphine19_Indie.webp",
     "unlockable": true,
-    "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel."
+    "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel.",
+    "teamPlannerCode": 1063,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Seraphine19_Indie.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Seraphine19_Indie.webp"
   },
   {
     "id": "DA_Tristana19",
@@ -503,14 +599,17 @@
       "DA_GlitterBomb19",
       "DA_Hitmaker19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Tristana19.png",
     "tilePath": "set-19/champions/tiles/DA_Tristana19.webp",
     "splashPath": "set-19/champions/splash/DA_Tristana19.webp",
     "unlockable": true,
-    "unlockCondition": "Get 5 kills while Hyperpop is active."
+    "unlockCondition": "Get 5 kills while Hyperpop is active.",
+    "teamPlannerCode": 1076,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Tristana19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Tristana19.webp"
   },
   {
     "id": "DA_Amumu19",
@@ -519,12 +618,15 @@
     "traits": [
       "DA_Amumu19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Amumu19.png",
     "tilePath": "set-19/champions/tiles/DA_Amumu19.webp",
-    "splashPath": "set-19/champions/splash/DA_Amumu19.webp"
+    "splashPath": "set-19/champions/splash/DA_Amumu19.webp",
+    "teamPlannerCode": 1007,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Amumu19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Amumu19.webp"
   },
   {
     "id": "DA_Bard19",
@@ -534,12 +636,15 @@
       "DA_Jazz19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Magic Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Bard19.png",
     "tilePath": "set-19/champions/tiles/DA_Bard19.webp",
-    "splashPath": "set-19/champions/splash/DA_Bard19.webp"
+    "splashPath": "set-19/champions/splash/DA_Bard19.webp",
+    "teamPlannerCode": 1012,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Bard19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Bard19.webp"
   },
   {
     "id": "DA_Braum19",
@@ -549,12 +654,15 @@
       "DA_Illbeats19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Braum19.png",
     "tilePath": "set-19/champions/tiles/DA_Braum19.webp",
-    "splashPath": "set-19/champions/splash/DA_Braum19.webp"
+    "splashPath": "set-19/champions/splash/DA_Braum19.webp",
+    "teamPlannerCode": 1014,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Braum19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Braum19.webp"
   },
   {
     "id": "DA_Briar19",
@@ -564,12 +672,15 @@
       "DA_IonicSpark19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Assassin",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Briar19.png",
     "tilePath": "set-19/champions/tiles/DA_Briar19.webp",
-    "splashPath": "set-19/champions/splash/DA_Briar19.webp"
+    "splashPath": "set-19/champions/splash/DA_Briar19.webp",
+    "teamPlannerCode": 1015,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Briar19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Briar19.webp"
   },
   {
     "id": "DA_Draven19",
@@ -579,12 +690,15 @@
       "DA_Illbeats19",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Draven19.png",
     "tilePath": "set-19/champions/tiles/DA_Draven19.webp",
-    "splashPath": "set-19/champions/splash/DA_Draven19.webp"
+    "splashPath": "set-19/champions/splash/DA_Draven19.webp",
+    "teamPlannerCode": 1018,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Draven19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Draven19.webp"
   },
   {
     "id": "DA_Ekko19",
@@ -595,12 +709,15 @@
       "DA_Juggernaut19",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Ekko19.png",
     "tilePath": "set-19/champions/tiles/DA_Ekko19.webp",
-    "splashPath": "set-19/champions/splash/DA_Ekko19.webp"
+    "splashPath": "set-19/champions/splash/DA_Ekko19.webp",
+    "teamPlannerCode": 1020,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ekko19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Ekko19.webp"
   },
   {
     "id": "DA_Evelynn19",
@@ -610,14 +727,17 @@
       "DA_KDA19",
       "DA_Renegade19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Evelynn19.png",
     "tilePath": "set-19/champions/tiles/DA_Evelynn19.webp",
     "splashPath": "set-19/champions/splash/DA_Evelynn19.webp",
     "unlockable": true,
-    "unlockCondition": "Field 3 unique K/DA or Renegade champions."
+    "unlockCondition": "Field 3 unique K/DA or Renegade champions.",
+    "teamPlannerCode": 1022,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Evelynn19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Evelynn19.webp"
   },
   {
     "id": "DA_Galio19",
@@ -627,12 +747,15 @@
       "DA_Jazz19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Galio19.png",
     "tilePath": "set-19/champions/tiles/DA_Galio19.webp",
-    "splashPath": "set-19/champions/splash/DA_Galio19.webp"
+    "splashPath": "set-19/champions/splash/DA_Galio19.webp",
+    "teamPlannerCode": 1024,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Galio19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Galio19.webp"
   },
   {
     "id": "DA_KSante19",
@@ -642,12 +765,15 @@
       "DA_Heartsteel19",
       "DA_Bodyguard19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_KSante19.png",
     "tilePath": "set-19/champions/tiles/DA_KSante19.webp",
-    "splashPath": "set-19/champions/splash/DA_KSante19.webp"
+    "splashPath": "set-19/champions/splash/DA_KSante19.webp",
+    "teamPlannerCode": 1041,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_KSante19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_KSante19.webp"
   },
   {
     "id": "DA_Kaisa19",
@@ -657,12 +783,15 @@
       "DA_KDA19",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kaisa19.png",
     "tilePath": "set-19/champions/tiles/DA_Kaisa19.webp",
-    "splashPath": "set-19/champions/splash/DA_Kaisa19.webp"
+    "splashPath": "set-19/champions/splash/DA_Kaisa19.webp",
+    "teamPlannerCode": 1034,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kaisa19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Kaisa19.webp"
   },
   {
     "id": "DA_Malzahar19",
@@ -672,12 +801,15 @@
       "DA_Malzahar19_UniqueTrait",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Malzahar19.png",
     "tilePath": "set-19/champions/tiles/DA_Malzahar19.webp",
-    "splashPath": "set-19/champions/splash/DA_Malzahar19.webp"
+    "splashPath": "set-19/champions/splash/DA_Malzahar19.webp",
+    "teamPlannerCode": 1048,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Malzahar19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Malzahar19.webp"
   },
   {
     "id": "DA_Senna19",
@@ -687,12 +819,15 @@
       "DA_TrueDamage19",
       "DA_Hitmaker19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Senna19.png",
     "tilePath": "set-19/champions/tiles/DA_Senna19.webp",
-    "splashPath": "set-19/champions/splash/DA_Senna19.webp"
+    "splashPath": "set-19/champions/splash/DA_Senna19.webp",
+    "teamPlannerCode": 1062,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Senna19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Senna19.webp"
   },
   {
     "id": "DA_Swain19",
@@ -703,12 +838,15 @@
       "DA_Arcanist19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Swain19.png",
     "tilePath": "set-19/champions/tiles/DA_Swain19.webp",
-    "splashPath": "set-19/champions/splash/DA_Swain19.webp"
+    "splashPath": "set-19/champions/splash/DA_Swain19.webp",
+    "teamPlannerCode": 1069,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Swain19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Swain19.webp"
   },
   {
     "id": "DA_Syndra19",
@@ -718,12 +856,15 @@
       "DA_OceanSong19",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Syndra19.png",
     "tilePath": "set-19/champions/tiles/DA_Syndra19.webp",
-    "splashPath": "set-19/champions/splash/DA_Syndra19.webp"
+    "splashPath": "set-19/champions/splash/DA_Syndra19.webp",
+    "teamPlannerCode": 1070,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Syndra19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Syndra19.webp"
   },
   {
     "id": "DA_Tibbers19",
@@ -733,14 +874,17 @@
       "DA_IonicSpark19",
       "DA_Bodyguard19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Tibbers19.png",
     "tilePath": "set-19/champions/tiles/DA_Tibbers19.webp",
     "splashPath": "set-19/champions/splash/DA_Tibbers19.webp",
     "unlockable": true,
-    "unlockCondition": "Field a 2-star Annie holding 1 item."
+    "unlockCondition": "Field a 2-star Annie holding 1 item.",
+    "teamPlannerCode": 1075,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Tibbers19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Tibbers19.webp"
   },
   {
     "id": "DA_Viego19",
@@ -751,12 +895,15 @@
       "DA_Choreographer19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Viego19.png",
     "tilePath": "set-19/champions/tiles/DA_Viego19.webp",
-    "splashPath": "set-19/champions/splash/DA_Viego19.webp"
+    "splashPath": "set-19/champions/splash/DA_Viego19.webp",
+    "teamPlannerCode": 1081,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Viego19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Viego19.webp"
   },
   {
     "id": "DA_19_Ahri",
@@ -766,12 +913,15 @@
       "DA_KDA19",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_19_Ahri.png",
     "tilePath": "set-19/champions/tiles/DA_19_Ahri.webp",
-    "splashPath": "set-19/champions/splash/DA_19_Ahri.webp"
+    "splashPath": "set-19/champions/splash/DA_19_Ahri.webp",
+    "teamPlannerCode": 1001,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_19_Ahri.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_19_Ahri.webp"
   },
   {
     "id": "DA_Alistar19",
@@ -780,14 +930,17 @@
     "traits": [
       "DA_Alistar19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Alistar19.png",
     "tilePath": "set-19/champions/tiles/DA_Alistar19.webp",
     "splashPath": "set-19/champions/splash/DA_Alistar19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest."
+    "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest.",
+    "teamPlannerCode": 1005,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Alistar19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Alistar19.webp"
   },
   {
     "id": "DA_Alune19",
@@ -798,14 +951,17 @@
       "DA_Manager19",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Alune19.png",
     "tilePath": "set-19/champions/tiles/DA_Alune19.webp",
     "splashPath": "set-19/champions/splash/DA_Alune19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions."
+    "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions.",
+    "teamPlannerCode": 1006,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Alune19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Alune19.webp"
   },
   {
     "id": "DA_Aurora19",
@@ -815,12 +971,15 @@
       "DA_IonicSpark19",
       "DA_Renegade19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Aurora19.png",
     "tilePath": "set-19/champions/tiles/DA_Aurora19.webp",
-    "splashPath": "set-19/champions/splash/DA_Aurora19.webp"
+    "splashPath": "set-19/champions/splash/DA_Aurora19.webp",
+    "teamPlannerCode": 1011,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Aurora19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Aurora19.webp"
   },
   {
     "id": "DA_Garen19",
@@ -830,12 +989,15 @@
       "DA_Garen19_UniqueTrait",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Garen19.png",
     "tilePath": "set-19/champions/tiles/DA_Garen19.webp",
-    "splashPath": "set-19/champions/splash/DA_Garen19.webp"
+    "splashPath": "set-19/champions/splash/DA_Garen19.webp",
+    "teamPlannerCode": 1025,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Garen19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Garen19.webp"
   },
   {
     "id": "DA_Graves19",
@@ -845,12 +1007,15 @@
       "DA_OceanSong19",
       "DA_Renegade19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Graves19.png",
     "tilePath": "set-19/champions/tiles/DA_Graves19.webp",
-    "splashPath": "set-19/champions/splash/DA_Graves19.webp"
+    "splashPath": "set-19/champions/splash/DA_Graves19.webp",
+    "teamPlannerCode": 1097,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Graves19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Graves19.webp"
   },
   {
     "id": "DA_Jhin19",
@@ -860,12 +1025,15 @@
       "DA_Virtuosos19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Attack Specialist",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Jhin19.png",
     "tilePath": "set-19/champions/tiles/DA_Jhin19.webp",
-    "splashPath": "set-19/champions/splash/DA_Jhin19.webp"
+    "splashPath": "set-19/champions/splash/DA_Jhin19.webp",
+    "teamPlannerCode": 1032,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jhin19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Jhin19.webp"
   },
   {
     "id": "DA_Jinx19",
@@ -875,14 +1043,17 @@
       "DA_IonicSpark19",
       "DA_Hitmaker19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Jinx19.png",
     "tilePath": "set-19/champions/tiles/DA_Jinx19.webp",
     "splashPath": "set-19/champions/splash/DA_Jinx19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items."
+    "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items.",
+    "teamPlannerCode": 1033,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jinx19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Jinx19.webp"
   },
   {
     "id": "DA_Kayle19",
@@ -892,14 +1063,17 @@
       "DA_Pentakill19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Magic Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Kayle19.png",
     "tilePath": "set-19/champions/tiles/DA_Kayle19.webp",
     "splashPath": "set-19/champions/splash/DA_Kayle19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions."
+    "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions.",
+    "teamPlannerCode": 1037,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kayle19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Kayle19.webp"
   },
   {
     "id": "DA_Leona19",
@@ -910,12 +1084,15 @@
       "DA_Bodyguard19",
       "DA_Manager19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Leona19.png",
     "tilePath": "set-19/champions/tiles/DA_Leona19.webp",
-    "splashPath": "set-19/champions/splash/DA_Leona19.webp"
+    "splashPath": "set-19/champions/splash/DA_Leona19.webp",
+    "teamPlannerCode": 1042,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Leona19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Leona19.webp"
   },
   {
     "id": "DA_Locke19",
@@ -925,12 +1102,15 @@
       "DA_DemonVision19",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Magic Assassin",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Locke19.png",
     "tilePath": "set-19/champions/tiles/DA_Locke19.webp",
-    "splashPath": "set-19/champions/splash/DA_Locke19.webp"
+    "splashPath": "set-19/champions/splash/DA_Locke19.webp",
+    "teamPlannerCode": 1044,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Locke19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Locke19.webp"
   },
   {
     "id": "DA_Mel19",
@@ -940,12 +1120,15 @@
       "DA_RnB19",
       "DA_Arcanist19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Mel19.png",
     "tilePath": "set-19/champions/tiles/DA_Mel19.webp",
-    "splashPath": "set-19/champions/splash/DA_Mel19.webp"
+    "splashPath": "set-19/champions/splash/DA_Mel19.webp",
+    "teamPlannerCode": 1049,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Mel19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Mel19.webp"
   },
   {
     "id": "DA_Shyvana19",
@@ -955,12 +1138,15 @@
       "DA_IonicSpark19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Shyvana19.png",
     "tilePath": "set-19/champions/tiles/DA_Shyvana19.webp",
-    "splashPath": "set-19/champions/splash/DA_Shyvana19.webp"
+    "splashPath": "set-19/champions/splash/DA_Shyvana19.webp",
+    "teamPlannerCode": 1065,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Shyvana19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Shyvana19.webp"
   },
   {
     "id": "DA_Thresh19",
@@ -970,14 +1156,17 @@
       "DA_Virtuosos19",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Thresh19.png",
     "tilePath": "set-19/champions/tiles/DA_Thresh19.webp",
     "splashPath": "set-19/champions/splash/DA_Thresh19.webp",
     "unlockable": true,
-    "unlockCondition": "Enemies spend 275 seconds Captivated by Classical."
+    "unlockCondition": "Enemies spend 275 seconds Captivated by Classical.",
+    "teamPlannerCode": 1074,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Thresh19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Thresh19.webp"
   },
   {
     "id": "DA_Vayne19",
@@ -987,14 +1176,17 @@
       "DA_DemonVision19",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Vayne19.png",
     "tilePath": "set-19/champions/tiles/DA_Vayne19.webp",
     "splashPath": "set-19/champions/splash/DA_Vayne19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions."
+    "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions.",
+    "teamPlannerCode": 1079,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vayne19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Vayne19.webp"
   },
   {
     "id": "DA_Wukong19",
@@ -1003,14 +1195,17 @@
     "traits": [
       "DA_Heavenscale19"
     ],
-    "role": null,
+    "role": "Attack Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Wukong19.png",
     "tilePath": "set-19/champions/tiles/DA_Wukong19.webp",
     "splashPath": "set-19/champions/splash/DA_Wukong19.webp",
     "unlockable": true,
-    "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded."
+    "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded.",
+    "teamPlannerCode": 1083,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Wukong19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Wukong19.webp"
   },
   {
     "id": "DA_Xayah19",
@@ -1020,12 +1215,15 @@
       "DA_Heavenscale19",
       "DA_Hitmaker19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Xayah19.png",
     "tilePath": "set-19/champions/tiles/DA_Xayah19.webp",
-    "splashPath": "set-19/champions/splash/DA_Xayah19.webp"
+    "splashPath": "set-19/champions/splash/DA_Xayah19.webp",
+    "teamPlannerCode": 1084,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Xayah19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Xayah19.webp"
   },
   {
     "id": "DA_Yasuo19",
@@ -1035,14 +1233,17 @@
       "DA_TrueDamage19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yasuo19.png",
     "tilePath": "set-19/champions/tiles/DA_Yasuo19.webp",
     "splashPath": "set-19/champions/splash/DA_Yasuo19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions."
+    "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions.",
+    "teamPlannerCode": 1085,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yasuo19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Yasuo19.webp"
   },
   {
     "id": "DA_Yone19",
@@ -1052,12 +1253,15 @@
       "DA_Heartsteel19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yone19.png",
     "tilePath": "set-19/champions/tiles/DA_Yone19.webp",
-    "splashPath": "set-19/champions/splash/DA_Yone19.webp"
+    "splashPath": "set-19/champions/splash/DA_Yone19.webp",
+    "teamPlannerCode": 1086,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yone19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Yone19.webp"
   },
   {
     "id": "DA_Yorick19",
@@ -1067,12 +1271,15 @@
       "DA_Pentakill19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yorick19.png",
     "tilePath": "set-19/champions/tiles/DA_Yorick19.webp",
-    "splashPath": "set-19/champions/splash/DA_Yorick19.webp"
+    "splashPath": "set-19/champions/splash/DA_Yorick19.webp",
+    "teamPlannerCode": 1087,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yorick19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Yorick19.webp"
   },
   {
     "id": "DA_Yuumi19",
@@ -1082,12 +1289,15 @@
       "DA_Illbeats19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Yuumi19.png",
     "tilePath": "set-19/champions/tiles/DA_Yuumi19.webp",
-    "splashPath": "set-19/champions/splash/DA_Yuumi19.webp"
+    "splashPath": "set-19/champions/splash/DA_Yuumi19.webp",
+    "teamPlannerCode": 1089,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yuumi19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Yuumi19.webp"
   },
   {
     "id": "DA_Zac19",
@@ -1097,14 +1307,17 @@
       "DA_OceanSong19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Zac19.png",
     "tilePath": "set-19/champions/tiles/DA_Zac19.webp",
     "splashPath": "set-19/champions/splash/DA_Zac19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions."
+    "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions.",
+    "teamPlannerCode": 1090,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zac19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Zac19.webp"
   },
   {
     "id": "DA_Akali_TrueDamage19",
@@ -1114,14 +1327,17 @@
       "DA_TrueDamage19",
       "DA_Akali_TrueDamage19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Akali_TrueDamage19.png",
     "tilePath": "set-19/champions/tiles/DA_Akali_TrueDamage19.webp",
     "splashPath": "set-19/champions/splash/DA_Akali_TrueDamage19.webp",
     "unlockable": true,
-    "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked."
+    "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked.",
+    "teamPlannerCode": 1002,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Akali_TrueDamage19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Akali_TrueDamage19.webp"
   },
   {
     "id": "DA_AkaliKDA19",
@@ -1130,14 +1346,17 @@
     "traits": [
       "DA_KDA19"
     ],
-    "role": null,
+    "role": "Attack Assassin",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_AkaliKDA19.png",
     "tilePath": "set-19/champions/tiles/DA_AkaliKDA19.webp",
     "splashPath": "set-19/champions/splash/DA_AkaliKDA19.webp",
     "unlockable": true,
-    "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked."
+    "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked.",
+    "teamPlannerCode": 1004,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_AkaliKDA19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_AkaliKDA19.webp"
   },
   {
     "id": "DA_Aphelios19",
@@ -1146,14 +1365,17 @@
     "traits": [
       "DA_Heartsteel19"
     ],
-    "role": null,
+    "role": "Attack Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Aphelios19.png",
     "tilePath": "set-19/champions/tiles/DA_Aphelios19.webp",
     "splashPath": "set-19/champions/splash/DA_Aphelios19.webp",
     "unlockable": true,
-    "unlockCondition": "Field a 2-star Alune or Yone."
+    "unlockCondition": "Field a 2-star Alune or Yone.",
+    "teamPlannerCode": 1009,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Aphelios19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Aphelios19.webp"
   },
   {
     "id": "DA_DrMundo19",
@@ -1163,12 +1385,15 @@
       "DA_DrMundo19_UniqueTrait",
       "DA_Manager19"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_DrMundo19.png",
     "tilePath": "set-19/champions/tiles/DA_DrMundo19.webp",
-    "splashPath": "set-19/champions/splash/DA_DrMundo19.webp"
+    "splashPath": "set-19/champions/splash/DA_DrMundo19.webp",
+    "teamPlannerCode": 1019,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_DrMundo19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_DrMundo19.webp"
   },
   {
     "id": "DA_Gwen19",
@@ -1178,14 +1403,17 @@
       "DA_IonicSpark19",
       "DA_Gwen19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Gwen19.png",
     "tilePath": "set-19/champions/tiles/DA_Gwen19.webp",
     "splashPath": "set-19/champions/splash/DA_Gwen19.webp",
     "unlockable": true,
-    "unlockCondition": "Ionic Spark fans cheer 250 times."
+    "unlockCondition": "Ionic Spark fans cheer 250 times.",
+    "teamPlannerCode": 1028,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gwen19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Gwen19.webp"
   },
   {
     "id": "DA_Janna19",
@@ -1196,14 +1424,17 @@
       "DA_Heavenscale19",
       "DA_Prodigy19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Janna19.png",
     "tilePath": "set-19/champions/tiles/DA_Janna19.webp",
     "splashPath": "set-19/champions/splash/DA_Janna19.webp",
     "unlockable": true,
-    "unlockCondition": "Earn 25 interest while Xayah is fielded."
+    "unlockCondition": "Earn 25 interest while Xayah is fielded.",
+    "teamPlannerCode": 1030,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Janna19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Janna19.webp"
   },
   {
     "id": "DA_LeeSin19",
@@ -1212,14 +1443,17 @@
     "traits": [
       "DA_Heavenscale19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_LeeSin19.png",
     "tilePath": "set-19/champions/tiles/DA_LeeSin19.webp",
     "splashPath": "set-19/champions/splash/DA_LeeSin19.webp",
     "unlockable": true,
-    "unlockCondition": "Deal 40 player damage while Xayah is fielded."
+    "unlockCondition": "Deal 40 player damage while Xayah is fielded.",
+    "teamPlannerCode": 1103,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_LeeSin19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_LeeSin19.webp"
   },
   {
     "id": "DA_MissFortune19",
@@ -1229,12 +1463,15 @@
       "DA_MissFortune19_UniqueTrait",
       "DA_Hitmaker19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_MissFortune19.png",
     "tilePath": "set-19/champions/tiles/DA_MissFortune19.webp",
-    "splashPath": "set-19/champions/splash/DA_MissFortune19.webp"
+    "splashPath": "set-19/champions/splash/DA_MissFortune19.webp",
+    "teamPlannerCode": 1050,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_MissFortune19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_MissFortune19.webp"
   },
   {
     "id": "DA_Mordekaiser19",
@@ -1243,14 +1480,17 @@
     "traits": [
       "DA_Pentakill19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Mordekaiser19.png",
     "tilePath": "set-19/champions/tiles/DA_Mordekaiser19.webp",
     "splashPath": "set-19/champions/splash/DA_Mordekaiser19.webp",
     "unlockable": true,
-    "unlockCondition": "Field 9 unique star levels of Pentakill."
+    "unlockCondition": "Field 9 unique star levels of Pentakill.",
+    "teamPlannerCode": 1099,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Mordekaiser19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Mordekaiser19.webp"
   },
   {
     "id": "DA_Nidalee19",
@@ -1260,12 +1500,15 @@
       "DA_Nidalee19_UniqueTrait",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Nidalee19.png",
     "tilePath": "set-19/champions/tiles/DA_Nidalee19.webp",
-    "splashPath": "set-19/champions/splash/DA_Nidalee19.webp"
+    "splashPath": "set-19/champions/splash/DA_Nidalee19.webp",
+    "teamPlannerCode": 1053,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Nidalee19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Nidalee19.webp"
   },
   {
     "id": "DA_Nunu19",
@@ -1275,12 +1518,15 @@
       "DA_Nunu19_UniqueTrait",
       "DA_Frontman19"
     ],
-    "role": null,
+    "role": "Magic Specialist",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Nunu19.png",
     "tilePath": "set-19/champions/tiles/DA_Nunu19.webp",
-    "splashPath": "set-19/champions/splash/DA_Nunu19.webp"
+    "splashPath": "set-19/champions/splash/DA_Nunu19.webp",
+    "teamPlannerCode": 1054,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Nunu19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Nunu19.webp"
   },
   {
     "id": "DA_Pyke19",
@@ -1290,14 +1536,17 @@
       "DA_DemonVision19",
       "DA_Renegade19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Pyke19.png",
     "tilePath": "set-19/champions/tiles/DA_Pyke19.webp",
     "splashPath": "set-19/champions/splash/DA_Pyke19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 7, end a combat with 85 or more gold."
+    "unlockCondition": "At level 7, end a combat with 85 or more gold.",
+    "teamPlannerCode": 1056,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Pyke19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Pyke19.webp"
   },
   {
     "id": "DA_Rell19",
@@ -1307,12 +1556,15 @@
       "DA_RnB19",
       "DA_Rell19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Tank",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Rell19.png",
     "tilePath": "set-19/champions/tiles/DA_Rell19.webp",
-    "splashPath": "set-19/champions/splash/DA_Rell19.webp"
+    "splashPath": "set-19/champions/splash/DA_Rell19.webp",
+    "teamPlannerCode": 1058,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Rell19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Rell19.webp"
   },
   {
     "id": "DA_Taliyah19",
@@ -1322,14 +1574,17 @@
       "DA_OceanSong19",
       "DA_Encore19"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Taliyah19.png",
     "tilePath": "set-19/champions/tiles/DA_Taliyah19.webp",
     "splashPath": "set-19/champions/splash/DA_Taliyah19.webp",
     "unlockable": true,
-    "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex."
+    "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex.",
+    "teamPlannerCode": 1071,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Taliyah19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Taliyah19.webp"
   },
   {
     "id": "DA_Teemo19",
@@ -1339,14 +1594,17 @@
       "DA_GlitterBomb19",
       "DA_Teemo19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Magic Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Teemo19.png",
     "tilePath": "set-19/champions/tiles/DA_Teemo19.webp",
     "splashPath": "set-19/champions/splash/DA_Teemo19.webp",
     "unlockable": true,
-    "unlockCondition": "Collect 900 Hyperpop Hype."
+    "unlockCondition": "Collect 900 Hyperpop Hype.",
+    "teamPlannerCode": 1073,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Teemo19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Teemo19.webp"
   },
   {
     "id": "DA_TwistedFate19",
@@ -1356,12 +1614,15 @@
       "DA_TwistedFate19_UniqueTrait",
       "DA_Trickshot19"
     ],
-    "role": null,
+    "role": "Magic Marksman",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_TwistedFate19.png",
     "tilePath": "set-19/champions/tiles/DA_TwistedFate19.webp",
-    "splashPath": "set-19/champions/splash/DA_TwistedFate19.webp"
+    "splashPath": "set-19/champions/splash/DA_TwistedFate19.webp",
+    "teamPlannerCode": 1077,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_TwistedFate19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_TwistedFate19.webp"
   },
   {
     "id": "DA_Vi19",
@@ -1371,12 +1632,15 @@
       "DA_EDM19",
       "DA_Juggernaut19"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Vi19.png",
     "tilePath": "set-19/champions/tiles/DA_Vi19.webp",
-    "splashPath": "set-19/champions/splash/DA_Vi19.webp"
+    "splashPath": "set-19/champions/splash/DA_Vi19.webp",
+    "teamPlannerCode": 1080,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vi19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Vi19.webp"
   },
   {
     "id": "DA_Vladimir19",
@@ -1386,14 +1650,17 @@
       "DA_Virtuosos19",
       "DA_Arcanist19"
     ],
-    "role": null,
+    "role": "Magic Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Vladimir19.png",
     "tilePath": "set-19/champions/tiles/DA_Vladimir19.webp",
     "splashPath": "set-19/champions/splash/DA_Vladimir19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 8, field only 1 champion in the 2 front rows."
+    "unlockCondition": "At level 8, field only 1 champion in the 2 front rows.",
+    "teamPlannerCode": 1082,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vladimir19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Vladimir19.webp"
   },
   {
     "id": "DA_Zeri19",
@@ -1403,12 +1670,15 @@
       "DA_Zeri19_UniqueTrait",
       "DA_Swiftstriker19"
     ],
-    "role": null,
+    "role": "Attack Caster",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Zeri19.png",
     "tilePath": "set-19/champions/tiles/DA_Zeri19.webp",
-    "splashPath": "set-19/champions/splash/DA_Zeri19.webp"
+    "splashPath": "set-19/champions/splash/DA_Zeri19.webp",
+    "teamPlannerCode": 1091,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zeri19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Zeri19.webp"
   },
   {
     "id": "DA_BaronNashor19",
@@ -1417,7 +1687,7 @@
     "traits": [
       "DA_BaronNashor19_UniqueTrait"
     ],
-    "role": null,
+    "role": "Attack Fighter",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_BaronNashor19.png",
@@ -1425,7 +1695,10 @@
     "splashPath": "set-19/champions/splash/DA_BaronNashor19.webp",
     "unlockable": true,
     "unlockCondition": "Collect all 5 members of Baron's ensemble and deal 60,000 damage with your strongest Malzahar.",
-    "teamSlots": 2
+    "teamSlots": 2,
+    "teamPlannerCode": 1013,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_BaronNashor19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_BaronNashor19.webp"
   },
   {
     "id": "DA_Rakan19",
@@ -1435,14 +1708,17 @@
       "DA_Rakan19_UniqueTrait",
       "DA_Choreographer19"
     ],
-    "role": null,
+    "role": "Magic Assassin",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Rakan19.png",
     "tilePath": "set-19/champions/tiles/DA_Rakan19.webp",
     "splashPath": "set-19/champions/splash/DA_Rakan19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row."
+    "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row.",
+    "teamPlannerCode": 1096,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Rakan19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Rakan19.webp"
   },
   {
     "id": "DA_Smeech19",
@@ -1452,14 +1728,17 @@
       "DA_Jazz19",
       "DA_Mosher19"
     ],
-    "role": null,
+    "role": "Attack Specialist",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Smeech19.png",
     "tilePath": "set-19/champions/tiles/DA_Smeech19.webp",
     "splashPath": "set-19/champions/splash/DA_Smeech19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 9, have 9 or more non-unique traits active."
+    "unlockCondition": "At level 9, have 9 or more non-unique traits active.",
+    "teamPlannerCode": 1066,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Smeech19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Smeech19.webp"
   },
   {
     "id": "DA_Sona19",
@@ -1469,13 +1748,16 @@
       "DA_Sona19_UniqueTrait",
       "DA_Collab19"
     ],
-    "role": null,
+    "role": "Magic Specialist",
     "stats": null,
     "ability": null,
     "iconPath": "set-19/champions/icons/DA_Sona19.png",
     "tilePath": "set-19/champions/tiles/DA_Sona19.webp",
     "splashPath": "set-19/champions/splash/DA_Sona19.webp",
     "unlockable": true,
-    "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat."
+    "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat.",
+    "teamPlannerCode": 1068,
+    "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Sona19.webp",
+    "plannerSplashPath": "set-19/champions/planner-cards/DA_Sona19.webp"
   }
 ]

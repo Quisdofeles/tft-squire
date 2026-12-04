@@ -473,7 +473,8 @@
       "DA_Component_SparringGloves",
       "DA_Component_SparringGloves"
     ],
-    "iconPath": "set-19/items/DA_ThiefsGloves.png"
+    "iconPath": "set-19/items/DA_ThiefsGloves.png",
+    "slots": 3
   },
   {
     "id": "DA_TitansResolve",
@@ -959,7 +960,8 @@
     "kind": "radiant",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_ThiefsGlovesRadiant.png"
+    "iconPath": "set-19/items/DA_ThiefsGlovesRadiant.png",
+    "slots": 3
   },
   {
     "id": "DA_TitansResolve_Radiant",
@@ -1031,7 +1033,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_DeathsDefiance.png"
+    "iconPath": "set-19/items/DA_Artifact_DeathsDefiance.png",
+    "unique": true
   },
   {
     "id": "DA_Artifact_EternalPact",
@@ -1071,7 +1074,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_GamblersBlade.png"
+    "iconPath": "set-19/items/DA_Artifact_GamblersBlade.png",
+    "unique": true
   },
   {
     "id": "DA_Artifact_GoldCollector",
@@ -1079,7 +1083,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_GoldCollector.png"
+    "iconPath": "set-19/items/DA_Artifact_GoldCollector.png",
+    "unique": true
   },
   {
     "id": "DA_Artifact_HellfireHatchet",
@@ -1159,7 +1164,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_MogulsMail.png"
+    "iconPath": "set-19/items/DA_Artifact_MogulsMail.png",
+    "unique": true
   },
   {
     "id": "DA_Artifact_RapidFireCannon",
@@ -1223,7 +1229,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_VoidGauntlet.png"
+    "iconPath": "set-19/items/DA_Artifact_VoidGauntlet.png",
+    "unique": true
   },
   {
     "id": "DA_Artifact_WitsEnd",
@@ -1239,7 +1246,8 @@
     "kind": "artifact",
     "description": "",
     "components": [],
-    "iconPath": "set-19/items/DA_Artifact_ZhonyasParadox.png"
+    "iconPath": "set-19/items/DA_Artifact_ZhonyasParadox.png",
+    "unique": true
   },
   {
     "id": "DA_ChaliceOfPower",

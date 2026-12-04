@@ -6,13 +6,14 @@
 //      CommunityDragon's en_us.json instead, for older sets or --pbe.
 //   2. CommunityDragon en_us.json, same set: fills traits, breakpoints, stats, tiers... once it
 //      has the set. Item recipes from its newest set, matched by item name.
-//   3. CommunityDragon Unreal export: champion splash art.
-//   4. data/sets/set-XX/overrides.json: hand-maintained corrections. Always wins.
+//   3. CommunityDragon Unreal export: champion splash art and the in-game Team Planner's art.
+//   4. CommunityDragon client data (tftchampions-teamplanner.json): in-game Team Planner codes.
+//   5. data/sets/set-XX/overrides.json: hand-maintained corrections. Always wins.
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { SetManifest } from '../../src/renderer/src/types/game.ts'
-import { fillSplashFromUnreal, pickVersion } from './cdragon-unreal.ts'
+import { fillArtFromUnreal, pickVersion } from './cdragon-unreal.ts'
 import {
   type Channel,
   convertCDragonSet,
@@ -26,6 +27,7 @@ import { convertDDragon, type DDragon, loadDDragon } from './ddragon.ts'
 import { downloadAll, type ImageJob } from './download.ts'
 import { type DraftSet, fillGaps, type Src } from './model.ts'
 import { applyOverrides } from './overrides.ts'
+import { fillTeamPlannerCodes } from './team-planner.ts'
 import { log, normName, repoRoot, writeFileSafe } from './util.ts'
 
 const SIZE_LIMIT_MB = 150
@@ -115,6 +117,8 @@ function buildJobs(draft: DraftSet, setId: string): ImageJob[] {
     add(c.src.icon, `${setId}/champions/icons/${c.id}.png`, 'png', `champion ${c.id} icon`)
     add(c.src.tile, `${setId}/champions/tiles/${c.id}.webp`, 'webp', `champion ${c.id} tile`)
     add(c.src.splash, `${setId}/champions/splash/${c.id}.webp`, 'webp', `champion ${c.id} splash`)
+    add(c.src.portrait, `${setId}/champions/planner-portraits/${c.id}.webp`, 'webp', `champion ${c.id} portrait`)
+    add(c.src.planner, `${setId}/champions/planner-cards/${c.id}.webp`, 'webp', `champion ${c.id} planner`)
   }
   for (const t of draft.traits) add(t.src.icon, `${setId}/traits/${t.id}.png`, 'png', `trait ${t.id}`)
   for (const i of draft.items) add(i.src.icon, `${setId}/items/${i.id}.png`, 'png', `item ${i.id}`)
@@ -167,10 +171,11 @@ async function main(): Promise<void> {
   const setId = `set-${target}`
   const dataDir = join(repoRoot, 'data', 'sets', setId)
   try {
-    await fillSplashFromUnreal(draft, channel, args.force)
+    await fillArtFromUnreal(draft, channel, args.force)
   } catch (e) {
     draft.notes.push(`Unreal export lookup failed: ${e instanceof Error ? e.message : e}`)
   }
+  await fillTeamPlannerCodes(draft, channel, cd.version, args.force)
   // TFT patch: the Unreal export's version folder ("19.1.0" -> "19.1"). Data Dragon only has the
   // League client version ("16.23"), which is what draft.patch holds until now.
   try {
@@ -220,6 +225,8 @@ async function main(): Promise<void> {
     c.iconPath = pathFor.get(`champion ${c.id} icon`) ?? null
     c.tilePath = pathFor.get(`champion ${c.id} tile`) ?? null
     c.splashPath = pathFor.get(`champion ${c.id} splash`) ?? null
+    c.plannerPortraitPath = pathFor.get(`champion ${c.id} portrait`) ?? null
+    c.plannerSplashPath = pathFor.get(`champion ${c.id} planner`) ?? null
   }
   for (const t of draft.traits) t.iconPath = pathFor.get(`trait ${t.id}`) ?? null
   for (const i of draft.items) i.iconPath = pathFor.get(`item ${i.id}`) ?? null
@@ -239,6 +246,7 @@ async function main(): Promise<void> {
     setNumber: target,
     setName: draft.setName,
     patch: draft.patch,
+    teamPlannerSet: draft.teamPlannerSet,
     channel,
     sources: draft.sources,
     harvestedAt: new Date().toISOString(),
@@ -260,6 +268,9 @@ async function main(): Promise<void> {
   const gaps = [
     ['champions without traits', draft.champions.filter((c) => c.traits.length === 0).length],
     ['champions without splash', draft.champions.filter((c) => !c.splashPath).length],
+    ['champions without Team Planner art', draft.champions.filter((c) => !c.plannerPortraitPath || !c.plannerSplashPath).length],
+    ['champions without Team Planner code', draft.champions.filter((c) => c.teamPlannerCode === undefined).length],
+    ['traits without description', draft.traits.filter((t) => !t.description && !t.breakpoints.some((b) => b.effect)).length],
     ['champions without icon', draft.champions.filter((c) => !c.iconPath).length],
     ['traits without breakpoints', draft.traits.filter((t) => t.breakpoints.length === 0).length],
     ['augments without tier', draft.augments.filter((a) => !a.tier).length]

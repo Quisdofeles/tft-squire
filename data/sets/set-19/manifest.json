@@ -3,6 +3,7 @@
   "setNumber": 19,
   "setName": "Prismatic Tour",
   "patch": "19.1",
+  "teamPlannerSet": "TFTSet19",
   "channel": "latest",
   "sources": [
     {
@@ -19,16 +20,16 @@
     {
       "name": "CommunityDragon (Unreal export)",
       "url": "https://explore.communitydragon.org/tft/19.1.0/",
-      "used": "champion splash art",
+      "used": "champion splash art, Team Planner portraits and card art",
       "version": "19.1.0"
     },
     {
       "name": "overrides.json",
       "url": "data/sets/set-19/overrides.json",
-      "used": "hand-maintained corrections (545 fields)"
+      "used": "hand-maintained corrections (820 fields)"
     }
   ],
-  "harvestedAt": "2026-12-03T23:37:23.741Z",
+  "harvestedAt": "2026-12-04T02:14:44.602Z",
   "counts": {
     "champions": 94,
     "traits": 50,

@@ -1,28 +1,22 @@
-// Right panel: comp name, Slots/Hex view toggle, the board, and Clear / level / Undo controls.
+// Right panel: comp name, Slots/Hex view toggle, the board, and Clear / Undo.
+//
+// Unit controls (both views):
+//   left-click = remove · right-click = cycle stars 1 → 2 → 3 → 1 · click a star = set that level
+//   crown / shield buttons = carry / core · drag = move or swap (drop outside the board = remove)
+//   item slots: click an item to remove it; click an empty slot to pick items for this unit.
+// Buttons inside a card stop the press from reaching the card, so they never remove the unit.
 
 import { useEffect, useRef, useState } from 'react'
 import { assetUrl } from '../../../lib/assets'
 import type { Champion } from '../../../types'
 import { usePlanner } from './context'
 import { useDnd } from './dnd'
-import {
-  BroomIcon,
-  CrownIcon,
-  HelmetIcon,
-  HexGridIcon,
-  LockIcon,
-  MinusIcon,
-  PencilIcon,
-  PlusIcon,
-  ShieldIcon,
-  SlotsIcon,
-  StarIcon,
-  UndoIcon
-} from './icons'
+import { BroomIcon, CrownIcon, HelmetIcon, HexGridIcon, PencilIcon, ShieldIcon, SlotsIcon, StarIcon, UndoIcon } from './icons'
+import { slotsUsed } from './items'
 import { ChampionArt } from './Pool'
-import { HEX_COLS, HEX_ROWS, type PlannerDoc, type PlannerUnit, SLOT_COUNT, unitAtHex, unitAtSlot } from './state'
+import { HEX_COLS, HEX_ROWS, MAX_ITEMS, type PlannerDoc, type PlannerUnit, SLOT_COUNT, type Star, unitAtHex, unitAtSlot } from './state'
 import { useTooltip } from './tooltip'
-import { ChampionTooltip, ItemTooltip, TraitIcon } from './tooltips'
+import { TraitIcon } from './tooltips'
 import { unitTraits } from './traits'
 
 export type BoardView = 'slots' | 'hex'
@@ -31,30 +25,25 @@ export function BoardPanel({
   doc,
   view,
   setView,
-  canUndo,
-  slotsUsed,
-  dirty
+  canUndo
 }: {
   doc: PlannerDoc
   view: BoardView
   setView: (v: BoardView) => void
   canUndo: boolean
-  slotsUsed: number
-  dirty: boolean
 }) {
   const { dispatch } = usePlanner()
-  const over = slotsUsed > doc.level
 
   return (
-    <section className="board panel">
+    <section className="board">
       <header className="board__header">
-        <CompName name={doc.name} dirty={dirty} onChange={(name) => dispatch({ type: 'setName', name })} />
+        <CompName name={doc.name} onChange={(name) => dispatch({ type: 'setName', name })} />
         <div className="view-toggle" role="radiogroup" aria-label="Board view">
           <button role="radio" aria-checked={view === 'slots'} onClick={() => setView('slots')} title="Slots view">
-            <SlotsIcon className="icon" />
+            <SlotsIcon className="pl-icon" />
           </button>
           <button role="radio" aria-checked={view === 'hex'} onClick={() => setView('hex')} title="Hex view (positioning)">
-            <HexGridIcon className="icon" />
+            <HexGridIcon className="pl-icon" />
           </button>
         </div>
       </header>
@@ -64,25 +53,12 @@ export function BoardPanel({
       </div>
 
       <footer className="board__footer">
-        <button className="btn-outline" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
-          <BroomIcon className="icon" />
+        <button className="pl-btn pl-btn--wide" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
+          <BroomIcon className="pl-icon" />
           Clear
         </button>
-        <div className="level" aria-label="Team size">
-          <span className="level__label">Level</span>
-          <button className="icon-btn" onClick={() => dispatch({ type: 'setLevel', level: doc.level - 1 })} disabled={doc.level <= 1} title="Lower level">
-            <MinusIcon className="icon icon--sm" />
-          </button>
-          <span className="level__value">{doc.level}</span>
-          <button className="icon-btn" onClick={() => dispatch({ type: 'setLevel', level: doc.level + 1 })} disabled={doc.level >= 10} title="Raise level">
-            <PlusIcon className="icon icon--sm" />
-          </button>
-          <span className="level__units" data-over={over || undefined} title="Team slots used / level cap">
-            {slotsUsed}/{doc.level}
-          </span>
-        </div>
-        <button className="btn-outline" onClick={() => dispatch({ type: 'undo' })} disabled={!canUndo} title="Undo (Ctrl+Z)">
-          <UndoIcon className="icon" />
+        <button className="pl-btn pl-btn--wide" onClick={() => dispatch({ type: 'undo' })} disabled={!canUndo} title="Undo (Ctrl+Z)">
+          <UndoIcon className="pl-icon" />
           Undo
         </button>
       </footer>
@@ -90,7 +66,7 @@ export function BoardPanel({
   )
 }
 
-function CompName({ name, dirty, onChange }: { name: string; dirty: boolean; onChange: (n: string) => void }) {
+function CompName({ name, onChange }: { name: string; onChange: (n: string) => void }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(name)
   const input = useRef<HTMLInputElement>(null)
@@ -104,8 +80,8 @@ function CompName({ name, dirty, onChange }: { name: string; dirty: boolean; onC
   }
   return (
     <div className="comp-name">
-      <button className="round-btn" onClick={() => setEditing(true)} title="Rename comp">
-        <PencilIcon className="icon icon--sm" />
+      <button className="pl-round-btn" onClick={() => setEditing(true)} title="Rename comp">
+        <PencilIcon className="pl-icon" />
       </button>
       {editing ? (
         <input
@@ -128,7 +104,6 @@ function CompName({ name, dirty, onChange }: { name: string; dirty: boolean; onC
           {name}
         </h2>
       )}
-      {dirty && <span className="unsaved-dot" title="Unsaved changes" />}
     </div>
   )
 }
@@ -141,7 +116,7 @@ function SlotsView({ units }: { units: PlannerUnit[] }) {
         const unit = unitAtSlot(units, slot)
         return (
           <div key={slot} className="slot" data-drop="slot" data-slot={slot} data-hover={hoverKey === `slot:${slot}` || undefined}>
-            {unit ? <UnitCard unit={unit} /> : <EmptySlot />}
+            {unit ? <UnitCard key={unit.uid} unit={unit} /> : <EmptySlot />}
           </div>
         )
       })}
@@ -157,60 +132,70 @@ function EmptySlot() {
   )
 }
 
-/** Shared pointer/keyboard behaviour for a placed unit, in either view. */
+/** Stops a press inside a card from starting a drag or removing the unit. */
+const stop = (e: React.PointerEvent | React.MouseEvent): void => e.stopPropagation()
+
+/** Shared pointer behaviour for a placed unit, in either view. */
 function useUnitHandlers(unit: PlannerUnit, preview: React.ReactNode) {
-  const { dispatch, tab, selectedUid, setSelectedUid } = usePlanner()
+  const { dispatch, selectedUid, selectUnitForItems } = usePlanner()
   const { begin } = useDnd()
   return {
     onPointerDown: (e: React.PointerEvent) =>
-      begin(e, { kind: 'unit', uid: unit.uid }, preview, (ev) => {
-        if (ev.shiftKey) dispatch({ type: 'toggleFlag', uid: unit.uid, flag: 'carry' })
-        else if (ev.altKey) dispatch({ type: 'toggleFlag', uid: unit.uid, flag: 'core' })
-        else if (tab === 'items') setSelectedUid(selectedUid === unit.uid ? null : unit.uid)
-        else dispatch({ type: 'cycleStar', uid: unit.uid })
+      begin(e, { kind: 'unit', uid: unit.uid }, preview, () => {
+        if (selectedUid === unit.uid) selectUnitForItems(null)
+        dispatch({ type: 'remove', uid: unit.uid })
       }),
     onContextMenu: (e: React.MouseEvent) => {
       e.preventDefault()
-      if (selectedUid === unit.uid) setSelectedUid(null)
-      dispatch({ type: 'remove', uid: unit.uid })
+      dispatch({ type: 'cycleStar', uid: unit.uid })
     }
   }
 }
 
-function Stars({ star }: { star: number }) {
+/** Three stars, always shown; filled up to the unit's level. Click one to set that level. */
+function Stars({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) {
+  const { dispatch } = usePlanner()
   return (
-    <span className="stars" data-star={star} aria-label={`${star} star`}>
-      {Array.from({ length: star }, (_, i) => (
-        <StarIcon key={i} className="stars__icon" />
+    <span className={`stars stars--${size}`} data-star={unit.star} role="group" aria-label={`${unit.star} star`}>
+      {([1, 2, 3] as Star[]).map((n) => (
+        <button
+          key={n}
+          className="stars__btn"
+          data-filled={n <= unit.star || undefined}
+          title={`${n}-star`}
+          onPointerDown={stop}
+          onClick={(e) => {
+            e.stopPropagation()
+            dispatch({ type: 'setStar', uid: unit.uid, star: n })
+          }}
+        >
+          <StarIcon className="stars__icon" />
+        </button>
       ))}
     </span>
   )
 }
 
 function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) {
-  const { lk, dispatch } = usePlanner()
+  const { lk, dispatch, selectedUid, selectUnitForItems } = usePlanner()
   const tip = useTooltip()
-  if (!unit.itemIds.length) return null
+  const free = Math.max(0, MAX_ITEMS - slotsUsed(unit, lk))
+  if (size === 'hex' && !unit.itemIds.length) return null
   return (
     <span className={`unit-items unit-items--${size}`}>
       {unit.itemIds.map((id, i) => {
         const item = lk.items.get(id)
         if (!item) return null
-        const t = tip(() => (
-          <>
-            <ItemTooltip item={item} lk={lk} />
-            <p className="tt__hint">Click to remove</p>
-          </>
-        ))
         return (
           <button
             key={`${id}-${i}`}
             className="unit-items__item"
-            {...t}
-            onPointerDown={(e) => e.stopPropagation()}
+            data-wide={(item.slots ?? 1) > 1 || undefined}
+            {...tip({ kind: 'unitItem', uid: unit.uid, index: i })}
+            onPointerDown={stop}
+            onContextMenu={stop}
             onClick={(e) => {
               e.stopPropagation()
-              t.onMouseLeave()
               dispatch({ type: 'removeItem', uid: unit.uid, index: i })
             }}
           >
@@ -218,24 +203,75 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
           </button>
         )
       })}
+      {size === 'card' &&
+        Array.from({ length: free }, (_, i) => (
+          <button
+            key={`free-${i}`}
+            className="unit-items__slot"
+            data-selected={selectedUid === unit.uid || undefined}
+            title="Pick items for this unit"
+            onPointerDown={stop}
+            onContextMenu={stop}
+            onClick={(e) => {
+              e.stopPropagation()
+              selectUnitForItems(selectedUid === unit.uid ? null : unit.uid)
+            }}
+          />
+        ))}
     </span>
   )
 }
 
-function Flags({ unit }: { unit: PlannerUnit }) {
-  if (!unit.carry && !unit.core) return null
+/** Carry / core toggles. On cards they're buttons; on hexes they only show when set. */
+function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean }) {
+  const { dispatch } = usePlanner()
+  const flags = [
+    { flag: 'carry' as const, on: unit.carry, Icon: CrownIcon, label: 'Carry' },
+    { flag: 'core' as const, on: unit.core, Icon: ShieldIcon, label: 'Core' }
+  ]
+  if (!interactive) {
+    if (!unit.carry && !unit.core) return null
+    return (
+      <span className="unit-flags unit-flags--static">
+        {flags
+          .filter((f) => f.on)
+          .map(({ flag, Icon, label }) => (
+            <span key={flag} className={`unit-flags__flag unit-flags__flag--${flag}`} data-on title={label}>
+              <Icon className="unit-flags__icon" />
+            </span>
+          ))}
+      </span>
+    )
+  }
   return (
     <span className="unit-flags">
-      {unit.carry && (
-        <span className="unit-flags__flag unit-flags__flag--carry" title="Carry">
-          <CrownIcon className="icon" />
-        </span>
-      )}
-      {unit.core && (
-        <span className="unit-flags__flag unit-flags__flag--core" title="Core">
-          <ShieldIcon className="icon" />
-        </span>
-      )}
+      {flags.map(({ flag, on, Icon, label }) => (
+        <button
+          key={flag}
+          className={`unit-flags__flag unit-flags__flag--${flag}`}
+          data-on={on || undefined}
+          aria-pressed={on}
+          title={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
+          onPointerDown={stop}
+          onContextMenu={stop}
+          onClick={(e) => {
+            e.stopPropagation()
+            dispatch({ type: 'toggleFlag', uid: unit.uid, flag })
+          }}
+        >
+          <Icon className="unit-flags__icon" />
+        </button>
+      ))}
+    </span>
+  )
+}
+
+function Rejection({ unit }: { unit: PlannerUnit }) {
+  const { rejection } = usePlanner()
+  if (rejection?.uid !== unit.uid) return null
+  return (
+    <span key={rejection.stamp} className="unit-reject" role="status">
+      {rejection.message}
     </span>
   )
 }
@@ -259,7 +295,10 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
   const handlers = useUnitHandlers(
     unit,
     <div className="unit-card unit-card--ghost" data-cost={champion.cost}>
-      <ChampionArt champion={champion} variant="splash" />
+      <div className="unit-card__art">
+        <ChampionArt champion={champion} variant="card" />
+      </div>
+      <div className="unit-card__name">{champion.name}</div>
     </div>
   )
   return (
@@ -269,33 +308,24 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
       data-dim={dim || undefined}
       data-glow={glow || undefined}
       data-selected={selected || undefined}
-      {...tip(() => (
-        <>
-          <ChampionTooltip champion={champion} lk={lk} star={unit.star} />
-          <p className="tt__hint">Click: star · Shift+click: carry · Alt+click: core · Right-click: remove</p>
-        </>
-      ))}
+      {...tip({ kind: 'unit', uid: unit.uid })}
       {...handlers}
     >
       <div className="unit-card__art">
-        <ChampionArt champion={champion} variant="splash" />
+        <ChampionArt champion={champion} variant="card" />
         <span className="unit-card__traits">
           {traits.map((t) => (
-            <span key={t} className="mini-hex">
-              <TraitIcon trait={lk.traits.get(t)} className="mini-hex__icon" />
+            <span key={t} className="unit-card__trait">
+              <TraitIcon trait={lk.traits.get(t)} className="unit-card__trait-icon" />
             </span>
           ))}
         </span>
-        {champion.unlockable && (
-          <span className="lock-badge">
-            <LockIcon className="icon" />
-          </span>
-        )}
-        <Flags unit={unit} />
+        <Flags unit={unit} interactive />
         <span className="unit-card__bottom">
-          <Stars star={unit.star} />
+          <Stars unit={unit} size="card" />
           <UnitItems unit={unit} size="card" />
         </span>
+        <Rejection unit={unit} />
       </div>
       <div className="unit-card__name">{champion.name}</div>
     </div>
@@ -320,7 +350,7 @@ function HexView({ units }: { units: PlannerUnit[] }) {
                 data-col={col}
                 data-hover={hoverKey === `hex:${row}:${col}` || undefined}
               >
-                {unit && <HexUnit unit={unit} />}
+                {unit && <HexUnit key={unit.uid} unit={unit} />}
               </div>
             )
           })}
@@ -340,25 +370,27 @@ function HexUnit({ unit }: { unit: PlannerUnit }) {
     unit,
     <div className="hex-unit hex-unit--ghost" data-cost={champion.cost}>
       <span className="hex-unit__clip">
-        <ChampionArt champion={champion} variant="icon" />
+        <ChampionArt champion={champion} variant="portrait" />
       </span>
     </div>
   )
   return (
-    <div
-      className="hex-unit"
-      data-cost={champion.cost}
-      data-dim={dim || undefined}
-      data-glow={glow || undefined}
-      data-selected={selected || undefined}
-      {...tip(() => <ChampionTooltip champion={champion} lk={lk} star={unit.star} />)}
-      {...handlers}
-    >
-      <span className="hex-unit__clip">
-        <ChampionArt champion={champion} variant="icon" />
-      </span>
-      <Stars star={unit.star} />
-      <Flags unit={unit} />
+    <div className="hex-unit-wrap">
+      <div
+        className="hex-unit"
+        data-cost={champion.cost}
+        data-dim={dim || undefined}
+        data-glow={glow || undefined}
+        data-selected={selected || undefined}
+        {...tip({ kind: 'unit', uid: unit.uid })}
+        {...handlers}
+      >
+        <span className="hex-unit__clip">
+          <ChampionArt champion={champion} variant="portrait" />
+        </span>
+      </div>
+      <Stars unit={unit} size="hex" />
+      <Flags unit={unit} interactive={false} />
       <UnitItems unit={unit} size="hex" />
     </div>
   )

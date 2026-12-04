@@ -1,13 +1,13 @@
-// Left panel: Champions / Items tabs, filter panel, and the scrolling pool of cards.
+// Left panel: Champions / Items tabs, filters, and the scrolling pool of cards.
 
 import { useMemo, useState } from 'react'
 import { assetUrl } from '../../../lib/assets'
-import type { Champion, ChampionCost, Item, ItemKind } from '../../../types'
-import { emptyFilters, type Filters, filtersActive, type PoolTab, type UnlockMode, usePlanner } from './context'
+import type { Champion, ChampionCost, Item, Trait } from '../../../types'
+import { activeFilterCount, emptyFilters, type Filters, type PoolTab, usePlanner } from './context'
 import { useDnd } from './dnd'
 import { ChevronRightIcon, CloseIcon, CoinIcon, FilterIcon, LockIcon, UnlockIcon } from './icons'
 import { useTooltip } from './tooltip'
-import { ChampionTooltip, ItemTooltip, TraitIcon } from './tooltips'
+import { TraitIcon } from './tooltips'
 
 export function PoolPanel({
   tab,
@@ -20,21 +20,16 @@ export function PoolPanel({
   onAddChampion: (id: string) => void
   onPickItem: (id: string) => void
 }) {
-  const { filters, setFilters } = usePlanner()
+  const { filters, setFilters, selectedUid } = usePlanner()
   const [filterOpen, setFilterOpen] = useState(false)
   const [showComponents, setShowComponents] = useState(false)
+  const count = activeFilterCount({ ...filters, unlockOnly: false })
 
   return (
-    <section className="pool panel">
+    <section className="pool">
       <div className="pool__tabs" role="tablist">
         {(['champions', 'items'] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            className="pool__tab"
-            onClick={() => setTab(t)}
-          >
+          <button key={t} role="tab" aria-selected={tab === t} className="pool__tab" onClick={() => setTab(t)}>
             {t === 'champions' ? 'Champions' : 'Items'}
           </button>
         ))}
@@ -44,34 +39,29 @@ export function PoolPanel({
         <>
           <div className="pool__header">
             <button
-              className="btn-outline pool__filter-btn"
-              data-active={filtersActive(filters) || undefined}
+              className="pl-btn pool__filter-btn"
+              data-active={count > 0 || undefined}
               onClick={() => setFilterOpen((o) => !o)}
               aria-expanded={filterOpen}
             >
-              <FilterIcon className="icon" />
+              <FilterIcon className="pl-icon" />
               Filter
-              {filtersActive(filters) && <span className="pool__filter-dot" />}
-              <ChevronRightIcon className="icon icon--sm" />
+              {count > 0 && <span className="pool__filter-count">{count}</span>}
+              <ChevronRightIcon className="pl-icon pool__filter-chevron" />
             </button>
-            {filtersActive(filters) && (
-              <button className="btn-ghost" onClick={() => setFilters(emptyFilters())}>
-                Clear filters
-              </button>
-            )}
-            <UnlockSwitch
-              hidden={filters.unlock === 'hide'}
-              onToggle={() => setFilters({ ...filters, unlock: filters.unlock === 'hide' ? 'all' : 'hide' })}
-            />
+            <UnlockSwitch on={filters.unlockOnly} onToggle={() => setFilters({ ...filters, unlockOnly: !filters.unlockOnly })} />
           </div>
+          <ActiveFilters />
           {filterOpen && <FilterPanel onClose={() => setFilterOpen(false)} />}
           <ChampionList onAdd={onAddChampion} />
         </>
       ) : (
         <>
           <div className="pool__header">
-            <span className="pool__hint">Drag onto a unit, or select a unit then click an item.</span>
-            <label className="check">
+            <span className="pool__hint">
+              {selectedUid ? 'Click items to add them to the selected unit.' : 'Drag items onto units, or click an empty item slot on a unit first.'}
+            </span>
+            <label className="pl-check">
               <input type="checkbox" checked={showComponents} onChange={(e) => setShowComponents(e.target.checked)} />
               Components
             </label>
@@ -83,16 +73,17 @@ export function PoolPanel({
   )
 }
 
-function UnlockSwitch({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
+function UnlockSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
     <button
-      className="switch"
+      className="pl-switch"
       role="switch"
-      aria-checked={hidden}
-      title={hidden ? 'Unlockable champions hidden' : 'Hide unlockable champions'}
+      aria-checked={on}
+      aria-label="Show only unlockable champions"
+      title={on ? 'Showing only unlockable champions' : 'Show only unlockable champions'}
       onClick={onToggle}
     >
-      <span className="switch__knob">{hidden ? <LockIcon className="icon icon--sm" /> : <UnlockIcon className="icon icon--sm" />}</span>
+      <span className="pl-switch__knob">{on ? <LockIcon className="pl-icon" /> : <UnlockIcon className="pl-icon" />}</span>
     </button>
   )
 }
@@ -100,79 +91,122 @@ function UnlockSwitch({ hidden, onToggle }: { hidden: boolean; onToggle: () => v
 const COSTS: ChampionCost[] = [1, 2, 3, 4, 5, 7]
 
 function matches(c: Champion, f: Filters): boolean {
-  if (f.search && !c.name.toLowerCase().includes(f.search.toLowerCase())) return false
+  if (f.search && !c.name.toLowerCase().includes(f.search.trim().toLowerCase())) return false
   if (f.costs.length && !f.costs.includes(c.cost)) return false
-  if (f.traitId && !c.traits.includes(f.traitId)) return false
-  if (f.unlock === 'hide' && c.unlockable) return false
-  if (f.unlock === 'only' && !c.unlockable) return false
+  if (f.traitIds.length && !f.traitIds.some((t) => c.traits.includes(t))) return false
+  if (f.unlockOnly && !c.unlockable) return false
   return true
 }
 
-function FilterPanel({ onClose }: { onClose: () => void }) {
-  const { set, filters, setFilters } = usePlanner()
-  const traits = useMemo(
-    () => set.traits.filter((t) => set.champions.some((c) => c.traits.includes(t.id))),
+/** Traits worth filtering by: shared by at least two champions (unique traits are left out). */
+function useFilterTraits(): Trait[] {
+  const { set } = usePlanner()
+  return useMemo(
+    () =>
+      set.traits
+        .filter((t) => set.champions.filter((c) => c.traits.includes(t.id)).length > 1)
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [set]
   )
+}
+
+/** One removable chip per active filter, plus "Clear all". */
+function ActiveFilters() {
+  const { filters, setFilters, lk } = usePlanner()
+  if (activeFilterCount(filters) === 0) return null
+  const chips: { key: string; label: React.ReactNode; remove: () => void }[] = []
+  if (filters.search) chips.push({ key: 'search', label: `“${filters.search}”`, remove: () => setFilters({ ...filters, search: '' }) })
+  for (const cost of filters.costs)
+    chips.push({
+      key: `cost-${cost}`,
+      label: (
+        <>
+          <CoinIcon className="pl-icon pl-coin" /> {cost}
+        </>
+      ),
+      remove: () => setFilters({ ...filters, costs: filters.costs.filter((c) => c !== cost) })
+    })
+  for (const id of filters.traitIds) {
+    const t = lk.traits.get(id)
+    chips.push({
+      key: `trait-${id}`,
+      label: (
+        <>
+          <TraitIcon trait={t} className="pl-chip__icon" /> {t?.name ?? id}
+        </>
+      ),
+      remove: () => setFilters({ ...filters, traitIds: filters.traitIds.filter((x) => x !== id) })
+    })
+  }
+  if (filters.unlockOnly)
+    chips.push({
+      key: 'unlock',
+      label: (
+        <>
+          <LockIcon className="pl-icon" /> Unlockables only
+        </>
+      ),
+      remove: () => setFilters({ ...filters, unlockOnly: false })
+    })
+  return (
+    <div className="active-filters" aria-label="Active filters">
+      {chips.map((c) => (
+        <button key={c.key} className="pl-chip pl-chip--active" onClick={c.remove} title="Remove this filter">
+          {c.label}
+          <CloseIcon className="pl-icon pl-chip__x" />
+        </button>
+      ))}
+      <button className="pl-link" onClick={() => setFilters(emptyFilters())}>
+        Clear all
+      </button>
+    </div>
+  )
+}
+
+function FilterPanel({ onClose }: { onClose: () => void }) {
+  const { filters, setFilters, toggleTraitFilter } = usePlanner()
+  const traits = useFilterTraits()
   const toggleCost = (cost: number): void =>
     setFilters({ ...filters, costs: filters.costs.includes(cost) ? filters.costs.filter((c) => c !== cost) : [...filters.costs, cost] })
 
   return (
-    <div className="filter-panel" role="dialog" aria-label="Filters">
-      <div className="filter-panel__row">
-        <input
-          className="input"
-          type="search"
-          placeholder="Search champions…"
-          value={filters.search}
-          autoFocus
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-        />
-        <button className="icon-btn" onClick={onClose} title="Close filters">
-          <CloseIcon className="icon" />
+    <div className="filter-panel pl-scroll" role="dialog" aria-label="Filters">
+      <header className="filter-panel__head">
+        <h3 className="filter-panel__title">Filters</h3>
+        <button className="pl-link" onClick={() => setFilters(emptyFilters())} disabled={activeFilterCount(filters) === 0}>
+          Clear all
         </button>
-      </div>
+        <button className="pl-icon-btn" onClick={onClose} title="Close filters">
+          <CloseIcon className="pl-icon" />
+        </button>
+      </header>
+      <input
+        className="pl-input"
+        type="search"
+        placeholder="Search champions…"
+        value={filters.search}
+        autoFocus
+        onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+      />
       <div className="filter-panel__label">Cost</div>
-      <div className="chips">
+      <div className="filter-panel__costs">
         {COSTS.map((cost) => (
-          <button
-            key={cost}
-            className="chip"
-            data-cost={cost}
-            aria-pressed={filters.costs.includes(cost)}
-            onClick={() => toggleCost(cost)}
-          >
-            <CoinIcon className="icon icon--sm coin" />
+          <button key={cost} className="pl-chip" data-cost={cost} aria-pressed={filters.costs.includes(cost)} onClick={() => toggleCost(cost)}>
+            <CoinIcon className="pl-icon pl-coin" />
             {cost}
           </button>
         ))}
       </div>
-      <div className="filter-panel__label">Unlockables</div>
-      <div className="chips">
-        {(['all', 'hide', 'only'] as UnlockMode[]).map((m) => (
-          <button key={m} className="chip" aria-pressed={filters.unlock === m} onClick={() => setFilters({ ...filters, unlock: m })}>
-            {m === 'all' ? 'Show all' : m === 'hide' ? 'Hide unlockables' : 'Only unlockables'}
-          </button>
-        ))}
-      </div>
-      <div className="filter-panel__label">Trait</div>
-      <div className="chips chips--traits">
+      <div className="filter-panel__label">Traits</div>
+      <div className="filter-panel__traits">
         {traits.map((t) => (
-          <button
-            key={t.id}
-            className="chip"
-            aria-pressed={filters.traitId === t.id}
-            onClick={() => setFilters({ ...filters, traitId: filters.traitId === t.id ? null : t.id })}
-          >
-            <TraitIcon trait={t} className="chip__icon" />
+          <button key={t.id} className="trait-option" aria-pressed={filters.traitIds.includes(t.id)} onClick={() => toggleTraitFilter(t.id)}>
+            <span className="trait-option__hex">
+              <TraitIcon trait={t} className="trait-option__icon" />
+            </span>
             {t.name}
           </button>
         ))}
-      </div>
-      <div className="filter-panel__footer">
-        <button className="btn-outline btn-outline--sm" onClick={() => setFilters(emptyFilters())} disabled={!filtersActive(filters)}>
-          Clear all filters
-        </button>
       </div>
     </div>
   )
@@ -183,14 +217,14 @@ function ChampionList({ onAdd }: { onAdd: (id: string) => void }) {
   const shown = set.champions.filter((c) => matches(c, filters))
   if (!shown.length) return <div className="pool__empty">No champions match these filters.</div>
   return (
-    <div className="pool__scroll scroll-gold">
+    <div className="pool__scroll pl-scroll">
       {COSTS.map((cost) => {
         const group = shown.filter((c) => c.cost === cost).sort((a, b) => a.name.localeCompare(b.name))
         if (!group.length) return null
         return (
           <div key={cost} className="pool__group">
             <div className="pool__cost" data-cost={cost}>
-              <CoinIcon className="icon coin" />
+              <CoinIcon className="pl-icon pl-coin" />
               {cost}
             </div>
             <div className="pool__grid">
@@ -205,32 +239,37 @@ function ChampionList({ onAdd }: { onAdd: (id: string) => void }) {
   )
 }
 
-export function ChampionArt({ champion, variant }: { champion: Champion; variant: 'tile' | 'splash' | 'icon' }) {
+/** Champion art by use: the in-game planner portrait (pool) or card art (board), with fallbacks. */
+export function ChampionArt({ champion, variant }: { champion: Champion; variant: 'portrait' | 'card' | 'icon' }) {
   const path =
-    variant === 'splash'
-      ? (champion.splashPath ?? champion.tilePath ?? champion.iconPath)
-      : variant === 'tile'
-        ? (champion.tilePath ?? champion.iconPath)
+    variant === 'portrait'
+      ? (champion.plannerPortraitPath ?? champion.iconPath)
+      : variant === 'card'
+        ? (champion.plannerSplashPath ?? champion.splashPath ?? champion.iconPath)
         : champion.iconPath
   return path ? <img className={`art art--${variant}`} src={assetUrl(path)} alt="" draggable={false} /> : <span className="art art--empty" />
 }
 
 function PoolCard({ champion, onAdd }: { champion: Champion; onAdd: (id: string) => void }) {
-  const { lk } = usePlanner()
+  const { lk, onBoard } = usePlanner()
   const { begin } = useDnd()
   const tip = useTooltip()
   return (
-    <div className="pool-card" data-cost={champion.cost}>
+    <div className="pool-card" data-cost={champion.cost} data-on-board={onBoard.has(champion.id) || undefined}>
       <button
         className="pool-card__frame"
         aria-label={`Add ${champion.name}`}
-        {...tip(() => <ChampionTooltip champion={champion} lk={lk} />)}
+        {...tip({ kind: 'champion', id: champion.id })}
         onPointerDown={(e) =>
           begin(
             e,
             { kind: 'champion', championId: champion.id },
-            <div className="pool-card__frame pool-card__frame--ghost" data-cost={champion.cost}>
-              <ChampionArt champion={champion} variant="splash" />
+            <div className="pool-card pool-card--ghost" data-cost={champion.cost}>
+              <span className="pool-card__frame">
+                <span className="pool-card__art">
+                  <ChampionArt champion={champion} variant="portrait" />
+                </span>
+              </span>
             </div>,
             () => onAdd(champion.id)
           )
@@ -239,41 +278,54 @@ function PoolCard({ champion, onAdd }: { champion: Champion; onAdd: (id: string)
           if (e.key === 'Enter' || e.key === ' ') onAdd(champion.id)
         }}
       >
-        <ChampionArt champion={champion} variant="splash" />
+        <span className="pool-card__art">
+          <ChampionArt champion={champion} variant="portrait" />
+        </span>
         <span className="pool-card__traits">
           {champion.traits.map((t) => (
             <TraitIcon key={t} trait={lk.traits.get(t)} className="pool-card__trait" />
           ))}
         </span>
-        {champion.unlockable && (
-          <span className="lock-badge" title="Unlockable">
-            <LockIcon className="icon" />
-          </span>
-        )}
       </button>
+      {champion.unlockable && (
+        <span className="lock-badge" title="Unlockable">
+          <LockIcon className="pl-icon" />
+        </span>
+      )}
       <span className="pool-card__name">{champion.name}</span>
     </div>
   )
 }
 
-const ITEM_GROUPS: { kind: ItemKind; label: string }[] = [
-  { kind: 'completed', label: 'Completed' },
-  { kind: 'emblem', label: 'Emblems' },
-  { kind: 'radiant', label: 'Radiant' },
-  { kind: 'artifact', label: 'Artifacts' },
-  { kind: 'support', label: 'Support' },
-  { kind: 'component', label: 'Components' }
+/** Item groups, in order. Emblems are split into origins and classes (from trait.type). */
+interface ItemGroup {
+  key: string
+  label: string
+  test: (item: Item, traitType: (id: string | undefined) => Trait['type']) => boolean
+}
+const ITEM_GROUPS: ItemGroup[] = [
+  { key: 'completed', label: 'Completed', test: (i) => i.kind === 'completed' },
+  { key: 'emblem-origin', label: 'Emblems · Origins', test: (i, type) => i.kind === 'emblem' && type(i.trait) === 'origin' },
+  { key: 'emblem-class', label: 'Emblems · Classes', test: (i, type) => i.kind === 'emblem' && type(i.trait) === 'class' },
+  { key: 'emblem-other', label: 'Emblems · Other', test: (i, type) => i.kind === 'emblem' && !type(i.trait) },
+  { key: 'radiant', label: 'Radiant', test: (i) => i.kind === 'radiant' },
+  { key: 'artifact', label: 'Artifacts', test: (i) => i.kind === 'artifact' },
+  { key: 'support', label: 'Support', test: (i) => i.kind === 'support' },
+  { key: 'component', label: 'Components', test: (i) => i.kind === 'component' }
 ]
 
 function ItemList({ showComponents, onPick }: { showComponents: boolean; onPick: (id: string) => void }) {
-  const { set } = usePlanner()
+  const { set, lk } = usePlanner()
+  const traitType = (id: string | undefined): Trait['type'] => (id ? lk.traits.get(id)?.type : undefined)
+  // Emblems are sorted by their trait's name; everything else by item name.
+  const sortName = (i: Item): string => (i.kind === 'emblem' && i.trait ? (lk.traits.get(i.trait)?.name ?? i.name) : i.name)
   return (
-    <div className="pool__scroll scroll-gold">
-      {ITEM_GROUPS.filter((g) => showComponents || g.kind !== 'component').map((g) => {
-        const items = set.items.filter((i) => i.kind === g.kind).sort((a, b) => a.name.localeCompare(b.name))
+    <div className="pool__scroll pl-scroll">
+      {ITEM_GROUPS.filter((g) => showComponents || g.key !== 'component').map((g) => {
+        const items = set.items.filter((i) => g.test(i, traitType)).sort((a, b) => sortName(a).localeCompare(sortName(b)))
         if (!items.length) return null
         return (
-          <div key={g.kind} className="pool__group">
+          <div key={g.key} className="pool__group">
             <div className="pool__group-title">{g.label}</div>
             <div className="item-grid">
               {items.map((i) => (
@@ -288,7 +340,7 @@ function ItemList({ showComponents, onPick }: { showComponents: boolean; onPick:
 }
 
 function ItemTile({ item, onPick }: { item: Item; onPick: (id: string) => void }) {
-  const { lk, selectedUid } = usePlanner()
+  const { selectedUid } = usePlanner()
   const { begin } = useDnd()
   const tip = useTooltip()
   const icon = item.iconPath ? <img src={assetUrl(item.iconPath)} alt="" draggable={false} /> : null
@@ -297,8 +349,8 @@ function ItemTile({ item, onPick }: { item: Item; onPick: (id: string) => void }
       className="item-tile"
       data-kind={item.kind}
       data-armed={selectedUid ? true : undefined}
-      {...tip(() => <ItemTooltip item={item} lk={lk} />)}
-      onPointerDown={(e) => begin(e, { kind: 'item', itemId: item.id }, <span className="item-tile item-tile--ghost">{icon}</span>, () => onPick(item.id))}
+      {...tip({ kind: 'item', id: item.id })}
+      onPointerDown={(e) => begin(e, { kind: 'item', itemId: item.id }, <span className="item-tile__icon item-tile__icon--ghost">{icon}</span>, () => onPick(item.id))}
     >
       <span className="item-tile__icon">{icon}</span>
       <span className="item-tile__name">{item.name}</span>

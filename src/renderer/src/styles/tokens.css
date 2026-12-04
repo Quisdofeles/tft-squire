@@ -202,5 +202,107 @@
   /* ---- States ---- */
   --opacity-disabled: 0.38;
   --opacity-dimmed: 0.28;
+  --opacity-faint: 0.45;
   --brightness-hover: 1.12;
+  --grayscale-on-board: 1;
+  --brightness-on-board: 0.85;
+
+  /* ---- Team Planner surfaces (sampled from docs/reference/tft-team-planner-*.png) ---- */
+  --font-serif: Georgia, 'Times New Roman', serif; /* names and counts; close to the game's serif */
+  --color-planner-bg: #0f1a22;
+  --color-planner-pool: #0b141b;
+  --color-planner-board: #101b24;
+  --color-planner-divider: #1e2b35;
+  --color-card-strip: #060a0e;
+  --color-card-on-board: #e9dfc6;
+  --color-slot-top: #1a2630;
+  --color-slot-bottom: #0d151c;
+  --color-slot-helmet: #24313b;
+  --color-hex-empty: #070b0f;
+  --color-hex-empty-rim: #3c4a55;
+  --color-tooltip-bg: #0b1117;
+  --color-tooltip-border: #8c7340;
+  --color-button-text: #cdbe91;
+  --color-button-bg: #121d26;
+  --color-reject: #3a1118;
+}
+
+/*
+ * Team Planner scale. The planner keeps the reference layout at every window size by scaling
+ * from one unit, --pu ("planner unit"): 1 at a 1280x800 planner area, larger or smaller with the
+ * window. Planner sizes below are design pixels times --pu. --pu is a registered <length>, so it
+ * is computed once on .planner-scope and inherited as a plain pixel value.
+ */
+@property --pu {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+.planner-scope {
+  --pu: max(
+    0.7px,
+    min(
+      calc((100vw - var(--sidebar-width) - 2 * var(--space-4)) / 1280),
+      calc((100vh - 2 * var(--space-4)) / 800)
+    )
+  );
+
+  --pl-text-2xs: calc(11 * var(--pu));
+  --pl-text-xs: calc(12.5 * var(--pu));
+  --pl-text-sm: calc(14 * var(--pu));
+  --pl-text-md: calc(16 * var(--pu));
+  --pl-text-lg: calc(20 * var(--pu));
+  --pl-text-xl: calc(26 * var(--pu));
+
+  --pl-space-0: calc(2 * var(--pu));
+  --pl-space-1: calc(4 * var(--pu));
+  --pl-space-2: calc(8 * var(--pu));
+  --pl-space-3: calc(12 * var(--pu));
+  --pl-space-4: calc(16 * var(--pu));
+  --pl-space-5: calc(24 * var(--pu));
+  --pl-space-6: calc(32 * var(--pu));
+
+  --pl-border: max(1px, calc(1 * var(--pu)));
+  --pl-border-strong: max(1px, calc(2 * var(--pu)));
+  --pl-border-heavy: max(2px, calc(3 * var(--pu)));
+
+  /* Columns: pool | trait column | board (proportions from the reference). */
+  --pl-col-pool: minmax(0, 0.7fr);
+  --pl-col-traits: calc(100 * var(--pu));
+  --pl-col-board: minmax(0, 1.3fr);
+  --pl-pool-columns: 4;
+  /* Board card art: up to this tall relative to its width when there's room. */
+  --pl-card-art-ratio: 1.22;
+
+  --pl-icon: calc(18 * var(--pu));
+  --pl-icon-sm: calc(14 * var(--pu));
+  --pl-button-h: calc(42 * var(--pu));
+  --pl-round-btn: calc(36 * var(--pu));
+  --pl-switch-w: calc(92 * var(--pu));
+  --pl-switch-h: calc(38 * var(--pu));
+  --pl-trait-hex: calc(44 * var(--pu));
+  --pl-trait-hex-icon: calc(24 * var(--pu));
+  --pl-trait-rows: 9; /* hex slots shown in the trait column, filled or empty, like the game */
+  --pl-filter-hex: calc(28 * var(--pu));
+  --pl-pool-trait-icon: calc(15 * var(--pu));
+  --pl-pool-strip: calc(22 * var(--pu));
+  --pl-lock: calc(28 * var(--pu));
+  --pl-name-bar: calc(34 * var(--pu));
+  --pl-card-trait: calc(24 * var(--pu));
+  --pl-card-trait-icon: calc(15 * var(--pu));
+  --pl-star: calc(16 * var(--pu));
+  --pl-star-sm: calc(10 * var(--pu));
+  --pl-item: calc(22 * var(--pu));
+  --pl-item-sm: calc(13 * var(--pu));
+  --pl-flag: calc(22 * var(--pu));
+  --pl-item-tile: calc(46 * var(--pu));
+  --pl-item-tile-col: calc(70 * var(--pu));
+  --pl-coin: calc(18 * var(--pu));
+  --pl-tooltip-w: calc(330 * var(--pu));
+  --pl-tooltip-portrait: calc(40 * var(--pu));
+  --pl-modal-w: calc(680 * var(--pu));
+  --pl-ghost: calc(110 * var(--pu));
+  --pl-scrollbar: calc(8 * var(--pu));
+  --pl-gap-tooltip: calc(10 * var(--pu));
 }

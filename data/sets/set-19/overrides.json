@@ -4,7 +4,11 @@
     "champions": "Traits per champion: tft.ninja/sets/19/units (patch 19.1, 1 Dec 2026), cross-checked against op.gg/tft/set/19 (no disagreements). Ahri through Sett also verified verbatim on wiki.leagueoflegends.com/en-us/TFT:List_of_champions_in_Prismatic_Tour.",
     "traits": "Breakpoints and styles: wiki.leagueoflegends.com/en-us/TFT:Prismatic_Tour (verbatim). Counts also match tft.ninja/sets/19/traits.",
     "augments": "Tiers: tftactics.gg/db/augments only (single source, page mixes sets), matched to Data Dragon augment names. No other source (wiki, Mobalytics, MetaTFT, op.gg) listed Set 19 augment tiers.",
-    "unlocks": "Unlock flags and conditions: wiki.leagueoflegends.com/en-us/TFT:Unlockables (Set 19 table, 32 champions, conditions condensed). senseos.gg and tft-boost.net also list the same 32; tft.ninja lists 36."
+    "unlocks": "Unlock flags and conditions: wiki.leagueoflegends.com/en-us/TFT:Unlockables (Set 19 table, 32 champions, conditions condensed). senseos.gg and tft-boost.net also list the same 32; tft.ninja lists 36.",
+    "traitText": "Trait descriptions, per-breakpoint effects and origin/class type: Blitz static data (utils.iesdev.com/static/json/tftTest/set19/en_us/traits, 3 Dec 2026). Matches the in-game Team Planner tooltip word for word (Heartsteel, docs/reference/tft-team-planner-trait-tooltip.png). Origin/class cross-checked against wiki.leagueoflegends.com/en-us/TFT:Prismatic_Tour (origins list + \"Origin | Champions without a class\" table).",
+    "teamPlanner": "In-game Team Planner codes: Blitz static data (utils.iesdev.com/static/json/tftTest/set19/en_us/units, field \"code\"). Format \"02\" + ten 3-hex-digit codes (\"000\" = empty) + \"TFTSet19\", from Blitz's set config (blitz.gg team planner). Blitz Set 18 codes match Riot's tftchampions-teamplanner.json on CommunityDragon 65/65. A real Set 19 PBE export (0243a43241440d43f41942d447000000None, github.com/ericchen1121/tft84-planner PR #5) matches all 8 of its codes.",
+    "roles": "Champion roles: Blitz static data (DA_Role_AttackAssassin -> \"Attack Assassin\"), same wording as the in-game tooltip.",
+    "itemRules": "Item rules: game rule text in Blitz item data (\"Unique - only 1 per champion\", \"Consumes 3 item slots\")."
   },
   "_flags": [
     "K/DA breakpoints (3/5/7/10/13/15/21) count K/DA star levels, not units (wiki + tft.ninja).",
@@ -18,10 +22,20 @@
     "Unlock conditions where some sites differ (wiki and tft.ninja agree on the values used): Akali True Damage 320 Bling (senseos 350, tft-boost 375); Janna 25 interest (tft-boost 20); Thresh 275 s (tft-boost 300); Yasuo 6 star levels (tft-boost 7); Mordekaiser 9 (senseos, tft-boost 10); Vayne star levels (senseos, tft-boost: Rock active 3 combats); Smeech 9 traits (senseos, tft-boost 8); Sona 20 (senseos, tft-boost 15).",
     "Rakan and Baron Nashor: the wiki lists two condition lines without saying whether both are needed; tft.ninja says \"or\" for Rakan.",
     "Augments with conflicting tiers on tftactics.gg, left without tier: Tons of Stats!, TONS of Stats!.",
-    "Augment tiers found for 338 of 345 Data Dragon augments; 5 have no tier in any source."
+    "Augment tiers found for 338 of 345 Data Dragon augments; 5 have no tier in any source.",
+    "[round 2] Heartsteel (7): wiki says \"150% of active Heartsteel bonuses\"; Blitz and the in-game tooltip screenshot say 120%. Used 120%.",
+    "[round 2] Kennen / Kobuko codes: Blitz gives Kennen 1039 and Kobuko 1040; a Nov 2026 snapshot of Mobalytics had no Kennen and Kobuko 1039. Used Blitz (it fits the alphabetical numbering: Kayn 1038, Kennen 1039, Kobuko 1040, K'Sante 1041). Not verified in the client.",
+    "[round 2] Graves / Nasus / Mordekaiser codes: Blitz now gives 1097 / 1098 / 1099; a Nov 2026 snapshot of Blitz and Mobalytics gave all three 1097. Used the current values. Not verified in the client.",
+    "[round 2] Codes added after the alphabetical run (Olaf 1095, Rakan 1096, Graves 1097, Nasus 1098, Mordekaiser 1099, Lee Sin 1103): Olaf is confirmed by the real PBE export; the others are not.",
+    "[round 2] Origin/class: the wiki's Classes list could not be read (only Origins and the origin table); classes rely on Blitz. Unique (one-champion) traits like Freestyle or Windblessed are marked origin by Blitz; a page summary called some of them classes. They have no emblems, so this only matters for labels.",
+    "[round 2] Trait Heartsteel: Blitz also lists a prismatic version at 7 (quest/augment variant). Not added as a breakpoint.",
+    "[round 2] Trait Manager (3): our style \"silver\" vs Blitz \"gold\". Kept ours.",
+    "[round 2] Trait Pentakill: Blitz also lists a prismatic version at 7 (quest/augment variant). Not added as a breakpoint.",
+    "[round 2] Trait True Damage: Blitz also lists a prismatic version at 5 (quest/augment variant). Not added as a breakpoint."
   ],
   "set": {
-    "name": "Prismatic Tour"
+    "name": "Prismatic Tour",
+    "teamPlannerSet": "TFTSet19"
   },
   "champions": {
     "DA_Elise19": {
@@ -29,35 +43,45 @@
       "traits": [
         "DA_IonicSpark19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1021,
+      "role": "Magic Tank"
     },
     "DA_Gnar19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Pentakill19",
         "DA_Trickshot19"
-      ]
+      ],
+      "teamPlannerCode": 1026,
+      "role": "Hybrid Specialist"
     },
     "DA_Katarina19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Virtuosos19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1036,
+      "role": "Magic Fighter"
     },
     "DA_Kayn19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Heartsteel19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1038,
+      "role": "Attack Fighter"
     },
     "DA_Kennen19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_TrueDamage19",
         "DA_Bodyguard19"
-      ]
+      ],
+      "teamPlannerCode": 1039,
+      "role": "Magic Tank"
     },
     "DA_Kobuko19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -66,14 +90,18 @@
         "DA_Frontman19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field a 2-star Ziggs holding 1 item."
+      "unlockCondition": "Field a 2-star Ziggs holding 1 item.",
+      "teamPlannerCode": 1040,
+      "role": "Magic Tank"
     },
     "DA_Lillia19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_KDA19",
         "DA_Bodyguard19"
-      ]
+      ],
+      "teamPlannerCode": 1043,
+      "role": "Magic Tank"
     },
     "DA_Neeko19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -81,7 +109,9 @@
         "DA_KDA19",
         "DA_Encore19",
         "DA_Prodigy19"
-      ]
+      ],
+      "teamPlannerCode": 1052,
+      "role": "Magic Caster"
     },
     "DA_Olaf19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -89,35 +119,45 @@
         "DA_Pentakill19",
         "DA_DemonVision19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1095,
+      "role": "Attack Tank"
     },
     "DA_Sett19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Heartsteel19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1064,
+      "role": "Attack Tank"
     },
     "DA_Taric19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_OceanSong19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1072,
+      "role": "Magic Tank"
     },
     "DA_Varus19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_DemonVision19",
         "DA_Encore19"
-      ]
+      ],
+      "teamPlannerCode": 1078,
+      "role": "Attack Caster"
     },
     "DA_Yunara19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_IonicSpark19",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1088,
+      "role": "Attack Marksman"
     },
     "DA_Ziggs19": {
       "_source": "tft.ninja + op.gg",
@@ -125,14 +165,18 @@
         "DA_GlitterBomb19",
         "DA_Arcanist19",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1092,
+      "role": "Magic Marksman"
     },
     "DA_Zoe19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_OceanSong19",
         "DA_Arcanist19"
-      ]
+      ],
+      "teamPlannerCode": 1093,
+      "role": "Magic Caster"
     },
     "DA_Annie19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -140,7 +184,9 @@
         "DA_IonicSpark19",
         "DA_Arcanist19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1008,
+      "role": "Magic Tank"
     },
     "DA_Ashe19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -149,35 +195,45 @@
         "DA_Swiftstriker19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field a Beach Pop champion holding 2 items."
+      "unlockCondition": "Field a Beach Pop champion holding 2 items.",
+      "teamPlannerCode": 1010,
+      "role": "Attack Marksman"
     },
     "DA_Camille19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_DemonVision19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1016,
+      "role": "Attack Fighter"
     },
     "DA_Ezreal19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Heartsteel19",
         "DA_Encore19"
-      ]
+      ],
+      "teamPlannerCode": 1023,
+      "role": "Attack Caster"
     },
     "DA_Gragas19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_KDA19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1027,
+      "role": "Magic Tank"
     },
     "DA_Illaoi19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Illbeats19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1029,
+      "role": "Magic Tank"
     },
     "DA_Jax19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -185,14 +241,18 @@
         "DA_EDM19",
         "DA_Bodyguard19",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1031,
+      "role": "Magic Fighter"
     },
     "DA_Karthus19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Pentakill19",
         "DA_Arcanist19"
-      ]
+      ],
+      "teamPlannerCode": 1035,
+      "role": "Magic Caster"
     },
     "DA_Lucian19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -200,7 +260,9 @@
         "DA_Jazz19",
         "DA_Hitmaker19",
         "DA_Encore19"
-      ]
+      ],
+      "teamPlannerCode": 1045,
+      "role": "Attack Caster"
     },
     "DA_Lulu19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -209,42 +271,54 @@
         "DA_Choreographer19"
       ],
       "unlockable": true,
-      "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active."
+      "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active.",
+      "teamPlannerCode": 1046,
+      "role": "Magic Caster"
     },
     "DA_Lux19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_IonicSpark19",
         "DA_Prodigy19"
-      ]
+      ],
+      "teamPlannerCode": 1047,
+      "role": "Magic Caster"
     },
     "DA_Nasus19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Virtuosos19",
         "DA_Bodyguard19"
-      ]
+      ],
+      "teamPlannerCode": 1098,
+      "role": "Magic Tank"
     },
     "DA_Qiyana19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_TrueDamage19",
         "DA_Renegade19"
-      ]
+      ],
+      "teamPlannerCode": 1057,
+      "role": "Attack Fighter"
     },
     "DA_RenataGlasc19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Virtuosos19",
         "DA_Choreographer19"
-      ]
+      ],
+      "teamPlannerCode": 1059,
+      "role": "Magic Caster"
     },
     "DA_Renekton19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_OceanSong19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1060,
+      "role": "Attack Tank"
     },
     "DA_Samira19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -254,7 +328,9 @@
         "DA_Trickshot19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items."
+      "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items.",
+      "teamPlannerCode": 1061,
+      "role": "Attack Caster"
     },
     "DA_Seraphine19_Indie": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -262,7 +338,9 @@
         "DA_Seraphine19_IndieTrait"
       ],
       "unlockable": true,
-      "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel."
+      "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel.",
+      "teamPlannerCode": 1063,
+      "role": "Magic Caster"
     },
     "DA_Tristana19": {
       "_source": "tft.ninja + op.gg",
@@ -271,41 +349,53 @@
         "DA_Hitmaker19"
       ],
       "unlockable": true,
-      "unlockCondition": "Get 5 kills while Hyperpop is active."
+      "unlockCondition": "Get 5 kills while Hyperpop is active.",
+      "teamPlannerCode": 1076,
+      "role": "Attack Caster"
     },
     "DA_Amumu19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Amumu19_UniqueTrait"
-      ]
+      ],
+      "teamPlannerCode": 1007,
+      "role": "Magic Tank"
     },
     "DA_Bard19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Jazz19",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1012,
+      "role": "Magic Marksman"
     },
     "DA_Braum19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Illbeats19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1014,
+      "role": "Magic Tank"
     },
     "DA_Briar19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_IonicSpark19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1015,
+      "role": "Attack Assassin"
     },
     "DA_Draven19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Illbeats19",
         "DA_Trickshot19"
-      ]
+      ],
+      "teamPlannerCode": 1018,
+      "role": "Attack Caster"
     },
     "DA_Ekko19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -313,7 +403,9 @@
         "DA_TrueDamage19",
         "DA_Juggernaut19",
         "DA_Prodigy19"
-      ]
+      ],
+      "teamPlannerCode": 1020,
+      "role": "Magic Tank"
     },
     "DA_Evelynn19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -322,42 +414,54 @@
         "DA_Renegade19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field 3 unique K/DA or Renegade champions."
+      "unlockCondition": "Field 3 unique K/DA or Renegade champions.",
+      "teamPlannerCode": 1022,
+      "role": "Magic Fighter"
     },
     "DA_Galio19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Jazz19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1024,
+      "role": "Magic Tank"
     },
     "DA_KSante19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Heartsteel19",
         "DA_Bodyguard19"
-      ]
+      ],
+      "teamPlannerCode": 1041,
+      "role": "Attack Tank"
     },
     "DA_Kaisa19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_KDA19",
         "DA_Trickshot19"
-      ]
+      ],
+      "teamPlannerCode": 1034,
+      "role": "Attack Marksman"
     },
     "DA_Malzahar19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Malzahar19_UniqueTrait",
         "DA_Prodigy19"
-      ]
+      ],
+      "teamPlannerCode": 1048,
+      "role": "Magic Caster"
     },
     "DA_Senna19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_TrueDamage19",
         "DA_Hitmaker19"
-      ]
+      ],
+      "teamPlannerCode": 1062,
+      "role": "Attack Caster"
     },
     "DA_Swain19": {
       "_source": "tft.ninja + op.gg",
@@ -365,14 +469,18 @@
         "DA_DemonVision19",
         "DA_Arcanist19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1069,
+      "role": "Magic Tank"
     },
     "DA_Syndra19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_OceanSong19",
         "DA_Choreographer19"
-      ]
+      ],
+      "teamPlannerCode": 1070,
+      "role": "Magic Caster"
     },
     "DA_Tibbers19": {
       "_source": "tft.ninja + op.gg",
@@ -381,7 +489,9 @@
         "DA_Bodyguard19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field a 2-star Annie holding 1 item."
+      "unlockCondition": "Field a 2-star Annie holding 1 item.",
+      "teamPlannerCode": 1075,
+      "role": "Attack Tank"
     },
     "DA_Viego19": {
       "_source": "tft.ninja + op.gg",
@@ -389,14 +499,18 @@
         "DA_Pentakill19",
         "DA_Choreographer19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1081,
+      "role": "Attack Fighter"
     },
     "DA_19_Ahri": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_KDA19",
         "DA_Choreographer19"
-      ]
+      ],
+      "teamPlannerCode": 1001,
+      "role": "Magic Caster"
     },
     "DA_Alistar19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -404,7 +518,9 @@
         "DA_Alistar19_UniqueTrait"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest."
+      "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest.",
+      "teamPlannerCode": 1005,
+      "role": "Magic Tank"
     },
     "DA_Alune19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -414,35 +530,45 @@
         "DA_Prodigy19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions."
+      "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions.",
+      "teamPlannerCode": 1006,
+      "role": "Magic Caster"
     },
     "DA_Aurora19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_IonicSpark19",
         "DA_Renegade19"
-      ]
+      ],
+      "teamPlannerCode": 1011,
+      "role": "Magic Caster"
     },
     "DA_Garen19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Garen19_UniqueTrait",
         "DA_Choreographer19"
-      ]
+      ],
+      "teamPlannerCode": 1025,
+      "role": "Attack Tank"
     },
     "DA_Graves19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_OceanSong19",
         "DA_Renegade19"
-      ]
+      ],
+      "teamPlannerCode": 1097,
+      "role": "Attack Fighter"
     },
     "DA_Jhin19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Virtuosos19",
         "DA_Encore19"
-      ]
+      ],
+      "teamPlannerCode": 1032,
+      "role": "Attack Specialist"
     },
     "DA_Jinx19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -451,7 +577,9 @@
         "DA_Hitmaker19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items."
+      "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items.",
+      "teamPlannerCode": 1033,
+      "role": "Attack Marksman"
     },
     "DA_Kayle19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -460,7 +588,9 @@
         "DA_Swiftstriker19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions."
+      "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions.",
+      "teamPlannerCode": 1037,
+      "role": "Magic Marksman"
     },
     "DA_Leona19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -468,28 +598,36 @@
         "DA_KDA19",
         "DA_Bodyguard19",
         "DA_Manager19"
-      ]
+      ],
+      "teamPlannerCode": 1042,
+      "role": "Magic Tank"
     },
     "DA_Locke19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_DemonVision19",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1044,
+      "role": "Magic Assassin"
     },
     "DA_Mel19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_RnB19",
         "DA_Arcanist19"
-      ]
+      ],
+      "teamPlannerCode": 1049,
+      "role": "Magic Caster"
     },
     "DA_Shyvana19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_IonicSpark19",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1065,
+      "role": "Magic Tank"
     },
     "DA_Thresh19": {
       "_source": "tft.ninja + op.gg",
@@ -498,7 +636,9 @@
         "DA_Frontman19"
       ],
       "unlockable": true,
-      "unlockCondition": "Enemies spend 275 seconds Captivated by Classical."
+      "unlockCondition": "Enemies spend 275 seconds Captivated by Classical.",
+      "teamPlannerCode": 1074,
+      "role": "Magic Tank"
     },
     "DA_Vayne19": {
       "_source": "tft.ninja + op.gg",
@@ -507,7 +647,9 @@
         "DA_Trickshot19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions."
+      "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions.",
+      "teamPlannerCode": 1079,
+      "role": "Attack Marksman"
     },
     "DA_Wukong19": {
       "_source": "tft.ninja + op.gg",
@@ -515,14 +657,18 @@
         "DA_Heavenscale19"
       ],
       "unlockable": true,
-      "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded."
+      "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded.",
+      "teamPlannerCode": 1083,
+      "role": "Attack Tank"
     },
     "DA_Xayah19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_Heavenscale19",
         "DA_Hitmaker19"
-      ]
+      ],
+      "teamPlannerCode": 1084,
+      "role": "Attack Caster"
     },
     "DA_Yasuo19": {
       "_source": "tft.ninja + op.gg",
@@ -531,28 +677,36 @@
         "DA_Mosher19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions."
+      "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions.",
+      "teamPlannerCode": 1085,
+      "role": "Attack Fighter"
     },
     "DA_Yone19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_Heartsteel19",
         "DA_Mosher19"
-      ]
+      ],
+      "teamPlannerCode": 1086,
+      "role": "Attack Fighter"
     },
     "DA_Yorick19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_Pentakill19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1087,
+      "role": "Magic Tank"
     },
     "DA_Yuumi19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_Illbeats19",
         "DA_Encore19"
-      ]
+      ],
+      "teamPlannerCode": 1089,
+      "role": "Magic Caster"
     },
     "DA_Zac19": {
       "_source": "tft.ninja + op.gg",
@@ -561,7 +715,9 @@
         "DA_Juggernaut19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions."
+      "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions.",
+      "teamPlannerCode": 1090,
+      "role": "Magic Tank"
     },
     "DA_AkaliKDA19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -569,7 +725,9 @@
         "DA_KDA19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked."
+      "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked.",
+      "teamPlannerCode": 1004,
+      "role": "Attack Assassin"
     },
     "DA_Akali_TrueDamage19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -578,7 +736,9 @@
         "DA_Akali_TrueDamage19_UniqueTrait"
       ],
       "unlockable": true,
-      "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked."
+      "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked.",
+      "teamPlannerCode": 1002,
+      "role": "Magic Fighter"
     },
     "DA_Aphelios19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -586,14 +746,18 @@
         "DA_Heartsteel19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field a 2-star Alune or Yone."
+      "unlockCondition": "Field a 2-star Alune or Yone.",
+      "teamPlannerCode": 1009,
+      "role": "Attack Marksman"
     },
     "DA_DrMundo19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_DrMundo19_UniqueTrait",
         "DA_Manager19"
-      ]
+      ],
+      "teamPlannerCode": 1019,
+      "role": "Magic Tank"
     },
     "DA_Gwen19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -602,7 +766,9 @@
         "DA_Gwen19_UniqueTrait"
       ],
       "unlockable": true,
-      "unlockCondition": "Ionic Spark fans cheer 250 times."
+      "unlockCondition": "Ionic Spark fans cheer 250 times.",
+      "teamPlannerCode": 1028,
+      "role": "Magic Fighter"
     },
     "DA_Janna19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -612,7 +778,9 @@
         "DA_Prodigy19"
       ],
       "unlockable": true,
-      "unlockCondition": "Earn 25 interest while Xayah is fielded."
+      "unlockCondition": "Earn 25 interest while Xayah is fielded.",
+      "teamPlannerCode": 1030,
+      "role": "Magic Caster"
     },
     "DA_LeeSin19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -620,14 +788,18 @@
         "DA_Heavenscale19"
       ],
       "unlockable": true,
-      "unlockCondition": "Deal 40 player damage while Xayah is fielded."
+      "unlockCondition": "Deal 40 player damage while Xayah is fielded.",
+      "teamPlannerCode": 1103,
+      "role": "Attack Fighter"
     },
     "DA_MissFortune19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_MissFortune19_UniqueTrait",
         "DA_Hitmaker19"
-      ]
+      ],
+      "teamPlannerCode": 1050,
+      "role": "Attack Caster"
     },
     "DA_Mordekaiser19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -635,21 +807,27 @@
         "DA_Pentakill19"
       ],
       "unlockable": true,
-      "unlockCondition": "Field 9 unique star levels of Pentakill."
+      "unlockCondition": "Field 9 unique star levels of Pentakill.",
+      "teamPlannerCode": 1099,
+      "role": "Magic Fighter"
     },
     "DA_Nidalee19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Nidalee19_UniqueTrait",
         "DA_Choreographer19"
-      ]
+      ],
+      "teamPlannerCode": 1053,
+      "role": "Magic Fighter"
     },
     "DA_Nunu19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_Nunu19_UniqueTrait",
         "DA_Frontman19"
-      ]
+      ],
+      "teamPlannerCode": 1054,
+      "role": "Magic Specialist"
     },
     "DA_Pyke19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -658,14 +836,18 @@
         "DA_Renegade19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 7, end a combat with 85 or more gold."
+      "unlockCondition": "At level 7, end a combat with 85 or more gold.",
+      "teamPlannerCode": 1056,
+      "role": "Attack Fighter"
     },
     "DA_Rell19": {
       "_source": "wiki + tft.ninja + op.gg",
       "traits": [
         "DA_RnB19",
         "DA_Rell19_UniqueTrait"
-      ]
+      ],
+      "teamPlannerCode": 1058,
+      "role": "Magic Tank"
     },
     "DA_Taliyah19": {
       "_source": "tft.ninja + op.gg",
@@ -674,7 +856,9 @@
         "DA_Encore19"
       ],
       "unlockable": true,
-      "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex."
+      "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex.",
+      "teamPlannerCode": 1071,
+      "role": "Magic Caster"
     },
     "DA_Teemo19": {
       "_source": "tft.ninja + op.gg",
@@ -683,21 +867,27 @@
         "DA_Teemo19_UniqueTrait"
       ],
       "unlockable": true,
-      "unlockCondition": "Collect 900 Hyperpop Hype."
+      "unlockCondition": "Collect 900 Hyperpop Hype.",
+      "teamPlannerCode": 1073,
+      "role": "Magic Caster"
     },
     "DA_TwistedFate19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_TwistedFate19_UniqueTrait",
         "DA_Trickshot19"
-      ]
+      ],
+      "teamPlannerCode": 1077,
+      "role": "Magic Marksman"
     },
     "DA_Vi19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_EDM19",
         "DA_Juggernaut19"
-      ]
+      ],
+      "teamPlannerCode": 1080,
+      "role": "Attack Fighter"
     },
     "DA_Vladimir19": {
       "_source": "tft.ninja + op.gg",
@@ -706,14 +896,18 @@
         "DA_Arcanist19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 8, field only 1 champion in the 2 front rows."
+      "unlockCondition": "At level 8, field only 1 champion in the 2 front rows.",
+      "teamPlannerCode": 1082,
+      "role": "Magic Fighter"
     },
     "DA_Zeri19": {
       "_source": "tft.ninja + op.gg",
       "traits": [
         "DA_Zeri19_UniqueTrait",
         "DA_Swiftstriker19"
-      ]
+      ],
+      "teamPlannerCode": 1091,
+      "role": "Attack Caster"
     },
     "DA_BaronNashor19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -722,7 +916,9 @@
       ],
       "unlockable": true,
       "unlockCondition": "Collect all 5 members of Baron's ensemble and deal 60,000 damage with your strongest Malzahar.",
-      "teamSlots": 2
+      "teamSlots": 2,
+      "teamPlannerCode": 1013,
+      "role": "Attack Fighter"
     },
     "DA_Rakan19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -731,7 +927,9 @@
         "DA_Choreographer19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row."
+      "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row.",
+      "teamPlannerCode": 1096,
+      "role": "Magic Assassin"
     },
     "DA_Smeech19": {
       "_source": "tft.ninja + op.gg",
@@ -740,7 +938,9 @@
         "DA_Mosher19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 9, have 9 or more non-unique traits active."
+      "unlockCondition": "At level 9, have 9 or more non-unique traits active.",
+      "teamPlannerCode": 1066,
+      "role": "Attack Specialist"
     },
     "DA_Sona19": {
       "_source": "tft.ninja + op.gg",
@@ -749,7 +949,9 @@
         "DA_Collab19"
       ],
       "unlockable": true,
-      "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat."
+      "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat.",
+      "teamPlannerCode": 1068,
+      "role": "Magic Specialist"
     }
   },
   "traits": {
@@ -758,671 +960,900 @@
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "12% AP, 25% AP for Arcanists"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "18% AP, 50% AP for Arcanists"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "30% AP, 75% AP for Arcanists"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Your team gains Ability Power, Arcanists gain more."
     },
     "DA_OceanSong19": {
       "_name": "Beach Pop",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "1 Instrument; 25% Attack Speed, 5 Mana"
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "2 Instruments; 45% Attack Speed, 9 Mana"
         },
         {
           "count": 7,
-          "style": "gold"
+          "style": "gold",
+          "effect": "AND every 10 seconds, an ocean breeze heals Beach Pop champions for 20% Health and grants them 30 Mana"
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate 2% Health every 3 seconds.\n\nEmpowered Beach Pop champions gain Attack Speed and also regenerate Mana every 3 seconds."
     },
     "DA_Bodyguard19": {
       "_name": "Bodyguard",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "22 Armor/MR"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "55 Armor/MR"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "105 Armor/MR"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "While at least one Bodyguard is alive, your team gains 15 Armor and Magic Resist. Bodyguards gain more."
     },
     "DA_Choreographer19": {
       "_name": "Choreographer",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "150 Shield; 6% Damage Amp"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "225 Shield; 9% Damage Amp"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "375 Shield; 13% Damage Amp"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "550 Shield; 18% Damage Amp"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double."
     },
     "DA_Virtuosos19": {
       "_name": "Classical",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "8% Damage Amp; the Captivated deal 10% reduced damage."
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "20% Damage Amp; the Captivated throw roses on death, healing a Classical champion for 10% Health"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "35% Damage Amp; the Captivated have a 15% chance to join your bench on death."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Classical champions Captivate enemies in unique ways. They gain Damage Amp, increased by 1% every 6 seconds an enemy is Captivated."
     },
     "DA_Collab19": {
       "_name": "Collab",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "12% AD/AP"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "22% AD/AP"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions.\n\nEach game a different set of champions gain the Collab trait!"
     },
     "DA_EDM19": {
       "_name": "EDM",
       "breakpoints": [
         {
           "count": 2,
-          "style": "gold"
+          "style": "gold",
+          "effect": "EDM Abilities become harder, better, faster, and stronger."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Encore19": {
       "_name": "Encore",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "25% effectiveness"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "50% effectiveness"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "When Encore champions fire projectiles with their Abilities, they fire an extra one with reduced effectiveness."
     },
     "DA_Frontman19": {
       "_name": "Frontman",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "15% Health, increased to 25% Health"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "22% Health, increased to 40% Health"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "35% Health, increased to 60% Health"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Your team gains 100 Health. Frontmen gain more, which increases after the first time they cast."
     },
     "DA_Heavenscale19": {
       "_name": "Gu Feng",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "2% AD/AP and 2 Armor/MR per level."
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "and 2% Health per level."
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Gu Feng champions gain stats, scaling with your player level."
     },
     "DA_Heartsteel19": {
       "_name": "Heartsteel",
       "breakpoints": [
         {
           "count": 1,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "Heartsteel members grant your team bonuses."
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "Choose a Bias, empowering their Ability."
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "Choose a 2nd Bias."
         },
         {
           "count": 7,
-          "style": "gold"
+          "style": "gold",
+          "effect": "Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Sett: 75 Health\nKayn: 7% AD\nEzreal: 10% Crit Chance\nK'Sante: 8 Armor/MR\nAlune: 7% AP\nYone: 5% Omnivamp\nAphelios: 6% Attack Speed\nEmblem: 3% Durability\nSona: 5% increased Healing/Shielding"
     },
     "DA_Hitmaker19": {
       "_name": "Hitmaker",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "1 Big Shot, 20% AD"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "2 Big Shots, 40% AD"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Hitmakers gain 12% Attack Damage. The Hitmakers with the most items become Big Shots, gaining even more Attack Damage."
     },
     "DA_GlitterBomb19": {
       "_name": "Hyperpop",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "100 Health, 10% Attack Speed"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "150 Health, 15% Attack Speed, 1.5x Hype"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "200 Health, 20% Attack Speed, 2.5x Hype"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "350 Health, 33% Attack Speed, 3x Hype"
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate 3/6/12/40 Hype based on their star level + 1 Hype per takedown.\n\nEach time you hit a new Hype Level, gain special rewards! At higher trait tiers, gain more Hype!"
     },
     "DA_Illbeats19": {
       "_name": "Illbeats",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "10 Decibels"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "15 Decibels"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "18 Decibels. The mix is 65% stronger."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Open the Illbeats Mixer to allocate Decibels. Illbeats champions receive different stats based on your mix. Your team gains 50% of the mix."
     },
     "DA_IonicSpark19": {
       "_name": "Ionic Spark",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "100 Health; Letters that restore 2% Health and grant 7% Attack Speed"
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "225 Health; Personalized gifts that grant 22% AD or 22% AP"
         },
         {
           "count": 7,
-          "style": "gold"
+          "style": "gold",
+          "effect": "400 Health; Every 2 player combats, gain gold and a consumable!"
         },
         {
           "count": 10,
-          "style": "prismatic"
+          "style": "prismatic",
+          "effect": "Fans rush the stage!"
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Fans cheer on Ionic Spark members with gifts every 4 seconds. Ionic Spark members gain Health.\n\nNext Delivery: 0 player combats"
     },
     "DA_Jazz19": {
       "_name": "Jazz",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "1% Health, 1% Damage Amp"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "1.5% Health, 1.5% Damage Amp"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "2% Health, 1.75% Damage Amp"
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "For each active trait (except uniques), your team gains bonus Health and Damage Amp."
     },
     "DA_Juggernaut19": {
       "_name": "Juggernaut",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "18% Durability to 25% Durability"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "28% Durability to 35% Durability"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "35% Durability to 48% Durability"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Juggernauts gain Durability, increasing based on their missing Health."
     },
     "DA_KDA19": {
       "_name": "K/DA",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "POP/STARS: Abilities cost 10% less Mana."
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "DRUM GO DUM: 12% Health Shield for 8 seconds."
         },
         {
           "count": 7,
-          "style": "silver"
+          "style": "silver",
+          "effect": "VILLAIN: 45% Attack Speed that decays over 8 seconds."
         },
         {
           "count": 10,
-          "style": "silver"
+          "style": "silver",
+          "effect": "I'LL SHOW YOU: Boost all previous effects by 1.25."
         },
         {
           "count": 13,
-          "style": "silver"
+          "style": "silver",
+          "effect": "WATCH ME: Stun all enemies for 0.8 second."
         },
         {
           "count": 15,
-          "style": "gold"
+          "style": "gold",
+          "effect": "FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds."
         },
         {
           "count": 21,
-          "style": "prismatic"
+          "style": "prismatic",
+          "effect": "GIRLS: K/DA members ascend to 4-star."
         }
       ],
-      "countBy": "stars"
+      "countBy": "stars",
+      "type": "origin",
+      "description": "K/DA champions release new songs based on their total star level. At combat start and after 8 seconds, they gain power for each of their songs."
     },
     "DA_Manager19": {
       "_name": "Manager",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "6% AD/AP"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "AND 8 Mana"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "AND they drop 1 Gold!"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every 5 seconds."
     },
     "DA_Pentakill19": {
       "_name": "Pentakill",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "15% AD/AP, 2 enemies"
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "30% AD/AP, 3 enemies"
         },
         {
           "count": 7,
-          "style": "gold"
+          "style": "gold",
+          "effect": "35% AD/AP, 4 enemies. The first enemy to die summons the Iron Maiden instead."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "Pentakill members gain Attack Damage and Ability Power.\n\nThe first few enemies to drop below 10% Health are executed and summon an allied ghoul in their place."
     },
     "DA_Prodigy19": {
       "_name": "Prodigy",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "2 Mana Regen"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "3 Mana Regen"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "5 Mana Regen"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "6 Mana Regen; The lowest Health ally heals for 10% of damage dealt by Prodigies' abilties."
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Your team gains 1 Mana Regen. Prodigies gain more."
     },
     "DA_RnB19": {
       "_name": "R&B",
       "breakpoints": [
         {
           "count": 1,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "Your team takes 6% less damage from Abilities."
         },
         {
           "count": 2,
-          "style": "gold"
+          "style": "gold",
+          "effect": "Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Renegade19": {
       "_name": "Renegade",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "15% Crit Chance, 12% Crit Damage"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "20% Crit Chance, 16% Crit Damage"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "25% Crit Chance, 20% Crit Damage"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "35% Crit Chance, 22% Crit Damage Additionally, Renegades gain 10% Durability."
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Renegades gain Precision, Critical Strike Chance, and Critical Strike Damage."
     },
     "DA_DemonVision19": {
       "_name": "Rock",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "Summon the Infernal Idol."
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "He heals for 10% of damage dealt by Rock champions."
         },
         {
           "count": 5,
-          "style": "silver"
+          "style": "silver",
+          "effect": "On cast, he fires a massive blast through the most enemies!"
         },
         {
           "count": 7,
-          "style": "gold"
+          "style": "gold",
+          "effect": "Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "The Infernal Idol grows stronger based on the star level of your Rock champions."
     },
     "DA_Mosher19": {
       "_name": "Slayer",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "20% Attack Speed, 8% Omnivamp"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "35% Attack Speed, 10% Omnivamp"
         },
         {
           "count": 6,
-          "style": "gold"
+          "style": "gold",
+          "effect": "55% Attack Speed, 12% Omnivamp"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Slayers gain Attack Speed and Omnivamp, which increases up to 100%, based on their missing Health."
     },
     "DA_Swiftstriker19": {
       "_name": "Swiftstriker",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "5% Attack Speed per stack"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "8% Attack Speed per stack"
         },
         {
           "count": 4,
-          "style": "silver"
+          "style": "silver",
+          "effect": "15% Attack Speed per stack"
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "22% Attack Speed per stack"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Your team gains 10% Attack Speed.\n\nSwiftstrikers gain more every 2 seconds, up to 5 times."
     },
     "DA_Trickshot19": {
       "_name": "Trickshot",
       "breakpoints": [
         {
           "count": 2,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "1 richochet; 22% of previous damage"
         },
         {
           "count": 3,
-          "style": "silver"
+          "style": "silver",
+          "effect": "1 richochet; 30% of previous damage"
         },
         {
           "count": 4,
-          "style": "gold"
+          "style": "gold",
+          "effect": "2 richochets; 30% of previous damage"
         }
-      ]
+      ],
+      "type": "class",
+      "description": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage."
     },
     "DA_TrueDamage19": {
       "_name": "True Damage",
       "breakpoints": [
         {
           "count": 3,
-          "style": "bronze"
+          "style": "bronze",
+          "effect": "A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n\nB-Side: Lose\nAfter losing, gain 20 Bling + 4 per consecutive loss on the B-Side. If you win, lose 20% of your Bling."
         },
         {
           "count": 5,
-          "style": "gold"
+          "style": "gold",
+          "effect": "30% true damage. 4 Bling on kill + 20 if you win combat.\n\nEach round after combat, heal 2 player Health and gain 2 XP."
         }
-      ]
+      ],
+      "type": "origin",
+      "description": "While on the A-Side, earn Bling for winning player combat. On the B-Side, earn Bling for losing.\n\nEvery 4 rounds, choose to convert Bling into rewards or Keep Rising."
     },
     "DA_MissFortune19_UniqueTrait": {
       "_name": "8-Bit",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nCurrent Score: ?\n\nHigh Scores:\n50000\n80000\n125000\n175000\n275000\n500000\n700000\n1000000"
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Rell19_UniqueTrait": {
       "_name": "Beat Master",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "At 50% Health, Rell mounts up and fully heals over 1.5 seconds.\n\nWhile mounted, her max Mana is reduced by 45 and every 3rd attack deals 70/105/500% of her total Armor and Magic Resist as magic damage in a line."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Rakan19_UniqueTrait": {
       "_name": "Boy Band",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Malzahar19_UniqueTrait": {
       "_name": "Composer",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Alistar19_UniqueTrait": {
       "_name": "Country",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.\n\nCurrent: ? Bonus Health"
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Nunu19_UniqueTrait": {
       "_name": "Disco",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Amumu19_UniqueTrait": {
       "_name": "Emo",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Akali_TrueDamage19_UniqueTrait": {
       "_name": "Freestyle",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Akali gains a different passive on each side of the True Damage record. A-Side prints gold. B-Side restores player health."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Zeri19_UniqueTrait": {
       "_name": "Goth",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Teemo19_UniqueTrait": {
       "_name": "Hype Man",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.\n\nHype Stored This Combat: ?"
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Seraphine19_IndieTrait": {
       "_name": "Indie",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!"
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Nidalee19_UniqueTrait": {
       "_name": "Mariachi",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Gwen19_UniqueTrait": {
       "_name": "Melodic Heart",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "For the first 12 seconds of combat, your strongest Gwen is surrounded by Mist and cannot be targeted by attacks. Allies gain 10% Durability while within the Mist."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_BaronNashor19_UniqueTrait": {
       "_name": "One Monster Band",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Sona19_UniqueTrait": {
       "_name": "Producer",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_DrMundo19_UniqueTrait": {
       "_name": "Record Mogul",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\nNext Contract: ?/4\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Garen19_UniqueTrait": {
       "_name": "Synthwave",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_TwistedFate19_UniqueTrait": {
       "_name": "Tango",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
         }
-      ]
+      ],
+      "type": "origin"
     },
     "DA_Janna19_UniqueTrait": {
       "_name": "Windblessed",
       "breakpoints": [
         {
           "count": 1,
-          "style": "unique"
+          "style": "unique",
+          "effect": "Combat Start: Your strongest Janna releases a tornado that travels forward, knocking up enemies in its path for 1.25/1.75/99 seconds."
         }
-      ]
+      ],
+      "type": "origin"
+    },
+    "DA_MysticInstrument19": {
+      "_name": "Mystical Instrument",
+      "type": "class",
+      "description": "Collect all five Mystical instruments to write Malzahar’s masterpiece and unlock Baron Nashor!\n\nCannot be fielded in combat."
+    },
+    "DA_Seraphine19_RisingStarTrait": {
+      "_name": "Rising Star",
+      "type": "origin",
+      "description": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!"
+    },
+    "DA_Seraphine19_SuperstarTrait": {
+      "_name": "Superstar",
+      "type": "origin",
+      "description": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!"
     }
   },
-  "items": {},
+  "items": {
+    "DA_ThiefsGloves": {
+      "_name": "Thief's Gloves",
+      "slots": 3
+    },
+    "DA_ThiefsGlovesRadiant": {
+      "_name": "Radiant Thief's Gloves",
+      "slots": 3
+    },
+    "DA_Artifact_DeathsDefiance": {
+      "_name": "Death's Defiance",
+      "unique": true
+    },
+    "DA_Artifact_GamblersBlade": {
+      "_name": "Gambler's Blade",
+      "unique": true
+    },
+    "DA_Artifact_GoldCollector": {
+      "_name": "Gold Collector",
+      "unique": true
+    },
+    "DA_Artifact_MogulsMail": {
+      "_name": "Mogul's Mail",
+      "unique": true
+    },
+    "DA_Artifact_VoidGauntlet": {
+      "_name": "Void Gauntlet",
+      "unique": true
+    },
+    "DA_Artifact_ZhonyasParadox": {
+      "_name": "Zhonya's Paradox",
+      "unique": true
+    }
+  },
   "augments": {
     "DA_18_FOURcing": {
       "_name": "FOURcing",

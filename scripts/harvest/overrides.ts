@@ -3,12 +3,14 @@
 //
 // Shape (every section optional; entries are keyed by id and only the listed fields are used):
 // {
-//   "set":       { "name": "Prismatic Tour" },
-//   "champions": { "<id>": { "name"?, "cost"?, "traits"?: ["<trait id>"], "role"?,
-//                            "unlockable"?: true, "unlockCondition"?, "teamSlots"?: 2 } },
-//   "traits":    { "<id>": { "name"?, "description"?, "breakpoints"?: [{ "count": 2, "style": "bronze" }],
-//                            "countBy"?: "stars" } },
-//   "items":     { "<id>": { "name"?, "kind"?, "components"?: ["<item id>"], "trait"?, "exclude"?: true } },
+//   "set":       { "name": "Prismatic Tour", "teamPlannerSet"?: "TFTSet19" },
+//   "champions": { "<id>": { "name"?, "cost"?, "traits"?: ["<trait id>"], "role"?: "Attack Assassin",
+//                            "unlockable"?: true, "unlockCondition"?, "teamSlots"?: 2,
+//                            "teamPlannerCode"?: 1001 } },
+//   "traits":    { "<id>": { "name"?, "description"?, "type"?: "origin" | "class", "countBy"?: "stars",
+//                            "breakpoints"?: [{ "count": 2, "style": "bronze", "effect"?: "..." }] } },
+//   "items":     { "<id>": { "name"?, "kind"?, "components"?: ["<item id>"], "trait"?, "unique"?: true,
+//                            "slots"?: 3, "exclude"?: true } },
 //   "augments":  { "<id>": { "name"?, "tier"?: "silver" | "gold" | "prismatic" } }
 // }
 // Any key starting with "_" (e.g. "_source", "_note") is documentation and ignored by the script.
@@ -18,7 +20,7 @@ import { exists } from './util.ts'
 
 type Section = Record<string, Record<string, unknown>>
 interface Overrides {
-  set?: { name?: string }
+  set?: { name?: string; teamPlannerSet?: string }
   champions?: Section
   traits?: Section
   items?: Section
@@ -26,9 +28,9 @@ interface Overrides {
 }
 
 const ALLOWED = {
-  champions: ['name', 'cost', 'traits', 'role', 'unlockable', 'unlockCondition', 'teamSlots'],
-  traits: ['name', 'description', 'breakpoints', 'countBy'],
-  items: ['name', 'kind', 'components', 'trait'],
+  champions: ['name', 'cost', 'traits', 'role', 'unlockable', 'unlockCondition', 'teamSlots', 'teamPlannerCode'],
+  traits: ['name', 'description', 'breakpoints', 'countBy', 'type'],
+  items: ['name', 'kind', 'components', 'trait', 'unique', 'slots'],
   augments: ['name', 'tier']
 } as const
 
@@ -37,6 +39,7 @@ export async function applyOverrides(draft: DraftSet, path: string): Promise<num
   const o = JSON.parse(await readFile(path, 'utf-8')) as Overrides
   let applied = 0
   if (o.set?.name) draft.setName = o.set.name
+  if (o.set?.teamPlannerSet) draft.teamPlannerSet = o.set.teamPlannerSet
 
   for (const section of ['champions', 'traits', 'items', 'augments'] as const) {
     const entries = o[section] ?? {}

@@ -6,50 +6,60 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nCurrent Score: ?\n\nHigh Scores:\n50000\n80000\n125000\n175000\n275000\n500000\n700000\n1000000"
       }
     ],
-    "iconPath": "set-19/traits/DA_MissFortune19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_MissFortune19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Arcanist19",
     "name": "Arcanist",
-    "description": "",
+    "description": "Your team gains Ability Power, Arcanists gain more.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "12% AP, 25% AP for Arcanists"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "18% AP, 50% AP for Arcanists"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "30% AP, 75% AP for Arcanists"
       }
     ],
-    "iconPath": "set-19/traits/DA_Arcanist19.png"
+    "iconPath": "set-19/traits/DA_Arcanist19.png",
+    "type": "class"
   },
   {
     "id": "DA_OceanSong19",
     "name": "Beach Pop",
-    "description": "",
+    "description": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate 2% Health every 3 seconds.\n\nEmpowered Beach Pop champions gain Attack Speed and also regenerate Mana every 3 seconds.",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "1 Instrument; 25% Attack Speed, 5 Mana"
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "2 Instruments; 45% Attack Speed, 9 Mana"
       },
       {
         "count": 7,
-        "style": "gold"
+        "style": "gold",
+        "effect": "AND every 10 seconds, an ocean breeze heals Beach Pop champions for 20% Health and grants them 30 Mana"
       }
     ],
-    "iconPath": "set-19/traits/DA_OceanSong19.png"
+    "iconPath": "set-19/traits/DA_OceanSong19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Rell19_UniqueTrait",
@@ -58,30 +68,36 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "At 50% Health, Rell mounts up and fully heals over 1.5 seconds.\n\nWhile mounted, her max Mana is reduced by 45 and every 3rd attack deals 70/105/500% of her total Armor and Magic Resist as magic damage in a line."
       }
     ],
-    "iconPath": "set-19/traits/DA_Rell19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Rell19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Bodyguard19",
     "name": "Bodyguard",
-    "description": "",
+    "description": "While at least one Bodyguard is alive, your team gains 15 Armor and Magic Resist. Bodyguards gain more.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "22 Armor/MR"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "55 Armor/MR"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "105 Armor/MR"
       }
     ],
-    "iconPath": "set-19/traits/DA_Bodyguard19.png"
+    "iconPath": "set-19/traits/DA_Bodyguard19.png",
+    "type": "class"
   },
   {
     "id": "DA_Rakan19_UniqueTrait",
@@ -90,70 +106,84 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
       }
     ],
-    "iconPath": "set-19/traits/DA_Rakan19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Rakan19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Choreographer19",
     "name": "Choreographer",
-    "description": "",
+    "description": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "150 Shield; 6% Damage Amp"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "225 Shield; 9% Damage Amp"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "375 Shield; 13% Damage Amp"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "550 Shield; 18% Damage Amp"
       }
     ],
-    "iconPath": "set-19/traits/DA_Choreographer19.png"
+    "iconPath": "set-19/traits/DA_Choreographer19.png",
+    "type": "class"
   },
   {
     "id": "DA_Virtuosos19",
     "name": "Classical",
-    "description": "",
+    "description": "Classical champions Captivate enemies in unique ways. They gain Damage Amp, increased by 1% every 6 seconds an enemy is Captivated.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "8% Damage Amp; the Captivated deal 10% reduced damage."
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "20% Damage Amp; the Captivated throw roses on death, healing a Classical champion for 10% Health"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "35% Damage Amp; the Captivated have a 15% chance to join your bench on death."
       }
     ],
-    "iconPath": "set-19/traits/DA_Virtuosos19.png"
+    "iconPath": "set-19/traits/DA_Virtuosos19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Collab19",
     "name": "Collab",
-    "description": "",
+    "description": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions.\n\nEach game a different set of champions gain the Collab trait!",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "12% AD/AP"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "22% AD/AP"
       }
     ],
-    "iconPath": "set-19/traits/DA_Collab19.png"
+    "iconPath": "set-19/traits/DA_Collab19.png",
+    "type": "class"
   },
   {
     "id": "DA_Malzahar19_UniqueTrait",
@@ -162,10 +192,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
       }
     ],
-    "iconPath": "set-19/traits/DA_Malzahar19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Malzahar19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Alistar19_UniqueTrait",
@@ -174,10 +206,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.\n\nCurrent: ? Bonus Health"
       }
     ],
-    "iconPath": "set-19/traits/DA_Alistar19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Alistar19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Nunu19_UniqueTrait",
@@ -186,10 +220,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
       }
     ],
-    "iconPath": "set-19/traits/DA_Nunu19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Nunu19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_EDM19",
@@ -198,10 +234,12 @@
     "breakpoints": [
       {
         "count": 2,
-        "style": "gold"
+        "style": "gold",
+        "effect": "EDM Abilities become harder, better, faster, and stronger."
       }
     ],
-    "iconPath": "set-19/traits/DA_EDM19.png"
+    "iconPath": "set-19/traits/DA_EDM19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Amumu19_UniqueTrait",
@@ -210,26 +248,31 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
       }
     ],
-    "iconPath": "set-19/traits/DA_Amumu19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Amumu19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Encore19",
     "name": "Encore",
-    "description": "",
+    "description": "When Encore champions fire projectiles with their Abilities, they fire an extra one with reduced effectiveness.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "25% effectiveness"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "50% effectiveness"
       }
     ],
-    "iconPath": "set-19/traits/DA_Encore19.png"
+    "iconPath": "set-19/traits/DA_Encore19.png",
+    "type": "class"
   },
   {
     "id": "DA_Akali_TrueDamage19_UniqueTrait",
@@ -238,30 +281,36 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Akali gains a different passive on each side of the True Damage record. A-Side prints gold. B-Side restores player health."
       }
     ],
-    "iconPath": "set-19/traits/DA_Akali_TrueDamage19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Akali_TrueDamage19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Frontman19",
     "name": "Frontman",
-    "description": "",
+    "description": "Your team gains 100 Health. Frontmen gain more, which increases after the first time they cast.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "15% Health, increased to 25% Health"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "22% Health, increased to 40% Health"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "35% Health, increased to 60% Health"
       }
     ],
-    "iconPath": "set-19/traits/DA_Frontman19.png"
+    "iconPath": "set-19/traits/DA_Frontman19.png",
+    "type": "class"
   },
   {
     "id": "DA_Zeri19_UniqueTrait",
@@ -270,70 +319,84 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
       }
     ],
-    "iconPath": "set-19/traits/DA_Zeri19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Zeri19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Heavenscale19",
     "name": "Gu Feng",
-    "description": "",
+    "description": "Gu Feng champions gain stats, scaling with your player level.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "2% AD/AP and 2 Armor/MR per level."
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "and 2% Health per level."
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
       }
     ],
-    "iconPath": "set-19/traits/DA_Heavenscale19.png"
+    "iconPath": "set-19/traits/DA_Heavenscale19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Heartsteel19",
     "name": "Heartsteel",
-    "description": "",
+    "description": "Sett: 75 Health\nKayn: 7% AD\nEzreal: 10% Crit Chance\nK'Sante: 8 Armor/MR\nAlune: 7% AP\nYone: 5% Omnivamp\nAphelios: 6% Attack Speed\nEmblem: 3% Durability\nSona: 5% increased Healing/Shielding",
     "breakpoints": [
       {
         "count": 1,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "Heartsteel members grant your team bonuses."
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "Choose a Bias, empowering their Ability."
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "Choose a 2nd Bias."
       },
       {
         "count": 7,
-        "style": "gold"
+        "style": "gold",
+        "effect": "Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
       }
     ],
-    "iconPath": "set-19/traits/DA_Heartsteel19.png"
+    "iconPath": "set-19/traits/DA_Heartsteel19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Hitmaker19",
     "name": "Hitmaker",
-    "description": "",
+    "description": "Hitmakers gain 12% Attack Damage. The Hitmakers with the most items become Big Shots, gaining even more Attack Damage.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "1 Big Shot, 20% AD"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "2 Big Shots, 40% AD"
       }
     ],
-    "iconPath": "set-19/traits/DA_Hitmaker19.png"
+    "iconPath": "set-19/traits/DA_Hitmaker19.png",
+    "type": "class"
   },
   {
     "id": "DA_Teemo19_UniqueTrait",
@@ -342,54 +405,65 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.\n\nHype Stored This Combat: ?"
       }
     ],
-    "iconPath": "set-19/traits/DA_Teemo19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Teemo19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_GlitterBomb19",
     "name": "Hyperpop",
-    "description": "",
+    "description": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate 3/6/12/40 Hype based on their star level + 1 Hype per takedown.\n\nEach time you hit a new Hype Level, gain special rewards! At higher trait tiers, gain more Hype!",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "100 Health, 10% Attack Speed"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "150 Health, 15% Attack Speed, 1.5x Hype"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "200 Health, 20% Attack Speed, 2.5x Hype"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "350 Health, 33% Attack Speed, 3x Hype"
       }
     ],
-    "iconPath": "set-19/traits/DA_GlitterBomb19.png"
+    "iconPath": "set-19/traits/DA_GlitterBomb19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Illbeats19",
     "name": "Illbeats",
-    "description": "",
+    "description": "Open the Illbeats Mixer to allocate Decibels. Illbeats champions receive different stats based on your mix. Your team gains 50% of the mix.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "10 Decibels"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "15 Decibels"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "18 Decibels. The mix is 65% stronger."
       }
     ],
-    "iconPath": "set-19/traits/DA_Illbeats19.png"
+    "iconPath": "set-19/traits/DA_Illbeats19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Seraphine19_IndieTrait",
@@ -398,131 +472,158 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!"
       }
     ],
-    "iconPath": "set-19/traits/DA_Seraphine19_IndieTrait.png"
+    "iconPath": "set-19/traits/DA_Seraphine19_IndieTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_IonicSpark19",
     "name": "Ionic Spark",
-    "description": "",
+    "description": "Fans cheer on Ionic Spark members with gifts every 4 seconds. Ionic Spark members gain Health.\n\nNext Delivery: 0 player combats",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "100 Health; Letters that restore 2% Health and grant 7% Attack Speed"
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "225 Health; Personalized gifts that grant 22% AD or 22% AP"
       },
       {
         "count": 7,
-        "style": "gold"
+        "style": "gold",
+        "effect": "400 Health; Every 2 player combats, gain gold and a consumable!"
       },
       {
         "count": 10,
-        "style": "prismatic"
+        "style": "prismatic",
+        "effect": "Fans rush the stage!"
       }
     ],
-    "iconPath": "set-19/traits/DA_IonicSpark19.png"
+    "iconPath": "set-19/traits/DA_IonicSpark19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Jazz19",
     "name": "Jazz",
-    "description": "",
+    "description": "For each active trait (except uniques), your team gains bonus Health and Damage Amp.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "1% Health, 1% Damage Amp"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "1.5% Health, 1.5% Damage Amp"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "2% Health, 1.75% Damage Amp"
       }
     ],
-    "iconPath": "set-19/traits/DA_Jazz19.png"
+    "iconPath": "set-19/traits/DA_Jazz19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Juggernaut19",
     "name": "Juggernaut",
-    "description": "",
+    "description": "Juggernauts gain Durability, increasing based on their missing Health.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "18% Durability to 25% Durability"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "28% Durability to 35% Durability"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "35% Durability to 48% Durability"
       }
     ],
-    "iconPath": "set-19/traits/DA_Juggernaut19.png"
+    "iconPath": "set-19/traits/DA_Juggernaut19.png",
+    "type": "class"
   },
   {
     "id": "DA_KDA19",
     "name": "K/DA",
-    "description": "",
+    "description": "K/DA champions release new songs based on their total star level. At combat start and after 8 seconds, they gain power for each of their songs.",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "POP/STARS: Abilities cost 10% less Mana."
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "DRUM GO DUM: 12% Health Shield for 8 seconds."
       },
       {
         "count": 7,
-        "style": "silver"
+        "style": "silver",
+        "effect": "VILLAIN: 45% Attack Speed that decays over 8 seconds."
       },
       {
         "count": 10,
-        "style": "silver"
+        "style": "silver",
+        "effect": "I'LL SHOW YOU: Boost all previous effects by 1.25."
       },
       {
         "count": 13,
-        "style": "silver"
+        "style": "silver",
+        "effect": "WATCH ME: Stun all enemies for 0.8 second."
       },
       {
         "count": 15,
-        "style": "gold"
+        "style": "gold",
+        "effect": "FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds."
       },
       {
         "count": 21,
-        "style": "prismatic"
+        "style": "prismatic",
+        "effect": "GIRLS: K/DA members ascend to 4-star."
       }
     ],
     "iconPath": "set-19/traits/DA_KDA19.png",
-    "countBy": "stars"
+    "countBy": "stars",
+    "type": "origin"
   },
   {
     "id": "DA_Manager19",
     "name": "Manager",
-    "description": "",
+    "description": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every 5 seconds.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "6% AD/AP"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "AND 8 Mana"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "AND they drop 1 Gold!"
       }
     ],
-    "iconPath": "set-19/traits/DA_Manager19.png"
+    "iconPath": "set-19/traits/DA_Manager19.png",
+    "type": "class"
   },
   {
     "id": "DA_Nidalee19_UniqueTrait",
@@ -531,10 +632,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
       }
     ],
-    "iconPath": "set-19/traits/DA_Nidalee19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Nidalee19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Gwen19_UniqueTrait",
@@ -543,17 +646,20 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "For the first 12 seconds of combat, your strongest Gwen is surrounded by Mist and cannot be targeted by attacks. Allies gain 10% Durability while within the Mist."
       }
     ],
-    "iconPath": "set-19/traits/DA_Gwen19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Gwen19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_MysticInstrument19",
     "name": "Mystical Instrument",
-    "description": "",
+    "description": "Collect all five Mystical instruments to write Malzahar’s masterpiece and unlock Baron Nashor!\n\nCannot be fielded in combat.",
     "breakpoints": [],
-    "iconPath": "set-19/traits/DA_MysticInstrument19.png"
+    "iconPath": "set-19/traits/DA_MysticInstrument19.png",
+    "type": "class"
   },
   {
     "id": "DA_BaronNashor19_UniqueTrait",
@@ -562,54 +668,65 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
       }
     ],
-    "iconPath": "set-19/traits/DA_BaronNashor19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_BaronNashor19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Pentakill19",
     "name": "Pentakill",
-    "description": "",
+    "description": "Pentakill members gain Attack Damage and Ability Power.\n\nThe first few enemies to drop below 10% Health are executed and summon an allied ghoul in their place.",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "15% AD/AP, 2 enemies"
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "30% AD/AP, 3 enemies"
       },
       {
         "count": 7,
-        "style": "gold"
+        "style": "gold",
+        "effect": "35% AD/AP, 4 enemies. The first enemy to die summons the Iron Maiden instead."
       }
     ],
-    "iconPath": "set-19/traits/DA_Pentakill19.png"
+    "iconPath": "set-19/traits/DA_Pentakill19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Prodigy19",
     "name": "Prodigy",
-    "description": "",
+    "description": "Your team gains 1 Mana Regen. Prodigies gain more.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "2 Mana Regen"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "3 Mana Regen"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "5 Mana Regen"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "6 Mana Regen; The lowest Health ally heals for 10% of damage dealt by Prodigies' abilties."
       }
     ],
-    "iconPath": "set-19/traits/DA_Prodigy19.png"
+    "iconPath": "set-19/traits/DA_Prodigy19.png",
+    "type": "class"
   },
   {
     "id": "DA_Sona19_UniqueTrait",
@@ -618,10 +735,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
       }
     ],
-    "iconPath": "set-19/traits/DA_Sona19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Sona19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_RnB19",
@@ -630,14 +749,17 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "Your team takes 6% less damage from Abilities."
       },
       {
         "count": 2,
-        "style": "gold"
+        "style": "gold",
+        "effect": "Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
       }
     ],
-    "iconPath": "set-19/traits/DA_RnB19.png"
+    "iconPath": "set-19/traits/DA_RnB19.png",
+    "type": "origin"
   },
   {
     "id": "DA_DrMundo19_UniqueTrait",
@@ -646,116 +768,139 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\nNext Contract: ?/4\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
       }
     ],
-    "iconPath": "set-19/traits/DA_DrMundo19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_DrMundo19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Renegade19",
     "name": "Renegade",
-    "description": "",
+    "description": "Renegades gain Precision, Critical Strike Chance, and Critical Strike Damage.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "15% Crit Chance, 12% Crit Damage"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "20% Crit Chance, 16% Crit Damage"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "25% Crit Chance, 20% Crit Damage"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "35% Crit Chance, 22% Crit Damage Additionally, Renegades gain 10% Durability."
       }
     ],
-    "iconPath": "set-19/traits/DA_Renegade19.png"
+    "iconPath": "set-19/traits/DA_Renegade19.png",
+    "type": "class"
   },
   {
     "id": "DA_Seraphine19_RisingStarTrait",
     "name": "Rising Star",
-    "description": "",
+    "description": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!",
     "breakpoints": [],
-    "iconPath": "set-19/traits/DA_Seraphine19_RisingStarTrait.png"
+    "iconPath": "set-19/traits/DA_Seraphine19_RisingStarTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_DemonVision19",
     "name": "Rock",
-    "description": "",
+    "description": "The Infernal Idol grows stronger based on the star level of your Rock champions.",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "Summon the Infernal Idol."
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "He heals for 10% of damage dealt by Rock champions."
       },
       {
         "count": 5,
-        "style": "silver"
+        "style": "silver",
+        "effect": "On cast, he fires a massive blast through the most enemies!"
       },
       {
         "count": 7,
-        "style": "gold"
+        "style": "gold",
+        "effect": "Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
       }
     ],
-    "iconPath": "set-19/traits/DA_DemonVision19.png"
+    "iconPath": "set-19/traits/DA_DemonVision19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Mosher19",
     "name": "Slayer",
-    "description": "",
+    "description": "Slayers gain Attack Speed and Omnivamp, which increases up to 100%, based on their missing Health.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "20% Attack Speed, 8% Omnivamp"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "35% Attack Speed, 10% Omnivamp"
       },
       {
         "count": 6,
-        "style": "gold"
+        "style": "gold",
+        "effect": "55% Attack Speed, 12% Omnivamp"
       }
     ],
-    "iconPath": "set-19/traits/DA_Mosher19.png"
+    "iconPath": "set-19/traits/DA_Mosher19.png",
+    "type": "class"
   },
   {
     "id": "DA_Seraphine19_SuperstarTrait",
     "name": "Superstar",
-    "description": "",
+    "description": "After combat, Seraphine attracts new followers, granting you a random champion.\n\nWhen you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward.\n\nAfter 3-starring 4 champions, she becomes a Superstar!",
     "breakpoints": [],
-    "iconPath": "set-19/traits/DA_Seraphine19_SuperstarTrait.png"
+    "iconPath": "set-19/traits/DA_Seraphine19_SuperstarTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Swiftstriker19",
     "name": "Swiftstriker",
-    "description": "",
+    "description": "Your team gains 10% Attack Speed.\n\nSwiftstrikers gain more every 2 seconds, up to 5 times.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "5% Attack Speed per stack"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "8% Attack Speed per stack"
       },
       {
         "count": 4,
-        "style": "silver"
+        "style": "silver",
+        "effect": "15% Attack Speed per stack"
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "22% Attack Speed per stack"
       }
     ],
-    "iconPath": "set-19/traits/DA_Swiftstriker19.png"
+    "iconPath": "set-19/traits/DA_Swiftstriker19.png",
+    "type": "class"
   },
   {
     "id": "DA_Garen19_UniqueTrait",
@@ -764,10 +909,12 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
       }
     ],
-    "iconPath": "set-19/traits/DA_Garen19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Garen19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_TwistedFate19_UniqueTrait",
@@ -776,46 +923,55 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
       }
     ],
-    "iconPath": "set-19/traits/DA_TwistedFate19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_TwistedFate19_UniqueTrait.png",
+    "type": "origin"
   },
   {
     "id": "DA_Trickshot19",
     "name": "Trickshot",
-    "description": "",
+    "description": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage.",
     "breakpoints": [
       {
         "count": 2,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "1 richochet; 22% of previous damage"
       },
       {
         "count": 3,
-        "style": "silver"
+        "style": "silver",
+        "effect": "1 richochet; 30% of previous damage"
       },
       {
         "count": 4,
-        "style": "gold"
+        "style": "gold",
+        "effect": "2 richochets; 30% of previous damage"
       }
     ],
-    "iconPath": "set-19/traits/DA_Trickshot19.png"
+    "iconPath": "set-19/traits/DA_Trickshot19.png",
+    "type": "class"
   },
   {
     "id": "DA_TrueDamage19",
     "name": "True Damage",
-    "description": "",
+    "description": "While on the A-Side, earn Bling for winning player combat. On the B-Side, earn Bling for losing.\n\nEvery 4 rounds, choose to convert Bling into rewards or Keep Rising.",
     "breakpoints": [
       {
         "count": 3,
-        "style": "bronze"
+        "style": "bronze",
+        "effect": "A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n\nB-Side: Lose\nAfter losing, gain 20 Bling + 4 per consecutive loss on the B-Side. If you win, lose 20% of your Bling."
       },
       {
         "count": 5,
-        "style": "gold"
+        "style": "gold",
+        "effect": "30% true damage. 4 Bling on kill + 20 if you win combat.\n\nEach round after combat, heal 2 player Health and gain 2 XP."
       }
     ],
-    "iconPath": "set-19/traits/DA_TrueDamage19.png"
+    "iconPath": "set-19/traits/DA_TrueDamage19.png",
+    "type": "origin"
   },
   {
     "id": "DA_Janna19_UniqueTrait",
@@ -824,9 +980,11 @@
     "breakpoints": [
       {
         "count": 1,
-        "style": "unique"
+        "style": "unique",
+        "effect": "Combat Start: Your strongest Janna releases a tornado that travels forward, knocking up enemies in its path for 1.25/1.75/99 seconds."
       }
     ],
-    "iconPath": "set-19/traits/DA_Janna19_UniqueTrait.png"
+    "iconPath": "set-19/traits/DA_Janna19_UniqueTrait.png",
+    "type": "origin"
   }
 ]

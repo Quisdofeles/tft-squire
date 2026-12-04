@@ -85,6 +85,19 @@ export const ShareIcon = svg(
   </g>
 )
 export const CloseIcon = svg(<path {...stroke} d="M6 6l12 12M18 6L6 18" />)
+export const HelpIcon = svg(
+  <g {...stroke}>
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M9.4 9.3a2.7 2.7 0 015.2.9c0 1.8-2.6 2.3-2.6 4" />
+    <path d="M12 17.6h.01" strokeWidth="2.6" />
+  </g>
+)
+export const CopyIcon = svg(
+  <g {...stroke}>
+    <rect x="8" y="8" width="12" height="12" rx="1.5" />
+    <path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8" />
+  </g>
+)
 export const PlusIcon = svg(<path {...stroke} d="M12 5v14M5 12h14" />)
 export const MinusIcon = svg(<path {...stroke} d="M5 12h14" />)
 export const StarIcon = svg(<path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />)

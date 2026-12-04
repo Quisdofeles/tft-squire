@@ -45,6 +45,7 @@ export type PlannerAction =
   | { type: 'move'; uid: string; target: DropTarget }
   | { type: 'remove'; uid: string }
   | { type: 'cycleStar'; uid: string }
+  | { type: 'setStar'; uid: string; star: Star }
   | { type: 'toggleFlag'; uid: string; flag: 'carry' | 'core' }
   | { type: 'addItem'; uid: string; itemId: string }
   | { type: 'removeItem'; uid: string; index: number }
@@ -136,6 +137,11 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
       return units.some((u) => u.uid === action.uid) ? { ...doc, units: units.filter((u) => u.uid !== action.uid) } : doc
     case 'cycleStar':
       return update(action.uid, (u) => ({ ...u, star: ((u.star % 3) + 1) as Star }))
+    case 'setStar': {
+      const unit = units.find((u) => u.uid === action.uid)
+      if (!unit || unit.star === action.star) return doc
+      return update(action.uid, (u) => ({ ...u, star: action.star }))
+    }
     case 'toggleFlag':
       return update(action.uid, (u) => ({ ...u, [action.flag]: !u[action.flag] }))
     case 'addItem': {

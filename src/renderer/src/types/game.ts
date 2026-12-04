@@ -40,7 +40,7 @@ export interface Champion {
   cost: ChampionCost
   /** Trait ids (see Trait.id). */
   traits: string[]
-  /** Riot's role tag, e.g. "APTank". Null when unknown. */
+  /** Role as the game's tooltip shows it, e.g. "Attack Assassin". Null when unknown. */
   role: string | null
   /** Null when the data source doesn't provide stats. */
   stats: ChampionStats | null
@@ -52,6 +52,15 @@ export interface Champion {
   tilePath: string | null
   /** Large splash art (WebP). */
   splashPath: string | null
+  /** In-game Team Planner portrait, 128px square (WebP). Pool cards use it. */
+  plannerPortraitPath?: string | null
+  /** In-game Team Planner card art, 256px square (WebP). Board cards use it. */
+  plannerSplashPath?: string | null
+  /**
+   * The champion's number in TFT's in-game Team Planner codes (see SetManifest.teamPlannerSet).
+   * Absent when no source has it.
+   */
+  teamPlannerCode?: number
   /** True when the champion only appears in shops after an in-game unlock condition is met. */
   unlockable?: boolean
   /** What unlocks it, when known. */
@@ -72,7 +81,12 @@ export interface TraitBreakpoint {
   style: TraitStyle
   /** Values for this breakpoint's @Variable@ placeholders, when the source provides them. */
   variables?: Record<string, number>
+  /** What this breakpoint does, as plain text (may contain line breaks). */
+  effect?: string
 }
+
+/** Origins are a champion's group or band; classes are its fighting style. Both have emblems. */
+export type TraitType = 'origin' | 'class'
 
 export interface Trait {
   id: string
@@ -86,6 +100,8 @@ export interface Trait {
    * 'stars' = summed star levels of unique champions (e.g. K/DA).
    */
   countBy?: 'units' | 'stars'
+  /** Origin or class, when known. */
+  type?: TraitType
   iconPath: string | null
 }
 
@@ -109,6 +125,10 @@ export interface Item {
   components: string[]
   /** Emblems only: the trait id it gives its holder. */
   trait?: string
+  /** True when a champion can hold only one copy ("Unique - only 1 per champion"). */
+  unique?: boolean
+  /** Item slots it uses on its holder. Absent = 1 (Thief's Gloves uses all 3). */
+  slots?: number
   iconPath: string | null
 }
 
@@ -136,6 +156,8 @@ export interface SetManifest {
    * CommunityDragon's en_us.json use League client numbering, e.g. "16.23").
    */
   patch: string
+  /** Suffix of TFT's in-game Team Planner codes for this set, e.g. "TFTSet19". */
+  teamPlannerSet?: string
   /** "latest" (live) or "pbe". */
   channel: 'latest' | 'pbe'
   /** Where each kind of data came from, most important first. */
