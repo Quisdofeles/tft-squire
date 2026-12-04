@@ -1,3 +1,5 @@
+import './live-game.css'
+
 // Live game: placeholder until the screen-reading tracker (engine/) exists.
 export default function LiveGamePage() {
   return (

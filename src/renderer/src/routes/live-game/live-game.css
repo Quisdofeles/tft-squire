@@ -1,0 +1,29 @@
+/* Live game placeholder. Tokens only. */
+
+.live {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+}
+
+.live__card {
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 34rem;
+  padding: var(--sp-10) var(--sp-8);
+  text-align: center;
+}
+
+.live__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--btn-sm-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+}

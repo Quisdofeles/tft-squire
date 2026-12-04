@@ -33,8 +33,8 @@ overview, Tier list, Live game placeholder. Source of truth for the look:
 - [x] 2. Team builder: row 1 (pool, traits, board) and row 2 (item priority, augments, how to
       play, comp stats). All existing behavior kept.
 - [x] 3. Comp overview (sections the builder cannot edit are left out; item priority sits beside positioning).
-- [ ] 4. Tier list.
-- [ ] 5. Live game placeholder.
+- [x] 4. Tier list.
+- [x] 5. Live game placeholder.
 - [ ] 6. Cleanup (old CSS, Cinzel, sidebar), CLAUDE.md, QA (feature list below), installer test,
       screenshots at 1280×720, 1600×900, 1920×1080, 2560×1440, 3440×1440.
 
