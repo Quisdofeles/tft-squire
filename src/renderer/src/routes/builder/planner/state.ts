@@ -1,14 +1,21 @@
-// Team planner state: the board being edited, plus undo history.
-// Every edit goes through `plannerReducer`, which pushes the previous board onto `past`, so any
-// change can be undone (up to HISTORY_LIMIT steps, back to the session start or last load).
+// Team builder state: the comp being edited, plus undo history.
+//
+// The undoable part (PlannerDoc) is the board and every structured choice: name, tier,
+// playstyle, play rate, item priority, augments and "play when" conditions. Every edit goes
+// through `plannerReducer`, which pushes the previous doc onto `past`, so the Undo button and
+// Ctrl+Z can step back (up to HISTORY_LIMIT steps, back to the last load).
+// Typed text (notes, stat numbers) is kept outside the undo history; text fields have their own
+// Ctrl+Z (see BuilderPage's `details`).
 
-import type { HexPosition } from '../../../types'
+import { MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
+import { emptyPlaystyle } from '../../../lib/comp-format'
+import type { CompCondition, CompTier, HexPosition, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
 
 export const SLOT_COUNT = 10 // Slots view: two rows of 5
-export const HEX_ROWS = 4 // Hex view: row 0 is the front row
+export const HEX_ROWS = 4 // Board view: row 0 is the front row
 export const HEX_COLS = 7
-export const MAX_ITEMS = 3
 export const MAX_UNITS = SLOT_COUNT
+export const MAX_TEAM_SLOTS = 10
 export const HISTORY_LIMIT = 100
 
 export type Star = 1 | 2 | 3
@@ -28,14 +35,18 @@ export interface PlannerUnit {
 /** Everything undo covers. */
 export interface PlannerDoc {
   name: string
-  level: number
+  tier: CompTier
+  playstyle: Playstyle
+  playRate: PlayRate | null
   units: PlannerUnit[]
+  itemPriority: ItemPriorityRow[]
+  augments: string[]
+  conditions: CompCondition[]
 }
 
 export interface PlannerState {
   past: PlannerDoc[]
   present: PlannerDoc
-  future: PlannerDoc[]
 }
 
 export type DropTarget = { kind: 'slot'; slot: number } | { kind: 'hex'; hex: HexPosition }
@@ -51,12 +62,31 @@ export type PlannerAction =
   | { type: 'removeItem'; uid: string; index: number }
   | { type: 'clear' }
   | { type: 'setName'; name: string }
-  | { type: 'setLevel'; level: number }
+  | { type: 'setTier'; tier: CompTier }
+  | { type: 'setPlaystyle'; playstyle: Playstyle }
+  | { type: 'setPlayRate'; playRate: PlayRate | null }
+  | { type: 'addRow'; championId: string }
+  | { type: 'removeRow'; row: number }
+  | { type: 'moveRow'; from: number; to: number }
+  | { type: 'addRowItem'; row: number; itemId: string }
+  | { type: 'removeRowItem'; row: number; index: number }
+  | { type: 'toggleAugment'; id: string }
+  | { type: 'addCondition'; condition: CompCondition }
+  | { type: 'removeCondition'; index: number }
   | { type: 'undo' }
   | { type: 'load'; doc: PlannerDoc }
 
-export const emptyDoc = (): PlannerDoc => ({ name: 'New comp', level: 8, units: [] })
-export const initialState = (doc: PlannerDoc = emptyDoc()): PlannerState => ({ past: [], present: doc, future: [] })
+export const emptyDoc = (): PlannerDoc => ({
+  name: 'New comp',
+  tier: 'X',
+  playstyle: emptyPlaystyle(),
+  playRate: null,
+  units: [],
+  itemPriority: [],
+  augments: [],
+  conditions: []
+})
+export const initialState = (doc: PlannerDoc = emptyDoc()): PlannerState => ({ past: [], present: doc })
 
 let uidCounter = 0
 export const newUid = (): string => `u${Date.now().toString(36)}${(uidCounter++).toString(36)}`
@@ -78,13 +108,15 @@ export const unitAtSlot = (units: PlannerUnit[], slot: number): PlannerUnit | un
 export const unitAtHex = (units: PlannerUnit[], hex: HexPosition): PlannerUnit | undefined =>
   units.find((u) => sameHex(u.hex, hex))
 
-/** Apply one edit to a board. Returns the same object when nothing changed (so no undo step). */
+/** Apply one edit. Returns the same object when nothing changed (so no undo step). */
 function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
   const units = doc.units
   const update = (uid: string, fn: (u: PlannerUnit) => PlannerUnit): PlannerDoc => ({
     ...doc,
     units: units.map((u) => (u.uid === uid ? fn(u) : u))
   })
+  const updateRow = (row: number, fn: (r: ItemPriorityRow) => ItemPriorityRow): PlannerDoc =>
+    doc.itemPriority[row] ? { ...doc, itemPriority: doc.itemPriority.map((r, i) => (i === row ? fn(r) : r)) } : doc
 
   switch (action.type) {
     case 'add': {
@@ -121,9 +153,7 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
         const other = unitAtSlot(units, t.slot)
         return {
           ...doc,
-          units: units.map((u) =>
-            u === moving ? { ...u, slot: t.slot } : u === other ? { ...u, slot: moving.slot } : u
-          )
+          units: units.map((u) => (u === moving ? { ...u, slot: t.slot } : u === other ? { ...u, slot: moving.slot } : u))
         }
       }
       if (sameHex(moving.hex, t.hex)) return doc
@@ -144,21 +174,55 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
     }
     case 'toggleFlag':
       return update(action.uid, (u) => ({ ...u, [action.flag]: !u[action.flag] }))
-    case 'addItem': {
-      const unit = units.find((u) => u.uid === action.uid)
-      if (!unit || unit.itemIds.length >= MAX_ITEMS) return doc
+    case 'addItem':
+      // Item rules are checked before dispatching (lib/game/items.ts), where the set data is.
       return update(action.uid, (u) => ({ ...u, itemIds: [...u.itemIds, action.itemId] }))
-    }
     case 'removeItem':
       return update(action.uid, (u) => ({ ...u, itemIds: u.itemIds.filter((_, i) => i !== action.index) }))
     case 'clear':
       return units.length ? { ...doc, units: [] } : doc
     case 'setName':
       return action.name === doc.name ? doc : { ...doc, name: action.name }
-    case 'setLevel': {
-      const level = Math.max(1, Math.min(10, Math.round(action.level)))
-      return level === doc.level ? doc : { ...doc, level }
+    case 'setTier':
+      return action.tier === doc.tier ? doc : { ...doc, tier: action.tier }
+    case 'setPlaystyle':
+      return action.playstyle.speed === doc.playstyle.speed && action.playstyle.difficulty === doc.playstyle.difficulty
+        ? doc
+        : { ...doc, playstyle: action.playstyle }
+    case 'setPlayRate':
+      return action.playRate === doc.playRate ? doc : { ...doc, playRate: action.playRate }
+    case 'addRow':
+      return doc.itemPriority.some((r) => r.championId === action.championId)
+        ? doc
+        : { ...doc, itemPriority: [...doc.itemPriority, { championId: action.championId, itemIds: [] }] }
+    case 'removeRow':
+      return doc.itemPriority[action.row] ? { ...doc, itemPriority: doc.itemPriority.filter((_, i) => i !== action.row) } : doc
+    case 'moveRow': {
+      const { from, to } = action
+      const rows = doc.itemPriority
+      if (from === to || !rows[from] || to < 0 || to >= rows.length) return doc
+      const next = [...rows]
+      const [moved] = next.splice(from, 1)
+      next.splice(to, 0, moved)
+      return { ...doc, itemPriority: next }
     }
+    case 'addRowItem':
+      return updateRow(action.row, (r) =>
+        r.itemIds.length >= MAX_PRIORITY_ITEMS ? r : { ...r, itemIds: [...r.itemIds, action.itemId] }
+      )
+    case 'removeRowItem':
+      return updateRow(action.row, (r) => ({ ...r, itemIds: r.itemIds.filter((_, i) => i !== action.index) }))
+    case 'toggleAugment':
+      return {
+        ...doc,
+        augments: doc.augments.includes(action.id) ? doc.augments.filter((a) => a !== action.id) : [...doc.augments, action.id]
+      }
+    case 'addCondition': {
+      const c = action.condition
+      return doc.conditions.some((x) => x.type === c.type && x.id === c.id) ? doc : { ...doc, conditions: [...doc.conditions, c] }
+    }
+    case 'removeCondition':
+      return doc.conditions[action.index] ? { ...doc, conditions: doc.conditions.filter((_, i) => i !== action.index) } : doc
     default:
       return doc
   }
@@ -168,10 +232,9 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
   if (action.type === 'load') return initialState(action.doc)
   if (action.type === 'undo') {
     if (!state.past.length) return state
-    const previous = state.past[state.past.length - 1]
-    return { past: state.past.slice(0, -1), present: previous, future: [state.present, ...state.future] }
+    return { past: state.past.slice(0, -1), present: state.past[state.past.length - 1] }
   }
   const next = edit(state.present, action)
   if (next === state.present) return state
-  return { past: [...state.past, state.present].slice(-HISTORY_LIMIT), present: next, future: [] }
+  return { past: [...state.past, state.present].slice(-HISTORY_LIMIT), present: next }
 }

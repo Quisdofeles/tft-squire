@@ -8,6 +8,10 @@ const api: SquireApi = {
   app: {
     getVersion: () => ipcRenderer.invoke(IpcChannels.appGetVersion)
   },
+  clipboard: {
+    read: () => ipcRenderer.invoke(IpcChannels.clipboardRead),
+    write: (text) => ipcRenderer.invoke(IpcChannels.clipboardWrite, text)
+  },
   comps: {
     list: () => ipcRenderer.invoke(IpcChannels.compsList),
     save: (comp) => ipcRenderer.invoke(IpcChannels.compsSave, comp),

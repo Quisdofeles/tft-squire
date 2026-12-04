@@ -1,5 +1,6 @@
-import { join } from 'node:path'
-import { app, BrowserWindow, dialog, nativeTheme, shell } from 'electron'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { app, BrowserWindow, type BrowserWindowConstructorOptions, dialog, nativeTheme, shell } from 'electron'
 import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { registerIpc } from './ipc'
 import { initAutoUpdates } from './updater'
@@ -7,24 +8,49 @@ import { initAutoUpdates } from './updater'
 // The main process: owns windows, the file system and anything else Node can do.
 // The React UI never touches these directly; it asks through window.squire (see src/preload).
 
-function createWindow(): void {
-  const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 960,
-    minHeight: 600,
+/** Smallest window the layout is designed for (see the responsive system in tokens.css). */
+const MIN_WIDTH = 1280
+const MIN_HEIGHT = 720
+
+/**
+ * Dev-only test harness: `SQUIRE_HARNESS=scripts/harness/<script>.mjs` runs that script instead
+ * of opening the normal window (screenshots at many window sizes, scripted UI checks). Never
+ * active in the installed app. See scripts/harness/README.md.
+ */
+const harness = !app.isPackaged ? process.env['SQUIRE_HARNESS'] : undefined
+if (harness && process.env['SQUIRE_USERDATA']) app.setPath('userData', resolve(process.env['SQUIRE_USERDATA']))
+
+/** Loads the app page into a window: the Vite dev server in dev, the built files otherwise. */
+function loadApp(win: BrowserWindow, hash = ''): Promise<void> {
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (!app.isPackaged && devUrl) return win.loadURL(devUrl + (hash ? `#${hash}` : ''))
+  return win.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : undefined)
+}
+
+function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWindowConstructorOptions {
+  return {
+    width: 1600,
+    height: 900,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     show: false,
     title: 'TFT Squire',
-    // Matches --color-bg-0 in tokens.css so there is no white flash before the page paints.
-    backgroundColor: '#0b0c10',
+    // Matches --c-void in tokens.css so there is no white flash before the page paints.
+    backgroundColor: '#04050a',
     autoHideMenuBar: true,
+    ...extra,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      ...extra.webPreferences
     }
-  })
+  }
+}
+
+function createWindow(): void {
+  const win = new BrowserWindow(windowOptions())
 
   win.once('ready-to-show', () => win.show())
 
@@ -37,7 +63,7 @@ function createWindow(): void {
       defaultId: 1,
       cancelId: 1,
       title: 'Unsaved changes',
-      message: 'You have unsaved changes in the Team Builder.',
+      message: 'You have unsaved changes in the Team builder.',
       detail: 'Close anyway and lose them?'
     })
     if (choice === 0) event.preventDefault()
@@ -49,14 +75,7 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  // In dev, electron-vite runs a Vite dev server (with hot reload) and sets this URL.
-  // In the built app we load the static files from out/renderer.
-  const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devUrl) {
-    win.loadURL(devUrl)
-  } else {
-    win.loadFile(join(__dirname, '../renderer/index.html'))
-  }
+  loadApp(win)
 }
 
 // The squire-asset:// image scheme has to be declared before the app is ready.
@@ -65,10 +84,25 @@ registerAssetScheme()
 // Dark native title bar on Windows.
 nativeTheme.themeSource = 'dark'
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   app.setAppUserModelId('com.quisdofeles.tftsquire')
   registerIpc()
   handleAssetProtocol()
+
+  if (harness) {
+    const mod = (await import(/* @vite-ignore */ pathToFileURL(resolve(harness)).href)) as {
+      default: (ctx: unknown) => Promise<void>
+    }
+    try {
+      await mod.default({ app, BrowserWindow, windowOptions, loadApp })
+    } catch (err) {
+      console.error('Harness failed:', err)
+      process.exitCode = 1
+    }
+    app.exit(Number(process.exitCode ?? 0))
+    return
+  }
+
   createWindow()
   initAutoUpdates()
 

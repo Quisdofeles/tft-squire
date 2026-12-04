@@ -15,7 +15,7 @@
 
 import type { BoardUnit } from '../../../types'
 import type { PlannerDoc, PlannerUnit } from './state'
-import type { Lookups } from './traits'
+import type { Lookups } from '../../../lib/game/traits'
 
 // ---------- In-game Team Planner codes ----------
 
@@ -102,7 +102,8 @@ type PackedUnit = [string, number, string[], number, number, number, number]
 interface Payload {
   s: string
   n: string
-  l: number
+  /** Player level; written by older versions, ignored now. */
+  l?: number
   u: PackedUnit[]
 }
 
@@ -123,7 +124,6 @@ export function encodeShareCode(doc: PlannerDoc, setId: string): string {
   const payload: Payload = {
     s: setId,
     n: doc.name,
-    l: doc.level,
     u: doc.units.map((u) => [u.championId, u.star, u.itemIds, u.slot, u.hex.row, u.hex.col, (u.carry ? 1 : 0) | (u.core ? 2 : 0)])
   }
   return PREFIX + toBase64Url(JSON.stringify(payload))
@@ -132,7 +132,6 @@ export function encodeShareCode(doc: PlannerDoc, setId: string): string {
 export interface DecodedShare {
   setId: string
   name: string
-  level: number
   units: BoardUnit[]
 }
 
@@ -150,15 +149,14 @@ export function decodeShareCode(code: string): DecodedShare {
   return {
     setId: p.s,
     name: typeof p.n === 'string' ? p.n : 'Imported comp',
-    level: typeof p.l === 'number' ? p.l : 8,
     units: p.u
       .filter((u) => Array.isArray(u) && typeof u[0] === 'string')
       .map(([championId, star, itemIds, slot, row, col, flags]) => ({
         championId,
         star: (star === 2 || star === 3 ? star : 1) as 1 | 2 | 3,
         itemIds: Array.isArray(itemIds) ? itemIds.filter((i) => typeof i === 'string') : [],
-        slot,
-        hex: { row, col },
+        slot: typeof slot === 'number' ? slot : -1,
+        hex: { row: typeof row === 'number' ? row : -1, col: typeof col === 'number' ? col : -1 },
         carry: !!(flags & 1),
         core: !!(flags & 2)
       }))

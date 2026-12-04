@@ -2,27 +2,33 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, Navigate, RouterProvider } from 'react-router'
 import App from './App'
-import CompsPage from './routes/comps/CompsPage'
 import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
-import LiveFeedPage from './routes/live-feed/LiveFeedPage'
+import LiveGamePage from './routes/live-game/LiveGamePage'
+import TierListPage from './routes/tier-list/TierListPage'
 import './styles/global.css'
 
-// Hash URLs (#/comps) work when the app is loaded from a local file in production, where there
-// is no web server to handle real paths. createHashRouter (a "data router") is used instead of
-// <HashRouter> because it supports useBlocker, which the Team Builder uses to warn about
-// unsaved changes before you navigate away.
+// Hash URLs (#/tier-list) work when the app is loaded from a local file in production, where
+// there is no web server to handle real paths. createHashRouter (a "data router") is used
+// because it supports useBlocker, which the Team builder uses to warn about unsaved changes.
+//
+// Routes:
+//   #/tier-list                 comps by tier
+//   #/builder[?comp=<id>]       Team builder (opens that comp, else the last opened one)
+//   #/comp-overview[/<id>]      one comp (else the last opened one)
+//   #/live-game                 placeholder
 const router = createHashRouter([
   {
     path: '/',
     element: <App />,
     children: [
-      { index: true, element: <Navigate to="/comps" replace /> },
-      { path: 'comps', element: <CompsPage /> },
+      { index: true, element: <Navigate to="/tier-list" replace /> },
+      { path: 'tier-list', element: <TierListPage /> },
       { path: 'builder', element: <BuilderPage /> },
       { path: 'comp-overview', element: <CompOverviewPage /> },
-      { path: 'live-feed', element: <LiveFeedPage /> },
-      { path: '*', element: <Navigate to="/comps" replace /> }
+      { path: 'comp-overview/:compId', element: <CompOverviewPage /> },
+      { path: 'live-game', element: <LiveGamePage /> },
+      { path: '*', element: <Navigate to="/tier-list" replace /> }
     ]
   }
 ])

@@ -1,0 +1,635 @@
+/*
+ * Game pieces shared by every page: art, hexes, trait badges and chips, augment tiles, the hex
+ * board, and tooltip bodies. Tokens only. Components: src/renderer/src/components/game.tsx.
+ */
+
+/* ---- Art ---- */
+
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.art--card {
+  object-position: center 25%;
+}
+
+.art--empty {
+  display: block;
+  background: var(--inset-bg);
+}
+
+.trait-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  object-fit: contain;
+}
+
+.item-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-item-sm);
+}
+
+.item-icon--empty {
+  display: block;
+  background: var(--inset-bg);
+}
+
+/* ---- Trait hex badge ---- */
+
+.trait-hex {
+  --size: var(--trait-hex);
+  display: inline-grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 1.1547);
+  flex: none;
+  clip-path: var(--hex-shape);
+  background: var(--level-fill);
+}
+
+.trait-hex[data-size='sm'] {
+  --size: var(--mini-hex);
+}
+
+.trait-hex__icon {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.trait-hex[data-level='none'] .trait-hex__icon {
+  filter: none;
+}
+
+/* ---- Trait count chip ---- */
+
+.trait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 1.7rem;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-item);
+  background: var(--level-fill);
+  color: var(--c-on-light);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+}
+
+.trait-chip__icon {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.trait-chip[data-level='none'] {
+  color: var(--c-ink);
+}
+
+.trait-chip[data-level='none'] .trait-chip__icon {
+  filter: none;
+}
+
+/* ---- Unit hex (portrait in a cost ring) ---- */
+
+.unit-hex {
+  --uh: var(--unit-hex);
+  --ring: var(--ring-hex);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--uh);
+  height: calc(var(--uh) * 1.1547);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+}
+
+.unit-hex[data-size='sm'] {
+  --uh: var(--unit-hex-sm);
+}
+
+.unit-hex[data-size='lg'] {
+  --uh: 4rem;
+}
+
+.unit-hex[data-size='hero'] {
+  --uh: var(--hero-hex);
+  --ring: var(--ring-hex-lg);
+}
+
+.unit-hex[data-carry] {
+  filter: var(--carry-drop);
+}
+
+.unit-hex__ring {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex-shape);
+  background: var(--cost-fill);
+}
+
+.unit-hex[data-ring='tier'] .unit-hex__ring {
+  background: var(--tier);
+}
+
+/* Inset so the ring is the same thickness on every edge of a regular hex. */
+.unit-hex__clip {
+  position: absolute;
+  inset: calc(var(--ring) * 1.1547) var(--ring);
+  clip-path: var(--hex-shape);
+  background: var(--c-void);
+}
+
+.unit-hex__items {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--item-badge) * -0.3);
+  display: flex;
+  gap: var(--line);
+  transform: translateX(-50%);
+}
+
+.unit-hex[data-size='sm'] .unit-hex__items {
+  --item-badge: 0.8rem;
+}
+
+.unit-hex__item {
+  width: var(--item-badge);
+  height: var(--item-badge);
+  border-radius: var(--r-item-sm);
+  box-shadow: 0 0 0 1.5px var(--c-void);
+}
+
+/* ---- Augment tile ---- */
+
+.augment-tile {
+  --size: var(--augment-tile);
+  position: relative;
+  display: inline-block;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  padding: var(--line-2);
+  border-radius: var(--r-tile);
+  background: var(--level-fill);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.augment-tile[data-size='sm'] {
+  --size: var(--augment-tile-sm);
+}
+
+button.augment-tile:hover {
+  transform: translateY(var(--lift));
+}
+
+.augment-tile__inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--r-tile) - var(--line-2));
+  background: var(--hex-fill), var(--c-void);
+  overflow: hidden;
+}
+
+.augment-tile__inner img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.augment-tile__check {
+  position: absolute;
+  right: -0.25rem;
+  top: -0.25rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  box-shadow: 0 0 0 var(--line-2) var(--c-void);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.legend__swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.2rem;
+  background: var(--level-fill);
+}
+
+/* ---- Hex board (glass hexes) ---- */
+
+.hex-board {
+  --W: var(--hex-w);
+  --G: var(--hex-gap);
+  --H: calc(var(--W) * 1.1547);
+  --cs: calc(var(--W) + var(--G));
+  --rs: calc(var(--H) * 0.75 + var(--G) * 0.87);
+  position: relative;
+  flex: none;
+  width: calc(var(--cols) * var(--cs) - var(--G) + var(--cs) / 2);
+  height: calc((var(--rows) - 1) * var(--rs) + var(--H));
+}
+
+.hex-cell {
+  position: absolute;
+  left: calc(var(--c) * var(--cs) + var(--odd) * var(--cs) / 2);
+  top: calc(var(--r) * var(--rs));
+  width: var(--W);
+  height: var(--H);
+  transition: filter var(--dur-fast) var(--ease);
+}
+
+/* Outer hex = the edge color; the inner hex is the frosted glass. */
+.hex-cell__glass {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex-shape);
+  background: var(--hex-edge-empty);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.hex-cell__glass::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ring-hex) * 1.1547) var(--ring-hex);
+  clip-path: var(--hex-shape);
+  background: var(--hex-fill);
+  backdrop-filter: var(--hex-filter);
+}
+
+.hex-cell[data-edge='unit'] .hex-cell__glass {
+  background: var(--cost-fill);
+}
+
+.hex-cell[data-carry] {
+  filter: var(--carry-drop);
+}
+
+.hex-cell[data-hover] .hex-cell__glass {
+  background: var(--hex-edge-hover);
+}
+
+/* A unit's portrait inside a board hex. */
+.hex-cell__art {
+  position: absolute;
+  inset: calc(var(--ring-hex) * 1.1547) var(--ring-hex);
+  clip-path: var(--hex-shape);
+  overflow: hidden;
+}
+
+.hex-cell__items {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--item-badge) * -0.25);
+  display: flex;
+  gap: var(--line);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hex-cell__item {
+  width: var(--item-badge);
+  height: var(--item-badge);
+  border-radius: var(--r-item-sm);
+  box-shadow: 0 0 0 1.5px var(--c-void);
+}
+
+.hex-cell__name {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--fs-tiny) * -1.6);
+  max-width: calc(var(--W) + var(--G));
+  padding: 0 var(--sp-1);
+  transform: translateX(-50%);
+  border-radius: var(--r-pill);
+  background: var(--inset-dark);
+  font-size: var(--fs-tiny);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* ---- Tooltip bodies ---- */
+
+.tt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.tt__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.tt__portrait {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  border-radius: var(--r-item);
+  object-fit: cover;
+  box-shadow: 0 0 0 var(--line-2) var(--cost);
+}
+
+.tt__icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  border-radius: var(--r-item);
+  object-fit: cover;
+}
+
+.tt__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0);
+  min-width: 0;
+}
+
+.tt__title {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  font-size: var(--fs-lg);
+}
+
+.tt__sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-mute);
+}
+
+.tt__sub--gold {
+  color: var(--c-gold);
+}
+
+.tt__sub [data-cost] {
+  color: var(--cost);
+}
+
+.tt__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.tt__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 1.6rem;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-xs);
+}
+
+.tt__chip img {
+  width: 0.9rem;
+  height: 0.9rem;
+  object-fit: contain;
+}
+
+.tt__body {
+  color: var(--c-ink-2);
+  white-space: pre-line;
+  line-height: var(--lh-body);
+}
+
+.tt__body--dim {
+  color: var(--c-mute);
+}
+
+.tt__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-ink-2);
+}
+
+.tt__note img {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.tt__rule {
+  color: var(--c-gold);
+  font-size: var(--fs-xs);
+}
+
+.tt__hint {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+}
+
+.tt__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.tt__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-ink-2);
+  font-size: var(--fs-xs);
+}
+
+.tt__item img {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.25rem;
+}
+
+.tt__breakpoints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tt__breakpoints li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: var(--sp-2);
+  color: var(--c-mute);
+  white-space: pre-line;
+}
+
+.tt__breakpoints li[data-active] {
+  color: var(--c-ink);
+}
+
+.tt__bp-count {
+  font-family: var(--font-mono);
+  font-weight: var(--w-medium);
+}
+
+.tt__breakpoints li[data-active] .tt__bp-count {
+  color: var(--c-gold);
+}
+
+.tt__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.tt__member {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 var(--line-2) var(--cost);
+  opacity: 0.45;
+}
+
+.tt__member img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tt__member[data-on-board] {
+  opacity: 1;
+}
+
+.tt__recipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--c-ink-2);
+  font-size: var(--fs-xs);
+}
+
+.tt__recipe img {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.25rem;
+}
+
+.tt__plus {
+  color: var(--c-mute-2);
+}
+
+.tt__stars {
+  display: inline-flex;
+  color: var(--c-gold);
+}
+
+.tt__stars svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* ---- "Play when" condition chips ---- */
+
+.condition-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
+  height: var(--btn-sm-h);
+  padding: 0 var(--sp-3) 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  font-size: var(--fs-xs);
+  font-weight: var(--w-bold);
+}
+
+.condition-chip__kind {
+  color: var(--c-mute);
+  font-weight: var(--w-medium);
+}
+
+.condition-chip__x {
+  display: grid;
+  place-items: center;
+  margin-right: calc(var(--sp-1) * -1);
+  color: var(--c-mute);
+  border-radius: var(--r-pill);
+}
+
+.condition-chip__x:hover {
+  color: var(--c-ink);
+}
+
+.condition-chip__x svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.condition-icon {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  border-radius: var(--r-item-sm);
+  overflow: hidden;
+}
+
+.condition-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.condition-icon[data-type='opener'] {
+  clip-path: var(--hex-shape);
+  height: calc(1.3rem * 1.1547);
+  background: var(--fill-silver);
+}
+
+.condition-icon[data-type='opener'] img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  filter: invert(1);
+}
+
+.condition-icon[data-type='augment'] {
+  padding: 1.5px;
+  background: var(--level-fill);
+}
+
+.condition-icon[data-type='augment'] img {
+  border-radius: 0.3rem;
+  background: var(--c-void);
+}

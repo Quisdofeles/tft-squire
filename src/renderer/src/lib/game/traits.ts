@@ -1,4 +1,4 @@
-// Trait math for the planner. Pure functions over the board and the set data.
+// Trait math. Pure functions over a board and the set data, shared by every page.
 //
 // Rules (all driven by the data, nothing hard-coded per trait):
 // - Each unique champion counts once per trait, however many copies are on the board.
@@ -7,10 +7,16 @@
 //   use their highest star.
 // - The active breakpoint is the highest one whose count is reached; its style colors the badge.
 
-import type { Champion, Item, SetData, Trait, TraitStyle } from '../../../types'
-import type { PlannerUnit } from './state'
+import type { Champion, Item, SetData, Trait, TraitStyle } from '../../types'
 
 export type TraitTier = TraitStyle | 'none'
+
+/** Anything with a champion, a star level and items: a builder unit or a saved BoardUnit. */
+export interface UnitLike {
+  championId: string
+  star?: number
+  itemIds?: string[]
+}
 
 export interface TraitStatus {
   trait: Trait
@@ -18,7 +24,7 @@ export interface TraitStatus {
   /** Index into trait.breakpoints of the active breakpoint, or -1. */
   activeIndex: number
   tier: TraitTier
-  /** Count shown after the slash: next breakpoint, or the last one once maxed. */
+  /** Next breakpoint, or the last one once maxed. */
   target: number | null
   /** Champion ids contributing to this trait. */
   championIds: Set<string>
@@ -38,22 +44,29 @@ export function makeLookups(set: SetData): Lookups {
   }
 }
 
-/** Traits of one placed unit: base traits plus emblem traits. */
-export function unitTraits(unit: PlannerUnit, lk: Lookups): string[] {
+/** One-champion traits (a 5-cost's personal trait): their only breakpoint has the unique style. */
+export const isUniqueTrait = (t: Trait): boolean => t.breakpoints.length > 0 && t.breakpoints.every((bp) => bp.style === 'unique')
+
+/** Traits of one unit: base traits plus emblem traits. */
+export function unitTraits(unit: UnitLike, lk: Lookups): string[] {
   const base = lk.champions.get(unit.championId)?.traits ?? []
-  const fromItems = unit.itemIds.map((id) => lk.items.get(id)?.trait).filter((t): t is string => !!t)
+  const fromItems = (unit.itemIds ?? []).map((id) => lk.items.get(id)?.trait).filter((t): t is string => !!t)
   return [...new Set([...base, ...fromItems])]
 }
 
-const TIER_RANK: Record<TraitTier, number> = { prismatic: 5, gold: 4, unique: 3, silver: 2, bronze: 1, none: 0 }
+const TIER_RANK: Record<TraitTier, number> = { prismatic: 5, gold: 4, silver: 2, bronze: 1, unique: 0, none: -1 }
 
-export function computeTraits(units: PlannerUnit[], lk: Lookups): TraitStatus[] {
+/**
+ * Every trait on the board. Order: unique traits first, then active traits by tier (highest
+ * first) and count, then inactive ones by count.
+ */
+export function computeTraits(units: UnitLike[], lk: Lookups): TraitStatus[] {
   // Merge duplicates: one entry per champion with its highest star and all its traits.
   const perChampion = new Map<string, { star: number; traits: Set<string> }>()
   for (const u of units) {
     if (!lk.champions.has(u.championId)) continue
     const entry = perChampion.get(u.championId) ?? { star: 0, traits: new Set<string>() }
-    entry.star = Math.max(entry.star, u.star)
+    entry.star = Math.max(entry.star, u.star ?? 1)
     for (const t of unitTraits(u, lk)) entry.traits.add(t)
     perChampion.set(u.championId, entry)
   }
@@ -80,9 +93,13 @@ export function computeTraits(units: PlannerUnit[], lk: Lookups): TraitStatus[] 
     s.target = next?.count ?? bps[bps.length - 1]?.count ?? null
   }
 
-  // TFT order: highest active tier first, then higher count, then name.
+  const group = (s: TraitStatus): number => (s.tier === 'unique' ? 0 : s.tier !== 'none' ? 1 : 2)
   return [...statuses.values()].sort(
-    (a, b) => TIER_RANK[b.tier] - TIER_RANK[a.tier] || b.count - a.count || a.trait.name.localeCompare(b.trait.name)
+    (a, b) =>
+      group(a) - group(b) ||
+      TIER_RANK[b.tier] - TIER_RANK[a.tier] ||
+      b.count - a.count ||
+      a.trait.name.localeCompare(b.trait.name)
   )
 }
 
@@ -91,5 +108,9 @@ export const activeNonUniqueCount = (statuses: TraitStatus[]): number =>
   statuses.filter((s) => s.tier !== 'none' && s.tier !== 'unique').length
 
 /** Team slots used toward the level cap (most units use 1; some, like Baron Nashor, use more). */
-export const teamSlotsUsed = (units: PlannerUnit[], lk: Lookups): number =>
+export const teamSlotsUsed = (units: UnitLike[], lk: Lookups): number =>
   units.reduce((sum, u) => sum + (lk.champions.get(u.championId)?.teamSlots ?? 1), 0)
+
+/** Gold value of the board: cost × copies needed for the star level (1, 3, 9). */
+export const boardGold = (units: UnitLike[], lk: Lookups): number =>
+  units.reduce((sum, u) => sum + (lk.champions.get(u.championId)?.cost ?? 0) * 3 ** ((u.star ?? 1) - 1), 0)

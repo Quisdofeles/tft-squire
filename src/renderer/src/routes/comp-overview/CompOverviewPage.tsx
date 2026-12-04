@@ -1,13 +1,4 @@
-import PageHeader from '../../components/PageHeader'
-
+// Stand-in; built in phase 3.
 export default function CompOverviewPage() {
-  return (
-    <section>
-      <PageHeader
-        title="Comp Overview"
-        subtitle="Units, augments, items, conditions and stats for one comp."
-      />
-      <div className="placeholder-card">Coming soon.</div>
-    </section>
-  )
+  return <div className="card page-state">Comp overview</div>
 }

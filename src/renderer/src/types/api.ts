@@ -10,6 +10,11 @@ export interface SquireApi {
     /** App version from package.json. */
     getVersion: () => Promise<string>
   }
+  clipboard: {
+    /** Plain text on the system clipboard ('' when empty). */
+    read: () => Promise<string>
+    write: (text: string) => Promise<void>
+  }
   comps: {
     /** Shipped comps (data/comps/) and comps saved on this PC, plus where Save writes. */
     list: () => Promise<CompList>
@@ -37,6 +42,8 @@ export interface SquireApi {
 /** IPC channel names, shared by main and preload so they can't drift apart. */
 export const IpcChannels = {
   appGetVersion: 'app:get-version',
+  clipboardRead: 'clipboard:read',
+  clipboardWrite: 'clipboard:write',
   compsList: 'comps:list',
   compsSave: 'comps:save',
   compsDelete: 'comps:delete',

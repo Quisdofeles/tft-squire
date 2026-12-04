@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Harvest script download cache (big, re-downloadable source files)
 .cache/
+
+# Harness screenshots (scripts/harness/screenshots.mjs)
+screenshots/

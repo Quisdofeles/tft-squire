@@ -1,49 +1,67 @@
-// Right panel: comp name, Slots/Hex view toggle, the board, and Clear / Undo.
+// Board card (right of the Team builder's first row): comp name, tier, My comps / Copy / Paste /
+// Save, the board (Slots or Board view), and the footer strip.
 //
 // Unit controls (both views):
 //   left-click = remove · right-click = cycle stars 1 → 2 → 3 → 1 · click a star = set that level
-//   crown / shield buttons = carry / core · drag = move or swap (drop outside the board = remove)
-//   item slots: click an item to remove it; click an empty slot to pick items for this unit.
+//   crown / shield = carry / core (show on hover, stay visible when on)
+//   drag = move or swap (drop outside the board = remove)
+//   items: click an item to remove it; click an empty item slot to pick items for this unit.
 // Buttons inside a card stop the press from reaching the card, so they never remove the unit.
 
 import { useEffect, useRef, useState } from 'react'
-import { assetUrl } from '../../../lib/assets'
+import { ChampionArt, HexBoard, ItemIcon, TierTile, TraitIcon } from '../../../components/game'
+import { ChevronDown, Copy, Crown, Folder, Paste, Plus, Shield, Star, Undo } from '../../../components/icons'
+import { useTextTip, useTooltip } from '../../../components/tooltip'
+import { MAX_ITEMS, slotsUsed } from '../../../lib/game/items'
+import { activeNonUniqueCount, boardGold, teamSlotsUsed, type TraitStatus, unitTraits } from '../../../lib/game/traits'
 import type { Champion } from '../../../types'
 import { usePlanner } from './context'
 import { useDnd } from './dnd'
-import { BroomIcon, CrownIcon, HelmetIcon, HexGridIcon, PencilIcon, ShieldIcon, SlotsIcon, StarIcon, UndoIcon } from './icons'
-import { slotsUsed } from './items'
-import { ChampionArt } from './Pool'
-import { HEX_COLS, HEX_ROWS, MAX_ITEMS, type PlannerDoc, type PlannerUnit, SLOT_COUNT, type Star, unitAtHex, unitAtSlot } from './state'
-import { useTooltip } from './tooltip'
-import { TraitIcon } from './tooltips'
-import { unitTraits } from './traits'
+import { HEX_COLS, HEX_ROWS, MAX_TEAM_SLOTS, type PlannerUnit, SLOT_COUNT, type Star as StarLevel, unitAtHex, unitAtSlot } from './state'
 
 export type BoardView = 'slots' | 'hex'
 
-export function BoardPanel({
-  doc,
+export interface BoardActions {
+  onOpenComps: () => void
+  onCopy: (kind: 'game' | 'squire') => void
+  /** Resolves to an error message when there was nothing valid to paste, else null. */
+  onPaste: () => Promise<string | null>
+  onSave: () => void
+  saveLabel: string
+  saveDisabled: boolean
+}
+
+export function BoardCard({
   view,
   setView,
-  canUndo
+  canUndo,
+  statuses,
+  actions
 }: {
-  doc: PlannerDoc
   view: BoardView
   setView: (v: BoardView) => void
   canUndo: boolean
+  statuses: TraitStatus[]
+  actions: BoardActions
 }) {
-  const { dispatch } = usePlanner()
+  const { doc, dispatch, lk } = usePlanner()
+  const textTip = useTextTip()
+  const used = teamSlotsUsed(doc.units, lk)
+  const jazz = statuses.find((s) => s.trait.name === 'Jazz' && s.tier !== 'none')
 
   return (
-    <section className="board">
-      <header className="board__header">
+    <section className="card board" aria-label="Board">
+      <header className="card__head board__head">
         <CompName name={doc.name} onChange={(name) => dispatch({ type: 'setName', name })} />
-        <div className="view-toggle" role="radiogroup" aria-label="Board view">
-          <button role="radio" aria-checked={view === 'slots'} onClick={() => setView('slots')} title="Slots view">
-            <SlotsIcon className="pl-icon" />
+        <TierTile tier={doc.tier} />
+        <div className="board__actions">
+          <button className="icon-btn" aria-label="My comps" {...textTip('My comps')} onClick={actions.onOpenComps}>
+            <Folder />
           </button>
-          <button role="radio" aria-checked={view === 'hex'} onClick={() => setView('hex')} title="Hex view (positioning)">
-            <HexGridIcon className="pl-icon" />
+          <CopyButton onCopy={actions.onCopy} />
+          <PasteButton onPaste={actions.onPaste} />
+          <button className="btn btn--primary" onClick={actions.onSave} disabled={actions.saveDisabled}>
+            {actions.saveLabel}
           </button>
         </div>
       </header>
@@ -52,19 +70,43 @@ export function BoardPanel({
         {view === 'slots' ? <SlotsView units={doc.units} /> : <HexView units={doc.units} />}
       </div>
 
-      <footer className="board__footer">
-        <button className="pl-btn pl-btn--wide" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
-          <BroomIcon className="pl-icon" />
-          Clear
-        </button>
-        <button className="pl-btn pl-btn--wide" onClick={() => dispatch({ type: 'undo' })} disabled={!canUndo} title="Undo (Ctrl+Z)">
-          <UndoIcon className="pl-icon" />
-          Undo
-        </button>
+      <footer className="board__foot">
+        <span className="board__stat">
+          <span className="mono" data-over={used > MAX_TEAM_SLOTS || undefined}>
+            {used}
+          </span>{' '}
+          / <span className="mono">{MAX_TEAM_SLOTS}</span> units
+        </span>
+        <span className="board__stat">
+          <span className="mono">{boardGold(doc.units, lk)}</span> gold on board
+        </span>
+        {jazz && (
+          <span className="board__stat" {...textTip('Jazz: bonus for each active non-unique trait')}>
+            Jazz bonus <span className="mono">+{activeNonUniqueCount(statuses)}</span>
+          </span>
+        )}
+        <span className="board__foot-end">
+          <button className="icon-btn" aria-label="Undo" {...textTip('Undo (Ctrl+Z)')} onClick={() => dispatch({ type: 'undo' })} disabled={!canUndo}>
+            <Undo />
+          </button>
+          <button className="btn btn--ghost" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
+            Clear
+          </button>
+          <span className="seg" role="radiogroup" aria-label="Board view">
+            <button className="seg__opt" role="radio" aria-checked={view === 'slots'} onClick={() => setView('slots')}>
+              Slots
+            </button>
+            <button className="seg__opt" role="radio" aria-checked={view === 'hex'} onClick={() => setView('hex')}>
+              Board
+            </button>
+          </span>
+        </span>
       </footer>
     </section>
   )
 }
+
+// ---------- header pieces ----------
 
 function CompName({ name, onChange }: { name: string; onChange: (n: string) => void }) {
   const [editing, setEditing] = useState(false)
@@ -78,35 +120,133 @@ function CompName({ name, onChange }: { name: string; onChange: (n: string) => v
     setEditing(false)
     onChange(draft.trim() || name)
   }
-  return (
-    <div className="comp-name">
-      <button className="pl-round-btn" onClick={() => setEditing(true)} title="Rename comp">
-        <PencilIcon className="pl-icon" />
+  return editing ? (
+    <input
+      ref={input}
+      className="field board__name-input"
+      value={draft}
+      maxLength={60}
+      aria-label="Comp name"
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit()
+        if (e.key === 'Escape') {
+          setDraft(name)
+          setEditing(false)
+        }
+      }}
+    />
+  ) : (
+    <h2 className="board__name">
+      <button className="board__name-btn truncate" title={`${name} (click to rename)`} onClick={() => setEditing(true)}>
+        {name}
       </button>
-      {editing ? (
-        <input
-          ref={input}
-          className="comp-name__input"
-          value={draft}
-          maxLength={60}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commit()
-            if (e.key === 'Escape') {
-              setDraft(name)
-              setEditing(false)
-            }
-          }}
-        />
-      ) : (
-        <h2 className="comp-name__text" onDoubleClick={() => setEditing(true)}>
-          {name}
-        </h2>
-      )}
-    </div>
+    </h2>
   )
 }
+
+/** Copy = in-game Team Planner code. Right-click (or the small arrow) offers the TFT Squire code. */
+function CopyButton({ onCopy }: { onCopy: (kind: 'game' | 'squire') => void }) {
+  const [menu, setMenu] = useState(false)
+  const textTip = useTextTip()
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const away = (e: PointerEvent): void => {
+      if (!ref.current?.contains(e.target as Node)) setMenu(false)
+    }
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setMenu(false)
+    }
+    window.addEventListener('pointerdown', away)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('pointerdown', away)
+      window.removeEventListener('keydown', key)
+    }
+  }, [menu])
+  const pick = (kind: 'game' | 'squire'): void => {
+    setMenu(false)
+    onCopy(kind)
+  }
+  return (
+    <span ref={ref} className="copy-btn">
+      <button
+        className="icon-btn"
+        aria-label="Copy team code"
+        {...textTip('Copy team code · right-click for more')}
+        onClick={() => onCopy('game')}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          setMenu(true)
+        }}
+      >
+        <Copy />
+      </button>
+      <button className="copy-btn__more" aria-label="More copy options" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+        <ChevronDown />
+      </button>
+      {menu && (
+        <span className="menu" role="menu">
+          <button className="menu__item" role="menuitem" onClick={() => pick('game')}>
+            <span>Copy team code</span>
+            <span className="menu__hint">For TFT's Team Planner. Champions only.</span>
+          </button>
+          <button className="menu__item" role="menuitem" onClick={() => pick('squire')}>
+            <span>Copy TFT Squire code</span>
+            <span className="menu__hint">Keeps stars, items, positions and carry/core.</span>
+          </button>
+        </span>
+      )}
+    </span>
+  )
+}
+
+const FLASH_MS = 650
+const FLASH_TIP_MS = 2200
+
+function PasteButton({ onPaste }: { onPaste: () => Promise<string | null> }) {
+  const [flash, setFlash] = useState(0)
+  const [message, setMessage] = useState<string | null>(null)
+  const textTip = useTextTip()
+  useEffect(() => {
+    if (!flash) return
+    const a = window.setTimeout(() => setFlash(0), FLASH_MS)
+    const b = window.setTimeout(() => setMessage(null), FLASH_TIP_MS)
+    return () => {
+      window.clearTimeout(a)
+      window.clearTimeout(b)
+    }
+  }, [flash])
+  return (
+    <span className="paste-btn">
+      <button
+        className="icon-btn"
+        aria-label="Paste team code"
+        data-flash={flash ? true : undefined}
+        key={flash}
+        {...(message ? {} : textTip('Paste a team code'))}
+        onClick={async () => {
+          const err = await onPaste()
+          if (err) {
+            setMessage(err)
+            setFlash(Date.now())
+          }
+        }}
+      >
+        <Paste />
+      </button>
+      {message && (
+        <span className="flash-tip" role="alert">
+          {message}
+        </span>
+      )}
+    </span>
+  )
+}
+
+// ---------- slots view ----------
 
 function SlotsView({ units }: { units: PlannerUnit[] }) {
   const { hoverKey } = useDnd()
@@ -116,7 +256,13 @@ function SlotsView({ units }: { units: PlannerUnit[] }) {
         const unit = unitAtSlot(units, slot)
         return (
           <div key={slot} className="slot" data-drop="slot" data-slot={slot} data-hover={hoverKey === `slot:${slot}` || undefined}>
-            {unit ? <UnitCard key={unit.uid} unit={unit} /> : <EmptySlot />}
+            {unit ? (
+              <UnitCard key={unit.uid} unit={unit} />
+            ) : (
+              <div className="unit-card unit-card--empty" aria-hidden>
+                <Plus />
+              </div>
+            )}
           </div>
         )
       })}
@@ -124,18 +270,10 @@ function SlotsView({ units }: { units: PlannerUnit[] }) {
   )
 }
 
-function EmptySlot() {
-  return (
-    <div className="unit-card unit-card--empty">
-      <HelmetIcon className="unit-card__helmet" />
-    </div>
-  )
-}
-
 /** Stops a press inside a card from starting a drag or removing the unit. */
 const stop = (e: React.PointerEvent | React.MouseEvent): void => e.stopPropagation()
 
-/** Shared pointer behaviour for a placed unit, in either view. */
+/** Shared pointer behavior for a placed unit, in either view. */
 function useUnitHandlers(unit: PlannerUnit, preview: React.ReactNode) {
   const { dispatch, selectedUid, selectUnitForItems } = usePlanner()
   const { begin } = useDnd()
@@ -153,23 +291,24 @@ function useUnitHandlers(unit: PlannerUnit, preview: React.ReactNode) {
 }
 
 /** Three stars, always shown; filled up to the unit's level. Click one to set that level. */
-function Stars({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) {
+function Stars({ unit }: { unit: PlannerUnit }) {
   const { dispatch } = usePlanner()
   return (
-    <span className={`stars stars--${size}`} data-star={unit.star} role="group" aria-label={`${unit.star} star`}>
-      {([1, 2, 3] as Star[]).map((n) => (
+    <span className="stars" data-star={unit.star} role="group" aria-label={`${unit.star}-star`}>
+      {([1, 2, 3] as StarLevel[]).map((n) => (
         <button
           key={n}
           className="stars__btn"
           data-filled={n <= unit.star || undefined}
-          title={`${n}-star`}
+          aria-label={`${n}-star`}
           onPointerDown={stop}
+          onContextMenu={stop}
           onClick={(e) => {
             e.stopPropagation()
             dispatch({ type: 'setStar', uid: unit.uid, star: n })
           }}
         >
-          <StarIcon className="stars__icon" />
+          <Star filled={n <= unit.star} />
         </button>
       ))}
     </span>
@@ -190,7 +329,7 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
           <button
             key={`${id}-${i}`}
             className="unit-items__item"
-            data-wide={(item.slots ?? 1) > 1 || undefined}
+            aria-label={`Remove ${item.name}`}
             {...tip({ kind: 'unitItem', uid: unit.uid, index: i })}
             onPointerDown={stop}
             onContextMenu={stop}
@@ -199,7 +338,7 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
               dispatch({ type: 'removeItem', uid: unit.uid, index: i })
             }}
           >
-            {item.iconPath && <img src={assetUrl(item.iconPath)} alt={item.name} draggable={false} />}
+            <ItemIcon item={item} />
           </button>
         )
       })}
@@ -209,7 +348,7 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
             key={`free-${i}`}
             className="unit-items__slot"
             data-selected={selectedUid === unit.uid || undefined}
-            title="Pick items for this unit"
+            aria-label="Pick items for this unit"
             onPointerDown={stop}
             onContextMenu={stop}
             onClick={(e) => {
@@ -222,12 +361,12 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
   )
 }
 
-/** Carry / core toggles. On cards they're buttons; on hexes they only show when set. */
+/** Carry / core toggles. Interactive on cards; on hexes they only show when set. */
 function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean }) {
   const { dispatch } = usePlanner()
   const flags = [
-    { flag: 'carry' as const, on: unit.carry, Icon: CrownIcon, label: 'Carry' },
-    { flag: 'core' as const, on: unit.core, Icon: ShieldIcon, label: 'Core' }
+    { flag: 'carry' as const, on: unit.carry, Icon: Crown, label: 'Carry' },
+    { flag: 'core' as const, on: unit.core, Icon: Shield, label: 'Core' }
   ]
   if (!interactive) {
     if (!unit.carry && !unit.core) return null
@@ -236,8 +375,8 @@ function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean 
         {flags
           .filter((f) => f.on)
           .map(({ flag, Icon, label }) => (
-            <span key={flag} className={`unit-flags__flag unit-flags__flag--${flag}`} data-on title={label}>
-              <Icon className="unit-flags__icon" />
+            <span key={flag} className="unit-flags__flag" data-flag={flag} data-on aria-label={label}>
+              <Icon />
             </span>
           ))}
       </span>
@@ -248,9 +387,11 @@ function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean 
       {flags.map(({ flag, on, Icon, label }) => (
         <button
           key={flag}
-          className={`unit-flags__flag unit-flags__flag--${flag}`}
+          className="unit-flags__flag"
+          data-flag={flag}
           data-on={on || undefined}
           aria-pressed={on}
+          aria-label={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
           title={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
           onPointerDown={stop}
           onContextMenu={stop}
@@ -259,7 +400,7 @@ function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean 
             dispatch({ type: 'toggleFlag', uid: unit.uid, flag })
           }}
         >
-          <Icon className="unit-flags__icon" />
+          <Icon />
         </button>
       ))}
     </span>
@@ -305,6 +446,7 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
     <div
       className="unit-card"
       data-cost={champion.cost}
+      data-carry={unit.carry || undefined}
       data-dim={dim || undefined}
       data-glow={glow || undefined}
       data-selected={selected || undefined}
@@ -322,41 +464,46 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
         </span>
         <Flags unit={unit} interactive />
         <span className="unit-card__bottom">
-          <Stars unit={unit} size="card" />
+          <Stars unit={unit} />
           <UnitItems unit={unit} size="card" />
         </span>
         <Rejection unit={unit} />
       </div>
-      <div className="unit-card__name">{champion.name}</div>
+      <div className="unit-card__name truncate">{champion.name}</div>
     </div>
   )
 }
 
+// ---------- board (hex) view ----------
+
 function HexView({ units }: { units: PlannerUnit[] }) {
+  const { lk } = usePlanner()
   const { hoverKey } = useDnd()
   return (
-    <div className="hexboard">
-      <div className="hexboard__label">Front</div>
-      {Array.from({ length: HEX_ROWS }, (_, row) => (
-        <div key={row} className="hexboard__row" data-odd={row % 2 === 1 || undefined}>
-          {Array.from({ length: HEX_COLS }, (_, col) => {
-            const unit = unitAtHex(units, { row, col })
-            return (
-              <div
-                key={col}
-                className="hex-cell"
-                data-drop="hex"
-                data-row={row}
-                data-col={col}
-                data-hover={hoverKey === `hex:${row}:${col}` || undefined}
-              >
-                {unit && <HexUnit key={unit.uid} unit={unit} />}
-              </div>
-            )
-          })}
-        </div>
-      ))}
-      <div className="hexboard__label">Back</div>
+    <div className="board__hex">
+      <span className="board__hex-label">Front</span>
+      <HexBoard
+        rows={HEX_ROWS}
+        cols={HEX_COLS}
+        className="hex-board--builder"
+        cell={(hex) => {
+          const unit = unitAtHex(units, hex)
+          const champion = unit ? lk.champions.get(unit.championId) : undefined
+          return {
+            edge: unit ? 'unit' : 'empty',
+            cost: champion?.cost,
+            carry: unit?.carry,
+            content: unit ? <HexUnit key={unit.uid} unit={unit} /> : null,
+            props: {
+              'data-drop': 'hex',
+              'data-row': hex.row,
+              'data-col': hex.col,
+              'data-hover': hoverKey === `hex:${hex.row}:${hex.col}` || undefined
+            }
+          }
+        }}
+      />
+      <span className="board__hex-label">Back</span>
     </div>
   )
 }
@@ -368,30 +515,25 @@ function HexUnit({ unit }: { unit: PlannerUnit }) {
   const { dim, glow, selected } = useUnitState(unit)
   const handlers = useUnitHandlers(
     unit,
-    <div className="hex-unit hex-unit--ghost" data-cost={champion.cost}>
-      <span className="hex-unit__clip">
-        <ChampionArt champion={champion} variant="portrait" />
-      </span>
-    </div>
-  )
-  return (
-    <div className="hex-unit-wrap">
-      <div
-        className="hex-unit"
-        data-cost={champion.cost}
-        data-dim={dim || undefined}
-        data-glow={glow || undefined}
-        data-selected={selected || undefined}
-        {...tip({ kind: 'unit', uid: unit.uid })}
-        {...handlers}
-      >
-        <span className="hex-unit__clip">
+    <span className="unit-hex" data-cost={champion.cost} data-size="lg">
+      <span className="unit-hex__ring">
+        <span className="unit-hex__clip">
           <ChampionArt champion={champion} variant="portrait" />
         </span>
-      </div>
-      <Stars unit={unit} size="hex" />
+      </span>
+    </span>
+  )
+  return (
+    <div className="hex-unit" data-dim={dim || undefined} data-glow={glow || undefined} data-selected={selected || undefined}>
+      <span className="hex-cell__art" {...tip({ kind: 'unit', uid: unit.uid })} {...handlers}>
+        <ChampionArt champion={champion} variant="portrait" />
+      </span>
+      <span className="hex-unit__stars">
+        <Stars unit={unit} />
+      </span>
       <Flags unit={unit} interactive={false} />
       <UnitItems unit={unit} size="hex" />
+      <Rejection unit={unit} />
     </div>
   )
 }

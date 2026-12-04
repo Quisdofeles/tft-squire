@@ -1,26 +1,32 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { useBlocker } from 'react-router'
-import type { BoardUnit, Comp, CompEntry, CompList, SetData } from '../../types'
-import { BoardPanel, type BoardView } from './planner/Board'
-import { compToDoc, docToComp, newCompId, unitsToDoc } from './planner/comp'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useBlocker, useSearchParams } from 'react-router'
+import { useToast } from '../../components/Toast'
+import { TooltipProvider } from '../../components/tooltip'
+import { itemRefusal } from '../../lib/game/items'
+import { computeTraits } from '../../lib/game/traits'
+import { setLastCompId, getLastCompId } from '../../lib/last-comp'
+import { useSetData, useSetState } from '../../lib/set-data'
+import type { BoardUnit, Comp, CompEntry, CompList } from '../../types'
+import { type BoardActions, BoardCard, type BoardView } from './planner/Board'
+import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
+import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
-import { CompsDialog, ShareDialog } from './planner/Dialogs'
+import { AugmentsCard, CompStatsCard, HowToPlayCard, ItemPriorityCard } from './planner/DetailCards'
 import { DndProvider, type DragPayload, type DropInfo, useDnd } from './planner/dnd'
-import { FolderIcon, HelpIcon, SaveIcon, ShareIcon } from './planner/icons'
-import { itemRefusal } from './planner/items'
-import { PoolPanel } from './planner/Pool'
+import { PoolCard } from './planner/Pool'
 import { decodeGameCode, decodeShareCode, encodeGameCode, encodeShareCode, isGameCode } from './planner/share'
 import { emptyDoc, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, unitAtHex, unitAtSlot } from './planner/state'
-import { TooltipProvider, useTooltip } from './planner/tooltip'
-import { renderTip } from './planner/tooltips'
-import { TraitColumn } from './planner/TraitColumn'
-import { computeTraits, type Lookups, makeLookups, type TraitStatus } from './planner/traits'
-import './planner/planner.css'
+import { renderBuilderTip } from './planner/tooltips'
+import { TraitList } from './planner/TraitList'
+import { MAX_PRIORITY_ITEMS } from '../../lib/comp-format'
+import './builder.css'
 
-// Team Builder: a TFT-style team planner for building, checking and saving comps.
-// The pieces live in ./planner/: state (board + undo), traits (trait math), items (item rules),
-// comp (save format), share (share codes), dnd (drag and drop), tooltip(s), and the
-// Pool / TraitColumn / Board panels. Visual reference: docs/reference/tft-team-planner-*.png.
+// Team builder: build, check and save comps. It is also the comp's edit mode: everything the
+// Comp overview and Tier list show is edited here.
+// Visual reference: docs/reference/redesign/team-builder.png.
+// The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
+// dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
+// Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
 
 interface Current {
   /** Id of the comp file this board was loaded from or saved to; null = never saved. */
@@ -29,42 +35,31 @@ interface Current {
   readOnly: boolean
 }
 
-const snapshot = (doc: PlannerDoc): string => JSON.stringify(doc)
+const snapshot = (doc: PlannerDoc, details: Details): string => JSON.stringify([doc, details])
 const REJECTION_MS = 2600
+const NO_CODE = 'No team code on the clipboard'
 
 export default function BuilderPage() {
-  const [set, setSet] = useState<SetData | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    window.squire.sets
-      .list()
-      .then((sets) => {
-        if (sets.length === 0) throw new Error('No harvested sets in data/sets/. Run `npm run harvest`.')
-        return window.squire.sets.get(sets[0].setId)
-      })
-      .then(setSet)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
-  }, [])
-
-  if (error) return <div className="placeholder-card text-danger">Failed to load set data: {error}</div>
-  if (!set) return <div className="placeholder-card">Loading…</div>
-  return <Planner set={set} />
+  const s = useSetState()
+  if (s.status === 'error') return <div className="card page-state text-danger">Failed to load set data: {s.message}</div>
+  if (s.status === 'loading') return <div className="card page-state">Loading…</div>
+  return <Builder />
 }
 
-function Planner({ set }: { set: SetData }) {
-  const lk = useMemo(() => makeLookups(set), [set])
+function Builder() {
+  const { set, lk, augments } = useSetData()
+  const toast = useToast()
   const setId = set.manifest.setId
   const gameSuffix = set.manifest.teamPlannerSet ?? `TFTSet${set.manifest.setNumber}`
   const [state, dispatch] = useReducer(plannerReducer, undefined, () => initialState())
   const doc = state.present
+  const [details, setDetails] = useState<Details>(emptyDetails)
 
   const [current, setCurrent] = useState<Current>({ id: null, base: null, readOnly: false })
-  const [saved, setSaved] = useState(() => snapshot(emptyDoc()))
+  const [saved, setSaved] = useState(() => snapshot(emptyDoc(), emptyDetails()))
   const [comps, setComps] = useState<CompList | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
-  const [status, setStatus] = useState<string | null>(null)
-  const [dialog, setDialog] = useState<'comps' | 'share' | null>(null)
+  const [dialog, setDialog] = useState<'comps' | null>(null)
 
   const [view, setView] = useState<BoardView>('slots')
   const [tab, setTab] = useState<PoolTab>('champions')
@@ -73,16 +68,9 @@ function Planner({ set }: { set: SetData }) {
   const [selectedUid, setSelectedUid] = useState<string | null>(null)
   const [rejection, setRejection] = useState<Rejection | null>(null)
 
-  const dirty = snapshot(doc) !== saved
+  const dirty = snapshot(doc, details) !== saved
   const statuses = useMemo(() => computeTraits(doc.units, lk), [doc.units, lk])
   const onBoard = useMemo(() => new Set(doc.units.map((u) => u.championId)), [doc.units])
-
-  const statusTimer = useRef<number>(0)
-  const flash = useCallback((msg: string) => {
-    setStatus(msg)
-    window.clearTimeout(statusTimer.current)
-    statusTimer.current = window.setTimeout(() => setStatus(null), 2500)
-  }, [])
 
   const refreshComps = useCallback(() => window.squire.comps.list().then(setComps), [])
   useEffect(() => {
@@ -93,7 +81,7 @@ function Planner({ set }: { set: SetData }) {
   const blocker = useBlocker(dirty)
   useEffect(() => {
     if (blocker.state !== 'blocked') return
-    if (window.confirm('You have unsaved changes. Leave the Team Builder and lose them?')) blocker.proceed()
+    if (window.confirm('You have unsaved changes. Leave the Team builder and lose them?')) blocker.proceed()
     else blocker.reset()
   }, [blocker])
   useEffect(() => {
@@ -105,11 +93,11 @@ function Planner({ set }: { set: SetData }) {
 
   const confirmDiscard = (): boolean => !dirty || window.confirm('Discard unsaved changes to the current comp?')
 
-  // ---- Keyboard: Ctrl+Z undo (not while typing), Escape ends item picking. ----
+  // ---- Keyboard: Ctrl+Z undo (text fields keep their own undo), Escape ends item picking. ----
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const el = e.target as HTMLElement
-      if (el.closest('input, textarea')) return
+      if (el.closest('input, textarea, [role="dialog"]')) return
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         dispatch({ type: 'undo' })
@@ -133,7 +121,7 @@ function Planner({ set }: { set: SetData }) {
 
   // ---- Board edits from the pool and drag and drop. ----
   const addChampion = (championId: string): void => {
-    if (doc.units.length >= MAX_UNITS) return flash(`The board holds ${MAX_UNITS} units.`)
+    if (doc.units.length >= MAX_UNITS) return toast(`The board holds ${MAX_UNITS} units.`)
     dispatch({ type: 'add', championId })
   }
   const addItem = (uid: string, itemId: string): void => {
@@ -142,13 +130,19 @@ function Planner({ set }: { set: SetData }) {
     const refusal = itemRefusal(unit, itemId, lk)
     if (refusal) {
       setRejection({ uid, message: refusal, stamp: Date.now() })
-      if (view === 'hex') flash(refusal)
+      if (view === 'hex') toast(refusal)
       return
     }
     dispatch({ type: 'addItem', uid, itemId })
   }
+  const addRowItem = (row: number, itemId: string): void => {
+    const r = doc.itemPriority[row]
+    if (!r) return
+    if (r.itemIds.length >= MAX_PRIORITY_ITEMS) return toast(`A row holds ${MAX_PRIORITY_ITEMS} items. Remove one first.`)
+    dispatch({ type: 'addRowItem', row, itemId })
+  }
   const pickItem = (itemId: string): void => {
-    if (!selectedUid) return flash('Click an empty item slot on a unit first, or drag the item onto a unit.')
+    if (!selectedUid) return toast('Drag the item onto a unit, or click an empty item slot on a unit first.')
     addItem(selectedUid, itemId)
   }
   const selectUnitForItems = (uid: string | null): void => {
@@ -161,11 +155,17 @@ function Planner({ set }: { set: SetData }) {
       traitIds: f.traitIds.includes(traitId) ? f.traitIds.filter((t) => t !== traitId) : [...f.traitIds, traitId]
     }))
   const onDrop = (payload: DragPayload, { target, insideBoard }: DropInfo): void => {
+    if (payload.kind === 'row') {
+      if (target?.kind === 'row') dispatch({ type: 'moveRow', from: payload.row, to: target.row })
+      return
+    }
     if (payload.kind === 'champion') {
-      if (target) dispatch({ type: 'add', championId: payload.championId, target })
+      if (target && target.kind !== 'row') dispatch({ type: 'add', championId: payload.championId, target })
     } else if (payload.kind === 'unit') {
-      if (target) dispatch({ type: 'move', uid: payload.uid, target })
+      if (target && target.kind !== 'row') dispatch({ type: 'move', uid: payload.uid, target })
       else if (!insideBoard) dispatch({ type: 'remove', uid: payload.uid })
+    } else if (target?.kind === 'row') {
+      addRowItem(target.row, payload.itemId)
     } else if (target) {
       const unit = target.kind === 'slot' ? unitAtSlot(doc.units, target.slot) : unitAtHex(doc.units, target.hex)
       if (unit) addItem(unit.uid, payload.itemId)
@@ -173,44 +173,63 @@ function Planner({ set }: { set: SetData }) {
   }
 
   // ---- Load / save. ----
-  const loadDoc = (next: PlannerDoc, cur: Current, warns: string[]): void => {
+  const loadDoc = (next: PlannerDoc, nextDetails: Details, cur: Current, warns: string[]): void => {
     dispatch({ type: 'load', doc: next })
+    setDetails(nextDetails)
     setCurrent(cur)
-    setSaved(snapshot(next))
+    setSaved(snapshot(next, nextDetails))
     setWarnings(warns)
     setSelectedUid(null)
   }
 
-  const openEntry = (e: CompEntry): void => {
-    if (!confirmDiscard()) return
-    const { doc: loaded, warnings: warns } = compToDoc(e.comp, setId, lk)
-    loadDoc(loaded, { id: e.comp.id, base: e.comp, readOnly: e.readOnly }, warns)
+  const openEntry = (e: CompEntry, ask = true): void => {
+    if (ask && !confirmDiscard()) return
+    const loaded = compToDoc(e.comp, setId, lk, augments)
+    loadDoc(loaded.doc, loaded.details, { id: e.comp.id, base: e.comp, readOnly: e.readOnly }, loaded.warnings)
+    setLastCompId(e.comp.id)
     setDialog(null)
-    flash(`Opened “${e.comp.name}”`)
   }
+
+  // Open the comp from the URL (#/builder?comp=<id>), else the last opened one, once the list loads.
+  const [params, setParams] = useSearchParams()
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!comps || opened.current) return
+    opened.current = true
+    const wanted = params.get('comp')
+    const id = wanted ?? getLastCompId()
+    const entry = id ? comps.entries.find((e) => e.comp.id === id) : undefined
+    if (entry) openEntry(entry, false)
+    else if (wanted) toast('That comp could not be found.')
+    if (wanted) setParams({}, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [comps])
 
   const newComp = (): void => {
     if (!confirmDiscard()) return
-    loadDoc(emptyDoc(), { id: null, base: null, readOnly: false }, [])
+    loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, readOnly: false }, [])
     setDialog(null)
   }
 
   /** Errors from the main process can include file paths; never show those in the UI. */
   const failed = (what: string, err: unknown): void => {
     console.error(`${what} failed`, err)
-    flash(`${what} failed. Please try again.`)
+    toast(`${what} failed. Please try again.`, 'danger')
   }
 
   const save = async (): Promise<void> => {
+    const invalid = statsError(details)
+    if (invalid) return toast(invalid, 'danger')
     // Read-only (shipped, installed app) comps are saved as a new copy.
     const id = current.id && !current.readOnly ? current.id : newCompId(doc.name)
-    const comp = docToComp(doc, setId, current.base, id)
+    const comp = docToComp(doc, details, { setId, patch: set.manifest.patch }, current.base, id)
     try {
       const entry = await window.squire.comps.save(comp)
       setCurrent({ id, base: entry.comp, readOnly: false })
-      setSaved(snapshot(doc))
+      setSaved(snapshot(doc, details))
+      setLastCompId(id)
       await refreshComps()
-      flash('Saved')
+      toast(current.readOnly ? 'Saved as your own copy' : 'Saved')
     } catch (err) {
       failed('Save', err)
     }
@@ -218,13 +237,15 @@ function Planner({ set }: { set: SetData }) {
 
   const renameEntry = async (e: CompEntry, name: string): Promise<void> => {
     try {
-      await window.squire.comps.save({ ...e.comp, name })
+      await window.squire.comps.save({ ...e.comp, name, updatedAt: new Date().toISOString() })
     } catch (err) {
       return failed('Rename', err)
     }
     if (e.comp.id === current.id) {
+      // Renaming the open comp renames the board too, without making it "unsaved".
+      const renamed = { ...doc, name }
       dispatch({ type: 'setName', name })
-      setSaved(snapshot({ ...doc, name }))
+      setSaved(snapshot(renamed, details))
       setCurrent((c) => ({ ...c, base: { ...e.comp, name } }))
     }
     await refreshComps()
@@ -233,12 +254,12 @@ function Planner({ set }: { set: SetData }) {
   const duplicateEntry = async (e: CompEntry): Promise<void> => {
     const name = `${e.comp.name} (copy)`
     try {
-      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name })
+      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name, updatedAt: new Date().toISOString() })
     } catch (err) {
       return failed('Duplicate', err)
     }
     await refreshComps()
-    flash(`Duplicated as “${name}”`)
+    toast(`Duplicated as “${name}”`)
   }
 
   const deleteEntry = async (e: CompEntry): Promise<void> => {
@@ -249,42 +270,71 @@ function Planner({ set }: { set: SetData }) {
       return failed('Delete', err)
     }
     if (e.comp.id === current.id) setCurrent({ id: null, base: null, readOnly: false })
+    if (getLastCompId() === e.comp.id) setLastCompId(null)
     await refreshComps()
   }
 
-  /** Accepts an in-game Team Planner code or a TFT Squire code. Returns an error or null. */
-  const importCode = (code: string): string | null => {
+  // ---- Team codes. ----
+  const copyCode = async (kind: 'game' | 'squire'): Promise<void> => {
+    if (!doc.units.length) return toast('The board is empty.')
+    try {
+      if (kind === 'game') {
+        const { code, skipped } = encodeGameCode(doc.units, lk, gameSuffix)
+        await window.squire.clipboard.write(code)
+        toast(skipped.length ? `Team code copied. Left out: ${skipped.join('; ')}.` : 'Team code copied')
+      } else {
+        await window.squire.clipboard.write(encodeShareCode(doc, setId))
+        toast('TFT Squire code copied')
+      }
+    } catch (err) {
+      failed('Copy', err)
+    }
+  }
+
+  /** Reads the clipboard and imports a team code. Returns an error for the paste button, or null. */
+  const pasteCode = async (): Promise<string | null> => {
+    let text: string
+    try {
+      text = (await window.squire.clipboard.read()).trim()
+    } catch {
+      return NO_CODE
+    }
+    if (!text || (!isGameCode(text) && !text.startsWith('TSQ'))) return NO_CODE
     let units: BoardUnit[]
-    let meta: { name: string; level?: number; setId: string }
+    let name: string
     const extra: string[] = []
     try {
-      if (isGameCode(code)) {
-        const g = decodeGameCode(code, lk, gameSuffix)
-        if (!g.championIds.length) return 'That Team Planner code has no champions this set knows.'
-        units = g.championIds.map((championId, slot) => ({ championId, carry: false, core: false, star: 1, itemIds: [], slot }))
-        meta = { name: 'Imported team', setId }
+      if (isGameCode(text)) {
+        const g = decodeGameCode(text, lk, gameSuffix)
+        if (!g.championIds.length) return 'That team code has no champions this set knows.'
+        units = g.championIds.map((championId, slot) => ({ championId, carry: false, core: false, star: 1, itemIds: [], slot, hex: { row: -1, col: -1 } }))
+        name = 'Imported team'
         extra.push(...g.warnings)
       } else {
-        const d = decodeShareCode(code)
+        const d = decodeShareCode(text)
+        if (d.setId !== setId) extra.push(`This code is for ${d.setId}; it's shown with ${setId} data.`)
         units = d.units
-        meta = d
+        name = d.name
       }
     } catch (err) {
       return err instanceof Error ? err.message : String(err)
     }
     if (!confirmDiscard()) return null
-    const { doc: loaded, warnings: warns } = unitsToDoc(units, meta, setId, lk)
-    loadDoc(loaded, { id: null, base: null, readOnly: false }, [...extra, ...warns])
+    const warns = [...extra]
+    const placed = unitsFromBoard(units, lk, warns)
+    const next = { ...emptyDoc(), name, units: placed }
+    loadDoc(next, emptyDetails(), { id: null, base: null, readOnly: false }, warns)
     // An import is new, unsaved work.
-    setSaved(snapshot(emptyDoc()))
-    setDialog(null)
-    flash(`Imported “${loaded.name}”`)
+    setSaved(snapshot(emptyDoc(), emptyDetails()))
+    toast(`Imported “${name}”`)
     return null
   }
 
   const ctx: PlannerContextValue = {
     set,
     lk,
+    augments,
+    doc,
     dispatch,
     highlightTrait,
     setHighlightTrait,
@@ -296,125 +346,85 @@ function Planner({ set }: { set: SetData }) {
     toggleTraitFilter,
     onBoard,
     addItem,
-    rejection
+    addRowItem,
+    rejection,
+    toast
   }
-  const saveLabel = current.readOnly ? 'Save copy' : 'Save'
-  const game = dialog === 'share' ? encodeGameCode(doc.units, lk, gameSuffix) : null
+  const actions: BoardActions = {
+    onOpenComps: () => {
+      refreshComps()
+      setDialog('comps')
+    },
+    onCopy: copyCode,
+    onPaste: pasteCode,
+    onSave: save,
+    saveLabel: current.readOnly ? 'Save copy' : 'Save comp',
+    saveDisabled: !dirty && !!current.id && !current.readOnly
+  }
 
   return (
     <PlannerContext.Provider value={ctx}>
-      <div className="planner-scope">
-        <DndProvider onDrop={onDrop}>
-          <TooltipLayer lk={lk} doc={doc} statuses={statuses} onBoard={onBoard}>
-            <div className="planner">
-              <header className="planner__titlebar">
-                <h1 className="planner__title">Team Planner</h1>
-                <HelpButton />
-                <span className="planner__meta">
-                  {set.manifest.setName} · Set {set.manifest.setNumber} · Patch {set.manifest.patch}
-                </span>
-                {status && (
-                  <span className="planner__status" role="status">
-                    {status}
-                  </span>
-                )}
-                <div className="planner__actions">
-                  <button className="pl-btn" onClick={() => setDialog('comps')}>
-                    <FolderIcon className="pl-icon" />
-                    Comps
-                  </button>
-                  <button className="pl-btn" onClick={() => setDialog('share')}>
-                    <ShareIcon className="pl-icon" />
-                    Share
-                  </button>
-                  <button className="pl-btn pl-btn--gold" onClick={save} disabled={!dirty && !!current.id && !current.readOnly}>
-                    <SaveIcon className="pl-icon" />
-                    {saveLabel}
-                  </button>
-                </div>
-              </header>
-
-              {warnings.length > 0 && (
-                <div className="planner__warnings" role="alert">
+      <DndProvider onDrop={onDrop}>
+        <TipLayer statuses={statuses} onBoard={onBoard} doc={doc}>
+          <div className="builder">
+            {warnings.length > 0 && (
+              <div className="card builder__warnings" role="alert">
+                <div>
                   {warnings.map((w) => (
                     <p key={w}>{w}</p>
                   ))}
-                  <button className="pl-ghost" onClick={() => setWarnings([])}>
-                    Dismiss
-                  </button>
                 </div>
-              )}
-
-              <div className="planner__body">
-                <PoolPanel
-                  tab={tab}
-                  setTab={(t) => {
-                    setTab(t)
-                    if (t === 'champions') setSelectedUid(null)
-                  }}
-                  onAddChampion={addChampion}
-                  onPickItem={pickItem}
-                />
-                <TraitColumn statuses={statuses} />
-                <BoardPanel doc={doc} view={view} setView={setView} canUndo={state.past.length > 0} />
+                <button className="btn btn--sm" onClick={() => setWarnings([])}>
+                  Dismiss
+                </button>
               </div>
+            )}
+            <div className="builder__row1">
+              <PoolCard
+                tab={tab}
+                setTab={(t) => {
+                  setTab(t)
+                  if (t === 'champions') setSelectedUid(null)
+                }}
+                onAddChampion={addChampion}
+                onPickItem={pickItem}
+              />
+              <TraitList statuses={statuses} />
+              <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
             </div>
+            <div className="builder__row2">
+              <ItemPriorityCard />
+              <AugmentsCard />
+              <HowToPlayCard details={details} setDetails={setDetails} />
+              <CompStatsCard details={details} setDetails={setDetails} />
+            </div>
+          </div>
 
-            {dialog === 'comps' && comps && (
-              <CompsDialog
-                entries={comps.entries}
-                currentId={current.id}
-                saveTo={comps.saveTo}
-                onOpen={openEntry}
-                onNew={newComp}
-                onRename={renameEntry}
-                onDuplicate={duplicateEntry}
-                onDelete={deleteEntry}
-                onClose={() => setDialog(null)}
-              />
-            )}
-            {dialog === 'share' && game && (
-              <ShareDialog
-                gameCode={game.code}
-                gameSkipped={game.skipped}
-                squireCode={encodeShareCode(doc, setId)}
-                onImport={importCode}
-                onClose={() => setDialog(null)}
-              />
-            )}
-          </TooltipLayer>
-        </DndProvider>
-      </div>
+          {dialog === 'comps' && comps && (
+            <CompsDialog
+              entries={comps.entries}
+              currentId={current.id}
+              saveTo={comps.saveTo}
+              onOpen={openEntry}
+              onNew={newComp}
+              onRename={renameEntry}
+              onDuplicate={duplicateEntry}
+              onDelete={deleteEntry}
+              onClose={() => setDialog(null)}
+            />
+          )}
+        </TipLayer>
+      </DndProvider>
     </PlannerContext.Provider>
   )
 }
 
-function HelpButton() {
-  const tip = useTooltip()
-  return (
-    <button className="planner__help" aria-label="How the planner works" {...tip({ kind: 'help' })}>
-      <HelpIcon className="pl-icon" />
-    </button>
-  )
-}
-
 /** Tooltips render from current data, and close while something is being dragged. */
-function TooltipLayer({
-  children,
-  lk,
-  doc,
-  statuses,
-  onBoard
-}: {
-  children: ReactNode
-  lk: Lookups
-  doc: PlannerDoc
-  statuses: TraitStatus[]
-  onBoard: Set<string>
-}) {
+function TipLayer({ children, statuses, onBoard, doc }: { children: React.ReactNode; statuses: ReturnType<typeof computeTraits>; onBoard: Set<string>; doc: PlannerDoc }) {
   const { dragging } = useDnd()
+  const { lk, augments } = useSetData()
   return (
-    <TooltipProvider suppressed={!!dragging} render={(desc) => renderTip(desc, { lk, units: doc.units, statuses, onBoard })}>
+    <TooltipProvider suppressed={!!dragging} render={(desc) => renderBuilderTip(desc, { lk, augments, units: doc.units, statuses, onBoard })}>
       {children}
     </TooltipProvider>
   )

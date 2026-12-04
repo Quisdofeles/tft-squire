@@ -1,0 +1,11 @@
+{
+  "format": 2, "id": "leona-bodyguard-test", "name": "Bodyguard Leona", "setId": "set-19", "patch": "19.1", "tier": "A",
+  "playstyle": { "speed": "fast8", "difficulty": "easy" },
+  "board": [
+    { "championId": "DA_Leona19", "carry": true, "core": false, "star": 2, "itemIds": ["DA_SunfireCape"], "slot": 0, "hex": { "row": 0, "col": 3 } },
+    { "championId": "DA_Jax19", "carry": false, "core": true, "star": 2, "itemIds": [], "slot": 1, "hex": { "row": 0, "col": 2 } }
+  ],
+  "itemPriority": [{ "championId": "DA_Leona19", "itemIds": ["DA_SunfireCape", "DA_GargoyleStoneplate"] }],
+  "augments": [], "conditions": [], "notes": "", "notesEditedAt": null,
+  "stats": { "avgPlace": 4.4, "top4": 52, "win": 11, "playRate": "uncontested" }, "personalResults": [], "updatedAt": "2026-11-28T12:00:00.000Z"
+}

@@ -4,17 +4,18 @@
 // - Emblems: never two of the same emblem on one unit, and never an emblem for a trait the
 //   champion already has (no Frontman Emblem on a Frontman).
 
-import type { Item } from '../../../types'
-import { MAX_ITEMS, type PlannerUnit } from './state'
+import type { Item } from '../../types'
 import type { Lookups } from './traits'
+
+export const MAX_ITEMS = 3
 
 export const itemSlots = (item: Item | undefined): number => item?.slots ?? 1
 
-export const slotsUsed = (unit: PlannerUnit, lk: Lookups): number =>
+export const slotsUsed = (unit: { itemIds: string[] }, lk: Lookups): number =>
   unit.itemIds.reduce((sum, id) => sum + itemSlots(lk.items.get(id)), 0)
 
 /** Why `itemId` can't go on `unit`, or null when it can. */
-export function itemRefusal(unit: PlannerUnit, itemId: string, lk: Lookups): string | null {
+export function itemRefusal(unit: { championId: string; itemIds: string[] }, itemId: string, lk: Lookups): string | null {
   const item = lk.items.get(itemId)
   const champion = lk.champions.get(unit.championId)
   if (!item || !champion) return 'Unknown item.'
@@ -31,4 +32,13 @@ export function itemRefusal(unit: PlannerUnit, itemId: string, lk: Lookups): str
     return `${champion.name} is already ${trait?.name ?? 'that trait'}.`
   }
   return null
+}
+
+export const ITEM_KIND_LABEL: Record<Item['kind'], string> = {
+  component: 'Component',
+  completed: 'Craftable item',
+  emblem: 'Emblem',
+  radiant: 'Radiant item',
+  artifact: 'Artifact',
+  support: 'Support item'
 }

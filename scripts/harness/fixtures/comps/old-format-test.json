@@ -1,0 +1,14 @@
+{
+  "id": "old-format-test",
+  "name": "Format 1 comp (migration test)",
+  "setId": "set-19",
+  "tier": "B",
+  "finalBoard": [{ "championId": "DA_Kobuko19", "carry": true, "core": false, "star": 2, "itemIds": ["DA_TitansResolve"], "slot": 0, "hex": { "row": 0, "col": 0 } }],
+  "recommendedAugments": ["DA_LevelUp"],
+  "priorityItems": [{ "championId": "DA_Kobuko19", "itemIds": ["DA_TitansResolve"] }],
+  "conditions": [{ "kind": "opener", "description": "free text, dropped" }, { "kind": "augment", "refId": "DA_LevelUp", "description": "x" }],
+  "stats": { "playRate": 0, "avgPlacement": 4.5, "top4Rate": 0.5, "source": "placeholder", "date": "2026-12-03" },
+  "personalResults": [],
+  "notes": "Migrated from format 1.",
+  "level": 8
+}

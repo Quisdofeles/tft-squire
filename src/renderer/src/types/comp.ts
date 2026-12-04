@@ -1,7 +1,29 @@
-// Team comp model. One comp = one JSON file in data/comps/.
-// All references (championId, itemIds, augmentIds...) point at ids from the set's game data.
+// Team comp model. One comp = one JSON file in data/comps/ (shipped) or %APPDATA%\TFT Squire\comps
+// (saved on this PC). All references (championId, itemIds, augment ids...) point at ids from the
+// set's game data.
+//
+// The Team builder edits every field here, and the Comp overview and Tier list only show what's
+// here: the builder is the comp's edit mode.
+//
+// `format` is the file format version. Older files are upgraded on load by normalizeComp()
+// (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
+
+export const COMP_FORMAT = 2
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
+export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
+
+/** How the comp is played: how fast you level, or which cost you reroll. */
+export type PlaystyleSpeed = 'fast8' | 'fast9' | 'standard' | 'reroll1' | 'reroll2' | 'reroll3'
+export type Difficulty = 'easy' | 'medium' | 'hard'
+
+export interface Playstyle {
+  speed: PlaystyleSpeed | null
+  difficulty: Difficulty | null
+}
+
+/** How many other players usually go for this comp. */
+export type PlayRate = 'uncontested' | 'average' | 'contested'
 
 /** Position on the hex board: 4 rows x 7 columns, row 0 is the front row. */
 export interface HexPosition {
@@ -9,54 +31,51 @@ export interface HexPosition {
   col: number
 }
 
-/** One unit on the final (level 8–9) board. */
+/** One unit on the final board. */
 export interface BoardUnit {
   championId: string
   /** Main damage dealer / item holder. */
   carry: boolean
   /** Essential to the comp, but not a carry (e.g. main tank, trait enabler). */
   core: boolean
-  /** Star level, 1–3. Absent = 1. */
-  star?: 1 | 2 | 3
-  /** Items on this unit (max 3), item ids. */
-  itemIds?: string[]
-  /** Team Builder "Slots" view position, 0–9 (two rows of 5). */
-  slot?: number
-  /** Team Builder "Hex" view position. */
-  hex?: HexPosition
+  star: 1 | 2 | 3
+  /** Items on this unit (up to 3 item slots), item ids. */
+  itemIds: string[]
+  /** Team builder "Slots" view position, 0–9 (two rows of 5). */
+  slot: number
+  /** Positioning: the hex board position (Team builder "Board" view, Comp overview). */
+  hex: HexPosition
 }
 
-/** Best-in-slot items for one carry, in priority order. */
-export interface CarryItems {
+/** One Item priority row: a champion and the items to build for it, best first (max 4). */
+export interface ItemPriorityRow {
   championId: string
   itemIds: string[]
 }
 
-export type CompConditionKind = 'augment' | 'opener' | 'artifact' | 'emblem'
+/**
+ * "Play when": something that makes this comp a good pick.
+ * opener = a trait id; augment = an augment id; emblem / artifact = an item id.
+ */
+export type ConditionType = 'opener' | 'augment' | 'emblem' | 'artifact'
 
-/** Something that makes this comp a good pick, e.g. "you offered X augment" or "you have a Y emblem". */
 export interface CompCondition {
-  kind: CompConditionKind
-  /** Id of the augment / item / emblem this refers to, when there is one. */
-  refId?: string
-  description: string
+  type: ConditionType
+  id: string
 }
 
-/** Aggregate stats from an external source (e.g. a stats site), copied in by hand or by a script. */
+/** Stats, typed in by hand for now. Percent fields are 0–100. */
 export interface CompStats {
-  /** Fraction of games, 0–1. */
-  playRate: number
-  /** 1–8. */
-  avgPlacement: number
-  /** Fraction of games finishing top 4, 0–1. */
-  top4Rate: number
-  /** Where the numbers came from. */
-  source: string
-  /** When they were collected, ISO date (YYYY-MM-DD). */
-  date: string
+  /** Average placement, 1.00–8.00. */
+  avgPlace: number | null
+  /** Top 4 rate in percent. */
+  top4: number | null
+  /** Win rate in percent. */
+  win: number | null
+  playRate: PlayRate | null
 }
 
-/** One of the owner's own games with this comp. */
+/** One of the owner's own games with this comp. Placeholder: nothing records these yet. */
 export interface PersonalResult {
   /** ISO date (YYYY-MM-DD). */
   date: string
@@ -66,21 +85,29 @@ export interface PersonalResult {
 }
 
 export interface Comp {
+  format: typeof COMP_FORMAT
   id: string
   name: string
   /** Which set this comp belongs to, matches a folder in data/sets/. */
   setId: string
+  /** Patch the comp was last saved on, e.g. "19.1". */
+  patch: string | null
   tier: CompTier
-  finalBoard: BoardUnit[]
-  /** Augment ids, best first. */
-  recommendedAugments: string[]
-  priorityItems: CarryItems[]
+  playstyle: Playstyle
+  board: BoardUnit[]
+  /** Best first. The first row's champion is the comp's icon (Tier list, overview hero). */
+  itemPriority: ItemPriorityRow[]
+  /** Strong augment ids. */
+  augments: string[]
   conditions: CompCondition[]
-  stats: CompStats | null
-  personalResults: PersonalResult[]
+  /** How to play, free text. */
   notes: string
-  /** Player level the board is planned for (1–10). */
-  level?: number
+  /** When the notes last changed, ISO date-time. */
+  notesEditedAt: string | null
+  stats: CompStats
+  personalResults: PersonalResult[]
+  /** When the comp was last saved, ISO date-time. */
+  updatedAt: string | null
 }
 
 /** Where a comp file lives. 'shipped' = data/comps/ (ships with the app); 'user' = saved on this PC. */

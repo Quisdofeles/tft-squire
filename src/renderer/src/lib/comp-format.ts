@@ -1,0 +1,181 @@
+// Reading comp files safely, and upgrading older formats.
+//
+// normalizeComp() takes whatever JSON a comp file holds and returns a valid current-format Comp:
+// missing or malformed fields get defaults, bad entries are dropped. It does NOT check ids against
+// the set data (the main process doesn't load game data); the pages do that when they show a comp.
+// Used by the main process on every read (src/main/ipc/comps.ts), so the UI only ever sees
+// current-format comps.
+//
+// Format 1 (the first Team Planner build) had: finalBoard, recommendedAugments, priorityItems,
+// conditions as { kind, refId, description }, stats as fractions with a source, and level.
+
+import {
+  type BoardUnit,
+  type Comp,
+  COMP_FORMAT,
+  COMP_TIERS,
+  type CompCondition,
+  type CompStats,
+  type CompTier,
+  type ConditionType,
+  type Difficulty,
+  type ItemPriorityRow,
+  type PersonalResult,
+  type Playstyle,
+  type PlaystyleSpeed,
+  type PlayRate
+} from '../types/comp'
+
+export const MAX_PRIORITY_ITEMS = 4
+export const MAX_BOARD_UNITS = 10
+
+export const SPEED_LABEL: Record<PlaystyleSpeed, string> = {
+  fast8: 'Fast 8',
+  fast9: 'Fast 9',
+  standard: 'Standard',
+  reroll1: '1-cost reroll',
+  reroll2: '2-cost reroll',
+  reroll3: '3-cost reroll'
+}
+export const SPEEDS = Object.keys(SPEED_LABEL) as PlaystyleSpeed[]
+
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
+export const DIFFICULTIES = Object.keys(DIFFICULTY_LABEL) as Difficulty[]
+
+export const PLAY_RATE_LABEL: Record<PlayRate, string> = {
+  uncontested: 'Uncontested',
+  average: 'Average',
+  contested: 'Contested'
+}
+export const PLAY_RATES = Object.keys(PLAY_RATE_LABEL) as PlayRate[]
+
+export const CONDITION_LABEL: Record<ConditionType, string> = {
+  opener: 'Opener',
+  augment: 'Augment',
+  emblem: 'Emblem',
+  artifact: 'Artifact'
+}
+export const CONDITION_TYPES = Object.keys(CONDITION_LABEL) as ConditionType[]
+
+/** "Fast 9 · Medium", or '' when neither is set. */
+export function playstyleLabel(p: Playstyle): string {
+  return [p.speed && SPEED_LABEL[p.speed], p.difficulty && DIFFICULTY_LABEL[p.difficulty]].filter(Boolean).join(' · ')
+}
+
+export const emptyStats = (): CompStats => ({ avgPlace: null, top4: null, win: null, playRate: null })
+export const emptyPlaystyle = (): Playstyle => ({ speed: null, difficulty: null })
+
+// ---------- validation helpers ----------
+
+type Raw = Record<string, unknown>
+const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
+const str = (v: unknown): string | null => (typeof v === 'string' ? v : null)
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const oneOf = <T extends string>(v: unknown, options: readonly T[]): T | null =>
+  typeof v === 'string' && (options as readonly string[]).includes(v) ? (v as T) : null
+const inRange = (v: number | null, min: number, max: number): number | null => (v !== null && v >= min && v <= max ? v : null)
+const round = (v: number | null, digits: number): number | null => (v === null ? null : Number(v.toFixed(digits)))
+
+function normalizeUnit(raw: unknown): BoardUnit | null {
+  if (!isObj(raw)) return null
+  const championId = str(raw.championId)
+  if (!championId) return null
+  const hex = isObj(raw.hex) ? { row: num(raw.hex.row) ?? -1, col: num(raw.hex.col) ?? -1 } : { row: -1, col: -1 }
+  const star = raw.star === 2 || raw.star === 3 ? raw.star : 1
+  return {
+    championId,
+    carry: raw.carry === true,
+    core: raw.core === true,
+    star,
+    itemIds: strings(raw.itemIds),
+    // -1 = no position yet; the Team builder assigns free spots when it loads the comp.
+    slot: Number.isInteger(raw.slot) ? (raw.slot as number) : -1,
+    hex
+  }
+}
+
+function normalizeRows(raw: unknown): ItemPriorityRow[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(isObj)
+    .map((r) => ({ championId: str(r.championId) ?? '', itemIds: strings(r.itemIds).slice(0, MAX_PRIORITY_ITEMS) }))
+    .filter((r) => r.championId)
+}
+
+function normalizeConditions(raw: unknown): CompCondition[] {
+  if (!Array.isArray(raw)) return []
+  const types = Object.keys(CONDITION_LABEL) as ConditionType[]
+  const out: CompCondition[] = []
+  for (const c of raw.filter(isObj)) {
+    // Format 2: { type, id }. Format 1: { kind, refId, description } (no refId = free text, dropped).
+    const type = oneOf(c.type ?? c.kind, types)
+    const id = str(c.id) ?? str(c.refId)
+    if (type && id && !out.some((o) => o.type === type && o.id === id)) out.push({ type, id })
+  }
+  return out
+}
+
+function normalizeStats(raw: unknown, format: number): CompStats {
+  if (!isObj(raw)) return emptyStats()
+  if (format < 2) {
+    // Format 1 stored fractions (0–1) and a play rate fraction with no fixed meaning.
+    const top4 = num(raw.top4Rate)
+    return {
+      avgPlace: round(inRange(num(raw.avgPlacement), 1, 8), 2),
+      top4: round(inRange(top4 === null ? null : top4 * 100, 0, 100), 1),
+      win: null,
+      playRate: null
+    }
+  }
+  return {
+    avgPlace: round(inRange(num(raw.avgPlace), 1, 8), 2),
+    top4: round(inRange(num(raw.top4), 0, 100), 1),
+    win: round(inRange(num(raw.win), 0, 100), 1),
+    playRate: oneOf(raw.playRate, Object.keys(PLAY_RATE_LABEL) as PlayRate[])
+  }
+}
+
+function normalizeResults(raw: unknown): PersonalResult[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(isObj)
+    .map((r) => ({ date: str(r.date) ?? '', placement: num(r.placement) ?? 0, notes: str(r.notes) ?? undefined }))
+    .filter((r) => r.date && r.placement >= 1 && r.placement <= 8)
+}
+
+/** Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name. */
+export function normalizeComp(raw: unknown, fallbackId: string): Comp {
+  const r = isObj(raw) ? raw : {}
+  const format = num(r.format) ?? 1
+  const boardRaw = Array.isArray(r.board) ? r.board : Array.isArray(r.finalBoard) ? r.finalBoard : []
+  const playstyle = isObj(r.playstyle)
+    ? {
+        speed: oneOf(r.playstyle.speed, SPEEDS),
+        difficulty: oneOf(r.playstyle.difficulty, DIFFICULTIES)
+      }
+    : emptyPlaystyle()
+  return {
+    format: COMP_FORMAT,
+    id: str(r.id) ?? fallbackId,
+    name: str(r.name)?.trim() || 'Untitled comp',
+    setId: str(r.setId) ?? '',
+    patch: str(r.patch),
+    tier: oneOf<CompTier>(r.tier, COMP_TIERS) ?? 'X',
+    playstyle,
+    board: boardRaw.map((u) => normalizeUnit(u)).filter((u): u is BoardUnit => !!u),
+    itemPriority: normalizeRows(r.itemPriority ?? r.priorityItems),
+    augments: [...new Set(strings(r.augments ?? r.recommendedAugments))],
+    conditions: normalizeConditions(r.conditions),
+    notes: str(r.notes) ?? '',
+    notesEditedAt: str(r.notesEditedAt),
+    stats: normalizeStats(r.stats, format),
+    personalResults: normalizeResults(r.personalResults),
+    updatedAt: str(r.updatedAt)
+  }
+}
+
+/** The comp's icon champion: the first Item priority row's champion, else the first carry, else the first unit. */
+export function compIconChampion(comp: Comp): string | null {
+  return comp.itemPriority[0]?.championId ?? comp.board.find((u) => u.carry)?.championId ?? comp.board[0]?.championId ?? null
+}

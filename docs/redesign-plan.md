@@ -1,0 +1,70 @@
+# Redesign plan
+
+The full UI redesign: glass design system, top nav shell, rebuilt Team builder, new Comp
+overview, Tier list, Live game placeholder. Source of truth for the look:
+`docs/reference/redesign/*.png` (the mockup zip and TFT Academy screenshots are not available).
+
+## Decisions (from the owner, 2026-12-03)
+
+- **The Team builder is the edit mode.** Everything on the Comp overview is edited in the Team
+  builder, and everything edited in the Team builder shows on the Comp overview. Anything the
+  builder can't set (augment path, early/flex units, level 9 additions, alt builds, stage notes)
+  is not built.
+- Playstyle = fixed choices (speed + difficulty), edited in the builder.
+- Where old behavior conflicts with the new design, the new design wins.
+- No help button. Undo button + Ctrl+Z cover the builder's structured edits (board, item
+  priority, augments, conditions, tier, playstyle, play rate, name). Notes and the stat number
+  fields are not in the undo history; they use the text field's own Ctrl+Z.
+- "Your games" is a placeholder for now.
+- Existing comps in `data/comps/` are test comps and can be deleted.
+- Push only at the end, and ask first.
+- Unanswered questions, decided by Claude: carry/core toggles show on hover (always visible when
+  on); empty item slots show on hover; right-click (or the chevron) on Copy offers the full TFT
+  Squire code; "Jazz bonus" only shows while Jazz is active; item priority rows whose champion
+  left the board stay, dimmed; carries' items are no longer copied into priority items; undo
+  depth stays 100.
+- Dependencies: Fontsource (Archivo, Manrope, Geist Mono), lucide-react. Screenshots use a
+  dev-only Electron capture mode, no new dependency.
+
+## Phases
+
+- [x] 1. Foundations: fonts, tokens, background, top nav shell, toasts, tooltip portal, set
+      provider, window min size, comp format v2 + migration, clipboard IPC, screenshot mode.
+- [x] 2. Team builder: row 1 (pool, traits, board) and row 2 (item priority, augments, how to
+      play, comp stats). All existing behavior kept.
+- [ ] 3. Comp overview.
+- [ ] 4. Tier list.
+- [ ] 5. Live game placeholder.
+- [ ] 6. Cleanup (old CSS, Cinzel, sidebar), CLAUDE.md, QA (feature list below), installer test,
+      screenshots at 1280×720, 1600×900, 1920×1080, 2560×1440, 3440×1440.
+
+## Team builder feature inventory (test all at the end)
+
+1. Pool: search (champions or traits), multi-select cost filter, multi-select trait filter
+   (any-match, unique traits excluded), Unlockables switch (on = only unlockables), active
+   filter chips with remove + Clear all, grouped by cost, greyed when on board.
+2. Click a pool champion to add it; drag it onto a slot/hex (replaces an occupied one).
+3. Drag a unit to move/swap; drop outside the board removes it; left-click removes it.
+4. Right-click cycles stars 1→2→3→1; clicking a star sets that level.
+5. Carry / core toggles.
+6. Items: drag onto a unit; click an empty item slot to select a unit then click items; click
+   an item on a unit to remove it. Rules: 3 slots, Thief's Gloves uses 3, unique items once,
+   no duplicate emblem, no emblem for an owned trait; refusals shown on the unit.
+7. Trait math: duplicates count once, emblems add traits, K/DA counts stars, sorted by tier.
+8. Baron Nashor counts as 2 team slots.
+9. Trait hover: tooltip + highlight units; click: toggle that trait in the pool filter.
+10. Undo (button + Ctrl+Z, not while typing), Clear.
+11. Slots view / Board (hex) view, same interactions in both.
+12. Tooltips: close on press/scroll/drag, update live on the hovered unit.
+13. Copy in-game code, copy TFT Squire code, import both (round-trip a real game code), red
+    flash on a bad paste.
+14. Save (dev: data/comps; installed: %APPDATA%), Save copy for read-only shipped comps,
+    My comps: open, rename, duplicate, delete, new.
+15. Unsaved-changes prompt on navigation and on window close.
+16. Inline comp rename.
+
+## Dev harness
+
+`scripts/harness/screenshots.mjs` takes screenshots of every page at every size from the built app
+(see the comment at its top). Test comps live in `scripts/harness/fixtures/comps/` and are only
+loaded into a temporary user data folder; they never ship.

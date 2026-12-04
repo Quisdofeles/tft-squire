@@ -1,0 +1,208 @@
+// Game pieces shared by every page (styles in styles/game.css). See docs/reference/redesign/
+// style-sheet.png for how each one looks.
+
+import type { CSSProperties, ReactNode } from 'react'
+import { assetUrl } from '../lib/assets'
+import type { Augment, Champion, CompTier, HexPosition, Item, Trait } from '../types'
+import type { TraitTier } from '../lib/game/traits'
+import type { TipProps } from './tooltip'
+
+// ---------- Images ----------
+
+/**
+ * Champion art by use: 'portrait' = the in-game planner portrait (square, pool tiles and hexes),
+ * 'card' = the planner card art (board cards), 'icon' = the small square icon. Falls back to
+ * whatever exists.
+ */
+export function ChampionArt({ champion, variant, className }: { champion: Champion; variant: 'portrait' | 'card' | 'icon'; className?: string }) {
+  const path =
+    variant === 'portrait'
+      ? (champion.plannerPortraitPath ?? champion.iconPath)
+      : variant === 'card'
+        ? (champion.plannerSplashPath ?? champion.splashPath ?? champion.iconPath)
+        : champion.iconPath
+  const cls = `art art--${variant}${className ? ` ${className}` : ''}`
+  return path ? <img className={cls} src={assetUrl(path)} alt="" draggable={false} /> : <span className={`${cls} art--empty`} />
+}
+
+export function TraitIcon({ trait, className }: { trait: Trait | undefined; className?: string }) {
+  if (!trait?.iconPath) return null
+  return <img className={className ?? 'trait-icon'} src={assetUrl(trait.iconPath)} alt="" draggable={false} />
+}
+
+export function ItemIcon({ item, className }: { item: Item | undefined; className?: string }) {
+  return item?.iconPath ? (
+    <img className={className ?? 'item-icon'} src={assetUrl(item.iconPath)} alt={item.name} draggable={false} />
+  ) : (
+    <span className={`${className ?? 'item-icon'} item-icon--empty`} />
+  )
+}
+
+// ---------- Traits ----------
+
+/** Hex badge filled by trait level; the white icon turns black on colored fills. */
+export function TraitHex({ trait, level, size = 'md' }: { trait: Trait | undefined; level: TraitTier; size?: 'sm' | 'md' }) {
+  return (
+    <span className="trait-hex" data-level={level} data-size={size}>
+      <TraitIcon trait={trait} className="trait-hex__icon" />
+    </span>
+  )
+}
+
+/** Small rounded chip in the level fill: black icon + count. */
+export function TraitChip({ trait, level, count, tip }: { trait: Trait | undefined; level: TraitTier; count: number; tip?: TipProps }) {
+  return (
+    <span className="trait-chip" data-level={level} {...tip}>
+      <TraitIcon trait={trait} className="trait-chip__icon" />
+      <span className="mono">{count}</span>
+    </span>
+  )
+}
+
+// ---------- Units ----------
+
+/**
+ * Pointy-top hex portrait with a cost-colored ring. `ring` overrides the ring (hero hex: tier
+ * color). Item badges overlap the bottom edge.
+ */
+export function UnitHex({
+  champion,
+  items,
+  size = 'md',
+  carry,
+  tierRing,
+  tip,
+  className,
+  children
+}: {
+  champion: Champion
+  items?: (Item | undefined)[]
+  size?: 'sm' | 'md' | 'lg' | 'hero'
+  carry?: boolean
+  /** Ring in this tier's color instead of the cost color. */
+  tierRing?: CompTier
+  tip?: TipProps
+  className?: string
+  children?: ReactNode
+}) {
+  const shown = (items ?? []).filter((i): i is Item => !!i)
+  return (
+    <span
+      className={`unit-hex${className ? ` ${className}` : ''}`}
+      data-size={size}
+      data-cost={champion.cost}
+      data-tier-letter={tierRing}
+      data-carry={carry || undefined}
+      data-ring={tierRing ? 'tier' : 'cost'}
+      {...tip}
+    >
+      <span className="unit-hex__ring">
+        <span className="unit-hex__clip">
+          <ChampionArt champion={champion} variant="portrait" />
+        </span>
+      </span>
+      {shown.length > 0 && (
+        <span className="unit-hex__items">
+          {shown.map((item, i) => (
+            <ItemIcon key={`${item.id}-${i}`} item={item} className="unit-hex__item" />
+          ))}
+        </span>
+      )}
+      {children}
+    </span>
+  )
+}
+
+// ---------- Augments ----------
+
+export function AugmentTile({ augment, size = 'md', tip, onClick, selected, label }: {
+  augment: Augment
+  size?: 'sm' | 'md'
+  tip?: TipProps
+  onClick?: () => void
+  selected?: boolean
+  label?: string
+}) {
+  const body = (
+    <>
+      <span className="augment-tile__inner">
+        {augment.iconPath && <img src={assetUrl(augment.iconPath)} alt="" draggable={false} />}
+      </span>
+      {selected && <span className="augment-tile__check" aria-hidden />}
+    </>
+  )
+  const common = {
+    className: 'augment-tile',
+    'data-level': augment.tier ?? 'silver',
+    'data-size': size,
+    'data-selected': selected || undefined,
+    'aria-label': label ?? augment.name,
+    ...tip
+  }
+  return onClick ? (
+    <button type="button" {...common} onClick={onClick} aria-pressed={selected}>
+      {body}
+    </button>
+  ) : (
+    <span {...common} role="img">
+      {body}
+    </span>
+  )
+}
+
+// ---------- Tier ----------
+
+export function TierTile({ tier, className }: { tier: CompTier; className?: string }) {
+  return (
+    <span className={`tier-tile${className ? ` ${className}` : ''}`} data-tier-letter={tier} aria-label={`${tier} tier`}>
+      {tier}
+    </span>
+  )
+}
+
+// ---------- Hex board ----------
+
+/**
+ * The 4×7 positioning board as glass hexes with even spacing on every side.
+ * Geometry (all from --hex-w and --hex-gap, see game.css): hex width W, height ≈ 1.155W,
+ * column step W + gap, row step 0.75H + 0.87 × gap, odd rows shifted half a column step.
+ * Row 0 (the front row) is drawn at the top.
+ */
+export function HexBoard({
+  rows,
+  cols,
+  cell,
+  className,
+  style
+}: {
+  rows: number
+  cols: number
+  /** Content and attributes for one cell. */
+  cell: (pos: HexPosition) => { content?: ReactNode; edge?: 'empty' | 'unit'; cost?: number; carry?: boolean; props?: Record<string, unknown> }
+  className?: string
+  style?: CSSProperties
+}) {
+  return (
+    <div className={`hex-board${className ? ` ${className}` : ''}`} style={{ ...style, ['--rows' as string]: rows, ['--cols' as string]: cols }}>
+      {Array.from({ length: rows }, (_, row) =>
+        Array.from({ length: cols }, (_, col) => {
+          const c = cell({ row, col })
+          return (
+            <div
+              key={`${row}-${col}`}
+              className="hex-cell"
+              style={{ ['--r' as string]: row, ['--c' as string]: col, ['--odd' as string]: row % 2 }}
+              data-edge={c.edge ?? 'empty'}
+              data-cost={c.cost}
+              data-carry={c.carry || undefined}
+              {...c.props}
+            >
+              <span className="hex-cell__glass" />
+              {c.content}
+            </div>
+          )
+        })
+      )}
+    </div>
+  )
+}

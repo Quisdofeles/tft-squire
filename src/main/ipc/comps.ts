@@ -5,6 +5,7 @@ import { dataDir } from '../paths'
 import { log } from '../log'
 import { IpcChannels } from '../../renderer/src/types/api'
 import type { Comp, CompEntry, CompList, CompSource } from '../../renderer/src/types/comp'
+import { normalizeComp } from '../../renderer/src/lib/comp-format'
 
 // Comps live in two places:
 // - shipped: data/comps/ (in the repo in dev, resources/data/comps in the installed app).
@@ -32,8 +33,10 @@ async function readDir(source: CompSource): Promise<CompEntry[]> {
   const entries: CompEntry[] = []
   for (const file of files) {
     try {
-      // No schema validation here; the Team Builder checks ids against the set data on load.
-      const comp = JSON.parse(await readFile(join(dirFor(source), file), 'utf-8')) as Comp
+      // normalizeComp upgrades older formats and fills defaults; ids are checked against the set
+      // data by the pages that show the comp.
+      const raw: unknown = JSON.parse(await readFile(join(dirFor(source), file), 'utf-8'))
+      const comp = normalizeComp(raw, file.replace(/\.json$/, ''))
       entries.push({ comp, source, readOnly: source === 'shipped' && app.isPackaged })
     } catch (err) {
       log.warn(`Skipping unreadable comp file ${file}:`, err)
@@ -50,6 +53,7 @@ async function listComps(): Promise<CompList> {
 
 async function saveComp(comp: Comp): Promise<CompEntry> {
   if (!COMP_ID.test(comp.id)) throw new Error(`Invalid comp id: ${comp.id}`)
+  comp = normalizeComp(comp, comp.id)
   const source = saveTo()
   const dir = dirFor(source)
   await mkdir(dir, { recursive: true })

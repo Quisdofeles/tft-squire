@@ -6,20 +6,25 @@
 // moved counts as a click instead.
 //
 // Drop targets mark themselves with attributes:
-//   data-drop="slot" data-slot="3"
-//   data-drop="hex"  data-row="0" data-col="4"
-//   data-board       (anything inside the board; a unit dropped outside it is removed)
+//   data-drop="slot" data-slot="3"           a board slot (Slots view)
+//   data-drop="hex"  data-row="0" data-col="4"  a board hex (Board view)
+//   data-drop="row"  data-row="1"            an Item priority row (items, and row reordering)
+//   data-board                               anything inside the board; a unit dropped outside it is removed
 
 import { createContext, type ReactNode, useCallback, useContext, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { DropTarget } from './state'
 
 export type DragPayload =
   | { kind: 'champion'; championId: string }
   | { kind: 'unit'; uid: string }
   | { kind: 'item'; itemId: string }
+  | { kind: 'row'; row: number }
+
+export type DropSpot = DropTarget | { kind: 'row'; row: number }
 
 export interface DropInfo {
-  target: DropTarget | null
+  target: DropSpot | null
   insideBoard: boolean
 }
 
@@ -32,14 +37,9 @@ interface DragState {
 
 interface DndContextValue {
   dragging: DragState | null
-  /** Key of the drop target under the pointer, e.g. "slot:3" or "hex:0:4". */
+  /** Key of the drop target under the pointer, e.g. "slot:3", "hex:0:4" or "row:1". */
   hoverKey: string | null
-  begin: (
-    e: React.PointerEvent,
-    payload: DragPayload,
-    preview: ReactNode,
-    onClick?: (e: PointerEvent) => void
-  ) => void
+  begin: (e: React.PointerEvent, payload: DragPayload, preview: ReactNode, onClick?: (e: PointerEvent) => void) => void
 }
 
 const DndContext = createContext<DndContextValue | null>(null)
@@ -55,18 +55,16 @@ function readTarget(x: number, y: number): DropInfo & { key: string | null } {
     const slot = Number(drop.dataset.slot)
     return { target: { kind: 'slot', slot }, insideBoard, key: `slot:${slot}` }
   }
+  if (drop.dataset.drop === 'row') {
+    const row = Number(drop.dataset.row)
+    return { target: { kind: 'row', row }, insideBoard, key: `row:${row}` }
+  }
   const row = Number(drop.dataset.row)
   const col = Number(drop.dataset.col)
   return { target: { kind: 'hex', hex: { row, col } }, insideBoard, key: `hex:${row}:${col}` }
 }
 
-export function DndProvider({
-  children,
-  onDrop
-}: {
-  children: ReactNode
-  onDrop: (payload: DragPayload, info: DropInfo) => void
-}) {
+export function DndProvider({ children, onDrop }: { children: ReactNode; onDrop: (payload: DragPayload, info: DropInfo) => void }) {
   const [dragging, setDragging] = useState<DragState | null>(null)
   const [hoverKey, setHoverKey] = useState<string | null>(null)
   const onDropRef = useRef(onDrop)
@@ -79,6 +77,13 @@ export function DndProvider({
     const startY = e.clientY
     let started = false
 
+    const stop = (): void => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', stop)
+      setDragging(null)
+      setHoverKey(null)
+    }
     const move = (ev: PointerEvent): void => {
       if (!started && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return
       started = true
@@ -86,11 +91,7 @@ export function DndProvider({
       setHoverKey(readTarget(ev.clientX, ev.clientY).key)
     }
     const up = (ev: PointerEvent): void => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', cancel)
-      setDragging(null)
-      setHoverKey(null)
+      stop()
       if (started) {
         const { target, insideBoard } = readTarget(ev.clientX, ev.clientY)
         onDropRef.current(payload, { target, insideBoard })
@@ -98,26 +99,21 @@ export function DndProvider({
         onClick?.(ev)
       }
     }
-    const cancel = (): void => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', cancel)
-      setDragging(null)
-      setHoverKey(null)
-    }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('pointercancel', stop)
   }, [])
 
   return (
     <DndContext.Provider value={{ dragging, hoverKey, begin }}>
       {children}
-      {dragging && (
-        <div className="drag-ghost" style={{ left: dragging.x, top: dragging.y }}>
-          {dragging.preview}
-        </div>
-      )}
+      {dragging &&
+        createPortal(
+          <div className="drag-ghost" style={{ left: dragging.x, top: dragging.y }}>
+            {dragging.preview}
+          </div>,
+          document.body
+        )}
     </DndContext.Provider>
   )
 }

@@ -1,13 +1,16 @@
-// Converting between the planner's board and the saved Comp format, with validation.
+// Converting between the Team builder's state and the saved Comp format, with validation
+// against the set data.
 
-import type { BoardUnit, CarryItems, Comp } from '../../../types'
-import type { Lookups } from './traits'
+import { MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
+import { MAX_ITEMS } from '../../../lib/game/items'
+import type { Lookups } from '../../../lib/game/traits'
+import type { Augment, BoardUnit, Comp, CompCondition } from '../../../types'
 import {
+  emptyDoc,
   firstFreeHex,
   firstFreeSlot,
   HEX_COLS,
   HEX_ROWS,
-  MAX_ITEMS,
   MAX_UNITS,
   newUid,
   type PlannerDoc,
@@ -15,6 +18,17 @@ import {
   SLOT_COUNT,
   type Star
 } from './state'
+
+/** Typed text outside the undo history. Stat fields are kept as typed until saved. */
+export interface Details {
+  notes: string
+  notesEditedAt: string | null
+  avgPlace: string
+  top4: string
+  win: string
+}
+
+export const emptyDetails = (): Details => ({ notes: '', notesEditedAt: null, avgPlace: '', top4: '', win: '' })
 
 /** A readable, file-name-safe id: "jazz-zeri-high-cap-k3f9". */
 export function newCompId(name: string): string {
@@ -26,8 +40,53 @@ export function newCompId(name: string): string {
   return `${slug || 'comp'}-${Math.random().toString(36).slice(2, 6)}`
 }
 
-export function docToComp(doc: PlannerDoc, setId: string, base: Comp | null, id: string): Comp {
-  const finalBoard: BoardUnit[] = doc.units.map((u) => ({
+// ---------- stat fields ----------
+
+export interface StatField {
+  key: 'avgPlace' | 'top4' | 'win'
+  label: string
+  min: number
+  max: number
+  digits: number
+}
+
+export const STAT_FIELDS: StatField[] = [
+  { key: 'avgPlace', label: 'Avg place', min: 1, max: 8, digits: 2 },
+  { key: 'top4', label: 'Top 4', min: 0, max: 100, digits: 1 },
+  { key: 'win', label: 'Win', min: 0, max: 100, digits: 1 }
+]
+
+/** Parse a typed stat: '' = not set (null), a number in range, or undefined = invalid. */
+export function parseStat(text: string, f: StatField): number | null | undefined {
+  const t = text.trim().replace(/%$/, '').replace(',', '.')
+  if (!t) return null
+  if (!/^\d+(\.\d+)?$/.test(t)) return undefined
+  const n = Number(t)
+  return n >= f.min && n <= f.max ? Number(n.toFixed(f.digits)) : undefined
+}
+
+export const formatStat = (n: number | null, f: StatField): string =>
+  n === null ? '' : f.key === 'avgPlace' ? n.toFixed(2) : String(n)
+
+/** First invalid stat field's message, or null. */
+export function statsError(d: Details): string | null {
+  for (const f of STAT_FIELDS) {
+    if (parseStat(d[f.key], f) === undefined)
+      return `${f.label} must be a number from ${f.min}${f.key === 'avgPlace' ? '.00' : ''} to ${f.max}${f.key === 'avgPlace' ? '.00' : ''}.`
+  }
+  return null
+}
+
+// ---------- doc <-> comp ----------
+
+export function docToComp(
+  doc: PlannerDoc,
+  details: Details,
+  meta: { setId: string; patch: string },
+  base: Comp | null,
+  id: string
+): Comp {
+  const board: BoardUnit[] = doc.units.map((u) => ({
     championId: u.championId,
     carry: u.carry,
     core: u.core,
@@ -36,30 +95,32 @@ export function docToComp(doc: PlannerDoc, setId: string, base: Comp | null, id:
     slot: u.slot,
     hex: u.hex
   }))
-  // Carries' items double as the comp's priority items.
-  const priorityItems: CarryItems[] = doc.units
-    .filter((u) => u.carry && u.itemIds.length)
-    .map((u) => ({ championId: u.championId, itemIds: u.itemIds }))
+  const stat = (key: 'avgPlace' | 'top4' | 'win'): number | null =>
+    parseStat(details[key], STAT_FIELDS.find((f) => f.key === key)!) ?? null
   return {
-    // Fields this page doesn't edit are kept from the loaded comp (or defaulted for new ones).
-    tier: 'X',
-    recommendedAugments: [],
-    conditions: [],
-    stats: null,
-    personalResults: [],
-    notes: '',
-    ...base,
+    format: 2,
     id,
     name: doc.name.trim() || 'Untitled comp',
-    setId,
-    level: doc.level,
-    finalBoard,
-    priorityItems
+    setId: meta.setId,
+    patch: meta.patch,
+    tier: doc.tier,
+    playstyle: doc.playstyle,
+    board,
+    itemPriority: doc.itemPriority,
+    augments: doc.augments,
+    conditions: doc.conditions,
+    notes: details.notes,
+    notesEditedAt: details.notesEditedAt,
+    stats: { avgPlace: stat('avgPlace'), top4: stat('top4'), win: stat('win'), playRate: doc.playRate },
+    // Not edited here yet; kept from the loaded comp.
+    personalResults: base?.personalResults ?? [],
+    updatedAt: new Date().toISOString()
   }
 }
 
 export interface LoadResult {
   doc: PlannerDoc
+  details: Details
   /** Human-readable problems found while loading (missing ids, wrong set...). */
   warnings: string[]
 }
@@ -69,21 +130,14 @@ const inHex = (h: { row: number; col: number } | undefined): boolean =>
   !!h && Number.isInteger(h.row) && Number.isInteger(h.col) && h.row >= 0 && h.row < HEX_ROWS && h.col >= 0 && h.col < HEX_COLS
 
 /**
- * Build a board from saved units, keeping everything that still exists in the set data and
+ * Board units -> placed planner units, keeping everything that still exists in the set data and
  * listing what doesn't. Missing or clashing positions are reassigned.
  */
-export function unitsToDoc(
-  units: BoardUnit[],
-  meta: { name: string; level?: number; setId: string },
-  currentSetId: string,
-  lk: Lookups
-): LoadResult {
-  const warnings: string[] = []
-  if (meta.setId !== currentSetId) warnings.push(`This comp is for ${meta.setId}; it's shown with ${currentSetId} data.`)
+export function unitsFromBoard(board: BoardUnit[], lk: Lookups, warnings: string[]): PlannerUnit[] {
   const placed: PlannerUnit[] = []
   const missingChamps: string[] = []
   const missingItems: string[] = []
-  for (const bu of units) {
+  for (const bu of board) {
     if (!lk.champions.has(bu.championId)) {
       missingChamps.push(bu.championId)
       continue
@@ -97,25 +151,70 @@ export function unitsToDoc(
       missingItems.push(id)
       return false
     })
-    const slotOk =
-      Number.isInteger(bu.slot) && bu.slot! >= 0 && bu.slot! < SLOT_COUNT && !placed.some((p) => p.slot === bu.slot)
-    const hexOk = inHex(bu.hex) && !placed.some((p) => p.hex.row === bu.hex!.row && p.hex.col === bu.hex!.col)
+    const slotOk = Number.isInteger(bu.slot) && bu.slot >= 0 && bu.slot < SLOT_COUNT && !placed.some((p) => p.slot === bu.slot)
+    const hexOk = inHex(bu.hex) && !placed.some((p) => p.hex.row === bu.hex.row && p.hex.col === bu.hex.col)
     placed.push({
       uid: newUid(),
       championId: bu.championId,
       star: validStar(bu.star),
       itemIds: itemIds.slice(0, MAX_ITEMS),
-      slot: slotOk ? bu.slot! : firstFreeSlot(placed),
-      hex: hexOk ? bu.hex! : firstFreeHex(placed)!,
+      slot: slotOk ? bu.slot : firstFreeSlot(placed),
+      hex: hexOk ? bu.hex : firstFreeHex(placed)!,
       carry: !!bu.carry,
       core: !!bu.core
     })
   }
   if (missingChamps.length) warnings.push(`Champions no longer in the set data were skipped: ${missingChamps.join(', ')}.`)
-  if (missingItems.length) warnings.push(`Items no longer in the set data were removed: ${missingItems.join(', ')}.`)
-  const level = Number.isInteger(meta.level) ? Math.max(1, Math.min(10, meta.level!)) : 8
-  return { doc: { name: meta.name, level, units: placed }, warnings }
+  if (missingItems.length) warnings.push(`Items no longer in the set data were removed: ${[...new Set(missingItems)].join(', ')}.`)
+  return placed
 }
 
-export const compToDoc = (comp: Comp, currentSetId: string, lk: Lookups): LoadResult =>
-  unitsToDoc(comp.finalBoard ?? [], { name: comp.name, level: comp.level, setId: comp.setId }, currentSetId, lk)
+export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augments: Map<string, Augment>): LoadResult {
+  const warnings: string[] = []
+  if (comp.setId && comp.setId !== currentSetId) warnings.push(`This comp is for ${comp.setId}; it's shown with ${currentSetId} data.`)
+  const units = unitsFromBoard(comp.board, lk, warnings)
+
+  const dropped: string[] = []
+  const itemPriority = comp.itemPriority
+    .filter((r) => {
+      if (lk.champions.has(r.championId)) return true
+      dropped.push(r.championId)
+      return false
+    })
+    .map((r) => ({ championId: r.championId, itemIds: r.itemIds.filter((id) => lk.items.has(id)).slice(0, MAX_PRIORITY_ITEMS) }))
+  const augmentIds = comp.augments.filter((id) => {
+    if (augments.has(id)) return true
+    dropped.push(id)
+    return false
+  })
+  const conditions = comp.conditions.filter((c: CompCondition) => {
+    const ok = c.type === 'opener' ? lk.traits.has(c.id) : c.type === 'augment' ? augments.has(c.id) : lk.items.has(c.id)
+    if (!ok) dropped.push(c.id)
+    return ok
+  })
+  if (dropped.length) warnings.push(`Entries no longer in the set data were removed: ${dropped.join(', ')}.`)
+
+  const f = (n: number | null, key: 'avgPlace' | 'top4' | 'win'): string =>
+    formatStat(n, { key, label: '', min: 0, max: 0, digits: 0 })
+  return {
+    doc: {
+      ...emptyDoc(),
+      name: comp.name,
+      tier: comp.tier,
+      playstyle: comp.playstyle,
+      playRate: comp.stats.playRate,
+      units,
+      itemPriority,
+      augments: augmentIds,
+      conditions
+    },
+    details: {
+      notes: comp.notes,
+      notesEditedAt: comp.notesEditedAt,
+      avgPlace: f(comp.stats.avgPlace, 'avgPlace'),
+      top4: f(comp.stats.top4, 'top4'),
+      win: f(comp.stats.win, 'win')
+    },
+    warnings
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// Small notice shown once an update has downloaded in the background. Renders nothing otherwise.
+// Glass toast shown once an update has downloaded in the background. Renders nothing otherwise.
+// Lives in the toast stack (bottom-right), see App.tsx.
 export default function UpdateNotice() {
   const [version, setVersion] = useState<string | null>(null)
 
@@ -14,13 +15,11 @@ export default function UpdateNotice() {
   if (!version) return null
 
   return (
-    <div className="update-notice" role="status">
-      <span>Update v{version} will install on restart.</span>
-      <button
-        type="button"
-        className="update-notice__button"
-        onClick={() => window.squire.updates.restartAndInstall()}
-      >
+    <div className="toast toast--update" role="status">
+      <span>
+        Update <span className="mono">v{version}</span> will install on restart.
+      </span>
+      <button type="button" className="btn btn--primary btn--sm" onClick={() => window.squire.updates.restartAndInstall()}>
         Restart now
       </button>
     </div>

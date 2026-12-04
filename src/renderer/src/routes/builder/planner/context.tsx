@@ -1,9 +1,9 @@
-// Shared planner context: set data, lookups and the bits of UI state several panels need.
+// Shared Team builder context: set data, lookups and the bits of UI state several cards need.
 
 import { createContext, useContext } from 'react'
-import type { SetData } from '../../../types'
-import type { PlannerAction } from './state'
-import type { Lookups } from './traits'
+import type { Lookups } from '../../../lib/game/traits'
+import type { Augment, SetData } from '../../../types'
+import type { PlannerAction, PlannerDoc } from './state'
 
 export type PoolTab = 'champions' | 'items'
 
@@ -11,9 +11,9 @@ export interface Filters {
   search: string
   /** Costs to show; empty = all. */
   costs: number[]
-  /** Show champions with ANY of these traits; empty = all. */
+  /** Highlight champions with ANY of these traits; the rest dim. Empty = none. */
   traitIds: string[]
-  /** The unlockables switch: true = only unlockable champions. */
+  /** The Unlockables switch: true = only unlockable champions. */
   unlockOnly: boolean
 }
 
@@ -32,8 +32,10 @@ export interface Rejection {
 export interface PlannerContextValue {
   set: SetData
   lk: Lookups
+  augments: Map<string, Augment>
+  doc: PlannerDoc
   dispatch: (action: PlannerAction) => void
-  /** Trait hovered in the trait column: matching units are highlighted. */
+  /** Trait hovered in the trait list: matching units are highlighted. */
   highlightTrait: string | null
   setHighlightTrait: (id: string | null) => void
   /** Unit selected to receive items (click an empty item slot on a unit, then click items). */
@@ -43,17 +45,20 @@ export interface PlannerContextValue {
   filters: Filters
   setFilters: (f: Filters) => void
   toggleTraitFilter: (traitId: string) => void
-  /** Champion ids currently on the board (their pool cards are shown greyed out, like the game). */
+  /** Champion ids currently on the board. */
   onBoard: Set<string>
   /** Try to put an item on a unit; refused with a reason shown on the unit when a rule says no. */
   addItem: (uid: string, itemId: string) => void
+  /** Add an item to an Item priority row (max 4). */
+  addRowItem: (row: number, itemId: string) => void
   rejection: Rejection | null
+  toast: (message: string) => void
 }
 
 export const PlannerContext = createContext<PlannerContextValue | null>(null)
 
 export function usePlanner(): PlannerContextValue {
   const ctx = useContext(PlannerContext)
-  if (!ctx) throw new Error('usePlanner must be used inside the planner')
+  if (!ctx) throw new Error('usePlanner must be used inside the Team builder')
   return ctx
 }
