@@ -5,7 +5,6 @@ import { assetUrl } from '../lib/assets'
 import { ITEM_KIND_LABEL } from '../lib/game/items'
 import type { Lookups, TraitStatus } from '../lib/game/traits'
 import type { Augment, Champion, Item, Trait } from '../types'
-import { Star } from './icons'
 
 const AUGMENT_TIER_LABEL = { silver: 'Silver augment', gold: 'Gold augment', prismatic: 'Prismatic augment' } as const
 
@@ -183,13 +182,3 @@ export function AugmentTip({ augment, hint }: { augment: Augment; hint?: string 
   )
 }
 
-/** Three stars, filled up to `star`. */
-export function StarRow({ star }: { star: number }) {
-  return (
-    <span className="tt__stars">
-      {[1, 2, 3].map((n) => (
-        <Star key={n} filled={n <= star} />
-      ))}
-    </span>
-  )
-}

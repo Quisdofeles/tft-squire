@@ -191,19 +191,27 @@ function Builder() {
   }
 
   // Open the comp from the URL (#/builder?comp=<id>), else the last opened one, once the list loads.
+  // Also reacts when ?comp= changes while the builder is already open.
   const [params, setParams] = useSearchParams()
+  const wanted = params.get('comp')
   const opened = useRef(false)
   useEffect(() => {
-    if (!comps || opened.current) return
+    if (!comps) return
+    if (wanted) {
+      opened.current = true
+      const entry = comps.entries.find((e) => e.comp.id === wanted)
+      if (entry) openEntry(entry, true)
+      else toast('That comp could not be found.')
+      setParams({}, { replace: true })
+      return
+    }
+    if (opened.current) return
     opened.current = true
-    const wanted = params.get('comp')
-    const id = wanted ?? getLastCompId()
-    const entry = id ? comps.entries.find((e) => e.comp.id === id) : undefined
+    const last = getLastCompId()
+    const entry = last ? comps.entries.find((e) => e.comp.id === last) : undefined
     if (entry) openEntry(entry, false)
-    else if (wanted) toast('That comp could not be found.')
-    if (wanted) setParams({}, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comps])
+  }, [comps, wanted])
 
   const newComp = (): void => {
     if (!confirmDiscard()) return

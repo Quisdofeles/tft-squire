@@ -28,7 +28,6 @@ export const Trash = wrap(L.Trash2)
 export const Pencil = wrap(L.Pencil)
 export const Duplicate = wrap(L.CopyPlus)
 export const FilePlus = wrap(L.FilePlus)
-export const Pencil2 = wrap(L.PencilLine)
 
 /** Star, outline or filled (filled stars use currentColor as the fill). */
 export function Star({ filled, ...props }: LucideProps & { filled?: boolean }) {

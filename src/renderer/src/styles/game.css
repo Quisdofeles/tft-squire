@@ -164,7 +164,7 @@
   width: var(--item-badge);
   height: var(--item-badge);
   border-radius: var(--r-item-sm);
-  box-shadow: 0 0 0 1.5px var(--c-void);
+  box-shadow: 0 0 0 var(--line-thick) var(--c-void);
 }
 
 /* ---- Augment tile ---- */
@@ -315,7 +315,7 @@ button.augment-tile:hover {
   width: var(--item-badge);
   height: var(--item-badge);
   border-radius: var(--r-item-sm);
-  box-shadow: 0 0 0 1.5px var(--c-void);
+  box-shadow: 0 0 0 var(--line-thick) var(--c-void);
 }
 
 .hex-cell__name {
@@ -625,7 +625,7 @@ button.augment-tile:hover {
 }
 
 .condition-icon[data-type='augment'] {
-  padding: 1.5px;
+  padding: var(--line-thick);
   background: var(--level-fill);
 }
 

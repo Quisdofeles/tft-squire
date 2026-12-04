@@ -566,7 +566,7 @@
   display: grid;
   place-items: center;
   background: transparent;
-  border: 1.5px dashed var(--dashed-color);
+  border: var(--line-thick) dashed var(--dashed-color);
   color: var(--c-mute-2);
   cursor: default;
 }
@@ -718,7 +718,7 @@
 }
 
 .unit-items__item {
-  box-shadow: 0 0 0 1px var(--c-void);
+  box-shadow: 0 0 0 var(--line) var(--c-void);
 }
 
 .unit-items__item .item-icon {
@@ -1128,7 +1128,7 @@
 .tier-pick[aria-checked='false'] .tier-tile {
   background: color-mix(in srgb, var(--tier) 10%, transparent);
   color: var(--tier);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tier) 55%, transparent);
+  box-shadow: inset 0 0 0 var(--line-thick) color-mix(in srgb, var(--tier) 55%, transparent);
 }
 
 .stats__selects {

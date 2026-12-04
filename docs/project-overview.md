@@ -40,7 +40,7 @@ A second-screen tracker that reads the game from screenshots and recommends comp
 
 ## Status
 
-- [x] Project setup: Electron + React + TS shell, sidebar, placeholder pages, data path, installer.
+- [x] Project setup: Electron + React + TS shell, placeholder pages, data path, installer.
 - [ ] Set data model filled for the current set
 - [ ] Tier List
 - [ ] Comp Overview

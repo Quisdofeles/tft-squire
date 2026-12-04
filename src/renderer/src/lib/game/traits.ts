@@ -44,9 +44,6 @@ export function makeLookups(set: SetData): Lookups {
   }
 }
 
-/** One-champion traits (a 5-cost's personal trait): their only breakpoint has the unique style. */
-export const isUniqueTrait = (t: Trait): boolean => t.breakpoints.length > 0 && t.breakpoints.every((bp) => bp.style === 'unique')
-
 /** Traits of one unit: base traits plus emblem traits. */
 export function unitTraits(unit: UnitLike, lk: Lookups): string[] {
   const base = lk.champions.get(unit.championId)?.traits ?? []

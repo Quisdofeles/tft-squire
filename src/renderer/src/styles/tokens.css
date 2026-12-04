@@ -176,6 +176,7 @@ html {
   /* ---- Lines ---- */
   --line: 1px;
   --line-2: 2px;
+  --line-thick: 1.5px; /* item badge outlines, dashed empty slots */
   --ring-hex: 2px;
   --ring-hex-lg: 0.3rem;
   --cost-bar: 3px;

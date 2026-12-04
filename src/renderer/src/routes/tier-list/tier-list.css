@@ -58,7 +58,7 @@
 .tl-row__tier {
   display: grid;
   place-items: center;
-  min-height: 6.5rem;
+  min-height: 6.3rem;
   border-radius: var(--r-card);
   background: var(--tier);
   color: var(--c-on-light);
@@ -74,7 +74,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-4);
-  min-height: 6.5rem;
+  min-height: 6.3rem;
   padding: var(--sp-3) var(--sp-5);
 }
 
