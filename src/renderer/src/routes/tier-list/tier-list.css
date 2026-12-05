@@ -548,3 +548,56 @@
   color: var(--c-mute-2);
   font-size: var(--fs-xs);
 }
+
+/* ---- Comps drag and drop (CompsTab.tsx) ---- */
+
+.tl-carry,
+.tl-line {
+  touch-action: none;
+}
+
+html[data-dragging],
+html[data-dragging] * {
+  cursor: grabbing !important;
+}
+
+/* The row the dragged comp is over: lit in its tier color. */
+.tl-row[data-drop-target] .tl-row__items {
+  background: color-mix(in srgb, var(--tier) 14%, var(--glass-bg));
+  box-shadow:
+    0 0 0 var(--line-thick) var(--tier),
+    0 0 1.5rem -0.25rem color-mix(in srgb, var(--tier) 55%, transparent);
+}
+
+.tl-row[data-drop-target] .tl-row__block {
+  box-shadow: 0 0 1.5rem -0.25rem color-mix(in srgb, var(--tier) 70%, transparent);
+}
+
+/* Where it will land. */
+.tl-gap {
+  width: var(--drop-gap);
+  height: calc(var(--carry-hex) * 1.18);
+  flex: none;
+  border-radius: var(--r-tile);
+  border: var(--line-thick) dashed var(--tier);
+  background: var(--drag-tint);
+  animation: fade-in var(--dur-fast) var(--ease) both;
+}
+
+.tl-gap[data-view='list'] {
+  width: var(--drop-gap-line-w);
+  height: var(--drop-gap-line-h);
+  border-radius: var(--r-pill);
+}
+
+.tl-ghost {
+  position: fixed;
+  z-index: var(--z-drag);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: var(--drag-shadow);
+}
+
+.tl-line--ghost {
+  background: var(--tip-bg);
+}

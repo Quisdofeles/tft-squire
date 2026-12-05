@@ -499,7 +499,7 @@
 }
 
 .board__stat [data-over] {
-  color: var(--c-danger);
+  color: var(--c-alert);
 }
 
 .board__foot-end {
@@ -568,7 +568,7 @@
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-tile);
   background: var(--tip-bg);
-  border: var(--line) solid var(--danger-border);
+  border: var(--line) solid var(--alert-border);
   backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   font-size: var(--fs-sm);
@@ -850,7 +850,7 @@
   padding: var(--sp-1);
   border-radius: var(--r-item);
   background: var(--tip-bg);
-  border: var(--line) solid var(--danger-border);
+  border: var(--line) solid var(--alert-border);
   font-size: var(--fs-tiny);
   font-weight: var(--w-medium);
   line-height: var(--lh-tight);
@@ -1700,4 +1700,22 @@
 
 .extras__build .prow__items {
   gap: 0.3125rem;
+}
+
+/* Autosave status beside Save comp ("Saving…" / "Saved" / "Not saved"). */
+.save-status {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  animation: fade-in var(--dur-fast) var(--ease) both;
+}
+
+.save-status[data-state='saved'] {
+  color: var(--c-ink-2);
+}
+
+.save-status[data-state='error'],
+.save-status[data-state='invalid'] {
+  color: var(--c-alert);
 }

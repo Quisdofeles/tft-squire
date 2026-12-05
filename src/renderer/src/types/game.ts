@@ -50,8 +50,20 @@ export interface Champion {
   iconPath: string | null
   /** Shop tile art (WebP). */
   tilePath: string | null
-  /** Large splash art (WebP). */
+  /** The set's own splash art, a 512px square crop (WebP). */
   splashPath: string | null
+  /**
+   * Full-size splash for backgrounds (WebP, 1215x717): the League of Legends skin splash
+   * (scripts/harvest/lol-splash.ts). Absent for TFT-only units; backgrounds fall back to splashPath.
+   */
+  splashFullPath?: string | null
+  /**
+   * Where the face is in splashFullPath, in % of the image (absent = x 50, y 30). For a champion
+   * without a full splash, where the face is in the set art (splashPath).
+   */
+  splashFocus?: { x: number; y: number }
+  /** Show splashFullPath mirrored (its face is far left in the art). */
+  splashFlip?: boolean
   /** In-game Team Planner portrait, 128px square (WebP). Pool cards use it. */
   plannerPortraitPath?: string | null
   /** In-game Team Planner card art, 256px square (WebP). Board cards use it. */

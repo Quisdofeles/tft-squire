@@ -1,5 +1,31 @@
 # Redesign plan
 
+## Splash fixes, tier list drag and drop, autosave, branded UI (2026-12-05)
+
+Reported problem: `docs/reference/redesign/issues/team-builder-splash-problems.png`.
+
+- **Full-size splashes:** the set's own art only exists as 512px crops (CommunityDragon's TFT
+  export, Riot's pages, Universe and the wiki were checked). Backgrounds now use each champion's
+  League of Legends uncentered splash, 1215×717 (CommunityDragon CDN, Data Dragon fallback), the
+  largest available; nothing at 1920+ exists. Base skin, except K/DA Akali (skin 9) and True
+  Damage Akali (skin 15). Alune, Baron Nashor, Kobuko, Smeech and Tibbers aren't League
+  champions and keep the 512 set art. Settings > Appearance can switch back to the set art.
+- **Framing:** always covers the window; a per-champion face point (`splashFocus`, set for every
+  champion from the renders in `splash-check/`) is placed in the open space. Mirrored
+  (`splashFlip`) where the face sits far left in the art: Galio, K'Sante, Mel, Rell, Sett, Yuumi.
+- **Fade:** full strength for the first half of the reach (the mockup curve dropped off at 30%,
+  which left bright art behind the panels). Splash dim: 25% champion, 0% set.
+- **Red** only means "falling"; errors and the bad-paste flash are paper. The title bar's close
+  hover is the one other (muted) red.
+- **Settings > Appearance** is built (it was skipped in the redesign; the redesign prompt asked
+  for it, item 9).
+- **Tier list:** comps can be dragged between tiers and reordered (comp format 4 adds `order`).
+- **Team builder:** saved comps autosave; new comps ask "Save this comp?" when leaving; drafts
+  survive a crash.
+- **Window:** frameless with our own title bar. The snap-layouts flyout on hovering maximize only
+  exists for Windows' own button, so ours doesn't show it (Win+Z and dragging to the screen edges
+  still work).
+
 ## Medieval redesign (2026-12-04)
 
 Replaces the glass look below. Reference: `docs/reference/redesign/` (1-4 screenshots, mockups/,
@@ -15,7 +41,8 @@ Decisions (from the owner):
   Augments (Silver / Gold / Prismatic), Best in slot. Items and augments are ranked by hand
   ("Edit tiers"); Best in slot comes from the comps' item priority and alt builds. Search and
   the playstyle filter stay on the Comps tab.
-- No Settings / Appearance controls: the splash backgrounds use fixed defaults.
+- No Settings / Appearance controls: the splash backgrounds use fixed defaults. (Reversed on
+  2026-12-05: Settings > Appearance exists now.)
 - Display font at Archivo's normal width (matches the approved screenshots; the written spec
   said 125%).
 - Kept from before: search + playstyle filter on the tier list, every Team builder behavior.
@@ -79,11 +106,12 @@ overview, Tier list, Live game placeholder. Source of truth for the look:
 10. Undo (button + Ctrl+Z, not while typing), Clear.
 11. Slots view / Board (hex) view, same interactions in both.
 12. Tooltips: close on press/scroll/drag, update live on the hovered unit.
-13. Copy in-game code, copy TFT Squire code, import both (round-trip a real game code), red
-    flash on a bad paste.
+13. Copy in-game code, copy TFT Squire code, import both (round-trip a real game code), paper
+    outline flash on a bad paste.
 14. Save (dev: data/comps; installed: %APPDATA%), Save copy for read-only shipped comps,
     My comps: open, rename, duplicate, delete, new.
-15. Unsaved-changes prompt on navigation and on window close.
+15. Saved comps autosave; a new comp with units asks "Save this comp?" (Save / Don't save /
+    Cancel) on navigation, opening another comp, New comp, paste and window close; crash drafts.
 16. Inline comp rename.
 
 ## Dev harness

@@ -41,8 +41,8 @@ A second-screen tracker that reads the game from screenshots and recommends comp
 ## Status
 
 - [x] Project setup: Electron + React + TS shell, placeholder pages, data path, installer.
-- [ ] Set data model filled for the current set
-- [ ] Tier List
-- [ ] Comp Overview
-- [ ] Team Builder
+- [x] Set data model filled for the current set
+- [x] Tier List
+- [x] Comp Overview
+- [x] Team Builder
 - [ ] Live Feed + Python engine

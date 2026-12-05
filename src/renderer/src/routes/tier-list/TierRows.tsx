@@ -18,12 +18,20 @@ export interface TierRowProps {
   onDropId?: (id: string) => void
   /** Rows with no tier letter (Unranked) use a muted block. */
   label?: string
+  /** Comps tab: a dragged comp is over this row (lights up in the tier color). */
+  dropTarget?: boolean
 }
 
-export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, label }: TierRowProps) {
+export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, label, dropTarget }: TierRowProps) {
   const hasItems = Array.isArray(children) ? children.some(Boolean) : !!children
   return (
-    <section className="tl-row" data-tier-letter={label ? undefined : tier} data-muted={label ? true : undefined} aria-label={name}>
+    <section
+      className="tl-row"
+      data-tier-letter={label ? undefined : tier}
+      data-muted={label ? true : undefined}
+      data-drop-target={dropTarget || undefined}
+      aria-label={name}
+    >
       <div className="tl-row__block" aria-hidden>
         <span className="tl-row__letter" data-small={label ? true : undefined}>
           {label ?? tier}

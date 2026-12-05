@@ -17,7 +17,6 @@ import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { CARRY_FRAME } from '../../lib/backgrounds'
 import { AUGMENT_PATH_LABEL, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, STAGE_TITLES } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
@@ -74,7 +73,7 @@ function Overview({ comp }: { comp: Comp }) {
   const statuses = computeTraits(comp.board, lk)
   const iconId = compIconChampion(comp)
   const carry = iconId ? lk.champions.get(iconId) : undefined
-  usePageBackground(carry?.splashPath ? { path: carry.splashPath, frame: CARRY_FRAME } : null)
+  usePageBackground(carry)
   // Remember it, so the overview (and the Team builder) reopen it next time.
   useEffect(() => setLastCompId(comp.id), [comp.id])
 
@@ -158,6 +157,7 @@ function Unit({ champion, size, items }: { champion: Champion; size: 'xs' | 'sm'
 
 function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefined; statuses: TraitStatus[] }) {
   const tip = useTooltip()
+  const textTip = useTextTip()
   const style = playstyleLabel(comp.playstyle)
   const chips = statuses.filter((s) => s.tier !== 'none' && s.tier !== 'unique')
   return (
@@ -173,7 +173,7 @@ function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefin
         )}
       </div>
       <div className="hero__titles">
-        <h2 className="hero__name" title={comp.name}>
+        <h2 className="hero__name" {...textTip(comp.name)}>
           {comp.name}
         </h2>
         {style && <p className="hero__style">{style}</p>}

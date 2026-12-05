@@ -37,6 +37,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   const comps = join(app.getPath('userData'), 'comps')
   rmSync(comps, { recursive: true, force: true })
   cpSync(resolve('scripts/harness/fixtures/comps'), comps, { recursive: true })
+  // Shipped comps from a temporary copy, so nothing can change data/comps/.
+  const shipped = join(app.getPath('userData'), 'shipped-comps')
+  rmSync(shipped, { recursive: true, force: true })
+  cpSync(resolve('data/comps'), shipped, { recursive: true })
+  process.env.SQUIRE_SHIPPED_COMPS = shipped
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
   const routes = (process.env.SQUIRE_ROUTES ?? DEFAULT_ROUTES).split(',')

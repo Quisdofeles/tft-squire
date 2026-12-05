@@ -26,10 +26,16 @@
     {
       "name": "overrides.json",
       "url": "data/sets/set-19/overrides.json",
-      "used": "hand-maintained corrections (820 fields)"
+      "used": "hand-maintained corrections (922 fields)"
+    },
+    {
+      "name": "CommunityDragon / Data Dragon (League of Legends splash art)",
+      "url": "https://cdn.communitydragon.org/latest/champion/",
+      "used": "full-size background splashes, 1215x717 League base-skin art (89 champions)",
+      "version": "16.23.1"
     }
   ],
-  "harvestedAt": "2026-12-04T02:14:44.602Z",
+  "harvestedAt": "2026-12-05T18:06:54.200Z",
   "counts": {
     "champions": 94,
     "traits": 50,

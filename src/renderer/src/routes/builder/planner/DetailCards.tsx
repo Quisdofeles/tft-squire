@@ -245,6 +245,7 @@ export function HowToPlayCard({ details, setDetails }: { details: Details; setDe
 // ---------- Comp stats ----------
 
 export function CompStatsCard({ details, setDetails }: { details: Details; setDetails: (d: Details) => void }) {
+  const textTip = useTextTip()
   const { doc, dispatch } = usePlanner()
   return (
     <section className="card stats" aria-label="Comp stats">
@@ -310,7 +311,7 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
                 placeholder={f.key === 'avgPlace' ? '4.50' : '50'}
                 value={details[f.key]}
                 aria-invalid={invalid || undefined}
-                title={invalid ? `${f.min}–${f.max}` : undefined}
+                {...(invalid ? textTip(`Between ${f.min} and ${f.max}`) : {})}
                 onChange={(e) => setDetails({ ...details, [f.key]: e.target.value })}
                 onBlur={() => {
                   const v = parseStat(details[f.key], f)

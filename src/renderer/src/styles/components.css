@@ -139,7 +139,7 @@
 }
 
 .btn--danger:hover:not(:disabled) {
-  color: var(--c-danger);
+  color: var(--c-alert);
 }
 
 .btn--sm {
@@ -230,11 +230,12 @@
   border-color: transparent;
 }
 
-/* Red flash + tiny shake (bad paste). */
+/* Paper outline flash + tiny shake (bad paste). Never red: red only means "falling". */
 .icon-btn[data-flash] {
-  background: var(--danger-tint);
-  border-color: var(--danger-border);
-  color: var(--c-danger-soft);
+  background: var(--alert-tint);
+  border-color: var(--alert-border);
+  color: var(--c-alert-soft);
+  box-shadow: var(--alert-glow);
   animation: shake var(--dur-flash) var(--ease);
 }
 
@@ -478,7 +479,7 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
 }
 
 .field[aria-invalid='true'] {
-  border-color: var(--danger-border);
+  border-color: var(--alert-border);
 }
 
 textarea.field {
@@ -583,7 +584,11 @@ textarea.field {
 }
 
 .toast[data-tone='danger'] {
-  border-color: var(--danger-border);
+  border-color: var(--alert-border);
+}
+
+.toast__action {
+  margin-right: calc(var(--sp-2) * -1);
 }
 
 .toast--update {
@@ -614,7 +619,9 @@ textarea.field {
   display: flex;
   flex-direction: column;
   width: min(100%, 34rem);
-  max-height: min(100%, 44rem);
+  /* Never taller than the window (a percentage doesn't constrain a grid child): long lists
+     scroll inside the body instead of pushing the footer off-screen. */
+  max-height: min(calc(100vh - var(--sp-6) * 2), 44rem);
   border-radius: var(--r-card);
   background: var(--tip-bg);
   border: var(--line) solid var(--tip-border);
@@ -686,20 +693,60 @@ textarea.field {
   width: max-content;
   max-width: 21rem;
   padding: var(--sp-4);
-  border-radius: var(--r-tip);
+  border-radius: var(--r-tip-sm);
   background: var(--tip-bg);
   border: var(--line) solid var(--tip-border);
   backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
-  color: var(--c-ink);
+  color: var(--c-paper);
   font-size: var(--fs-sm);
   pointer-events: none;
+  animation: fade-in var(--dur-fast) var(--ease) both;
 }
 
 .tip[data-small] {
   padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-tile);
   max-width: 16rem;
+}
+
+/* Small triangle on the side facing the anchor, centered on it (--arrow-at). */
+.tip__arrow {
+  position: absolute;
+  width: calc(var(--tip-arrow) * 2);
+  height: var(--tip-arrow);
+  background: var(--tip-border);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.tip__arrow::after {
+  content: '';
+  position: absolute;
+  inset: var(--line) var(--line) 0;
+  background: var(--tip-bg-solid);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.tip[data-side='bottom'] .tip__arrow {
+  bottom: 100%;
+  left: calc(var(--arrow-at) - var(--tip-arrow));
+}
+
+.tip[data-side='top'] .tip__arrow {
+  top: 100%;
+  left: calc(var(--arrow-at) - var(--tip-arrow));
+  transform: rotate(180deg);
+}
+
+.tip[data-side='right'] .tip__arrow {
+  right: 100%;
+  top: calc(var(--arrow-at) - var(--tip-arrow) / 2);
+  transform: translateX(calc(var(--tip-arrow) / 2)) rotate(-90deg);
+}
+
+.tip[data-side='left'] .tip__arrow {
+  left: 100%;
+  top: calc(var(--arrow-at) - var(--tip-arrow) / 2);
+  transform: translateX(calc(var(--tip-arrow) / -2)) rotate(90deg);
 }
 
 .tip__text {
@@ -732,7 +779,7 @@ textarea.field {
 }
 
 .text-danger {
-  color: var(--c-danger);
+  color: var(--c-alert);
 }
 
 /* ---- Dropdown (Select) and menus ---- */
@@ -867,4 +914,89 @@ textarea.field {
 
 .select[data-variant='toolbar'] .menu {
   min-width: 10rem;
+}
+
+/* ---- Dialogs (components/Dialog.tsx) ---- */
+
+.dialog .modal__header {
+  padding-bottom: var(--sp-2);
+}
+
+.dialog__message {
+  color: var(--c-ink-2);
+  line-height: var(--lh-body);
+}
+
+.dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.dialog .modal__footer {
+  border-top: 0;
+  padding-top: var(--sp-1);
+}
+
+/* ---- Slider (Settings) ---- */
+
+.slider {
+  --pct: 50%;
+  width: 100%;
+  height: var(--slider-knob);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: var(--slider-h);
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--c-paper) var(--pct), var(--slider-track) var(--pct));
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--slider-knob);
+  height: var(--slider-knob);
+  margin-top: calc((var(--slider-h) - var(--slider-knob)) / 2);
+  border-radius: var(--r-pill);
+  background: var(--c-paper);
+  border: var(--line-2) solid var(--c-void);
+  appearance: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.slider:hover::-webkit-slider-thumb,
+.slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.slider:focus-visible {
+  outline: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  outline: var(--line-2) solid var(--focus-ring);
+  outline-offset: var(--line-2);
+}
+
+/* ---- Context menu (components/ContextMenu.tsx) ---- */
+
+.menu--context {
+  position: fixed;
+  top: auto;
+  right: auto;
+  z-index: var(--z-tooltip);
+  min-width: 10rem;
+}
+
+.menu__item--row {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: var(--sp-5);
+}
+
+.menu__item:disabled {
+  opacity: 0.4;
 }

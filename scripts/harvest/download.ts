@@ -4,6 +4,8 @@ import { exists, fetchBuffer, writeFileSafe } from './util.ts'
 
 export interface ImageJob {
   url: string
+  /** Tried when `url` fails (a second source for the same image). */
+  fallbackUrl?: string
   /** Absolute destination path. */
   dest: string
   format: 'png' | 'webp'
@@ -22,7 +24,14 @@ const WEBP_QUALITY = 85
 
 async function runJob(job: ImageJob, force: boolean): Promise<'downloaded' | 'skipped'> {
   if (!force && (await exists(job.dest))) return 'skipped'
-  const buf = await fetchBuffer(job.url, 3)
+  let buf: Buffer
+  try {
+    buf = await fetchBuffer(job.url, 3)
+    await sharp(buf).metadata()
+  } catch (e) {
+    if (!job.fallbackUrl) throw e
+    buf = await fetchBuffer(job.fallbackUrl, 3)
+  }
   if (job.format === 'webp') {
     await writeFileSafe(job.dest, await sharp(buf).webp({ quality: WEBP_QUALITY }).toBuffer())
   } else {

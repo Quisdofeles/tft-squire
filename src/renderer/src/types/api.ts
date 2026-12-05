@@ -1,4 +1,4 @@
-import type { Comp, CompEntry, CompList } from './comp'
+import type { Comp, CompDraft, CompEntry, CompList, CompTierPatch } from './comp'
 import type { SetData, SetManifest } from './game'
 import type { TierLists } from './tier-list'
 
@@ -23,6 +23,35 @@ export interface SquireApi {
     save: (comp: Comp) => Promise<CompEntry>
     /** Delete a comp from the folder Save writes to. */
     delete: (id: string) => Promise<void>
+    /**
+     * Tier list drag and drop: change comps' tier / hit tier / order and save them at once.
+     * (Installed app: a read-only shipped comp gets a copy on this PC with the same id, which
+     * then wins over the shipped one.)
+     */
+    setTiers: (patches: CompTierPatch[]) => Promise<CompEntry[]>
+  }
+  drafts: {
+    /** The Team builder's unsaved comp from last time, or null. */
+    get: () => Promise<CompDraft | null>
+    save: (draft: CompDraft) => Promise<void>
+    clear: () => Promise<void>
+  }
+  window: {
+    minimize: () => Promise<void>
+    /** Maximize, or restore when maximized. */
+    toggleMaximize: () => Promise<void>
+    /** Asks to close: the page gets onCloseRequested first (unsaved work), then confirmClose. */
+    close: () => Promise<void>
+    isMaximized: () => Promise<boolean>
+    onMaximizedChange: (callback: (maximized: boolean) => void) => () => void
+    /**
+     * The window is about to close (title bar ×, Alt+F4, taskbar). Call ackClose() right away,
+     * then confirmClose() to let it close or cancelClose() to keep it open.
+     */
+    onCloseRequested: (callback: () => void) => () => void
+    ackClose: () => Promise<void>
+    confirmClose: () => Promise<void>
+    cancelClose: () => Promise<void>
   }
   sets: {
     /** Manifests of every harvested set in data/sets/, newest set first. */
@@ -54,6 +83,20 @@ export const IpcChannels = {
   compsList: 'comps:list',
   compsSave: 'comps:save',
   compsDelete: 'comps:delete',
+  compsSetTiers: 'comps:set-tiers',
+  draftsGet: 'drafts:get',
+  draftsSave: 'drafts:save',
+  draftsClear: 'drafts:clear',
+  windowMinimize: 'window:minimize',
+  windowToggleMaximize: 'window:toggle-maximize',
+  windowClose: 'window:close',
+  windowIsMaximized: 'window:is-maximized',
+  windowCloseAck: 'window:close-ack',
+  windowCloseConfirm: 'window:close-confirm',
+  windowCloseCancel: 'window:close-cancel',
+  /** Main -> renderer push events. */
+  windowMaximizedChanged: 'window:maximized-changed',
+  windowCloseRequested: 'window:close-requested',
   setsList: 'sets:list',
   setsGet: 'sets:get',
   tierListsGet: 'tier-lists:get',

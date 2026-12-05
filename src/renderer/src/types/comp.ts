@@ -7,11 +7,13 @@
 //
 // Format 3 added the Comp overview extras (trend, hit tier, level 9 adds, early / flex units,
 // alt builds, augment path, stage notes); older files get empty defaults.
+// Format 4 added `order`: the comp's place inside its tier on the Tier list (drag and drop);
+// older files get null (sorted after ordered comps, by average placement).
 //
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 3
+export const COMP_FORMAT = 4
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -114,6 +116,8 @@ export interface Comp {
   /** Patch the comp was last saved on, e.g. "19.1". */
   patch: string | null
   tier: CompTier
+  /** Place inside its tier on the Tier list, 0 = first. Null = not placed by hand yet. */
+  order: number | null
   playstyle: Playstyle
   board: BoardUnit[]
   /** Best first. The first row's champion is the comp's icon (Tier list, overview hero). */
@@ -154,6 +158,27 @@ export interface CompEntry {
   source: CompSource
   /** Shipped comps can't be changed in the installed app (updates replace them). */
   readOnly: boolean
+}
+
+/** One comp's tier list placement (Tier list drag and drop). */
+export interface CompTierPatch {
+  id: string
+  tier: CompTier
+  hitTier: HitTier | null
+  order: number | null
+}
+
+/**
+ * The Team builder's open comp, kept on disk while it has unsaved changes so a crash or
+ * force-quit doesn't lose it (%APPDATA%TFT Squiredraftsuilder.json). `state` is the
+ * builder's own data (board + details), restored as-is.
+ */
+export interface CompDraft {
+  savedAt: string
+  /** Comp file it was loaded from, or null for a comp never saved. */
+  compId: string | null
+  name: string
+  state: unknown
 }
 
 export interface CompList {

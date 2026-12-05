@@ -1,12 +1,13 @@
 // Tier list. Reference: docs/reference/redesign/1-tier-list.png (+ mockups/TierList).
 // Tabs like TFT Academy's tier lists: Comps, Items, Augments, Best in slot. A grid / list view
 // toggle and the Set dropdown sit beside them. #/tier-list?tab=items opens a tab directly.
-//   Comps:        every comp by its tier (set in the Team builder), with a Rising/Falling/New legend.
+//   Comps:        every comp by its tier (set in the Team builder, or by dragging it here), with a
+//                 Rising/Falling/New legend. Drag (or Alt+arrows) moves a comp; Ctrl+Z undoes.
 //   Items:        Craftables / Radiants / Artifacts / Emblems, ranked by hand ("Edit tiers").
 //   Augments:     Silver / Gold / Prismatic, ranked by hand.
 //   Best in slot: each champion's best items, from the comps' item priority and alt builds.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { AugmentTile, StatusHex } from '../../components/game'
 import { Check, Grid, List, Pencil, Search } from '../../components/icons'
@@ -18,8 +19,9 @@ import { AugmentTip } from '../../components/tips'
 import { SPEED_LABEL, SPEEDS } from '../../lib/comp-format'
 import { useSetChoice, useSetData, useSetState } from '../../lib/set-data'
 import { timeAgo } from '../../lib/time'
-import { useComps } from '../../lib/use-comps'
-import { type AugmentTier, type Comp, type ItemKind, type PlaystyleSpeed, type RankTier, type TierLists } from '../../types'
+import { byTierOrder, useComps } from '../../lib/use-comps'
+import { type AugmentTier, type CompEntry, type CompTier, type CompTierPatch, type ItemKind, type PlaystyleSpeed, type RankTier, type TierLists } from '../../types'
+import { applyPatches, planMove } from './comp-moves'
 import { BisTab } from './BisTab'
 import { CompsTab } from './CompsTab'
 import { ItemSquare, type RankedEntry, RankedTab } from './RankedTab'
@@ -52,7 +54,7 @@ const VIEW_KEY = 'squire.tierListView'
 
 export default function TierListPage() {
   const s = useSetState()
-  const { entries, error } = useComps()
+  const { entries, error, setEntries } = useComps()
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.key === params.get('tab'))?.key ?? 'comps') as Tab
   const setTab = (t: Tab): void => setParams(t === 'comps' ? {} : { tab: t }, { replace: true })
@@ -78,7 +80,7 @@ export default function TierListPage() {
           {body}
         </>
       ) : (
-        <TierList tab={tab} setTab={setTab} view={view} setView={setView} comps={entries!.map((e) => e.comp)} title={title} />
+        <TierList tab={tab} setTab={setTab} view={view} setView={setView} entries={entries!} setEntries={setEntries} title={title} />
       )}
     </div>
   )
@@ -89,20 +91,79 @@ function TierList({
   setTab,
   view,
   setView,
-  comps: allComps,
+  entries,
+  setEntries,
   title
 }: {
   tab: Tab
   setTab: (t: Tab) => void
   view: View
   setView: (v: View) => void
-  comps: Comp[]
+  entries: CompEntry[]
+  setEntries: (fn: (e: CompEntry[] | null) => CompEntry[] | null) => void
   title: [string, string]
 }) {
   const { set, lk, augments } = useSetData()
   const toast = useToast()
   const setId = set.manifest.setId
-  const comps = useMemo(() => allComps.filter((c) => !c.setId || c.setId === setId), [allComps, setId])
+  const comps = useMemo(() => entries.map((e) => e.comp).filter((c) => !c.setId || c.setId === setId), [entries, setId])
+
+  // ---- Moving comps between / inside tiers (drag and drop, Alt+arrows). Saved right away. ----
+  const undoStack = useRef<CompTierPatch[][]>([])
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const applyLocal = useCallback(
+    (patches: CompTierPatch[]) =>
+      setEntries((list) => {
+        if (!list) return list
+        const next = applyPatches(list.map((e) => e.comp), patches)
+        return list.map((e, i) => ({ ...e, comp: next[i] }))
+      }),
+    [setEntries]
+  )
+  const save = useCallback(
+    async (patches: CompTierPatch[], revert: CompTierPatch[]): Promise<boolean> => {
+      applyLocal(patches)
+      try {
+        await window.squire.comps.setTiers(patches)
+        return true
+      } catch (err) {
+        console.error('Saving the tier move failed', err)
+        applyLocal(revert)
+        toast('Saving the move failed. Please try again.', 'danger')
+        return false
+      }
+    },
+    [applyLocal, toast]
+  )
+  const undoMove = useCallback(async () => {
+    const inverse = undoStack.current.pop()
+    if (!inverse) return
+    const current = inverse.map((p) => {
+      const c = comps.find((x) => x.id === p.id)!
+      return { id: c.id, tier: c.tier, hitTier: c.hitTier, order: c.order }
+    })
+    if (await save(inverse, current)) toast('Move undone')
+  }, [comps, save, toast])
+  const moveComp = async (id: string, tier: CompTier, index: number, keyboard = false): Promise<void> => {
+    const plan = planMove(comps, shown, id, tier, index)
+    if (!plan) return
+    if (keyboard) setFocusId(id)
+    if (!(await save(plan.patches, plan.inverse))) return
+    undoStack.current.push(plan.inverse)
+    toast(`Moved to ${tier}`, 'default', { action: { label: 'Undo', onClick: undoMove }, duration: 5000 })
+  }
+  useEffect(() => {
+    if (tab !== 'comps') return
+    const key = (e: KeyboardEvent): void => {
+      if ((e.target as HTMLElement).closest('input, textarea, [role="dialog"]')) return
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && undoStack.current.length) {
+        e.preventDefault()
+        undoMove()
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [tab, undoMove])
 
   // ---- Comps filters (search + playstyle), kept from the earlier tier list. ----
   const [q, setQ] = useState('')
@@ -111,8 +172,8 @@ function TierList({
   const shown = comps
     .filter((c) => !speed || c.playstyle.speed === speed)
     .filter((c) => !query || c.name.toLowerCase().includes(query) || c.board.some((u) => lk.champions.get(u.championId)?.name.toLowerCase().includes(query)))
-    // Best first inside a tier: lowest average placement, then name.
-    .sort((a, b) => (a.stats.avgPlace ?? 9) - (b.stats.avgPlace ?? 9) || a.name.localeCompare(b.name))
+    // Inside a tier: the order set by dragging, then best average placement, then name.
+    .sort(byTierOrder)
 
   // ---- Item / augment rankings. ----
   const [lists, setLists] = useState<TierLists | null>(null)
@@ -261,7 +322,13 @@ function TierList({
             </Link>
           </div>
         ) : (
-          <CompsTab comps={shown} view={view} filtered={!!(query || speed)} />
+          <CompsTab
+            comps={shown}
+            view={view}
+            filtered={!!(query || speed)}
+            focusId={focusId}
+            onMove={(id, tier, index) => moveComp(id, tier, index, document.activeElement?.getAttribute('data-comp-id') === id)}
+          />
         ))}
       {tab === 'items' && <RankedTab entries={itemEntries} ranks={lists?.items ?? {}} editing={editing} view={view} noun="items" onRank={rank('items')} />}
       {tab === 'augments' && (

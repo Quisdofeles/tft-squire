@@ -7,6 +7,7 @@
 //   2. CommunityDragon en_us.json, same set: fills traits, breakpoints, stats, tiers... once it
 //      has the set. Item recipes from its newest set, matched by item name.
 //   3. CommunityDragon Unreal export: champion splash art and the in-game Team Planner's art.
+//   3b. League of Legends splash art (CommunityDragon CDN, Data Dragon): full-size backgrounds.
 //   4. CommunityDragon client data (tftchampions-teamplanner.json): in-game Team Planner codes.
 //   5. data/sets/set-XX/overrides.json: hand-maintained corrections. Always wins.
 import { readdir, stat } from 'node:fs/promises'
@@ -14,6 +15,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import type { SetManifest } from '../../src/renderer/src/types/game.ts'
 import { fillArtFromUnreal, pickVersion } from './cdragon-unreal.ts'
+import { fillFullSplash } from './lol-splash.ts'
 import {
   type Channel,
   convertCDragonSet,
@@ -110,13 +112,14 @@ function fillFromCDragon(draft: DraftSet, cd: Awaited<ReturnType<typeof loadCDra
 function buildJobs(draft: DraftSet, setId: string): ImageJob[] {
   const assetsRoot = join(repoRoot, 'assets')
   const jobs: ImageJob[] = []
-  const add = (url: string | undefined, rel: string, format: 'png' | 'webp', label: string): void => {
-    if (url) jobs.push({ url, dest: join(assetsRoot, rel), format, label: `${label}|${rel}` })
+  const add = (url: string | undefined, rel: string, format: 'png' | 'webp', label: string, fallbackUrl?: string): void => {
+    if (url) jobs.push({ url, fallbackUrl, dest: join(assetsRoot, rel), format, label: `${label}|${rel}` })
   }
   for (const c of draft.champions) {
     add(c.src.icon, `${setId}/champions/icons/${c.id}.png`, 'png', `champion ${c.id} icon`)
     add(c.src.tile, `${setId}/champions/tiles/${c.id}.webp`, 'webp', `champion ${c.id} tile`)
     add(c.src.splash, `${setId}/champions/splash/${c.id}.webp`, 'webp', `champion ${c.id} splash`)
+    add(c.src.splashFull, `${setId}/champions/splash-full/${c.id}.webp`, 'webp', `champion ${c.id} splash-full`, c.src.splashFullFallback)
     add(c.src.portrait, `${setId}/champions/planner-portraits/${c.id}.webp`, 'webp', `champion ${c.id} portrait`)
     add(c.src.planner, `${setId}/champions/planner-cards/${c.id}.webp`, 'webp', `champion ${c.id} planner`)
   }
@@ -190,6 +193,12 @@ async function main(): Promise<void> {
   if (overrides) {
     draft.sources.push({ name: 'overrides.json', url: `data/sets/${setId}/overrides.json`, used: `hand-maintained corrections (${overrides} fields)` })
   }
+  // After overrides: they can pick the League skin per champion ("splashSkin").
+  try {
+    await fillFullSplash(draft, args.force)
+  } catch (e) {
+    draft.notes.push(`League splash lookup failed: ${e instanceof Error ? e.message : e}`)
+  }
 
   // Emblems: link each to the trait it grants, by name ("Rock Emblem" -> trait named "Rock").
   const traitByName = new Map(draft.traits.map((t) => [normName(t.name), t.id]))
@@ -225,6 +234,7 @@ async function main(): Promise<void> {
     c.iconPath = pathFor.get(`champion ${c.id} icon`) ?? null
     c.tilePath = pathFor.get(`champion ${c.id} tile`) ?? null
     c.splashPath = pathFor.get(`champion ${c.id} splash`) ?? null
+    c.splashFullPath = pathFor.get(`champion ${c.id} splash-full`) ?? null
     c.plannerPortraitPath = pathFor.get(`champion ${c.id} portrait`) ?? null
     c.plannerSplashPath = pathFor.get(`champion ${c.id} planner`) ?? null
   }
@@ -268,6 +278,7 @@ async function main(): Promise<void> {
   const gaps = [
     ['champions without traits', draft.champions.filter((c) => c.traits.length === 0).length],
     ['champions without splash', draft.champions.filter((c) => !c.splashPath).length],
+    ['champions without full splash', draft.champions.filter((c) => !c.splashFullPath).length],
     ['champions without Team Planner art', draft.champions.filter((c) => !c.plannerPortraitPath || !c.plannerSplashPath).length],
     ['champions without Team Planner code', draft.champions.filter((c) => c.teamPlannerCode === undefined).length],
     ['traits without description', draft.traits.filter((t) => !t.description && !t.breakpoints.some((b) => b.effect)).length],
@@ -278,7 +289,7 @@ async function main(): Promise<void> {
   for (const [label, n] of gaps) if (n) log(`  ${label}: ${n}`)
   for (const f of result.failed) log(`  FAILED ${f.job.label.split('|')[0]}: ${f.error}`)
   for (const n of draft.notes) log(`  note: ${n}`)
-  log(`Assets on disk (assets/${setId}): ${mb(size)}`)
+  log(`Assets on disk (assets/${setId}): ${mb(size)}, of which full splashes ${mb(await dirSize(join(repoRoot, 'assets', setId, 'champions', 'splash-full')))}`)
   if (size > SIZE_LIMIT_MB * 1024 * 1024) {
     log(`WARNING: over ${SIZE_LIMIT_MB} MB. Check before committing; this ships inside the installer.`)
   }

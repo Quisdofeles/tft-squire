@@ -7,6 +7,7 @@ import App from './App'
 import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
 import LiveGamePage from './routes/live-game/LiveGamePage'
+import SettingsPage from './routes/settings/SettingsPage'
 import TierListPage from './routes/tier-list/TierListPage'
 
 // Hash URLs (#/tier-list) work when the app is loaded from a local file in production, where
@@ -18,6 +19,7 @@ import TierListPage from './routes/tier-list/TierListPage'
 //   #/builder[?comp=<id>]       Team builder (opens that comp, else the last opened one)
 //   #/comp-overview[/<id>]      one comp (else the last opened one)
 //   #/live-game                 placeholder
+//   #/settings                  Settings > Appearance
 const router = createHashRouter([
   {
     path: '/',
@@ -29,6 +31,7 @@ const router = createHashRouter([
       { path: 'comp-overview', element: <CompOverviewPage /> },
       { path: 'comp-overview/:compId', element: <CompOverviewPage /> },
       { path: 'live-game', element: <LiveGamePage /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <Navigate to="/tier-list" replace /> }
     ]
   }

@@ -1,9 +1,10 @@
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, type BrowserWindowConstructorOptions, dialog, nativeTheme, shell } from 'electron'
+import { app, BrowserWindow, type BrowserWindowConstructorOptions, nativeTheme, shell } from 'electron'
 import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { registerIpc } from './ipc'
 import { initAutoUpdates } from './updater'
+import { loadWindowState, registerWindowIpc, setupWindow } from './window'
 
 // The main process: owns windows, the file system and anything else Node can do.
 // The React UI never touches these directly; it asks through window.squire (see src/preload).
@@ -38,6 +39,8 @@ function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWind
     // Matches --c-void in tokens.css so there is no white flash before the page paints.
     backgroundColor: '#000000',
     autoHideMenuBar: true,
+    // No Windows title bar: the page draws its own (components/TitleBar.tsx, src/main/window.ts).
+    frame: false,
     ...extra,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -50,24 +53,15 @@ function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWind
 }
 
 function createWindow(): void {
-  const win = new BrowserWindow(windowOptions())
+  const state = loadWindowState()
+  const win = new BrowserWindow(windowOptions({ x: state.x, y: state.y, width: state.width, height: state.height }))
+  setupWindow(win, state)
 
   win.once('ready-to-show', () => win.show())
 
-  // The page blocks closing (via beforeunload) while it has unsaved changes. Electron then asks
-  // us what to do; show a native dialog. preventDefault() here means "close anyway".
-  win.webContents.on('will-prevent-unload', (event) => {
-    const choice = dialog.showMessageBoxSync(win, {
-      type: 'question',
-      buttons: ['Discard changes', 'Keep editing'],
-      defaultId: 1,
-      cancelId: 1,
-      title: 'Unsaved changes',
-      message: 'You have unsaved changes in the Team builder.',
-      detail: 'Close anyway and lose them?'
-    })
-    if (choice === 0) event.preventDefault()
-  })
+  // Never let a page-level beforeunload hold the window: closing goes through the page's own
+  // branded "Save this comp?" dialog instead (setupWindow's close handshake).
+  win.webContents.on('will-prevent-unload', (event) => event.preventDefault())
 
   // Links that would open a new window open in the user's browser instead.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -81,12 +75,13 @@ function createWindow(): void {
 // The squire-asset:// image scheme has to be declared before the app is ready.
 registerAssetScheme()
 
-// Dark native title bar on Windows.
+// Dark native UI (scrollbar corners, the OS file picker if we ever use one).
 nativeTheme.themeSource = 'dark'
 
 app.whenReady().then(async () => {
   app.setAppUserModelId('com.quisdofeles.tftsquire')
   registerIpc()
+  registerWindowIpc()
   handleAssetProtocol()
 
   if (harness) {

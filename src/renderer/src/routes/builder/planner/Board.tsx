@@ -21,6 +21,17 @@ import { HEX_COLS, HEX_ROWS, MAX_TEAM_SLOTS, type PlannerUnit, SLOT_COUNT, type 
 
 export type BoardView = 'slots' | 'hex'
 
+/** Autosave status next to Save comp: pending (saves in a moment), saving, saved, or not saved. */
+export type SaveState = 'pending' | 'saving' | 'saved' | 'error' | 'invalid' | null
+
+const SAVE_LABEL: Record<Exclude<SaveState, null>, string> = {
+  pending: 'Saving…',
+  saving: 'Saving…',
+  saved: 'Saved',
+  error: 'Not saved',
+  invalid: 'Not saved'
+}
+
 export interface BoardActions {
   onOpenComps: () => void
   onCopy: (kind: 'game' | 'squire') => void
@@ -29,6 +40,8 @@ export interface BoardActions {
   onSave: () => void
   saveLabel: string
   saveDisabled: boolean
+  /** Only for comps that autosave. */
+  saveState: SaveState
 }
 
 export function BoardCard({
@@ -60,6 +73,11 @@ export function BoardCard({
           </button>
           <CopyButton onCopy={actions.onCopy} />
           <PasteButton onPaste={actions.onPaste} />
+          {actions.saveState && (
+            <span className="save-status" data-state={actions.saveState} role="status" aria-live="polite">
+              {SAVE_LABEL[actions.saveState]}
+            </span>
+          )}
           <button className="btn btn--primary" onClick={actions.onSave} disabled={actions.saveDisabled}>
             {actions.saveLabel}
           </button>
@@ -109,6 +127,7 @@ export function BoardCard({
 // ---------- header pieces ----------
 
 function CompName({ name, onChange }: { name: string; onChange: (n: string) => void }) {
+  const textTip = useTextTip()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(name)
   const input = useRef<HTMLInputElement>(null)
@@ -139,7 +158,7 @@ function CompName({ name, onChange }: { name: string; onChange: (n: string) => v
     />
   ) : (
     <h2 className="board__name">
-      <button className="board__name-btn truncate" title={`${name} (click to rename)`} onClick={() => setEditing(true)}>
+      <button className="board__name-btn truncate" {...textTip(`${name} · click to rename`)} onClick={() => setEditing(true)}>
         {name}
       </button>
     </h2>
@@ -362,6 +381,7 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
 /** Carry / core toggles. Interactive on cards; on hexes they only show when set. */
 function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean }) {
   const { dispatch } = usePlanner()
+  const textTip = useTextTip()
   const flags = [
     { flag: 'carry' as const, on: unit.carry, Icon: Crown, label: 'Carry' },
     { flag: 'core' as const, on: unit.core, Icon: Shield, label: 'Core' }
@@ -390,7 +410,7 @@ function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean 
           data-on={on || undefined}
           aria-pressed={on}
           aria-label={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
-          title={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
+          {...textTip(on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`)}
           onPointerDown={stop}
           onContextMenu={stop}
           onClick={(e) => {

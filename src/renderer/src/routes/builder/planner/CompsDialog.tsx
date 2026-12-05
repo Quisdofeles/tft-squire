@@ -81,7 +81,7 @@ export function CompsDialog({
                     onBlur={() => setRenaming(null)}
                   />
                 ) : (
-                  <button className="comp-list__name truncate" title={e.comp.name} onClick={() => onOpen(e)}>
+                  <button className="comp-list__name truncate" {...textTip(e.comp.name)} onClick={() => onOpen(e)}>
                     {e.comp.name}
                   </button>
                 )}

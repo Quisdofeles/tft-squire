@@ -195,6 +195,7 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     setId: str(r.setId) ?? '',
     patch: str(r.patch),
     tier: oneOf<CompTier>(r.tier, COMP_TIERS) ?? 'X',
+    order: Number.isInteger(r.order) && (r.order as number) >= 0 ? (r.order as number) : null,
     playstyle,
     board: boardRaw.map((u) => normalizeUnit(u)).filter((u): u is BoardUnit => !!u),
     itemPriority: normalizeRows(r.itemPriority ?? r.priorityItems),

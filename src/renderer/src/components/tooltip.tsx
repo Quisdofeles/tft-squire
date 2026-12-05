@@ -10,6 +10,11 @@
 // - on any press outside that element, on scroll or wheel, Escape, and when a drag starts.
 // Any press closes it. Only traits, augments and short text labels have tooltips; champions and
 // items don't (their elements carry aria-labels instead).
+//
+// One branded look for every tooltip: glass panel, paper text, 8px radius and a small arrow
+// pointing at the anchor. Hovering opens it after a short delay (moving straight to another
+// anchor while one is open shows the next at once); keyboard focus opens it immediately. The
+// app never uses native title="" tooltips.
 
 import {
   createContext,
@@ -22,6 +27,8 @@ import {
   useState
 } from 'react'
 import { createPortal } from 'react-dom'
+
+type Side = 'top' | 'bottom' | 'left' | 'right'
 
 export type TipDesc =
   | { kind: 'text'; text: string }
@@ -37,7 +44,7 @@ interface Active {
 }
 
 interface TooltipContextValue {
-  show: (desc: TipDesc, el: HTMLElement) => void
+  show: (desc: TipDesc, el: HTMLElement, delayed?: boolean) => void
   leave: (el: HTMLElement) => void
 }
 
@@ -45,6 +52,8 @@ const TooltipContext = createContext<TooltipContextValue | null>(null)
 
 /** Space between the anchor and the panel, and between the panel and the window edge. */
 const GAP_REM = 0.6
+/** Hover delay before a tooltip opens. */
+export const TIP_DELAY_MS = 200
 
 export function TooltipProvider({
   children,
@@ -59,7 +68,10 @@ export function TooltipProvider({
 }) {
   const [active, setActive] = useState<Active | null>(null)
   const ref = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; side: Side; arrow: number } | null>(null)
+  const pending = useRef<number>(0)
+  const openRef = useRef(false)
+  openRef.current = !!active
 
   // An element whose tooltip was just closed by a press, scroll or drag. The browser can send a
   // synthetic "mouse entered" right after (layout changed under a still pointer); that must not
@@ -68,14 +80,19 @@ export function TooltipProvider({
 
   // Checked when React applies the update, not when it's requested: a "mouse entered" queued
   // just before a click is applied after the click's (higher-priority) close.
-  const show = useCallback((desc: TipDesc, el: HTMLElement) => {
-    setActive((prev) => (blocked.current === el ? prev : { desc, key: tipKey(desc), el }))
+  const show = useCallback((desc: TipDesc, el: HTMLElement, delayed = false) => {
+    window.clearTimeout(pending.current)
+    const open = (): void => setActive((prev) => (blocked.current === el ? prev : { desc, key: tipKey(desc), el }))
+    if (delayed && !openRef.current) pending.current = window.setTimeout(() => el.isConnected && open(), TIP_DELAY_MS)
+    else open()
   }, [])
   const leave = useCallback((el: HTMLElement) => {
+    window.clearTimeout(pending.current)
     if (blocked.current === el) blocked.current = null
     setActive(null)
   }, [])
   const dismiss = useCallback((el?: Element | null) => {
+    window.clearTimeout(pending.current)
     if (el instanceof HTMLElement) blocked.current = el
     setActive((a) => {
       if (a && !el && a.el.matches(':hover')) blocked.current = a.el
@@ -129,20 +146,33 @@ export function TooltipProvider({
     const H = window.innerHeight
     let left: number
     let top: number
+    let side: Side
     if (active.desc.kind === 'text') {
       // Short labels: centered below the anchor, above it if there's no room.
       left = a.left + a.width / 2 - box.width / 2
       top = a.bottom + gap
-      if (top + box.height > H - gap) top = a.top - box.height - gap
+      side = 'bottom'
+      if (top + box.height > H - gap) {
+        top = a.top - box.height - gap
+        side = 'top'
+      }
     } else {
       // Prefer the right side of the anchor; flip left if it would leave the window.
       left = a.right + gap
-      if (left + box.width > W - gap) left = a.left - box.width - gap
+      side = 'right'
+      if (left + box.width > W - gap) {
+        left = a.left - box.width - gap
+        side = 'left'
+      }
       top = a.top + a.height / 2 - box.height / 2
     }
     left = Math.max(gap, Math.min(left, W - box.width - gap))
     top = Math.max(gap, Math.min(top, H - box.height - gap))
-    setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }))
+    // The arrow points at the anchor's center, along the panel's edge.
+    const edge = side === 'top' || side === 'bottom' ? box.width : box.height
+    const along = side === 'top' || side === 'bottom' ? a.left + a.width / 2 - left : a.top + a.height / 2 - top
+    const arrow = Math.max(gap, Math.min(along, edge - gap))
+    setPos((p) => (p && p.left === left && p.top === top && p.side === side && p.arrow === arrow ? p : { left, top, side, arrow }))
   })
 
   return (
@@ -154,9 +184,11 @@ export function TooltipProvider({
             ref={ref}
             className="tip"
             data-small={active?.desc.kind === 'text' || undefined}
+            data-side={pos?.side}
             role="tooltip"
-            style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
+            style={pos ? ({ left: pos.left, top: pos.top, '--arrow-at': `${pos.arrow}px` } as React.CSSProperties) : { visibility: 'hidden', left: 0, top: 0 }}
           >
+            <span className="tip__arrow" aria-hidden />
             {content}
           </div>,
           document.body
@@ -179,7 +211,7 @@ export function useTooltip(): (desc: TipDesc) => TipProps {
   if (!ctx) throw new Error('useTooltip must be used inside <TooltipProvider>')
   return (desc) => ({
     'data-tip-key': tipKey(desc),
-    onMouseEnter: (e) => ctx.show(desc, e.currentTarget),
+    onMouseEnter: (e) => ctx.show(desc, e.currentTarget, true),
     onMouseLeave: (e) => ctx.leave(e.currentTarget),
     onFocus: (e) => {
       if (e.currentTarget.matches(':focus-visible')) ctx.show(desc, e.currentTarget)

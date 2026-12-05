@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canLeave } from '../lib/leave-guard'
 
 // Glass toast shown once an update has downloaded in the background. Renders nothing otherwise.
 // Lives in the toast stack (bottom-right), see App.tsx.
@@ -19,7 +20,10 @@ export default function UpdateNotice() {
       <span>
         Update <span className="mono">v{version}</span> will install on restart.
       </span>
-      <button type="button" className="btn btn--primary btn--sm" onClick={() => window.squire.updates.restartAndInstall()}>
+      <button type="button" className="btn btn--primary btn--sm" onClick={async () => {
+          // Unsaved Team builder work gets its "Save this comp?" first.
+          if (await canLeave()) await window.squire.updates.restartAndInstall()
+        }}>
         Restart now
       </button>
     </div>

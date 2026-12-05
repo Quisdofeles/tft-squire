@@ -44,6 +44,8 @@ tsconfig.web.json           types for renderer (browser side)
 docs/                       project-overview.md (the plan)
 src/main/                   Electron main process
   index.ts                  creates the window, registers IPC, starts updater
+  window.ts                 frameless window: title bar controls, remembered size/position,
+                            the close handshake with the page (unsaved Team builder work)
   paths.ts                  where data/ and assets/ are on disk (dev vs installed)
   log.ts                    file logger -> %APPDATA%\TFT Squire\logs\main.log
   ipc/                      IPC handlers, one file per area; ipc/index.ts registers them all
@@ -52,20 +54,24 @@ src/main/                   Electron main process
 src/preload/index.ts        exposes window.squire (implements SquireApi)
 src/renderer/index.html     page entry (has the Content-Security-Policy)
 src/renderer/src/
-  main.tsx, App.tsx         React entry + routes; App = splash background, sidebar, page, toasts
+  main.tsx, App.tsx         React entry + routes; App = title bar, splash background, sidebar,
+                            page, toasts, dialogs, draft restore on launch, close handling
   routes/<page>/            one folder per page (+ its own CSS): tier-list, builder,
-                            comp-overview, live-game
-    tier-list/              tabs: CompsTab, RankedTab (items + augments), BisTab; TierRows
+                            comp-overview, live-game, settings (Settings > Appearance)
+    tier-list/              tabs: CompsTab (with comp drag and drop), RankedTab (items +
+                            augments), BisTab; TierRows; comp-moves (what a move changes)
     builder/planner/        Team builder pieces: state (doc + undo), comp (save format),
                             share (team codes), dnd (drag and drop), the cards (Pool,
                             TraitList, Board, DetailCards), OverviewDetails (dialog for the
                             overview's extras), Pickers, CompsDialog, tooltips
-  components/               shared UI: Sidebar, PageHeader, Background (splash), Toast, Modal,
-                            Select, tooltip (portal), tips (tooltip bodies), game (hexes,
-                            chips, tiles, status badges, HexBoard), ConditionChip, icons
+  components/               shared UI: Sidebar, PageHeader, TitleBar, Background (splash), Toast,
+                            Modal, Dialog (branded confirm / alert / prompt / choose), Select,
+                            Slider, ContextMenu, tooltip (portal), tips (tooltip bodies), game
+                            (hexes, chips, tiles, status badges, HexBoard), ConditionChip, icons
   lib/                      helpers: assets (assetUrl), backgrounds (splash choice + framing),
-                            set-data (loaded set, shared), comp-format (normalizeComp +
-                            labels), game/ (trait math, item rules), use-comps, last-comp, time
+                            appearance (Settings > Appearance store), set-data (loaded set,
+                            shared), comp-format (normalizeComp + labels), game/ (trait math,
+                            item rules), use-comps, last-comp, leave-guard, draft, time
   styles/tokens.css         ALL colors, type, spacing, radii, glass recipes, sizes
   styles/global.css         base, background sweep, app shell (imports the two below)
   styles/components.css     cards, buttons, chips, fields, modals, toasts, tooltips
@@ -79,10 +85,12 @@ data/tier-lists/            shipped item / augment rankings, one <set-id>.json p
 docs/reference/redesign/    THE visual reference (medieval redesign): 1-tier-list.png,
                             2-team-builder.png, 3-comp-overview.png, 4-style-sheet.png (1920×1080),
                             mockups/ (their HTML source, read for exact sizes), tokens.css;
-                            previous/ = the earlier glass design
+                            previous/ = the earlier glass design; issues/ = screenshots of
+                            reported problems; splash-check/ = every champion's background
 docs/reference/             older references (tft-team-planner-*.png: the in-game Team Planner)
 docs/redesign-plan.md       the redesign plan, decisions and the Team builder feature checklist
-scripts/harness/            dev-only test harness: screenshots.mjs, qa.mjs, fixtures/comps
+scripts/harness/            dev-only test harness: screenshots.mjs, qa.mjs, splash-check.mjs,
+                            fixtures/comps
 assets/<set-id>/            harvested images per set
 assets/brand/               logo files: Sidebar_Lockup.svg (sidebar), Icon.svg (app icon), helmets
 assets/backgrounds/         set-wide splash images (Tier list / Live game backgrounds)
@@ -143,7 +151,8 @@ npm run harvest -- --force   # re-download data files and images that already ex
 
 - Output: `data/sets/set-XX/` (`champions.json`, `traits.json`, `items.json`, `augments.json`,
   `manifest.json`) and `assets/set-XX/` (`champions/icons` PNG, `champions/tiles` +
-  `champions/splash` WebP, `champions/planner-portraits` + `champions/planner-cards` WebP (the
+  `champions/splash` WebP (the set's own art, 512px crops), `champions/splash-full` WebP (full
+  backgrounds, 1215×717), `champions/planner-portraits` + `champions/planner-cards` WebP (the
   in-game Team Planner's own art), `traits`, `items`, `augments` PNG). Files are named by id.
   Image paths in the JSON are relative to `assets/`. Never edit the generated JSON by hand.
 - Downloads are cached in `.cache/harvest/` (gitignored). The run ends with a report of counts,
@@ -158,11 +167,17 @@ npm run harvest -- --force   # re-download data files and images that already ex
      splash art and the in-game Team Planner's portraits and card art. TFT moved to Unreal, so new
      sets appear here before (or instead of) `en_us.json`, and its `latest` alias can lag the
      live game.
+  3b. **League of Legends splash art** (`scripts/harvest/lol-splash.ts`): CommunityDragon's CDN,
+     then Data Dragon. The uncentered skin splash (base skin unless overrides.json sets
+     `splashSkin`), 1215×717, the largest that exists (the set's own art only exists as 512px
+     crops). TFT-only units (Alune, Baron Nashor, Kobuko, Smeech, Tibbers) have none.
   4. **CommunityDragon client data** (`tftchampions-teamplanner.json`): each champion's number in
      the in-game Team Planner code (`teamPlannerCode`). New sets can be missing (Set 19 is).
   5. **`data/sets/set-XX/overrides.json`**: hand-maintained fixes and gap-fills (champion traits,
      roles, Team Planner codes, trait breakpoints + effect text + origin/class type, augment tiers,
-     item kinds/recipes/rules). Documented at the top of `scripts/harvest/overrides.ts`; `_sources`
+     item kinds/recipes/rules, and each champion's background framing: `splashFocus` = where the
+     face is in the full splash (set for every Set 19 champion; check with
+     `scripts/harness/splash-check.mjs`), `splashFlip` = mirror it, `splashSkin`). Documented at the top of `scripts/harvest/overrides.ts`; `_sources`
      and `_flags` inside it list where the research came from and what's uncertain. Not shipped in
      the installer.
 - The app reads sets via `window.squire.sets` and shows images through the `squire-asset://`
@@ -171,13 +186,27 @@ npm run harvest -- --force   # re-download data files and images that already ex
 ## Comps: where they're saved
 
 - **Shipped comps** live in `data/comps/` and ship with each release. In dev (`npm run dev`) the
-  Team Builder's Save writes here, so the owner's comps get committed.
+  Team Builder's Save (and autosave, and Tier list moves) write here, so the owner's comps get
+  committed. The test harnesses point the main process at a temporary copy
+  (`SQUIRE_SHIPPED_COMPS`, dev only) and never touch it.
 - **User comps**: in the installed app, Save writes to `%APPDATA%\TFT Squire\comps\`
   (`app.getPath('userData')`), never the install folder (updates replace it). Shipped comps are
   read-only there ("Save copy" makes a user copy). Uninstalling keeps user comps.
 - Code: `src/main/ipc/comps.ts`. Never show file paths in the UI.
-- **Format:** `Comp` in `types/comp.ts` (format 3: adds trend, hit tier, level 9 adds, early /
-  flex units, alt builds, augment path, stage notes). `normalizeComp()` in `lib/comp-format.ts`
+- **Saving in the Team builder:** a comp with a file autosaves ~1 s after the last change
+  ("Saving…" / "Saved" beside Save comp; undo history is kept). A never-saved comp doesn't;
+  leaving with units on it (sidebar, opening another comp, New comp, pasting a code, closing
+  the app) asks "Save this comp?" (Save / Don't save / Cancel). While anything is unsaved, a
+  draft sits in `%APPDATA%\TFT Squire\drafts\builder.json`; the next launch offers to restore it.
+  Closing the window: `src/main/window.ts` holds the close and asks the page
+  (`lib/leave-guard.ts`).
+- **Tier list moves:** drag a comp to another tier or place (Alt+arrows on the keyboard), saved
+  right away through `window.squire.comps.setTiers` (the same `tier` the builder's Comp stats
+  edit, plus `order` inside the tier). Into X keeps the old tier as "hits at"; out of X clears
+  it. Ctrl+Z / the toast's Undo undo it. Installed app: moving a shipped comp saves a copy with
+  the same id on this PC, which then wins over the shipped one.
+- **Format:** `Comp` in `types/comp.ts` (format 4: format 3 added trend, hit tier, level 9 adds,
+  early / flex units, alt builds, augment path, stage notes; format 4 adds `order`). `normalizeComp()` in `lib/comp-format.ts`
   upgrades older files on read (main process), so pages only see current-format comps.
 - **The Team builder is the comp's edit mode.** Everything the Comp overview and Tier list show
   is edited there; don't add overview-only fields without a way to edit them in the builder.
@@ -193,7 +222,7 @@ npm run harvest -- --force   # re-download data files and images that already ex
   Team Planner code on the clipboard (`02` + ten 3-hex-digit champion codes, `000` = empty, +
   the set suffix such as `TFTSet19`; champions only). Right-click Copy (or its small arrow) for
   the TFT Squire code (`TSQ1.…`, champion/item ids plus the set id), which keeps stars, items
-  and positions. Paste reads the clipboard and accepts both; anything else flashes red.
+  and positions. Paste reads the clipboard and accepts both; anything else flashes a paper outline.
 
 ## Design system
 
@@ -204,18 +233,34 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   secondary. Plain glass panels (black at 50%, 12px blur, faint paper border, 14px radius). A
   full-window splash image sits behind everything with a black fade from the left. Selected
   states and primary buttons are paper with ink text. Other color only comes from game
-  meaning: unit cost, trait level, tier, status badges. **Red only means "falling"** (plus the
-  error flash on a bad paste, which the mockup shows). Tiers are the loudest thing on a page.
+  meaning: unit cost, trait level, tier, status badges. **Red only means "falling"** (the only
+  other red is the title bar's close button on hover, `--c-close-hover`). Errors, invalid fields
+  and the bad-paste flash use paper (`--c-alert`, `--alert-*`). Tiers are the loudest thing.
+- **Window:** frameless with our own title bar (`components/TitleBar.tsx`): a transparent drag
+  strip with minimize / maximize / close top-right, a glass-border outline when not maximized,
+  native resize, Aero Snap and double-click to maximize; size and position are remembered.
+  Launch screen: black with the lockup (`index.html` #boot) until the set data loads.
 - **Shell:** collapsible glass sidebar (232px, 16px from the window edges; collapsed = icon rail,
   remembered in localStorage). Page header = small glass chips (patch, updated) over the
   uppercase title `FIRST ▸ SECOND` (second half in tan), `components/PageHeader.tsx`.
 - **Open space on the right:** pages never stretch. Each page sets `--page-w` (tokens
   `--page-w-*`); at 1920 wide the tier list ends near x 1350, the builder 1440, the overview
   1365. The splash art fills the rest.
-- **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): Tier list / Live game use
-  the set-wide Sky arena splash (zoom 110%). Team builder / Comp overview use the carry's splash
-  from `assets/<set>/champions/splash/`, panned right (X 17%); no splash falls back to Sky arena.
-  Fade = strength 80%, reach 90%, angle 90° (tokens `--splash-fade-*`).
+- **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): the image always covers
+  the window (never an uncovered strip) and is placed by a focus point, not translated. Tier
+  list / Live game / Settings: the set-wide splash chosen in Settings (default Sky arena, zoom
+  110%, focus 50/50). Team builder / Comp overview: the carry's full splash
+  (`champions/splash-full/`), its face (`splashFocus`) placed in the middle of the open space,
+  enlarging past cover only as needed (max `--splash-max-zoom`); then the 512 set art; then the
+  set-wide splash. Splash dim 25% (champion) / 0% (set) under a black fade: strength 80%, reach
+  90%, angle 90°, full strength for the first half of the reach.
+- **Settings > Appearance** (`routes/settings/`, `lib/appearance.tsx`): Tier list splash, zoom,
+  focus, dims, champion art (full / set), fade, glass opacity and blur. Live, saved in
+  localStorage, reset button. The values become CSS variables on `<html>`.
+- **Branded UI only:** no native dialogs (`useDialogs()`: confirm / alert / prompt / choose, glass
+  modal, focus trapped, Escape and the backdrop cancel), no native `title=""` tooltips (use
+  `useTextTip`), no `<select>` (`components/Select.tsx`), text fields get a branded right-click
+  menu (`ContextMenu.tsx`), sliders are `components/Slider.tsx`.
 - **Tokens:** everything lives in `styles/tokens.css` (from `docs/reference/redesign/tokens.css`):
   colors (`--c-*`), cost (`data-cost` -> `var(--cost)`), trait levels (`data-level` ->
   `--level-fill`), tiers (`data-tier-letter` -> `--tier`, `--tier-ink`, `--tier-ring`),
@@ -226,7 +271,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   card titles, comp name, tier letters (900). Manrope (`--font-body`): everything you read.
   Geist Mono (`--font-mono`, class `.mono`): numbers only.
 - **Tooltips:** only traits, augments and icon-button labels. Champions and items have no hover
-  tooltips (they keep aria-labels for screen readers).
+  tooltips (they keep aria-labels for screen readers). One look: glass, paper text, 8px radius,
+  a small arrow at the anchor, a short hover delay; any click, scroll or drag closes them.
 - **Trait icons** are white; on a colored fill invert them (`filter: invert(1)`).
 - **Layers:** tooltips, modals, toasts and the drag ghost render in portals on `<body>` (a
   `backdrop-filter` card would otherwise trap fixed-position children).
@@ -237,8 +283,10 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   Never a horizontal scrollbar; long names truncate with an ellipsis.
 - **Check it:** `scripts/harness/screenshots.mjs` screenshots every page at 1280×720,
   1600×900, 1920×1080, 2560×1440 and 3440×1440 and flags horizontal overflow;
-  `scripts/harness/qa.mjs` runs the Team builder checklist and the tier list / overview checks
-  with real mouse/keyboard input. See the comments at the top of each for how to run them.
+  `scripts/harness/qa.mjs` runs the Team builder checklist, autosave / leave dialog / draft
+  restore, tier list drag and drop, Settings and the branded-UI checks with real mouse/keyboard
+  input; `scripts/harness/splash-check.mjs` renders every champion's background (with the real
+  page on top) and a contact sheet. See the comments at the top of each for how to run them.
 
 ## Adding a new window.squire capability
 

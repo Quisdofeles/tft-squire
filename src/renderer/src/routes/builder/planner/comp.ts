@@ -106,6 +106,8 @@ export function docToComp(
     setId: meta.setId,
     patch: meta.patch,
     tier: doc.tier,
+    // Tier list position: kept while the tier stays; a new tier starts unplaced (end of the row).
+    order: base && base.tier === doc.tier ? base.order : null,
     playstyle: doc.playstyle,
     board,
     itemPriority: doc.itemPriority,

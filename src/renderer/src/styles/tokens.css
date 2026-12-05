@@ -43,9 +43,11 @@ html {
   --c-ink-a90: rgba(237, 228, 214, 0.9);
   --c-gold: #ffcf5a; /* stars, "Carry" */
   --c-live: #3bc47a;
-  /* Error states only (bad paste, invalid field, refused item). Same red as the S tier. */
-  --c-danger: #d9665f;
-  --c-danger-soft: #f2c2bd;
+  /* Attention states (bad paste, invalid field, refused item, failed save): paper, never red.
+     Red only means "falling" (plus the window's close-button hover, --c-close-hover). */
+  --c-alert: #f6efe3;
+  --c-alert-soft: #f6efe3;
+  --c-close-hover: #a8463f; /* muted red: the title bar's close button on hover */
 
   /* ---- Unit cost ---- */
   --cost-1: #9c9a93;
@@ -102,11 +104,17 @@ html {
   --badge-trait: #1a1a1a;
   --carry-bg: #0e0c0a;
 
-  /* ---- Background: splash + black fade from the left ---- */
-  /* The fade gradient itself is built in components/Background.tsx from strength / reach / angle. */
+  /* ---- Background: splash + dim + black fade from the left ---- */
+  /* Defaults; Settings > Appearance overrides them on <html> (lib/appearance.tsx). The fade
+     gradient is .backdrop__fade in global.css. */
   --splash-fade-strength: 0.8;
   --splash-fade-reach: 90;
   --splash-fade-angle: 90deg;
+  --splash-dim: 0;
+  /* Carry splashes: the face lands at this height (share of the window), in the open space. */
+  --splash-face-y: 0.36;
+  /* ...and the art may be enlarged up to this much past "cover" to get it there. */
+  --splash-max-zoom: 2.1;
 
   /* ---- Glass panel ---- */
   --glass-opacity: 0.5;
@@ -118,6 +126,7 @@ html {
 
   /* ---- Tooltip / modal glass (darker) ---- */
   --tip-bg: rgba(0, 0, 0, 0.78);
+  --tip-bg-solid: #0b0a09; /* tooltip arrow fill (no blur behind it) */
   --tip-border: rgba(237, 228, 214, 0.12);
   --tip-filter: blur(22px);
   --tip-shadow: 0 1.875rem 3.75rem -1.25rem rgba(0, 0, 0, 0.95);
@@ -144,9 +153,37 @@ html {
   --plus-color: rgba(237, 228, 214, 0.25);
   --scrollbar: rgba(237, 228, 214, 0.22);
   --scrollbar-hover: rgba(237, 228, 214, 0.34);
-  --danger-tint: rgba(217, 102, 95, 0.35);
-  --danger-border: #d9665f;
+  --alert-tint: rgba(232, 220, 200, 0.14);
+  --alert-border: var(--c-paper);
+  --alert-glow: 0 0 0 0.1875rem rgba(232, 220, 200, 0.28);
   --focus-ring: var(--c-paper);
+  --selection: rgba(232, 220, 200, 0.3);
+  --scrollbar-thin: 0.375rem;
+
+  /* ---- Window frame (frameless window, our own title bar) ---- */
+  --titlebar-h: 2rem;
+  --titlebar-btn-w: 2.875rem;
+  --window-border: var(--glass-border);
+  --titlebar-hover: rgba(237, 228, 214, 0.1);
+
+  /* ---- Settings controls ---- */
+  --slider-track: rgba(237, 228, 214, 0.12);
+  --slider-h: 0.25rem;
+  --slider-knob: 0.875rem;
+  --settings-label-w: 11rem;
+  --page-w-settings: 66.25rem;
+  --boot-lockup-w: 15rem;
+
+  /* ---- Tooltip arrow ---- */
+  --r-tip-sm: 0.5rem; /* 8px: branded tooltip radius */
+  --tip-arrow: 0.375rem;
+
+  /* ---- Tier list drag and drop ---- */
+  --drop-gap: 4.875rem; /* the gap where a dragged comp will land (= --carry-hex) */
+  --drag-tint: rgba(237, 228, 214, 0.06);
+  --drop-gap-line-w: 10rem;
+  --drop-gap-line-h: 2.75rem;
+  --drag-shadow: drop-shadow(0 0.75rem 1.25rem rgba(0, 0, 0, 0.7));
 
   /* ---- Glass hexes (board cells) ---- */
   --hex-fill: linear-gradient(180deg, rgba(40, 44, 58, 0.55), rgba(10, 12, 18, 0.7));
@@ -314,6 +351,8 @@ html {
   --z-toast: 60;
   --z-drag: 70;
   --z-tooltip: 80;
+  --z-titlebar: 90;
+  --z-boot: 100;
 }
 
 /* Cost color per element: set data-cost="1..7" and use var(--cost) / var(--cost-fill). */

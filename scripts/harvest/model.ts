@@ -12,7 +12,7 @@ import type {
  * Remote image URLs for an entity, by slot. Champions use all of them (portrait/planner are the
  * in-game Team Planner's own art); others only `icon`.
  */
-export type Src = Partial<Record<'icon' | 'tile' | 'splash' | 'portrait' | 'planner', string>>
+export type Src = Partial<Record<'icon' | 'tile' | 'splash' | 'splashFull' | 'splashFullFallback' | 'portrait' | 'planner', string>>
 export type WithSrc<T> = T & { src: Src }
 
 export interface DraftSet {

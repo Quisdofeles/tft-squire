@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useBlocker, useSearchParams } from 'react-router'
 import { usePageBackground } from '../../components/Background'
+import { useDialogs } from '../../components/Dialog'
 import { PageHeader } from '../../components/PageHeader'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider } from '../../components/tooltip'
+import { takePendingDraft } from '../../lib/draft'
 import { itemRefusal } from '../../lib/game/items'
 import { computeTraits } from '../../lib/game/traits'
 import { setLastCompId, getLastCompId } from '../../lib/last-comp'
+import { setLeaveGuard } from '../../lib/leave-guard'
 import { useSetData, useSetState } from '../../lib/set-data'
 import type { BoardUnit, Comp, CompEntry, CompList } from '../../types'
-import { type BoardActions, BoardCard, type BoardView } from './planner/Board'
+import { type BoardActions, BoardCard, type BoardView, type SaveState } from './planner/Board'
 import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
 import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
@@ -21,7 +24,6 @@ import { emptyDoc, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, uni
 import { renderBuilderTip } from './planner/tooltips'
 import { TraitList } from './planner/TraitList'
 import { MAX_PRIORITY_ITEMS } from '../../lib/comp-format'
-import { CARRY_FRAME } from '../../lib/backgrounds'
 import './builder.css'
 
 // Team builder: build, check and save comps. It is also the comp's edit mode: everything the
@@ -31,6 +33,15 @@ import './builder.css'
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
+//
+// Saving, so work is never lost:
+// - A comp that has a file (saved before, and writable) autosaves about a second after the last
+//   change. The status next to Save comp says "Saving…" / "Saved". Undo history is unaffected.
+// - A new comp (never saved) doesn't autosave. Leaving the builder with units on it (sidebar,
+//   opening another comp, New comp, pasting a team code, closing the app) asks "Save this
+//   comp?": Save (asks for a name only if it still has the default one), Don't save, Cancel.
+// - While there are unsaved changes, a copy sits in the user data folder (drafts); after a
+//   crash or force-quit, the next launch offers to restore it (App.tsx).
 
 interface Current {
   /** Id of the comp file this board was loaded from or saved to; null = never saved. */
@@ -39,9 +50,19 @@ interface Current {
   readOnly: boolean
 }
 
+/** What the draft file keeps (CompDraft.state). */
+interface DraftState {
+  doc: PlannerDoc
+  details: Details
+  current: Current
+}
+
 const snapshot = (doc: PlannerDoc, details: Details): string => JSON.stringify([doc, details])
 const REJECTION_MS = 2600
+const AUTOSAVE_MS = 1000
+const DRAFT_MS = 600
 const NO_CODE = 'No team code on the clipboard'
+const DEFAULT_NAME = emptyDoc().name
 
 export default function BuilderPage() {
   const s = useSetState()
@@ -62,6 +83,7 @@ function BuilderShell({ children, patch }: { children: React.ReactNode; patch?: 
 function Builder() {
   const { set, lk, augments } = useSetData()
   const toast = useToast()
+  const dialogs = useDialogs()
   const setId = set.manifest.setId
   const gameSuffix = set.manifest.teamPlannerSet ?? `TFTSet${set.manifest.setNumber}`
   const [state, dispatch] = useReducer(plannerReducer, undefined, () => initialState())
@@ -70,6 +92,7 @@ function Builder() {
 
   const [current, setCurrent] = useState<Current>({ id: null, base: null, readOnly: false })
   const [saved, setSaved] = useState(() => snapshot(emptyDoc(), emptyDetails()))
+  const [saveState, setSaveState] = useState<SaveState>(null)
   const [comps, setComps] = useState<CompList | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [dialog, setDialog] = useState<'comps' | null>(null)
@@ -83,32 +106,163 @@ function Builder() {
 
   // Background: the carry's splash (first Item priority row), else the set-wide splash.
   const carry = doc.itemPriority[0] ? lk.champions.get(doc.itemPriority[0].championId) : undefined
-  usePageBackground(carry?.splashPath ? { path: carry.splashPath, frame: CARRY_FRAME } : null)
+  usePageBackground(carry)
 
   const dirty = snapshot(doc, details) !== saved
+  const autosaves = !!current.id && !current.readOnly
   const statuses = useMemo(() => computeTraits(doc.units, lk), [doc.units, lk])
   const onBoard = useMemo(() => new Set(doc.units.map((u) => u.championId)), [doc.units])
+
+  // Latest values for async work (autosave, the leave dialog) that outlives a render.
+  const latest = useRef({ doc, details, current, saved, dirty })
+  latest.current = { doc, details, current, saved, dirty }
 
   const refreshComps = useCallback(() => window.squire.comps.list().then(setComps), [])
   useEffect(() => {
     refreshComps()
   }, [refreshComps])
 
-  // ---- Unsaved changes: ask before in-app navigation and before closing the window. ----
-  const blocker = useBlocker(dirty)
+  /** Errors from the main process can include file paths; never show those in the UI. */
+  const failed = (what: string, err: unknown): void => {
+    console.error(`${what} failed`, err)
+    toast(`${what} failed. Please try again.`, 'danger')
+  }
+
+  // ---- Saving (manual, autosave and from the leave dialog share this). ----
+  const saving = useRef<Promise<boolean> | null>(null)
+  /**
+   * Saves the current board. `name` renames it first (leave dialog). Returns true when saved.
+   * Read-only comps (shipped, installed app) are saved as a new copy.
+   */
+  const persist = useCallback(
+    async ({ silent = false, name }: { silent?: boolean; name?: string } = {}): Promise<boolean> => {
+      // One write at a time; a second request waits for the first, then saves the newest state.
+      while (saving.current) await saving.current
+      const run = (async (): Promise<boolean> => {
+        const { doc: d0, details: det, current: cur } = latest.current
+        const d = name ? { ...d0, name } : d0
+        const invalid = statsError(det)
+        if (invalid) {
+          setSaveState('invalid')
+          if (!silent) toast(invalid, 'danger')
+          return false
+        }
+        const id = cur.id && !cur.readOnly ? cur.id : newCompId(d.name)
+        const comp = docToComp(d, det, { setId, patch: set.manifest.patch }, cur.base, id)
+        setSaveState('saving')
+        try {
+          const entry = await window.squire.comps.save(comp)
+          if (name) dispatch({ type: 'setName', name })
+          setCurrent({ id, base: entry.comp, readOnly: false })
+          setSaved(snapshot(d, det))
+          setSaveState('saved')
+          setLastCompId(id)
+          await refreshComps()
+          if (!silent) toast(cur.readOnly ? 'Saved as your own copy' : 'Saved')
+          return true
+        } catch (err) {
+          setSaveState('error')
+          failed('Save', err)
+          return false
+        }
+      })()
+      saving.current = run
+      try {
+        return await run
+      } finally {
+        saving.current = null
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [setId, set.manifest.patch, refreshComps, toast]
+  )
+
+  // Autosave: a comp with a writable file saves itself a second after the last change.
+  useEffect(() => {
+    if (!autosaves || !dirty) return
+    const t = window.setTimeout(() => persist({ silent: true }), AUTOSAVE_MS)
+    return () => window.clearTimeout(t)
+  }, [doc, details, autosaves, dirty, persist])
+
+  // A finished "Saved" fades back to nothing when the next edit starts.
+  useEffect(() => {
+    if (dirty && (saveState === 'saved' || saveState === 'invalid')) setSaveState(autosaves ? 'pending' : null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc, details])
+
+  // ---- Crash safety: keep a draft on disk while there are unsaved changes. ----
+  const hasDraft = useRef(false)
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (dirty) {
+        hasDraft.current = true
+        const draftState: DraftState = { doc, details, current }
+        window.squire.drafts.save({ savedAt: new Date().toISOString(), compId: current.id, name: doc.name, state: draftState }).catch(() => {})
+      } else if (hasDraft.current) {
+        hasDraft.current = false
+        window.squire.drafts.clear().catch(() => {})
+      }
+    }, DRAFT_MS)
+    return () => window.clearTimeout(t)
+  }, [doc, details, current, dirty])
+
+  // ---- Leaving: autosaved comps flush; new comps with units ask "Save this comp?". ----
+  const confirmLeave = useCallback(async (): Promise<boolean> => {
+    const { doc: d, current: cur, dirty: isDirty } = latest.current
+    if (!isDirty) return true
+    if (cur.id && !cur.readOnly) {
+      if (await persist({ silent: true })) return true
+      const ok = await dialogs.confirm({
+        title: 'Leave without saving?',
+        message: 'The latest changes to this comp could not be saved (check the highlighted field).',
+        confirmLabel: 'Leave anyway',
+        cancelLabel: 'Stay'
+      })
+      if (ok) await window.squire.drafts.clear()
+      return ok
+    }
+    // New (or read-only) comp: only worth asking about when there's a board.
+    if (!d.units.length) return true
+    const choice = await dialogs.choose({
+      title: cur.readOnly ? 'Save a copy of this comp?' : 'Save this comp?',
+      message: cur.readOnly
+        ? `“${d.name}” comes with the app and can't be changed. Save your changes as your own copy?`
+        : `“${d.name}” hasn't been saved yet. Save it before leaving?`,
+      buttons: [
+        { label: "Don't save", value: 'discard', kind: 'ghost' },
+        { label: 'Cancel', value: 'cancel', kind: 'ghost' },
+        { label: 'Save', value: 'save', kind: 'primary' }
+      ]
+    })
+    if (choice === 'discard') {
+      hasDraft.current = false
+      await window.squire.drafts.clear()
+      return true
+    }
+    if (choice !== 'save') return false
+    let name: string | undefined
+    if (d.name.trim() === DEFAULT_NAME || !d.name.trim()) {
+      const typed = await dialogs.prompt({ title: 'Name this comp', label: 'Comp name', initial: '', placeholder: 'e.g. Jazz Zeri high cap', confirmLabel: 'Save' })
+      if (!typed) return false
+      name = typed
+    }
+    const ok = await persist({ name })
+    if (ok) {
+      hasDraft.current = false
+      await window.squire.drafts.clear()
+    }
+    return ok
+  }, [dialogs, persist])
+
+  // In-app navigation (sidebar, links to another page).
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => latest.current.dirty && currentLocation.pathname !== nextLocation.pathname)
   useEffect(() => {
     if (blocker.state !== 'blocked') return
-    if (window.confirm('You have unsaved changes. Leave the Team builder and lose them?')) blocker.proceed()
-    else blocker.reset()
-  }, [blocker])
-  useEffect(() => {
-    if (!dirty) return
-    const handler = (e: BeforeUnloadEvent): void => e.preventDefault()
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [dirty])
-
-  const confirmDiscard = (): boolean => !dirty || window.confirm('Discard unsaved changes to the current comp?')
+    confirmLeave().then((ok) => (ok ? blocker.proceed() : blocker.reset()))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocker.state])
+  // Closing the window (App.tsx asks the guard).
+  useEffect(() => setLeaveGuard(confirmLeave), [confirmLeave])
 
   // ---- Keyboard: Ctrl+Z undo (text fields keep their own undo), Escape ends item picking. ----
   useEffect(() => {
@@ -189,31 +343,55 @@ function Builder() {
     }
   }
 
-  // ---- Load / save. ----
-  const loadDoc = (next: PlannerDoc, nextDetails: Details, cur: Current, warns: string[]): void => {
+  // ---- Load. ----
+  const loadDoc = (next: PlannerDoc, nextDetails: Details, cur: Current, warns: string[], savedAs = snapshot(next, nextDetails)): void => {
     dispatch({ type: 'load', doc: next })
     setDetails(nextDetails)
     setCurrent(cur)
-    setSaved(snapshot(next, nextDetails))
+    setSaved(savedAs)
+    setSaveState(null)
     setWarnings(warns)
     setSelectedUid(null)
   }
 
-  const openEntry = (e: CompEntry, ask = true): void => {
-    if (ask && !confirmDiscard()) return
+  const openEntry = async (e: CompEntry, ask = true): Promise<void> => {
+    if (ask && e.comp.id !== latest.current.current.id && !(await confirmLeave())) return
     const loaded = compToDoc(e.comp, setId, lk, augments)
     loadDoc(loaded.doc, loaded.details, { id: e.comp.id, base: e.comp, readOnly: e.readOnly }, loaded.warnings)
     setLastCompId(e.comp.id)
     setDialog(null)
   }
 
-  // Open the comp from the URL (#/builder?comp=<id>), else the last opened one, once the list loads.
-  // Also reacts when ?comp= changes while the builder is already open.
+  /** A draft from last time (crash / force-quit), handed over by App.tsx. */
+  const restoreDraft = (): boolean => {
+    const draft = takePendingDraft()
+    const st = draft?.state as DraftState | undefined
+    if (!st?.doc || !st.details || !st.current) return false
+    // "Saved" = the comp file as it is on disk (or empty for a new comp), so it shows unsaved.
+    const base = st.current.base
+    const baseSnap = base ? (() => {
+      const l = compToDoc(base, setId, lk, augments)
+      return snapshot(l.doc, l.details)
+    })() : snapshot(emptyDoc(), emptyDetails())
+    loadDoc(st.doc, st.details, st.current, [], baseSnap)
+    toast(`Restored “${st.doc.name}”`)
+    return true
+  }
+
+  // Open the comp from the URL (#/builder?comp=<id>), a restored draft (?draft=1), else the last
+  // opened one, once the list loads. Also reacts when the URL changes while the builder is open.
   const [params, setParams] = useSearchParams()
   const wanted = params.get('comp')
+  const wantsDraft = params.get('draft')
   const opened = useRef(false)
   useEffect(() => {
     if (!comps) return
+    if (wantsDraft) {
+      opened.current = true
+      restoreDraft()
+      setParams({}, { replace: true })
+      return
+    }
     if (wanted) {
       opened.current = true
       const entry = comps.entries.find((e) => e.comp.id === wanted)
@@ -228,36 +406,12 @@ function Builder() {
     const entry = last ? comps.entries.find((e) => e.comp.id === last) : undefined
     if (entry) openEntry(entry, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [comps, wanted])
+  }, [comps, wanted, wantsDraft])
 
-  const newComp = (): void => {
-    if (!confirmDiscard()) return
+  const newComp = async (): Promise<void> => {
+    if (!(await confirmLeave())) return
     loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, readOnly: false }, [])
     setDialog(null)
-  }
-
-  /** Errors from the main process can include file paths; never show those in the UI. */
-  const failed = (what: string, err: unknown): void => {
-    console.error(`${what} failed`, err)
-    toast(`${what} failed. Please try again.`, 'danger')
-  }
-
-  const save = async (): Promise<void> => {
-    const invalid = statsError(details)
-    if (invalid) return toast(invalid, 'danger')
-    // Read-only (shipped, installed app) comps are saved as a new copy.
-    const id = current.id && !current.readOnly ? current.id : newCompId(doc.name)
-    const comp = docToComp(doc, details, { setId, patch: set.manifest.patch }, current.base, id)
-    try {
-      const entry = await window.squire.comps.save(comp)
-      setCurrent({ id, base: entry.comp, readOnly: false })
-      setSaved(snapshot(doc, details))
-      setLastCompId(id)
-      await refreshComps()
-      toast(current.readOnly ? 'Saved as your own copy' : 'Saved')
-    } catch (err) {
-      failed('Save', err)
-    }
   }
 
   const renameEntry = async (e: CompEntry, name: string): Promise<void> => {
@@ -279,7 +433,7 @@ function Builder() {
   const duplicateEntry = async (e: CompEntry): Promise<void> => {
     const name = `${e.comp.name} (copy)`
     try {
-      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name, updatedAt: new Date().toISOString() })
+      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name, order: null, updatedAt: new Date().toISOString() })
     } catch (err) {
       return failed('Duplicate', err)
     }
@@ -288,7 +442,12 @@ function Builder() {
   }
 
   const deleteEntry = async (e: CompEntry): Promise<void> => {
-    if (!window.confirm(`Delete “${e.comp.name}”? This can't be undone.`)) return
+    const ok = await dialogs.confirm({
+      title: 'Delete comp?',
+      message: `“${e.comp.name}” will be deleted. This can't be undone.`,
+      confirmLabel: 'Delete'
+    })
+    if (!ok) return
     try {
       await window.squire.comps.delete(e.comp.id)
     } catch (err) {
@@ -344,13 +503,13 @@ function Builder() {
     } catch (err) {
       return err instanceof Error ? err.message : String(err)
     }
-    if (!confirmDiscard()) return null
+    // Importing replaces the board: same as leaving this comp.
+    if (!(await confirmLeave())) return null
     const warns = [...extra]
     const placed = unitsFromBoard(units, lk, warns)
     const next = { ...emptyDoc(), name, units: placed }
-    loadDoc(next, emptyDetails(), { id: null, base: null, readOnly: false }, warns)
     // An import is new, unsaved work.
-    setSaved(snapshot(emptyDoc(), emptyDetails()))
+    loadDoc(next, emptyDetails(), { id: null, base: null, readOnly: false }, warns, snapshot(emptyDoc(), emptyDetails()))
     toast(`Imported “${name}”`)
     return null
   }
@@ -382,9 +541,10 @@ function Builder() {
     },
     onCopy: copyCode,
     onPaste: pasteCode,
-    onSave: save,
+    onSave: () => persist(),
     saveLabel: current.readOnly ? 'Save copy' : 'Save comp',
-    saveDisabled: !dirty && !!current.id && !current.readOnly
+    saveDisabled: !dirty && !!current.id && !current.readOnly,
+    saveState: autosaves ? (dirty && saveState !== 'saving' && saveState !== 'invalid' && saveState !== 'error' ? 'pending' : saveState) : null
   }
 
   return (
@@ -434,7 +594,7 @@ function Builder() {
               entries={comps.entries}
               currentId={current.id}
               saveTo={comps.saveTo}
-              onOpen={openEntry}
+              onOpen={(e) => openEntry(e)}
               onNew={newComp}
               onRename={renameEntry}
               onDuplicate={duplicateEntry}

@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
 import { useSetState } from '../lib/set-data'
+import { useTextTip } from './tooltip'
 
 // Left sidebar: plain glass, inset from the window edges. Lockup on top, the page links, and the
-// set / patch with a collapse button at the bottom. Collapsed, it's an icon-only rail; the
-// choice is remembered (localStorage). Icons are the mockup's own line icons.
+// set / patch with Settings and a collapse button at the bottom. Collapsed, it's an icon-only
+// rail (labels show as branded tooltips); the choice is remembered (localStorage). Icons are
+// the mockup's own line icons.
 
 const COLLAPSED_KEY = 'squire.sidebarCollapsed'
 
@@ -65,6 +67,7 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
     window.squire.app.getVersion().then(setVersion)
   }, [])
   const manifest = set.status === 'ready' ? set.value.set.manifest : null
+  const textTip = useTextTip()
   // A game is never detected yet (the Live game engine isn't built), so the dot stays hidden.
   const gameDetected = false
 
@@ -79,23 +82,30 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
       </NavLink>
       <nav className="sidebar__nav" aria-label="Main">
         {links.map((l) => (
-          <NavLink key={l.to} to={l.to} className="sidebar__link" aria-label={collapsed ? l.label : undefined} title={collapsed ? l.label : undefined}>
+          <NavLink key={l.to} to={l.to} className="sidebar__link" aria-label={collapsed ? l.label : undefined} {...(collapsed ? textTip(l.label) : {})}>
             {l.icon}
             {!collapsed && <span className="truncate">{l.label}</span>}
             {l.to === '/live-game' && gameDetected && <span className="live-dot" aria-label="Game detected" />}
           </NavLink>
         ))}
       </nav>
+      <NavLink to="/settings" className="sidebar__link sidebar__settings" aria-label={collapsed ? 'Settings' : undefined} {...(collapsed ? textTip('Settings') : {})}>
+        <svg {...icon} aria-hidden>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
+        </svg>
+        {!collapsed && <span className="truncate">Settings</span>}
+      </NavLink>
       <div className="sidebar__foot">
         {!collapsed && manifest && (
-          <span className="sidebar__set mono truncate" title={version ? `${manifest.setName} · TFT Squire v${version}` : manifest.setName}>
+          <span className="sidebar__set mono truncate" {...textTip(version ? `${manifest.setName} · TFT Squire v${version}` : manifest.setName)} tabIndex={-1}>
             Set {manifest.setNumber} · Patch {manifest.patch}
           </span>
         )}
         <button
           className="sidebar__collapse"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          {...textTip(collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
           aria-expanded={!collapsed}
           onClick={onToggle}
         >
