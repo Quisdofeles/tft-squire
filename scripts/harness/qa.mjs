@@ -507,7 +507,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const rowEnd = (t) =>
       js(`(() => { const r = document.querySelector('${row(t)} .tl-row__items').getBoundingClientRect(); return { x: Math.round(r.right - 30), y: Math.round(r.top + r.height / 2) } })()`)
     const compAt = (id) => must(`[data-comp-id="${id}"]`)
-    const fileOf = (id) => readJson(join(comps, `${id}.json`))
+    // Test comps are in the user folder; comps from data/comps/ are in its temporary copy.
+    const fileOf = (id) => readJson(existsSync(join(comps, `${id}.json`)) ? join(comps, `${id}.json`) : join(shipped, `${id}.json`))
     // A drag that stays down so the in-between state can be checked, then finishes.
     const dragHold = async (from, to) => {
       mouse('mouseMove', from)
@@ -591,7 +592,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Alt+Down moves it back down', fileOf(draven).tier === 'B')
     await click(`[data-comp-id="${firstA}"]`)
     await wait(400)
-    check('A plain click on a comp still opens it', /comp-overview.tl-da/.test(wc.getURL()))
+    check('A plain click on a comp still opens it', wc.getURL().includes(`comp-overview/${firstA}`))
 
     // ---------------- Branded UI ----------------
     await go('/tier-list')

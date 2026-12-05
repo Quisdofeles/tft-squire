@@ -45,11 +45,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1021,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 71,
-        "y": 18
-      }
+      "role": "Magic Tank"
     },
     "DA_Gnar19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -58,11 +54,7 @@
         "DA_Trickshot19"
       ],
       "teamPlannerCode": 1026,
-      "role": "Hybrid Specialist",
-      "splashFocus": {
-        "x": 67,
-        "y": 50
-      }
+      "role": "Hybrid Specialist"
     },
     "DA_Katarina19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -73,8 +65,8 @@
       "teamPlannerCode": 1036,
       "role": "Magic Fighter",
       "splashFocus": {
-        "x": 72,
-        "y": 28
+        "x": 68,
+        "y": 40
       }
     },
     "DA_Kayn19": {
@@ -86,8 +78,8 @@
       "teamPlannerCode": 1038,
       "role": "Attack Fighter",
       "splashFocus": {
-        "x": 47,
-        "y": 43
+        "x": 81,
+        "y": 31
       }
     },
     "DA_Kennen19": {
@@ -97,11 +89,7 @@
         "DA_Bodyguard19"
       ],
       "teamPlannerCode": 1039,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 69,
-        "y": 38
-      }
+      "role": "Magic Tank"
     },
     "DA_Kobuko19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -112,11 +100,7 @@
       "unlockable": true,
       "unlockCondition": "Field a 2-star Ziggs holding 1 item.",
       "teamPlannerCode": 1040,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 46,
-        "y": 42
-      }
+      "role": "Magic Tank"
     },
     "DA_Lillia19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -127,8 +111,8 @@
       "teamPlannerCode": 1043,
       "role": "Magic Tank",
       "splashFocus": {
-        "x": 47,
-        "y": 24
+        "x": 75,
+        "y": 39
       }
     },
     "DA_Neeko19": {
@@ -139,11 +123,7 @@
         "DA_Prodigy19"
       ],
       "teamPlannerCode": 1052,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 48,
-        "y": 30
-      }
+      "role": "Magic Caster"
     },
     "DA_Olaf19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -153,11 +133,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1095,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 59,
-        "y": 17
-      }
+      "role": "Attack Tank"
     },
     "DA_Sett19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -166,12 +142,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1064,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 42,
-        "y": 6
-      },
-      "splashFlip": true
+      "role": "Attack Tank"
     },
     "DA_Taric19": {
       "_source": "tft.ninja + op.gg",
@@ -180,11 +151,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1072,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 72,
-        "y": 12
-      }
+      "role": "Magic Tank"
     },
     "DA_Varus19": {
       "_source": "tft.ninja + op.gg",
@@ -193,11 +160,7 @@
         "DA_Encore19"
       ],
       "teamPlannerCode": 1078,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 51,
-        "y": 14
-      }
+      "role": "Attack Caster"
     },
     "DA_Yunara19": {
       "_source": "tft.ninja + op.gg",
@@ -206,11 +169,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1088,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 64,
-        "y": 18
-      }
+      "role": "Attack Marksman"
     },
     "DA_Ziggs19": {
       "_source": "tft.ninja + op.gg",
@@ -220,11 +179,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1092,
-      "role": "Magic Marksman",
-      "splashFocus": {
-        "x": 70,
-        "y": 52
-      }
+      "role": "Magic Marksman"
     },
     "DA_Zoe19": {
       "_source": "tft.ninja + op.gg",
@@ -233,11 +188,7 @@
         "DA_Arcanist19"
       ],
       "teamPlannerCode": 1093,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 57,
-        "y": 28
-      }
+      "role": "Magic Caster"
     },
     "DA_Annie19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -247,11 +198,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1008,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 72,
-        "y": 36
-      }
+      "role": "Magic Tank"
     },
     "DA_Ashe19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -262,11 +209,7 @@
       "unlockable": true,
       "unlockCondition": "Field a Beach Pop champion holding 2 items.",
       "teamPlannerCode": 1010,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 66,
-        "y": 19
-      }
+      "role": "Attack Marksman"
     },
     "DA_Camille19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -275,11 +218,7 @@
         "DA_Mosher19"
       ],
       "teamPlannerCode": 1016,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 84,
-        "y": 8
-      }
+      "role": "Attack Fighter"
     },
     "DA_Ezreal19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -288,11 +227,7 @@
         "DA_Encore19"
       ],
       "teamPlannerCode": 1023,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 62,
-        "y": 21
-      }
+      "role": "Attack Caster"
     },
     "DA_Gragas19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -301,11 +236,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1027,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 55,
-        "y": 23
-      }
+      "role": "Magic Tank"
     },
     "DA_Illaoi19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -314,11 +245,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1029,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 63,
-        "y": 5
-      }
+      "role": "Magic Tank"
     },
     "DA_Jax19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -328,11 +255,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1031,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 73,
-        "y": 26
-      }
+      "role": "Magic Fighter"
     },
     "DA_Karthus19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -341,11 +264,7 @@
         "DA_Arcanist19"
       ],
       "teamPlannerCode": 1035,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 63,
-        "y": 24
-      }
+      "role": "Magic Caster"
     },
     "DA_Lucian19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -355,11 +274,7 @@
         "DA_Encore19"
       ],
       "teamPlannerCode": 1045,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 72,
-        "y": 42
-      }
+      "role": "Attack Caster"
     },
     "DA_Lulu19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -370,11 +285,7 @@
       "unlockable": true,
       "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active.",
       "teamPlannerCode": 1046,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 73,
-        "y": 45
-      }
+      "role": "Magic Caster"
     },
     "DA_Lux19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -383,11 +294,7 @@
         "DA_Prodigy19"
       ],
       "teamPlannerCode": 1047,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 54,
-        "y": 27
-      }
+      "role": "Magic Caster"
     },
     "DA_Nasus19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -396,11 +303,7 @@
         "DA_Bodyguard19"
       ],
       "teamPlannerCode": 1098,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 66,
-        "y": 24
-      }
+      "role": "Magic Tank"
     },
     "DA_Qiyana19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -409,11 +312,7 @@
         "DA_Renegade19"
       ],
       "teamPlannerCode": 1057,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 48,
-        "y": 12
-      }
+      "role": "Attack Fighter"
     },
     "DA_RenataGlasc19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -422,11 +321,7 @@
         "DA_Choreographer19"
       ],
       "teamPlannerCode": 1059,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 46,
-        "y": 22
-      }
+      "role": "Magic Caster"
     },
     "DA_Renekton19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -435,11 +330,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1060,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 70,
-        "y": 25
-      }
+      "role": "Attack Tank"
     },
     "DA_Samira19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -451,11 +342,7 @@
       "unlockable": true,
       "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items.",
       "teamPlannerCode": 1061,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 71,
-        "y": 22
-      }
+      "role": "Attack Caster"
     },
     "DA_Seraphine19_Indie": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -465,11 +352,7 @@
       "unlockable": true,
       "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel.",
       "teamPlannerCode": 1063,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 46,
-        "y": 17
-      }
+      "role": "Magic Caster"
     },
     "DA_Tristana19": {
       "_source": "tft.ninja + op.gg",
@@ -480,11 +363,7 @@
       "unlockable": true,
       "unlockCondition": "Get 5 kills while Hyperpop is active.",
       "teamPlannerCode": 1076,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 64,
-        "y": 30
-      }
+      "role": "Attack Caster"
     },
     "DA_Amumu19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -494,8 +373,8 @@
       "teamPlannerCode": 1007,
       "role": "Magic Tank",
       "splashFocus": {
-        "x": 68,
-        "y": 40
+        "x": 78,
+        "y": 37
       }
     },
     "DA_Bard19": {
@@ -505,11 +384,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1012,
-      "role": "Magic Marksman",
-      "splashFocus": {
-        "x": 49,
-        "y": 27
-      }
+      "role": "Magic Marksman"
     },
     "DA_Braum19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -518,11 +393,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1014,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 78,
-        "y": 20
-      }
+      "role": "Magic Tank"
     },
     "DA_Briar19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -531,11 +402,7 @@
         "DA_Mosher19"
       ],
       "teamPlannerCode": 1015,
-      "role": "Attack Assassin",
-      "splashFocus": {
-        "x": 61,
-        "y": 37
-      }
+      "role": "Attack Assassin"
     },
     "DA_Draven19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -544,11 +411,7 @@
         "DA_Trickshot19"
       ],
       "teamPlannerCode": 1018,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 79,
-        "y": 25
-      }
+      "role": "Attack Caster"
     },
     "DA_Ekko19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -558,11 +421,7 @@
         "DA_Prodigy19"
       ],
       "teamPlannerCode": 1020,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 74,
-        "y": 22
-      }
+      "role": "Magic Tank"
     },
     "DA_Evelynn19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -573,11 +432,7 @@
       "unlockable": true,
       "unlockCondition": "Field 3 unique K/DA or Renegade champions.",
       "teamPlannerCode": 1022,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 49,
-        "y": 19
-      }
+      "role": "Magic Fighter"
     },
     "DA_Galio19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -586,12 +441,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1024,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 42,
-        "y": 21
-      },
-      "splashFlip": true
+      "role": "Magic Tank"
     },
     "DA_KSante19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -600,12 +450,7 @@
         "DA_Bodyguard19"
       ],
       "teamPlannerCode": 1041,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 35,
-        "y": 25
-      },
-      "splashFlip": true
+      "role": "Attack Tank"
     },
     "DA_Kaisa19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -614,11 +459,7 @@
         "DA_Trickshot19"
       ],
       "teamPlannerCode": 1034,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 49,
-        "y": 16
-      }
+      "role": "Attack Marksman"
     },
     "DA_Malzahar19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -627,11 +468,7 @@
         "DA_Prodigy19"
       ],
       "teamPlannerCode": 1048,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 64,
-        "y": 19
-      }
+      "role": "Magic Caster"
     },
     "DA_Senna19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -640,11 +477,7 @@
         "DA_Hitmaker19"
       ],
       "teamPlannerCode": 1062,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 52,
-        "y": 27
-      }
+      "role": "Attack Caster"
     },
     "DA_Swain19": {
       "_source": "tft.ninja + op.gg",
@@ -654,11 +487,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1069,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 63,
-        "y": 21
-      }
+      "role": "Magic Tank"
     },
     "DA_Syndra19": {
       "_source": "tft.ninja + op.gg",
@@ -667,11 +496,7 @@
         "DA_Choreographer19"
       ],
       "teamPlannerCode": 1070,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 53,
-        "y": 12
-      }
+      "role": "Magic Caster"
     },
     "DA_Tibbers19": {
       "_source": "tft.ninja + op.gg",
@@ -682,11 +507,7 @@
       "unlockable": true,
       "unlockCondition": "Field a 2-star Annie holding 1 item.",
       "teamPlannerCode": 1075,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 68,
-        "y": 50
-      }
+      "role": "Attack Tank"
     },
     "DA_Viego19": {
       "_source": "tft.ninja + op.gg",
@@ -696,11 +517,7 @@
         "DA_Mosher19"
       ],
       "teamPlannerCode": 1081,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 72,
-        "y": 16
-      }
+      "role": "Attack Fighter"
     },
     "DA_19_Ahri": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -709,11 +526,7 @@
         "DA_Choreographer19"
       ],
       "teamPlannerCode": 1001,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 61,
-        "y": 24
-      }
+      "role": "Magic Caster"
     },
     "DA_Alistar19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -723,11 +536,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest.",
       "teamPlannerCode": 1005,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 52,
-        "y": 37
-      }
+      "role": "Magic Tank"
     },
     "DA_Alune19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -739,11 +548,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions.",
       "teamPlannerCode": 1006,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 53,
-        "y": 33
-      }
+      "role": "Magic Caster"
     },
     "DA_Aurora19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -752,11 +557,7 @@
         "DA_Renegade19"
       ],
       "teamPlannerCode": 1011,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 55,
-        "y": 16
-      }
+      "role": "Magic Caster"
     },
     "DA_Garen19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -765,11 +566,7 @@
         "DA_Choreographer19"
       ],
       "teamPlannerCode": 1025,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 71,
-        "y": 38
-      }
+      "role": "Attack Tank"
     },
     "DA_Graves19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -778,11 +575,7 @@
         "DA_Renegade19"
       ],
       "teamPlannerCode": 1097,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 70,
-        "y": 21
-      }
+      "role": "Attack Fighter"
     },
     "DA_Jhin19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -791,11 +584,7 @@
         "DA_Encore19"
       ],
       "teamPlannerCode": 1032,
-      "role": "Attack Specialist",
-      "splashFocus": {
-        "x": 60,
-        "y": 22
-      }
+      "role": "Attack Specialist"
     },
     "DA_Jinx19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -806,11 +595,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items.",
       "teamPlannerCode": 1033,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 73,
-        "y": 25
-      }
+      "role": "Attack Marksman"
     },
     "DA_Kayle19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -821,11 +606,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions.",
       "teamPlannerCode": 1037,
-      "role": "Magic Marksman",
-      "splashFocus": {
-        "x": 73,
-        "y": 28
-      }
+      "role": "Magic Marksman"
     },
     "DA_Leona19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -835,11 +616,7 @@
         "DA_Manager19"
       ],
       "teamPlannerCode": 1042,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 75,
-        "y": 10
-      }
+      "role": "Magic Tank"
     },
     "DA_Locke19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -848,11 +625,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1044,
-      "role": "Magic Assassin",
-      "splashFocus": {
-        "x": 68,
-        "y": 14
-      }
+      "role": "Magic Assassin"
     },
     "DA_Mel19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -861,12 +634,7 @@
         "DA_Arcanist19"
       ],
       "teamPlannerCode": 1049,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 34,
-        "y": 15
-      },
-      "splashFlip": true
+      "role": "Magic Caster"
     },
     "DA_Shyvana19": {
       "_source": "tft.ninja + op.gg",
@@ -875,11 +643,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1065,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 54,
-        "y": 25
-      }
+      "role": "Magic Tank"
     },
     "DA_Thresh19": {
       "_source": "tft.ninja + op.gg",
@@ -890,11 +654,7 @@
       "unlockable": true,
       "unlockCondition": "Enemies spend 275 seconds Captivated by Classical.",
       "teamPlannerCode": 1074,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 58,
-        "y": 16
-      }
+      "role": "Magic Tank"
     },
     "DA_Vayne19": {
       "_source": "tft.ninja + op.gg",
@@ -905,11 +665,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions.",
       "teamPlannerCode": 1079,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 77,
-        "y": 20
-      }
+      "role": "Attack Marksman"
     },
     "DA_Wukong19": {
       "_source": "tft.ninja + op.gg",
@@ -919,11 +675,7 @@
       "unlockable": true,
       "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded.",
       "teamPlannerCode": 1083,
-      "role": "Attack Tank",
-      "splashFocus": {
-        "x": 55,
-        "y": 26
-      }
+      "role": "Attack Tank"
     },
     "DA_Xayah19": {
       "_source": "tft.ninja + op.gg",
@@ -932,11 +684,7 @@
         "DA_Hitmaker19"
       ],
       "teamPlannerCode": 1084,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 75,
-        "y": 30
-      }
+      "role": "Attack Caster"
     },
     "DA_Yasuo19": {
       "_source": "tft.ninja + op.gg",
@@ -947,11 +695,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field 6 unique star levels of True Damage or Slayer champions.",
       "teamPlannerCode": 1085,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 77,
-        "y": 29
-      }
+      "role": "Attack Fighter"
     },
     "DA_Yone19": {
       "_source": "tft.ninja + op.gg",
@@ -960,11 +704,7 @@
         "DA_Mosher19"
       ],
       "teamPlannerCode": 1086,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 60,
-        "y": 11
-      }
+      "role": "Attack Fighter"
     },
     "DA_Yorick19": {
       "_source": "tft.ninja + op.gg",
@@ -973,11 +713,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1087,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 60,
-        "y": 18
-      }
+      "role": "Magic Tank"
     },
     "DA_Yuumi19": {
       "_source": "tft.ninja + op.gg",
@@ -986,12 +722,7 @@
         "DA_Encore19"
       ],
       "teamPlannerCode": 1089,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 37,
-        "y": 25
-      },
-      "splashFlip": true
+      "role": "Magic Caster"
     },
     "DA_Zac19": {
       "_source": "tft.ninja + op.gg",
@@ -1002,11 +733,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions.",
       "teamPlannerCode": 1090,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 63,
-        "y": 52
-      }
+      "role": "Magic Tank"
     },
     "DA_AkaliKDA19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1016,12 +743,7 @@
       "unlockable": true,
       "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked.",
       "teamPlannerCode": 1004,
-      "role": "Attack Assassin",
-      "splashSkin": 9,
-      "splashFocus": {
-        "x": 46,
-        "y": 15
-      }
+      "role": "Attack Assassin"
     },
     "DA_Akali_TrueDamage19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1032,12 +754,7 @@
       "unlockable": true,
       "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked.",
       "teamPlannerCode": 1002,
-      "role": "Magic Fighter",
-      "splashSkin": 15,
-      "splashFocus": {
-        "x": 54,
-        "y": 34
-      }
+      "role": "Magic Fighter"
     },
     "DA_Aphelios19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1047,11 +764,7 @@
       "unlockable": true,
       "unlockCondition": "Field a 2-star Alune or Yone.",
       "teamPlannerCode": 1009,
-      "role": "Attack Marksman",
-      "splashFocus": {
-        "x": 50,
-        "y": 20
-      }
+      "role": "Attack Marksman"
     },
     "DA_DrMundo19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1060,11 +773,7 @@
         "DA_Manager19"
       ],
       "teamPlannerCode": 1019,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 58,
-        "y": 18
-      }
+      "role": "Magic Tank"
     },
     "DA_Gwen19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1075,11 +784,7 @@
       "unlockable": true,
       "unlockCondition": "Ionic Spark fans cheer 250 times.",
       "teamPlannerCode": 1028,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 47,
-        "y": 18
-      }
+      "role": "Magic Fighter"
     },
     "DA_Janna19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1091,11 +796,7 @@
       "unlockable": true,
       "unlockCondition": "Earn 25 interest while Xayah is fielded.",
       "teamPlannerCode": 1030,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 81,
-        "y": 35
-      }
+      "role": "Magic Caster"
     },
     "DA_LeeSin19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1105,11 +806,7 @@
       "unlockable": true,
       "unlockCondition": "Deal 40 player damage while Xayah is fielded.",
       "teamPlannerCode": 1103,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 63,
-        "y": 15
-      }
+      "role": "Attack Fighter"
     },
     "DA_MissFortune19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1118,11 +815,7 @@
         "DA_Hitmaker19"
       ],
       "teamPlannerCode": 1050,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 65,
-        "y": 27
-      }
+      "role": "Attack Caster"
     },
     "DA_Mordekaiser19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1132,11 +825,7 @@
       "unlockable": true,
       "unlockCondition": "Field 9 unique star levels of Pentakill.",
       "teamPlannerCode": 1099,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 50,
-        "y": 15
-      }
+      "role": "Magic Fighter"
     },
     "DA_Nidalee19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1145,11 +834,7 @@
         "DA_Choreographer19"
       ],
       "teamPlannerCode": 1053,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 71,
-        "y": 24
-      }
+      "role": "Magic Fighter"
     },
     "DA_Nunu19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1158,11 +843,7 @@
         "DA_Frontman19"
       ],
       "teamPlannerCode": 1054,
-      "role": "Magic Specialist",
-      "splashFocus": {
-        "x": 62,
-        "y": 40
-      }
+      "role": "Magic Specialist"
     },
     "DA_Pyke19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1173,11 +854,7 @@
       "unlockable": true,
       "unlockCondition": "At level 7, end a combat with 85 or more gold.",
       "teamPlannerCode": 1056,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 50,
-        "y": 30
-      }
+      "role": "Attack Fighter"
     },
     "DA_Rell19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1186,12 +863,7 @@
         "DA_Rell19_UniqueTrait"
       ],
       "teamPlannerCode": 1058,
-      "role": "Magic Tank",
-      "splashFocus": {
-        "x": 42,
-        "y": 16
-      },
-      "splashFlip": true
+      "role": "Magic Tank"
     },
     "DA_Taliyah19": {
       "_source": "tft.ninja + op.gg",
@@ -1202,11 +874,7 @@
       "unlockable": true,
       "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex.",
       "teamPlannerCode": 1071,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 76,
-        "y": 21
-      }
+      "role": "Magic Caster"
     },
     "DA_Teemo19": {
       "_source": "tft.ninja + op.gg",
@@ -1217,11 +885,7 @@
       "unlockable": true,
       "unlockCondition": "Collect 900 Hyperpop Hype.",
       "teamPlannerCode": 1073,
-      "role": "Magic Caster",
-      "splashFocus": {
-        "x": 52,
-        "y": 20
-      }
+      "role": "Magic Caster"
     },
     "DA_TwistedFate19": {
       "_source": "tft.ninja + op.gg",
@@ -1230,11 +894,7 @@
         "DA_Trickshot19"
       ],
       "teamPlannerCode": 1077,
-      "role": "Magic Marksman",
-      "splashFocus": {
-        "x": 74,
-        "y": 20
-      }
+      "role": "Magic Marksman"
     },
     "DA_Vi19": {
       "_source": "tft.ninja + op.gg",
@@ -1243,11 +903,7 @@
         "DA_Juggernaut19"
       ],
       "teamPlannerCode": 1080,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 66,
-        "y": 24
-      }
+      "role": "Attack Fighter"
     },
     "DA_Vladimir19": {
       "_source": "tft.ninja + op.gg",
@@ -1258,11 +914,7 @@
       "unlockable": true,
       "unlockCondition": "At level 8, field only 1 champion in the 2 front rows.",
       "teamPlannerCode": 1082,
-      "role": "Magic Fighter",
-      "splashFocus": {
-        "x": 75,
-        "y": 24
-      }
+      "role": "Magic Fighter"
     },
     "DA_Zeri19": {
       "_source": "tft.ninja + op.gg",
@@ -1271,11 +923,7 @@
         "DA_Swiftstriker19"
       ],
       "teamPlannerCode": 1091,
-      "role": "Attack Caster",
-      "splashFocus": {
-        "x": 63,
-        "y": 25
-      }
+      "role": "Attack Caster"
     },
     "DA_BaronNashor19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1286,11 +934,7 @@
       "unlockCondition": "Collect all 5 members of Baron's ensemble and deal 60,000 damage with your strongest Malzahar.",
       "teamSlots": 2,
       "teamPlannerCode": 1013,
-      "role": "Attack Fighter",
-      "splashFocus": {
-        "x": 60,
-        "y": 58
-      }
+      "role": "Attack Fighter"
     },
     "DA_Rakan19": {
       "_source": "wiki + tft.ninja + op.gg",
@@ -1301,11 +945,7 @@
       "unlockable": true,
       "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row.",
       "teamPlannerCode": 1096,
-      "role": "Magic Assassin",
-      "splashFocus": {
-        "x": 58,
-        "y": 13
-      }
+      "role": "Magic Assassin"
     },
     "DA_Smeech19": {
       "_source": "tft.ninja + op.gg",
@@ -1316,11 +956,7 @@
       "unlockable": true,
       "unlockCondition": "At level 9, have 9 or more non-unique traits active.",
       "teamPlannerCode": 1066,
-      "role": "Attack Specialist",
-      "splashFocus": {
-        "x": 55,
-        "y": 38
-      }
+      "role": "Attack Specialist"
     },
     "DA_Sona19": {
       "_source": "tft.ninja + op.gg",
@@ -1331,11 +967,7 @@
       "unlockable": true,
       "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat.",
       "teamPlannerCode": 1068,
-      "role": "Magic Specialist",
-      "splashFocus": {
-        "x": 63,
-        "y": 25
-      }
+      "role": "Magic Specialist"
     }
   },
   "traits": {

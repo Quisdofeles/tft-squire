@@ -152,7 +152,7 @@ npm run harvest -- --force   # re-download data files and images that already ex
 - Output: `data/sets/set-XX/` (`champions.json`, `traits.json`, `items.json`, `augments.json`,
   `manifest.json`) and `assets/set-XX/` (`champions/icons` PNG, `champions/tiles` +
   `champions/splash` WebP (the set's own art, 512px crops), `champions/splash-full` WebP (full
-  backgrounds, 1215×717), `champions/planner-portraits` + `champions/planner-cards` WebP (the
+  backgrounds: the set's own art, ~1006×596), `champions/planner-portraits` + `champions/planner-cards` WebP (the
   in-game Team Planner's own art), `traits`, `items`, `augments` PNG). Files are named by id.
   Image paths in the JSON are relative to `assets/`. Never edit the generated JSON by hand.
 - Downloads are cached in `.cache/harvest/` (gitignored). The run ends with a report of counts,
@@ -167,17 +167,21 @@ npm run harvest -- --force   # re-download data files and images that already ex
      splash art and the in-game Team Planner's portraits and card art. TFT moved to Unreal, so new
      sets appear here before (or instead of) `en_us.json`, and its `latest` alias can lag the
      live game.
-  3b. **League of Legends splash art** (`scripts/harvest/lol-splash.ts`): CommunityDragon's CDN,
-     then Data Dragon. The uncentered skin splash (base skin unless overrides.json sets
-     `splashSkin`), 1215×717, the largest that exists (the set's own art only exists as 512px
-     crops). TFT-only units (Alune, Baron Nashor, Kobuko, Smeech, Tibbers) have none.
+  3b. **League of Legends Wiki** (wiki.leagueoflegends.com, `scripts/harvest/tft-wiki-splash.ts`):
+     the set's own champion art, uncropped and wide (~1006×596), from "Category:TFT champion
+     skins" (read-only API + image files, honest User-Agent). The harvest finds each champion's
+     file by comparing thumbnails with the set's 512 art (file names don't say the set) and
+     computes the face position (`splashFocus`) from where the crop sits. Low-confidence matches
+     are listed in the report: check them with `scripts/harness/splash-check.mjs`.
+     Fallback if that download fails: **League of Legends splash art** (`lol-splash.ts`,
+     CommunityDragon CDN / Data Dragon, 1215×717, League art, not the set's).
   4. **CommunityDragon client data** (`tftchampions-teamplanner.json`): each champion's number in
      the in-game Team Planner code (`teamPlannerCode`). New sets can be missing (Set 19 is).
   5. **`data/sets/set-XX/overrides.json`**: hand-maintained fixes and gap-fills (champion traits,
      roles, Team Planner codes, trait breakpoints + effect text + origin/class type, augment tiers,
-     item kinds/recipes/rules, and each champion's background framing: `splashFocus` = where the
-     face is in the full splash (set for every Set 19 champion; check with
-     `scripts/harness/splash-check.mjs`), `splashFlip` = mirror it, `splashSkin`). Documented at the top of `scripts/harvest/overrides.ts`; `_sources`
+     item kinds/recipes/rules, and each champion's background framing: `splashFocus` = correct
+     the face position the harvest computed (check with `scripts/harness/splash-check.mjs`),
+     `splashWiki` = force a wiki file, `splashFlip` = mirror it, `splashSkin` = fallback skin). Documented at the top of `scripts/harvest/overrides.ts`; `_sources`
      and `_flags` inside it list where the research came from and what's uncertain. Not shipped in
      the installer.
 - The app reads sets via `window.squire.sets` and shows images through the `squire-asset://`

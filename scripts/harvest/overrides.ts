@@ -7,14 +7,18 @@
 //   "champions": { "<id>": { "name"?, "cost"?, "traits"?: ["<trait id>"], "role"?: "Attack Assassin",
 //                            "unlockable"?: true, "unlockCondition"?, "teamSlots"?: 2,
 //                            "teamPlannerCode"?: 1001,
-//                            "splashSkin"?: 9,      League skin for the full splash (0 = base)
-//                            "splashFocus"?: { "x": 48, "y": 22 }, "splashFlip"?: true } },
+//                            "splashWiki"?: "Leona KDAManagerSkin TFT.png",
+//                            "splashFocus"?: { "x": 72, "y": 30 }, "splashFlip"?: true,
+//                            "splashSkin"?: 9 } },
+//                            splashWiki = force the League Wiki file for the full splash (the
+//                            harvest normally finds it by comparing images, tft-wiki-splash.ts).
 //                            splashFocus = where the face is in the full splash, in % of the
-//                            image (default x 50, y 30); backgrounds place it in the open space.
-//                            splashFlip = show the full splash mirrored (faces far left in the
-//                            art; mirrored they reach the open space on the right without
-//                            enlarging the art much). splashFocus stays in the original image.
-//                            Champions without a full splash: splashFocus is for the set art.
+//                            image; the harvest computes it, set it only to correct one.
+//                            Backgrounds place it in the open space.
+//                            splashFlip = show the full splash mirrored. splashFocus stays in
+//                            the original image. Champions without a full splash: splashFocus
+//                            is for the set art.
+//                            splashSkin = League skin (0 = base) for the fallback League splash.
 //   "traits":    { "<id>": { "name"?, "description"?, "type"?: "origin" | "class", "countBy"?: "stars",
 //                            "breakpoints"?: [{ "count": 2, "style": "bronze", "effect"?: "..." }] } },
 //   "items":     { "<id>": { "name"?, "kind"?, "components"?: ["<item id>"], "trait"?, "unique"?: true,
@@ -36,7 +40,7 @@ interface Overrides {
 }
 
 const ALLOWED = {
-  champions: ['name', 'cost', 'traits', 'role', 'unlockable', 'unlockCondition', 'teamSlots', 'teamPlannerCode', 'splashSkin', 'splashFocus', 'splashFlip'],
+  champions: ['name', 'cost', 'traits', 'role', 'unlockable', 'unlockCondition', 'teamSlots', 'teamPlannerCode', 'splashSkin', 'splashFocus', 'splashFlip', 'splashWiki'],
   traits: ['name', 'description', 'breakpoints', 'countBy', 'type'],
   items: ['name', 'kind', 'components', 'trait', 'unique', 'slots'],
   augments: ['name', 'tier']

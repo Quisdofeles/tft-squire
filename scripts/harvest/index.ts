@@ -7,7 +7,8 @@
 //   2. CommunityDragon en_us.json, same set: fills traits, breakpoints, stats, tiers... once it
 //      has the set. Item recipes from its newest set, matched by item name.
 //   3. CommunityDragon Unreal export: champion splash art and the in-game Team Planner's art.
-//   3b. League of Legends splash art (CommunityDragon CDN, Data Dragon): full-size backgrounds.
+//   3b. League of Legends Wiki: the set's own champion art, wide (full-size backgrounds);
+//       League of Legends splash art (CommunityDragon CDN, Data Dragon) as its fallback.
 //   4. CommunityDragon client data (tftchampions-teamplanner.json): in-game Team Planner codes.
 //   5. data/sets/set-XX/overrides.json: hand-maintained corrections. Always wins.
 import { readdir, stat } from 'node:fs/promises'
@@ -16,6 +17,7 @@ import { parseArgs } from 'node:util'
 import type { SetManifest } from '../../src/renderer/src/types/game.ts'
 import { fillArtFromUnreal, pickVersion } from './cdragon-unreal.ts'
 import { fillFullSplash } from './lol-splash.ts'
+import { fillWikiSplash } from './tft-wiki-splash.ts'
 import {
   type Channel,
   convertCDragonSet,
@@ -198,6 +200,12 @@ async function main(): Promise<void> {
     await fillFullSplash(draft, args.force)
   } catch (e) {
     draft.notes.push(`League splash lookup failed: ${e instanceof Error ? e.message : e}`)
+  }
+  // The set's own art, wide, from the League Wiki (the League splash above becomes its fallback).
+  try {
+    await fillWikiSplash(draft, setId)
+  } catch (e) {
+    draft.notes.push(`League Wiki set art lookup failed: ${e instanceof Error ? e.message : e}`)
   }
 
   // Emblems: link each to the trait it grants, by name ("Rock Emblem" -> trait named "Rock").

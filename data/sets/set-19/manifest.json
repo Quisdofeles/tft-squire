@@ -26,16 +26,21 @@
     {
       "name": "overrides.json",
       "url": "data/sets/set-19/overrides.json",
-      "used": "hand-maintained corrections (922 fields)"
+      "used": "hand-maintained corrections (824 fields)"
     },
     {
       "name": "CommunityDragon / Data Dragon (League of Legends splash art)",
       "url": "https://cdn.communitydragon.org/latest/champion/",
       "used": "full-size background splashes, 1215x717 League base-skin art (89 champions)",
       "version": "16.23.1"
+    },
+    {
+      "name": "League of Legends Wiki (TFT champion skins)",
+      "url": "https://wiki.leagueoflegends.com/en-us/Category:TFT_champion_skins",
+      "used": "full-size backgrounds: the set's own champion art, ~1006x596 (94 champions)"
     }
   ],
-  "harvestedAt": "2026-12-05T18:06:54.200Z",
+  "harvestedAt": "2026-12-05T20:19:45.862Z",
   "counts": {
     "champions": 94,
     "traits": 50,

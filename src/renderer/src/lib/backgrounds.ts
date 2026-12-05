@@ -3,14 +3,14 @@
 // - Tier list, Live game, Settings: a set-wide splash from assets/backgrounds/ (default Sky
 //   arena). Settings > Appearance picks the image, zoom and focus point.
 // - Team builder and Comp overview: the comp's carry champion (the first Item priority row).
-//   Its full-size splash (assets/<set>/champions/splash-full/, 1215 wide, from the harvest) is
-//   preferred; then the set's 512 art (champions/splash/); then the set-wide splash.
+//   Its full-size splash (assets/<set>/champions/splash-full/: the set's own art, ~1006 wide,
+//   from the harvest) is preferred; then the set's 512 art (champions/splash/); then the set-wide splash.
 //
 // Framing (components/Background.tsx) never shows an uncovered edge: the image is always at
 // least "cover" size, and placed by a focus point (x / y in % of the image), never translated
 // past its edges. Set splashes: the focus point lines up with the same point of the window
 // (like CSS object-position), and zoom scales up from cover. Champion splashes: the focus point
-// is the face (overrides.json "splashFocus", default x 50 / y 30); it is placed in the open space
+// is the face ("splashFocus", computed by the harvest; default x 50 / y 30); it is placed in the open space
 // right of the page content, enlarging the art past cover only as much as that needs.
 
 import type { Champion } from '../types'

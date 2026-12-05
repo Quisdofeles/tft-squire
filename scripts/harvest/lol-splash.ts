@@ -1,11 +1,9 @@
-// Full-size champion splash art for the Team builder / Comp overview backgrounds.
+// FALLBACK full-size champion splash art for the Team builder / Comp overview backgrounds.
+// The primary source is the set's own wide art from the League Wiki (tft-wiki-splash.ts); this
+// League of Legends splash (uncentered, 1215x717) is only used when that one fails to download.
+// It is League art, not the TFT set's art.
 //
-// TFT's own set art (the Unreal export's *_mobile.png, see cdragon-unreal.ts) is a 512x512 crop,
-// far too small for a full-window background, and no larger copy exists online (checked
-// CommunityDragon's TFT export, Riot's champion pages, Riot Universe, the League wiki). The
-// largest art that exists for these champions is League of Legends' own splash:
-//   uncentered splash, 1215x717 (CommunityDragon; Data Dragon has the same file).
-// So for every TFT champion that is also a League champion (matched by name), we download the
+// For every TFT champion that is also a League champion (matched by name), we download the
 // League skin's uncentered splash, by default the base skin (skin 0). overrides.json can pick a
 // different skin per champion ("splashSkin": 9) when the TFT unit is a specific skin line
 // (K/DA Akali, True Damage Akali). TFT-only units (Kobuko, Smeech, Baron Nashor...) have no League
@@ -68,10 +66,10 @@ export async function fillFullSplash(draft: DraftSet, force: boolean): Promise<s
   draft.sources.push({
     name: 'CommunityDragon / Data Dragon (League of Legends splash art)',
     url: `${CDN}/latest/champion/`,
-    used: `full-size background splashes, 1215x717 League base-skin art (${found} champions)`,
+    used: `fallback background splashes, 1215x717 League art (${found} champions)`,
     version
   })
-  if (missing.length) draft.notes.push(`No League splash (background uses the 512 set art): ${missing.join(', ')}.`)
+  if (missing.length) draft.notes.push(`No League splash fallback (TFT-only units): ${missing.join(', ')}.`)
   log(`  League splash art: ${found}/${draft.champions.length} champions`)
   return missing
 }
