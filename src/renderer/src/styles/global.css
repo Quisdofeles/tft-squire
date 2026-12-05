@@ -1,5 +1,5 @@
 /*
- * Base styles, the background sweep and the app shell. Uses tokens.css only.
+ * Base styles, the splash background and the app shell (sidebar, page, page title). Tokens only.
  * Shared UI pieces (cards, buttons, chips, fields, modals, tooltips) are in components.css,
  * game pieces (hexes, champion cards, trait badges) in game.css.
  */
@@ -81,7 +81,7 @@ img {
 }
 
 :focus-visible {
-  outline: var(--line-2) solid var(--c-ink);
+  outline: var(--line-2) solid var(--focus-ring);
   outline-offset: var(--line-2);
 }
 
@@ -137,10 +137,12 @@ img {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Background: the anodized sweep
+ * Background: splash image + black fade from the left (components/Background.tsx)
  * ------------------------------------------------------------------------------------------- */
 
-.sweep {
+.backdrop {
+  --k: var(--splash-fade-strength);
+  --reach: var(--splash-fade-reach);
   position: fixed;
   inset: 0;
   z-index: var(--z-bg);
@@ -150,70 +152,32 @@ img {
   contain: strict;
 }
 
-.sweep__band {
+/* Window-sized, cover-cropped. Pan: X / Y 0–100 (50 = centered) moves the image by up to a
+   quarter of the window each way; zoom scales from the center, from 100%. */
+.backdrop__img {
   position: absolute;
-  left: -30%;
-  width: 160%;
-  overflow: hidden;
-  will-change: transform;
-}
-
-.sweep__band--1 {
-  top: 4%;
-  height: 30%;
-  opacity: var(--sweep-opacity-1);
-  filter: blur(var(--sweep-blur-1));
-  transform: rotate(var(--tilt-1, -12deg));
-}
-
-.sweep__band--2 {
-  top: 66%;
-  height: 26%;
-  opacity: var(--sweep-opacity-2);
-  filter: blur(var(--sweep-blur-2));
-  transform: rotate(var(--tilt-2, 9deg));
-}
-
-/* Two copies of the gradient side by side; sliding by one copy's width loops seamlessly. */
-.sweep__flow {
-  width: 200%;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--sweep);
-  background-size: 50% 100%;
-  background-repeat: repeat-x;
-  will-change: transform;
-  animation: sweep-flow var(--sweep-loop-1) linear infinite;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  transform: translate(calc((50 - var(--splash-x)) * 0.5vw), calc((50 - var(--splash-y)) * 0.5vh)) scale(var(--splash-zoom));
+  animation: fade-in var(--dur) var(--ease) both;
 }
 
-.sweep__band--2 .sweep__flow {
-  background-image: var(--sweep-reverse);
-  animation-duration: var(--sweep-loop-2);
-  animation-direction: reverse;
-}
-
-.sweep[data-paused='true'] .sweep__flow {
-  animation-play-state: paused;
-}
-
-.sweep__lines {
+/* Strength k at 0% and reach × 30%, then ×0.78 / 0.50 / 0.22, gone at the reach. All black. */
+.backdrop__fade {
   position: absolute;
   inset: 0;
-  background: var(--sweep-lines);
-}
-
-.sweep__vignette {
-  position: absolute;
-  inset: 0;
-  background: var(--sweep-vignette);
-}
-
-@keyframes sweep-flow {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  background: linear-gradient(
+    var(--splash-fade-angle),
+    rgba(0, 0, 0, var(--k)) 0%,
+    rgba(0, 0, 0, var(--k)) calc(var(--reach) * 0.3%),
+    rgba(0, 0, 0, calc(var(--k) * 0.78)) calc(var(--reach) * 0.43%),
+    rgba(0, 0, 0, calc(var(--k) * 0.5)) calc(var(--reach) * 0.62%),
+    rgba(0, 0, 0, calc(var(--k) * 0.22)) calc(var(--reach) * 0.81%),
+    rgba(0, 0, 0, 0) calc(var(--reach) * 1%)
+  );
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -221,16 +185,31 @@ img {
  * ------------------------------------------------------------------------------------------- */
 
 .app {
+  --rail: var(--sidebar-w);
   position: relative;
   z-index: var(--z-app);
-  width: min(100% - 2 * var(--gutter), var(--container));
-  margin: 0 auto;
-  padding: var(--sp-4) 0 var(--sp-6);
-  animation: page-in var(--dur) var(--ease) both;
+  min-height: 100vh;
 }
 
+.app[data-sidebar='rail'] {
+  --rail: var(--sidebar-rail);
+}
+
+/* Content starts right of the sidebar and never stretches: each page sets its own width
+   (--page-w), leaving open space on the right for the splash art. */
 .app__page {
-  margin-top: var(--sp-4);
+  margin-left: calc(var(--edge) + var(--rail) + var(--main-gap));
+  padding: var(--page-pad-top) 0 var(--page-pad-bottom);
+  transition: margin-left var(--dur) var(--ease);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  width: var(--page-w);
+  max-width: calc(100vw - var(--edge) - var(--rail) - var(--main-gap) - var(--edge));
+  animation: page-in var(--dur) var(--ease) both;
 }
 
 @keyframes page-in {
@@ -239,104 +218,208 @@ img {
   }
 }
 
-/* Floating glass nav pill. */
-.nav {
-  position: sticky;
-  top: var(--sp-3);
+/* ---- Sidebar ---- */
+
+.sidebar {
+  position: fixed;
   z-index: var(--z-nav);
+  left: var(--edge);
+  top: var(--edge);
+  bottom: var(--edge);
+  width: var(--rail);
   display: flex;
-  align-items: center;
-  gap: var(--sp-6);
-  height: var(--nav-h);
-  padding: 0 var(--sp-2) 0 var(--sp-6);
-  border-radius: var(--r-pill);
-  background: var(--glass-bg);
-  border: var(--line) solid var(--glass-border);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-shadow);
+  flex-direction: column;
+  gap: 1.625rem;
+  padding: var(--sidebar-pad);
+  transition: width var(--dur) var(--ease);
 }
 
-.nav__brand {
+.sidebar__brand {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-0) 0 var(--sp-1);
+  border-radius: var(--r-nav);
+}
+
+.sidebar__lockup {
+  width: var(--lockup-w);
+  height: auto;
+}
+
+.sidebar__helmet {
+  width: 2.5rem;
+  height: auto;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--nav-item-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-nav);
+  color: var(--c-nav);
+  font-size: var(--fs-lg);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.sidebar__link svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  flex: none;
+}
+
+.sidebar__link:hover {
+  background: var(--nav-hover);
+  color: var(--c-ink);
+}
+
+.sidebar__link.active {
+  background: var(--paper-tint);
+  color: var(--c-ink-bright);
+}
+
+.sidebar__link.active svg {
+  color: var(--c-paper);
+}
+
+.sidebar[data-collapsed] .sidebar__link {
+  justify-content: center;
+  padding: 0;
+}
+
+.live-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-left: auto;
+  border-radius: var(--r-pill);
+  background: var(--c-live);
+  flex: none;
+}
+
+.sidebar__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding: 0 var(--sp-1);
+}
+
+.sidebar[data-collapsed] .sidebar__foot {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar__set {
+  flex: 1;
+  color: var(--c-mute-2);
+  font-size: var(--fs-xs);
+}
+
+.sidebar__collapse {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: 0.5rem;
+  border: var(--line) solid var(--field-border);
+  color: var(--c-nav);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.sidebar__collapse:hover {
+  background: var(--btn-hover);
+  color: var(--c-ink);
+}
+
+.sidebar__collapse svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* ---- Page header: chips + "FIRST ▸ SECOND" ---- */
+
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+}
+
+.page-head__chips {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.page-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: var(--pill-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+
+.page-head__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-5);
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-width: 0;
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
   font-weight: var(--display-weight);
   letter-spacing: var(--display-tracking);
-  font-size: var(--fs-comp);
+  font-size: var(--fs-hero);
+  line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.nav__links {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-width: 0;
+.page-title__first {
+  color: var(--c-ink-strong);
 }
 
-.nav__link {
-  display: inline-flex;
+.page-title__second {
+  color: var(--c-tan);
+}
+
+.page-title__arrow {
+  width: 0.875rem;
+  height: 1.125rem;
+  flex: none;
+  fill: var(--c-tan);
+}
+
+.page-head__actions {
+  display: flex;
   align-items: center;
   gap: var(--sp-2);
-  height: calc(var(--nav-h) - 1.4rem);
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
-  color: var(--c-ink-2);
-  font-weight: var(--w-medium);
-  font-size: var(--fs-body);
-  white-space: nowrap;
-  transition:
-    color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
-}
-
-.nav__link:hover {
-  color: var(--c-ink);
-}
-
-.nav__link.active {
-  background: var(--selected-bg);
-  color: var(--c-on-light);
-}
-
-.live-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: var(--r-pill);
-  background: var(--c-live);
-  box-shadow: var(--live-glow);
-  flex: none;
-}
-
-.nav__end {
   margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-
-.nav__set {
-  display: inline-flex;
-  align-items: center;
-  height: calc(var(--nav-h) - 1.4rem);
-  padding: 0 var(--sp-4);
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  border: var(--line) solid var(--chip-border);
-  font-size: var(--fs-sm);
-  font-weight: var(--w-medium);
-  color: var(--c-ink-2);
-  white-space: nowrap;
-}
-
-.nav__version {
-  font-size: var(--fs-tiny);
-  color: var(--c-mute-2);
-  padding-right: var(--sp-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweep__flow {
-    animation: none;
-  }
   *,
   *::before,
   *::after {

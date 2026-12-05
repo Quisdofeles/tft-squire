@@ -36,7 +36,7 @@ function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWind
     show: false,
     title: 'TFT Squire',
     // Matches --c-void in tokens.css so there is no white flash before the page paints.
-    backgroundColor: '#04050a',
+    backgroundColor: '#000000',
     autoHideMenuBar: true,
     ...extra,
     webPreferences: {

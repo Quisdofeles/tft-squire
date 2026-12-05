@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-zeri19-test",
+  "name": "Zeri test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "X",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Zeri19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_SpiritVisage",
+        "DA_SteadfastHeart",
+        "DA_SteraksGage"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Zeri19",
+      "itemIds": [
+        "DA_SpiritVisage",
+        "DA_SteadfastHeart",
+        "DA_SteraksGage"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 5.1,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": null,
+  "hitTier": "A",
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

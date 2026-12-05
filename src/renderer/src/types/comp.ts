@@ -5,10 +5,13 @@
 // The Team builder edits every field here, and the Comp overview and Tier list only show what's
 // here: the builder is the comp's edit mode.
 //
+// Format 3 added the Comp overview extras (trend, hit tier, level 9 adds, early / flex units,
+// alt builds, augment path, stage notes); older files get empty defaults.
+//
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 2
+export const COMP_FORMAT = 3
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -20,6 +23,24 @@ export type Difficulty = 'easy' | 'medium' | 'hard'
 export interface Playstyle {
   speed: PlaystyleSpeed | null
   difficulty: Difficulty | null
+}
+
+/** Tier list status badge: moving up, moving down, or new this patch. */
+export type CompTrend = 'rising' | 'falling' | 'new'
+export const COMP_TRENDS: readonly CompTrend[] = ['rising', 'falling', 'new']
+
+/** The tier an X (situational) comp plays at when it hits. */
+export type HitTier = Exclude<CompTier, 'X'>
+export const HIT_TIERS: readonly HitTier[] = ['S', 'A', 'B', 'C']
+
+/** Which kinds of augments to take, in order (e.g. Combat › Econ › Emblem). */
+export type AugmentPathStep = 'combat' | 'econ' | 'items' | 'emblem' | 'flex'
+
+/** How to play one stage. The Comp overview shows three: Stage 2, 3 and 4. */
+export interface StageNote {
+  /** Levels during this stage, e.g. "4–6". */
+  levels: string
+  text: string
 }
 
 /** How many other players usually go for this comp. */
@@ -105,6 +126,21 @@ export interface Comp {
   /** When the notes last changed, ISO date-time. */
   notesEditedAt: string | null
   stats: CompStats
+  /** Tier list badge, or null for none. */
+  trend: CompTrend | null
+  /** X tier only: the tier it plays at when it hits (shown on the Tier list badge). */
+  hitTier: HitTier | null
+  /** Champion ids added at level 9, shown after the final board. */
+  level9: string[]
+  /** Champion ids to play early (stage 2–3). */
+  earlyUnits: string[]
+  /** Champion ids that can swap in. */
+  flexUnits: string[]
+  /** Other item builds: a champion and its items, best first. */
+  altBuilds: ItemPriorityRow[]
+  augmentPath: AugmentPathStep[]
+  /** Always three: Stage 2, Stage 3, Stage 4. */
+  stages: StageNote[]
   personalResults: PersonalResult[]
   /** When the comp was last saved, ISO date-time. */
   updatedAt: string | null

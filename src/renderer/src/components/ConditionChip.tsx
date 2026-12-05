@@ -35,9 +35,10 @@ export function ConditionIcon({ condition }: { condition: CompCondition }) {
   )
 }
 
-function useConditionTip(c: CompCondition): TipProps {
+/** Traits and augments have hover tooltips; items (emblems, artifacts) don't. */
+function useConditionTip(c: CompCondition): TipProps | Record<string, never> {
   const tip = useTooltip()
-  return c.type === 'opener' ? tip({ kind: 'trait', id: c.id }) : c.type === 'augment' ? tip({ kind: 'augment', id: c.id }) : tip({ kind: 'item', id: c.id })
+  return c.type === 'opener' ? tip({ kind: 'trait', id: c.id }) : c.type === 'augment' ? tip({ kind: 'augment', id: c.id }) : {}
 }
 
 export function ConditionChip({ condition, onRemove }: { condition: CompCondition; onRemove?: () => void }) {

@@ -1,12 +1,16 @@
 /*
- * Comp overview. Reference: docs/reference/redesign/comp-overview.png. Tokens only.
- * Left: hero, strong augments, stats. Right: header, final board, positioning + item
- * priority, how to play.
+ * Comp overview. Reference: docs/reference/redesign/3-comp-overview.png (+ mockups/CompOverview).
+ * Tokens only. Left (300px): hero, strong augments, stats. Right (760px): final board strip,
+ * early units / item priority / flex units, positioning + alt builds, how to play.
  */
+
+.page--overview {
+  --page-w: var(--page-w-overview);
+}
 
 .overview {
   display: grid;
-  grid-template-columns: 21rem minmax(0, 1fr);
+  grid-template-columns: 18.75rem minmax(0, 1fr);
   gap: var(--sp-4);
   align-items: start;
 }
@@ -19,75 +23,87 @@
   min-width: 0;
 }
 
-.overview__empty {
-  padding: var(--sp-2) 0;
+.ov-head__copy {
+  width: 2.375rem;
+  height: 2.375rem;
+}
+
+.ov-head__copy svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.ov-head__edit {
+  height: 2.375rem;
+  font-weight: var(--w-heavy);
+}
+
+.overview .card__title {
+  white-space: nowrap;
 }
 
 /* ---- Hero ---- */
 
 .hero {
   align-items: center;
+  gap: 0.875rem;
   overflow: hidden;
-  padding-top: var(--sp-8);
+  padding: 1.75rem var(--sp-6) var(--sp-6);
   text-align: center;
-}
-
-.hero__letter {
-  position: absolute;
-  top: -3.5rem;
-  left: -1.5rem;
-  font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: var(--display-weight);
-  font-size: var(--fs-giant);
-  line-height: 1;
-  color: var(--tier);
-  opacity: 0.16;
-  pointer-events: none;
 }
 
 .hero__glow {
   position: absolute;
-  top: 0;
+  top: 2.5rem;
   left: 50%;
-  width: 18rem;
-  height: 18rem;
+  width: 13.75rem;
+  height: 13.75rem;
   transform: translateX(-50%);
-  background: radial-gradient(circle, color-mix(in srgb, var(--tier) 42%, transparent), transparent 62%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tier) 45%, transparent), transparent);
+  filter: blur(0.625rem);
   pointer-events: none;
 }
 
 .hero__hex {
   position: relative;
-  margin-bottom: var(--sp-4);
+  display: grid;
+  place-items: center;
 }
 
 .hero__nohex {
-  display: block;
   width: var(--hero-hex);
   height: calc(var(--hero-hex) * 1.1547);
   clip-path: var(--hex-shape);
-  background: var(--fill-inactive);
+  background: var(--inset-bg);
+}
+
+.hero__titles {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 100%;
 }
 
 .hero__name {
-  position: relative;
   max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
   font-weight: var(--display-weight);
   letter-spacing: var(--display-tracking);
   font-size: var(--fs-comp);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+  color: var(--c-ink);
 }
 
 .hero__style {
-  position: relative;
-  margin-top: var(--sp-1);
-  color: var(--tier);
-  font-weight: var(--w-bold);
-  font-size: var(--fs-sm);
+  color: var(--tier-text);
+  font-size: var(--fs-body);
+  font-weight: var(--w-heavy);
 }
 
 .hero__chips {
@@ -95,20 +111,58 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--sp-1);
-  margin-top: var(--sp-4);
+  gap: 0.375rem;
 }
 
-/* ---- Augments, stats ---- */
+/* ---- Strong augments ---- */
 
 .ov-augs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-2);
-  justify-items: center;
+  gap: 0.875rem;
+  padding: 1.125rem var(--sp-5);
 }
 
+.ov-augs__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.ov-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ov-path__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ov-path__chip {
+  height: 1.75rem;
+  padding: 0 0.6875rem;
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+}
+
+.ov-path__arrow {
+  width: 0.625rem;
+  height: 0.625rem;
+  color: var(--c-faint);
+  stroke-width: 3;
+}
+
+/* ---- Stats ---- */
+
 .ov-stats {
+  gap: var(--sp-3);
+  padding: 1.125rem var(--sp-5);
+}
+
+.ov-stats__tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-2);
@@ -117,13 +171,19 @@
 .ov-stat {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: var(--sp-0);
   padding: var(--sp-3);
+  border-radius: var(--r-tile);
+  background: var(--inset-dark);
+}
+
+.ov-stat__label {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
 }
 
 .ov-stat__value {
   font-size: var(--fs-stat);
-  font-weight: var(--w-medium);
 }
 
 .ov-stat__value[data-empty] {
@@ -135,41 +195,169 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin-top: var(--sp-3);
-}
-
-/* ---- Header ---- */
-
-.ov-header {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--btn-h);
-}
-
-.ov-header__meta {
-  margin-right: auto;
-  color: var(--c-ink-2);
+  color: var(--c-mute);
   font-size: var(--fs-sm);
 }
 
-/* ---- Final board strip ---- */
+.ov-line__pill {
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-sm-h);
+  padding: 0 0.6875rem;
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  color: var(--c-on-light);
+  font-weight: var(--w-heavy);
+}
+
+.ov-line__value {
+  color: var(--c-ink-2);
+}
+
+/* ---- Final board strip (+ level 9 add) ---- */
 
 .ov-strip {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  gap: var(--sp-2);
+  padding: 1.125rem;
 }
 
-/* ---- Positioning + item priority ---- */
+.ov-unit {
+  display: inline-flex;
+  flex: none;
+}
+
+.ov-strip .unit-hex,
+.ov-mini .unit-hex {
+  --uh: var(--unit-hex);
+}
+
+.ov-strip__plus {
+  display: grid;
+  place-items: center;
+  width: var(--btn-sm-h);
+  height: var(--btn-sm-h);
+  margin: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink-2);
+}
+
+.ov-strip__plus svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  stroke-width: 2.6;
+}
+
+.ov-strip__nine {
+  display: flex;
+  gap: 0.625rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-card);
+  background: var(--field-bg);
+}
+
+.ov-strip__nine-unit {
+  position: relative;
+  display: inline-flex;
+}
+
+.ov-strip__nine .unit-hex {
+  --uh: 3.125rem;
+}
+
+.ov-strip__lv {
+  position: absolute;
+  right: -0.375rem;
+  top: -0.25rem;
+  display: flex;
+  align-items: center;
+  height: 1.125rem;
+  padding: 0 0.3125rem;
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  color: var(--c-on-light);
+  font-size: var(--fs-tiny);
+  font-weight: var(--w-medium);
+}
+
+/* ---- Early units / Item priority / Flex units ---- */
+
+.ov-trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.ov-mini {
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) 1.125rem;
+}
+
+.ov-mini .unit-hex {
+  --uh: var(--unit-hex-md);
+}
+
+/* One row, like the mockup (four 48px hexes may slightly overhang the card's padding). */
+.ov-mini__row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+.ov-mini__row--items {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ov-mini__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ov-mini__arrow {
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: var(--c-faint);
+}
+
+.ov-mini__item {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: var(--r-nav);
+  overflow: hidden;
+}
+
+.ov-mini__item .item-icon {
+  border-radius: var(--r-nav);
+}
+
+/* ---- Positioning + Alt builds ---- */
 
 .overview__pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 19rem;
+  display: flex;
   gap: var(--sp-4);
   align-items: stretch;
+}
+
+.ov-pos {
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 1.125rem 1.375rem var(--sp-5);
+}
+
+.ov-pos .card__head {
+  align-self: stretch;
+  margin-bottom: 0;
 }
 
 .ov-pos__names {
@@ -179,93 +367,142 @@
 .ov-pos__board {
   display: grid;
   place-items: center;
-  padding: var(--sp-3) 0 var(--sp-2);
 }
 
 .hex-board--overview {
-  --hex-w: 4.4rem;
+  --hex-w: 3.75rem;
+  --hex-gap: 0.5rem;
 }
 
 .hex-board--overview .hex-cell__art {
-  cursor: default;
+  inset: 0.125rem;
 }
 
 .ov-caption {
-  margin-top: var(--sp-3);
   color: var(--c-mute);
   font-size: var(--fs-xs);
-  text-align: center;
 }
 
-.ov-prio__rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+.ov-alts {
+  width: 11.875rem;
+  flex: none;
+  gap: var(--sp-3);
+  padding: 1.125rem var(--sp-5);
 }
 
-.ov-prio__row {
+.ov-alt {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-3);
+  border-radius: var(--r-card);
+  background: var(--inset-bg);
 }
 
-.ov-prio__who {
+.ov-alt__who {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
 }
 
-.ov-prio__name {
-  font-weight: var(--w-bold);
-}
-
-.ov-prio__name[data-carry] {
-  color: var(--c-gold);
-}
-
-.ov-prio__items {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.ov-prio__step {
-  display: inline-flex;
-  align-items: center;
-}
-
-.ov-prio__item {
-  width: 2rem;
+.ov-alt__hex {
+  width: 1.75rem;
   height: 2rem;
-  border-radius: var(--r-item);
+  flex: none;
+  clip-path: var(--hex-shape);
   overflow: hidden;
 }
 
+.ov-alt__hex img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ov-alt__name {
+  font-size: var(--fs-body);
+  font-weight: var(--w-heavy);
+}
+
+.ov-alt__items {
+  display: flex;
+  gap: 0.3125rem;
+}
+
+.ov-alt__item {
+  width: 1.875rem;
+  height: 1.875rem;
+  flex: none;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.ov-alt__item .item-icon {
+  border-radius: 0.5rem;
+}
+
 /* ---- How to play ---- */
+
+.ov-howto {
+  gap: 0.625rem;
+  padding: 1.125rem 1.375rem;
+}
 
 .ov-howto__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
+  gap: 0.625rem;
 }
 
 .ov-howto__head .card__title {
-  margin-right: var(--sp-3);
+  margin-right: 0.375rem;
+}
+
+.ov-howto__when {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
 }
 
 .ov-howto__notes {
-  color: var(--c-ink-2);
+  max-width: 56.25rem;
+  color: var(--c-body-copy);
   font-size: var(--fs-lg);
+  line-height: 1.65;
   white-space: pre-line;
   user-select: text;
 }
 
-.page-state__actions {
+.ov-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
+.ov-stage {
   display: flex;
-  justify-content: center;
-  gap: var(--sp-2);
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-top: var(--sp-3);
+  border-top: var(--line) solid var(--hairline-color);
+}
+
+.ov-stage__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.ov-stage__levels {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+}
+
+.ov-stage__text {
+  color: var(--c-body-copy-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-copy);
+  white-space: pre-line;
+  user-select: text;
 }

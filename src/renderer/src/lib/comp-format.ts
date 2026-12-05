@@ -10,7 +10,13 @@
 // conditions as { kind, refId, description }, stats as fractions with a source, and level.
 
 import {
+  type AugmentPathStep,
   type BoardUnit,
+  COMP_TRENDS,
+  type CompTrend,
+  HIT_TIERS,
+  type HitTier,
+  type StageNote,
   type Comp,
   COMP_FORMAT,
   COMP_TIERS,
@@ -56,6 +62,27 @@ export const CONDITION_LABEL: Record<ConditionType, string> = {
   artifact: 'Artifact'
 }
 export const CONDITION_TYPES = Object.keys(CONDITION_LABEL) as ConditionType[]
+
+export const TREND_LABEL: Record<CompTrend, string> = { rising: 'Rising', falling: 'Falling', new: 'New' }
+
+export const AUGMENT_PATH_LABEL: Record<AugmentPathStep, string> = {
+  combat: 'Combat',
+  econ: 'Econ',
+  items: 'Items',
+  emblem: 'Emblem',
+  flex: 'Flex'
+}
+export const AUGMENT_PATH_STEPS = Object.keys(AUGMENT_PATH_LABEL) as AugmentPathStep[]
+
+/** Limits for the Comp overview extras (edited in the Team builder's Overview details). */
+export const MAX_LEVEL9 = 2
+export const MAX_EARLY = 4
+export const MAX_FLEX = 4
+export const MAX_ALT_BUILDS = 3
+export const MAX_ALT_ITEMS = 3
+export const MAX_AUGMENT_PATH = 3
+export const STAGE_TITLES = ['Stage 2', 'Stage 3', 'Stage 4'] as const
+export const emptyStages = (): StageNote[] => STAGE_TITLES.map(() => ({ levels: '', text: '' }))
 
 /** "Fast 9 · Medium", or '' when neither is set. */
 export function playstyleLabel(p: Playstyle): string {
@@ -144,6 +171,12 @@ function normalizeResults(raw: unknown): PersonalResult[] {
     .filter((r) => r.date && r.placement >= 1 && r.placement <= 8)
 }
 
+/** Always exactly three stages (2, 3, 4); missing ones are empty. */
+function normalizeStages(raw: unknown): StageNote[] {
+  const list = Array.isArray(raw) ? raw.filter(isObj) : []
+  return STAGE_TITLES.map((_, i) => ({ levels: str(list[i]?.levels) ?? '', text: str(list[i]?.text) ?? '' }))
+}
+
 /** Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name. */
 export function normalizeComp(raw: unknown, fallbackId: string): Comp {
   const r = isObj(raw) ? raw : {}
@@ -170,6 +203,19 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     notes: str(r.notes) ?? '',
     notesEditedAt: str(r.notesEditedAt),
     stats: normalizeStats(r.stats, format),
+    trend: oneOf<CompTrend>(r.trend, COMP_TRENDS),
+    hitTier: oneOf<HitTier>(r.hitTier, HIT_TIERS),
+    level9: [...new Set(strings(r.level9))].slice(0, MAX_LEVEL9),
+    earlyUnits: [...new Set(strings(r.earlyUnits))].slice(0, MAX_EARLY),
+    flexUnits: [...new Set(strings(r.flexUnits))].slice(0, MAX_FLEX),
+    altBuilds: normalizeRows(r.altBuilds)
+      .slice(0, MAX_ALT_BUILDS)
+      .map((b) => ({ ...b, itemIds: b.itemIds.slice(0, MAX_ALT_ITEMS) })),
+    augmentPath: (Array.isArray(r.augmentPath) ? r.augmentPath : [])
+      .map((s) => oneOf<AugmentPathStep>(s, AUGMENT_PATH_STEPS))
+      .filter((s): s is AugmentPathStep => !!s)
+      .slice(0, MAX_AUGMENT_PATH),
+    stages: normalizeStages(r.stages),
     personalResults: normalizeResults(r.personalResults),
     updatedAt: str(r.updatedAt)
   }

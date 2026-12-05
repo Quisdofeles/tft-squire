@@ -9,7 +9,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChampionArt, ItemIcon, TraitIcon } from '../../../components/game'
 import { Lock, Search, X } from '../../../components/icons'
-import { useTooltip } from '../../../components/tooltip'
 import type { Champion, ChampionCost, Item, Trait } from '../../../types'
 import { activeFilterCount, emptyFilters, type Filters, type PoolTab, usePlanner } from './context'
 import { useDnd } from './dnd'
@@ -209,13 +208,11 @@ function TraitFilter({ onClose }: { onClose: () => void }) {
 function PoolTile({ champion, onAdd, dim }: { champion: Champion; onAdd: (id: string) => void; dim: boolean }) {
   const { lk, onBoard } = usePlanner()
   const { begin } = useDnd()
-  const tip = useTooltip()
   return (
     <div className="pool-tile" data-cost={champion.cost} data-dim={dim || undefined} data-on-board={onBoard.has(champion.id) || undefined}>
       <button
         className="pool-tile__art"
         aria-label={`Add ${champion.name}`}
-        {...tip({ kind: 'champion', id: champion.id })}
         onPointerDown={(e) =>
           begin(
             e,
@@ -332,12 +329,10 @@ function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
 
 function ItemTile({ item, onPick }: { item: Item; onPick: (id: string) => void }) {
   const { begin } = useDnd()
-  const tip = useTooltip()
   return (
     <button
       className="item-tile"
       aria-label={item.name}
-      {...tip({ kind: 'item', id: item.id })}
       onPointerDown={(e) =>
         begin(
           e,

@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChampionArt, HexBoard, ItemIcon, TierTile, TraitIcon } from '../../../components/game'
 import { ChevronDown, Copy, Crown, Folder, Paste, Plus, Shield, Star, Undo } from '../../../components/icons'
-import { useTextTip, useTooltip } from '../../../components/tooltip'
+import { useTextTip } from '../../../components/tooltip'
 import { MAX_ITEMS, slotsUsed } from '../../../lib/game/items'
 import { activeNonUniqueCount, boardGold, teamSlotsUsed, type TraitStatus, unitTraits } from '../../../lib/game/traits'
 import type { Champion } from '../../../types'
@@ -78,7 +78,7 @@ export function BoardCard({
           / <span className="mono">{MAX_TEAM_SLOTS}</span> units
         </span>
         <span className="board__stat">
-          <span className="mono">{boardGold(doc.units, lk)}</span> gold on board
+          <span className="mono">{boardGold(doc.units, lk)}</span> gold
         </span>
         {jazz && (
           <span className="board__stat" {...textTip('Jazz: bonus for each active non-unique trait')}>
@@ -317,7 +317,6 @@ function Stars({ unit }: { unit: PlannerUnit }) {
 
 function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) {
   const { lk, dispatch, selectedUid, selectUnitForItems } = usePlanner()
-  const tip = useTooltip()
   const free = Math.max(0, MAX_ITEMS - slotsUsed(unit, lk))
   if (size === 'hex' && !unit.itemIds.length) return null
   return (
@@ -330,7 +329,6 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
             key={`${id}-${i}`}
             className="unit-items__item"
             aria-label={`Remove ${item.name}`}
-            {...tip({ kind: 'unitItem', uid: unit.uid, index: i })}
             onPointerDown={stop}
             onContextMenu={stop}
             onClick={(e) => {
@@ -430,7 +428,6 @@ function useUnitState(unit: PlannerUnit) {
 
 function UnitCard({ unit }: { unit: PlannerUnit }) {
   const { lk } = usePlanner()
-  const tip = useTooltip()
   const champion = lk.champions.get(unit.championId) as Champion
   const { traits, dim, glow, selected } = useUnitState(unit)
   const handlers = useUnitHandlers(
@@ -450,7 +447,8 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
       data-dim={dim || undefined}
       data-glow={glow || undefined}
       data-selected={selected || undefined}
-      {...tip({ kind: 'unit', uid: unit.uid })}
+      role="group"
+      aria-label={`${champion.name}, ${unit.star}-star${unit.carry ? ', carry' : ''}${unit.core ? ', core' : ''}`}
       {...handlers}
     >
       <div className="unit-card__art">
@@ -510,7 +508,6 @@ function HexView({ units }: { units: PlannerUnit[] }) {
 
 function HexUnit({ unit }: { unit: PlannerUnit }) {
   const { lk } = usePlanner()
-  const tip = useTooltip()
   const champion = lk.champions.get(unit.championId) as Champion
   const { dim, glow, selected } = useUnitState(unit)
   const handlers = useUnitHandlers(
@@ -525,7 +522,7 @@ function HexUnit({ unit }: { unit: PlannerUnit }) {
   )
   return (
     <div className="hex-unit" data-dim={dim || undefined} data-glow={glow || undefined} data-selected={selected || undefined}>
-      <span className="hex-cell__art" {...tip({ kind: 'unit', uid: unit.uid })} {...handlers}>
+      <span className="hex-cell__art" role="img" aria-label={`${champion.name}, ${unit.star}-star`} {...handlers}>
         <ChampionArt champion={champion} variant="portrait" />
       </span>
       <span className="hex-unit__stars">

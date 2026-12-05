@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Comp overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&amp;family=Manrope:wght@400..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000000}
+a{color:#EDE4D6;text-decoration:none}a:hover{color:#fff}
+.glass{background:rgba(0,0,0,var(--ga,0.34));border:1px solid rgba(237,228,214,0.09);border-radius:14px;backdrop-filter:blur(var(--gb,8px));-webkit-backdrop-filter:blur(var(--gb,8px));box-shadow:0 24px 50px -34px rgba(0,0,0,0.8)}
+.hair{border:1px solid rgba(237,228,214,0.08)}
+.csp{background-image:url(/_blob/6a27290f6e1643e94db836ec9acee86d);background-repeat:no-repeat;background-size:1000% 1000%}
+.tsp{background-image:url(/_blob/a55f0d444db7eef5482d9e4bda68e120);background-repeat:no-repeat;background-size:1000% 500%}
+.hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.disp{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',monospace}
+.nav{height:44px;padding:0 12px;display:flex;align-items:center;gap:12px;border-radius:10px;font-size:14px;font-weight:600;color:#A89F92;transition:background .15s,color .15s}
+.nav:hover{background:rgba(237,228,214,0.06);color:#EDE4D6}
+.nav[aria-current=page]{background:rgba(232,220,200,0.13);color:#F6EFE3}
+.nav[aria-current=page] svg{color:#E8DCC8}
+.btn{cursor:pointer;transition:background .15s,transform .12s,color .15s}.btn:hover{background:rgba(237,228,214,0.1)}
+.row{transition:background .15s,transform .15s,border-color .15s;cursor:pointer}.row:hover{background:rgba(0,0,0,0.55);border-color:rgba(232,220,200,0.35)}
+.btn:focus-visible,.row:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #E8DCC8;outline-offset:2px}
+.field{background:rgba(0,0,0,0.45);border:1px solid rgba(237,228,214,0.1);border-radius:10px;color:#EDE4D6;font-family:inherit;outline:0}
+.field::placeholder{color:#8A8277}
+@keyframes drift{0%,100%{transform:scale(1.06) translate(0,0)}50%{transform:scale(1.12) translate(-24px,10px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.chip{background:rgba(237,228,214,0.07);border:1px solid rgba(237,228,214,0.07)}
+.field:focus{border-color:rgba(232,220,200,0.45)}
+.isp{background-image:url(/_blob/26c383790cb93b6b49663c18ff122f73);background-repeat:no-repeat}
+.asp{background-image:url(/_blob/ac3fbbc58b1a4b5ccb0b1c2367544aae);background-repeat:no-repeat;background-size:900% 100%}
+.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(237,228,214,0.22) transparent}
+.card{transition:transform .15s;cursor:pointer}.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:2px solid #E8DCC8;outline-offset:3px}
+.chip.btn:hover{background:rgba(237,228,214,0.14)}
+</style>
+</helmet>
+<div style="--ga: {{glass.a}}; --gb: {{glass.b}}px; width: 1920px; height: 1080px; box-sizing: border-box; position: relative; overflow: hidden; background: #000000; color: #EDE4D6; font-family: Manrope, system-ui, sans-serif; font-weight: 500">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; background: #000000">
+<sc-if value="{{bg.s1}}" hint-placeholder-val="{{ true }}"><img src="/_blob/db3222488506e5a8115f6324f6a80c08" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s2}}" hint-placeholder-val="{{ false }}"><img src="/_blob/44eb0f1d5a5930d35d5e953ff2db2e44" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s3}}" hint-placeholder-val="{{ false }}"><img src="/_blob/7e207d217a0e28e88f366abc7bd9dc05" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s4}}" hint-placeholder-val="{{ false }}"><img src="/_blob/22013152585ea00c552f55a11cc54ceb" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s5}}" hint-placeholder-val="{{ false }}"><img src="/_blob/e9f9bbb4f05c5ac9084ed8fb0ec23908" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s6}}" hint-placeholder-val="{{ false }}"><img src="/_blob/ebb5411671c5ea4cf08c69c1d3fd79ad" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s7}}" hint-placeholder-val="{{ false }}"><img src="/_blob/092b8ec28824ef87b39ab73abf605f9e" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if>
+<div style="position: absolute; inset: 0; background: {{bg.grad}}"><main style="position: relative; z-index: 1; margin-left: 264px; box-sizing: border-box; padding: 34px 0 40px 24px; width: 1100px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 8px">
+<span class="glass" style="height: 30px; padding: 0 12px; display: flex; align-items: center; border-radius: 999px; font-size: 12px; font-weight: 700; color: #CFC6B8">Patch 19.1b</span>
+<span class="glass" style="height: 30px; padding: 0 12px; display: flex; align-items: center; border-radius: 999px; font-size: 12px; font-weight: 600; color: #CFC6B8">Updated 2 days ago</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 20px"><h1 class="disp" style="margin: 0; display: flex; align-items: center; gap: 16px; font-size: 52px; line-height: 1; text-transform: uppercase"><span style="color: #F3ECE0">Comp</span><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path d="M0 0l14 9-14 9z" fill="#C8A58D"></path></svg><span style="color: #C8A58D">overview</span></h1>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 8px"><button class="btn chip glass" aria-label="Copy team code" style="width: 38px; height: 38px; border-radius: 999px; color: #EDE4D6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button>
+<button class="btn" style="height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #E8DCC8; color: #14110D; font-family: inherit; font-weight: 800; font-size: 13px">Edit in team builder</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 300px 760px; gap: 16px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<section class="glass" style="position: relative; overflow: hidden; padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="position: absolute; left: 50%; top: 40px; width: 220px; height: 220px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(217,102,95,0.45), transparent); filter: blur(10px)"></div>
+<div class="hex" style="position: relative; width: 164px; height: 184px; background: linear-gradient(160deg,#E38A84,#A8473F); display: flex; align-items: center; justify-content: center"><div class="hex csp" role="img" aria-label="Zeri" style="width: 148px; height: 168px; background-position: 100% 88.889%"></div></div>
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px"><h1 class="disp" style="margin: 0; font-size: 24px; text-align: center">Jazz Zeri high cap</h1><span style="font-size: 13px; font-weight: 800; color: #E8857E">Fast 9 · Medium</span></div>
+<div style="position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px">
+<sc-for list="{{traitChips}}" as="t" hint-placeholder-count="6"><span style="height: 30px; padding: 0 9px 0 5px; display: flex; align-items: center; gap: 6px; border-radius: 9px; background: {{t.bg}}; color: #14110D"><span class="tsp" style="width: 16px; height: 16px; background-size: 160px 80px; background-position: {{t.pos}}; filter: invert(1)"></span><span class="mono" style="font-weight: 600; font-size: 13px">{{t.n}}</span></span></sc-for>
+</div>
+</section>
+
+<section class="glass" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 class="disp" style="margin: 0; font-size: 16px">Strong augments</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px"><sc-for list="{{augments}}" as="a" hint-placeholder-count="8"><span style="aspect-ratio: 1; border-radius: 14px; padding: 2px; box-sizing: border-box; background: {{a.ring}}"><span class="asp" style="display: block; width: 100%; height: 100%; border-radius: 12px; background-color: #0A0B10; background-position: {{a.pos}}"></span></span></sc-for></div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700">
+<span class="chip" style="height: 28px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px">Combat</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#6B645B" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+<span class="chip" style="height: 28px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px">Econ</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#6B645B" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+<span class="chip" style="height: 28px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px">Emblem</span>
+</div>
+</section>
+
+<section class="glass" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="disp" style="margin: 0; font-size: 16px">Stats</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.5)"><span style="font-size: 11px; color: #9A9186">Avg place</span><span class="mono" style="font-size: 20px">4.12</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.5)"><span style="font-size: 11px; color: #9A9186">Top 4</span><span class="mono" style="font-size: 20px">56.1%</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.5)"><span style="font-size: 11px; color: #9A9186">Win</span><span class="mono" style="font-size: 20px">14.8%</span></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px"><span style="color: #9A9186">Play rate</span><span style="height: 26px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px; background: #E8DCC8; color: #14110D; font-weight: 800">Average</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px"><span style="color: #9A9186">Your games</span><span class="mono" style="color: #CFC6B8">7 played · 3.4 avg</span></div>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<section class="glass" style="padding: 18px; display: flex; align-items: center; gap: 8px">
+<sc-for list="{{finalBoard}}" as="u" hint-placeholder-count="9">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 0">
+<div class="hex" style="width: 54px; height: 61px; background: {{u.ring}}; display: flex; align-items: center; justify-content: center"><div class="hex csp" role="img" aria-label="{{u.name}}" style="width: 48px; height: 55px; flex-shrink: 0; background-position: {{u.pos}}"></div></div>
+<div style="height: 18px; margin-top: -10px; display: flex; gap: 1px"><sc-for list="{{u.items}}" as="it" hint-placeholder-count="2"><span class="isp" style="width: 18px; height: 18px; border-radius: 5px; box-shadow: 0 0 0 1.5px #14110D; background-size: 180px 198px; background-position: {{it.pos}}"></span></sc-for></div>
+</div>
+</sc-for>
+<span class="chip" style="width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin: 0 4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#CFC6B8" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+<div style="display: flex; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(0,0,0,0.45)">
+<sc-for list="{{nineUnits}}" as="u" hint-placeholder-count="2"><div style="position: relative"><div class="hex" style="width: 50px; height: 56px; background: {{u.ring}}; display: flex; align-items: center; justify-content: center"><div class="hex csp" role="img" aria-label="{{u.name}}" style="width: 44px; height: 50px; flex-shrink: 0; background-position: {{u.pos}}"></div></div><span class="mono" style="position: absolute; right: -6px; top: -4px; height: 18px; padding: 0 5px; border-radius: 999px; background: #E8DCC8; color: #14110D; font-size: 10px; font-weight: 600; display: flex; align-items: center">lv 9</span></div></sc-for>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px"><h2 class="disp" style="margin: 0; font-size: 14px">Early units</h2><div style="display: flex; gap: 8px"><sc-for list="{{early}}" as="u" hint-placeholder-count="4"><div class="hex" style="width: 48px; height: 54px; background: {{u.ring}}; display: flex; align-items: center; justify-content: center"><div class="hex csp" role="img" aria-label="{{u.name}}" style="width: 43px; height: 49px; flex-shrink: 0; background-position: {{u.pos}}"></div></div></sc-for></div></section>
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px"><h2 class="disp" style="margin: 0; font-size: 14px">Item priority</h2><div style="display: flex; align-items: center; gap: 6px"><sc-for list="{{prio}}" as="it" hint-placeholder-count="4"><span class="isp" style="width: 40px; height: 40px; border-radius: 10px; background-size: 400px 440px; background-position: {{it.pos}}"></span><sc-if value="{{it.arrow}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="#6B645B" aria-hidden="true"><path d="M8 5l10 7-10 7z"/></svg></sc-if></sc-for></div></section>
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px"><h2 class="disp" style="margin: 0; font-size: 14px">Flex units</h2><div style="display: flex; gap: 8px"><sc-for list="{{flex}}" as="u" hint-placeholder-count="3"><div class="hex" style="width: 48px; height: 54px; background: {{u.ring}}; display: flex; align-items: center; justify-content: center"><div class="hex csp" role="img" aria-label="{{u.name}}" style="width: 43px; height: 49px; flex-shrink: 0; background-position: {{u.pos}}"></div></div></sc-for></div></section>
+</div>
+<div style="display: flex; gap: 16px; align-items: stretch">
+<section class="glass" style="flex: 1; padding: 18px 22px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<div style="align-self: stretch; display: flex; align-items: center; justify-content: space-between"><h2 class="disp" style="margin: 0; font-size: 16px">Positioning</h2><label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #CFC6B8"><span style="width: 34px; height: 20px; border-radius: 999px; background: rgba(237,228,214,0.1); display: flex; align-items: center; padding: 0 3px; box-sizing: border-box"><span style="width: 14px; height: 14px; border-radius: 999px; background: #9A9186"></span></span>Show names</label></div>
+<div style="position: relative; width: {{boardW}}px; height: {{boardH}}px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="28">
+<div style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; width: 60px; height: 70px">
+<div class="hex" style="position: absolute; inset: 0; background: {{c.edge}}; filter: {{c.glow}}"></div>
+<div class="hex" style="position: absolute; inset: 2px; background: linear-gradient(180deg, rgba(40,44,58,0.55), rgba(10,12,18,0.7)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{c.filled}}" hint-placeholder-val="{{ false }}"><div class="hex csp" role="img" aria-label="{{c.name}}" style="width: 54px; height: 64px; flex-shrink: 0; background-position: {{c.pos}}"></div></sc-if>
+</div>
+<sc-if value="{{c.filled}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 1px"><sc-for list="{{c.items}}" as="it" hint-placeholder-count="1"><span class="isp" style="width: 17px; height: 17px; border-radius: 5px; box-shadow: 0 0 0 1.5px #14110D; background-size: 170px 187px; background-position: {{it.pos}}"></span></sc-for></div></sc-if>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 11px; color: #9A9186">Front row at the top. Zeri in the back corner, Smeech beside her.</span>
+</section>
+<div style="width: 190px; display: flex"><section class="glass" style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 class="disp" style="margin: 0; font-size: 16px">Alt builds</h2>
+<sc-for list="{{alts}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(237,228,214,0.035)">
+<div style="display: flex; align-items: center; gap: 8px"><div class="hex csp" aria-hidden="true" style="width: 28px; height: 32px; flex-shrink: 0; background-position: {{r.pos}}"></div><span style="font-weight: 800; font-size: 13px">{{r.name}}</span></div>
+<div style="display: flex; gap: 5px"><sc-for list="{{r.items}}" as="it" hint-placeholder-count="3"><span class="isp" style="width: 30px; height: 30px; border-radius: 8px; background-size: 300px 330px; background-position: {{it.pos}}"></span></sc-for></div>
+</div>
+</sc-for>
+</section></div>
+</div>
+<section class="glass" style="padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h2 class="disp" style="margin: 0 6px 0 0; font-size: 16px">How to play</h2>
+<span style="font-size: 11px; color: #9A9186">Play when</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 700"><span class="tsp" style="width: 12px; height: 12px; background-size: 120px 60px; background-position: -72px -24px"></span>Jazz opener</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 700"><span class="asp" style="width: 14px; height: 14px; border-radius: 4px"></span>Jazz Crown</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 700"><span class="isp" style="width: 14px; height: 14px; border-radius: 3px; background-size: 140px 154px; background-position: -42px -140px"></span>Swiftstriker Emblem</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.65; color: #DDD3C4; max-width: 900px">Jax is often fake on this board, so drop him for Smeech the moment Smeech unlocks. Hold Bard and Galio from the start, and keep Zeri's attack speed items even if you open something else.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(237,228,214,0.08)">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 class="disp" style="margin: 0; font-size: 14px">{{s.title}}</h2><span class="mono" style="font-size: 11px; color: #9A9186">{{s.level}}</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #D2C9BB">{{s.text}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+</main></div>
+</div>
+
+<aside class="glass" style="position: absolute; left: 16px; top: 16px; bottom: 16px; width: 232px; box-sizing: border-box; padding: 20px 14px 16px; display: flex; flex-direction: column; gap: 26px; z-index: 2">
+<a href="#" aria-label="TFT Squire home" style="display: flex; justify-content: center; padding: 2px 0 4px"><img src="/_blob/0f60d32cbf8244058ae54af1d149dbb0" alt="TFT Squire" style="width: 184px; height: auto"></a>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h7"></path></svg><span>Tier list</span></a>
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l4 2.3v4.6L12 12 8 9.9V5.3zM7 12l4 2.3v4.6L7 21.2 3 18.9v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"></path></svg><span>Team builder</span></a>
+<a href="#" class="nav" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"></path><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"></path></svg><span>Comp overview</span></a>
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4"></path></svg><span>Live game</span><span style="margin-left: auto; width: 7px; height: 7px; border-radius: 999px; background: #3BC47A"></span></a>
+</nav>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+<span class="mono" style="font-size: 11px; color: #8A8277">Set 19 · Patch 19.1</span>
+<div style="flex: 1"></div>
+<button class="btn" aria-label="Collapse sidebar" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(237,228,214,0.1); background: transparent; color: #A89F92; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6M20 6v12"></path></svg></button>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;splash&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Crystal stage&quot;,&quot;Smiling stage&quot;,&quot;Smiling stage alt&quot;,&quot;Crystal city&quot;,&quot;Set key art&quot;,&quot;Sky arena&quot;,&quot;Carry: Zeri&quot;],&quot;default&quot;:&quot;Carry: Zeri&quot;,&quot;section&quot;:&quot;Background&quot;},&quot;zoom&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:100,&quot;max&quot;:180,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Background&quot;},&quot;posX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:17,&quot;section&quot;:&quot;Background&quot;},&quot;posY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:50,&quot;section&quot;:&quot;Background&quot;},&quot;fadeStrength&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:80,&quot;section&quot;:&quot;Fade&quot;},&quot;fadeReach&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:20,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:90,&quot;section&quot;:&quot;Fade&quot;},&quot;fadeAngle&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:180,&quot;step&quot;:1,&quot;unit&quot;:&quot;deg&quot;,&quot;default&quot;:90,&quot;section&quot;:&quot;Fade&quot;},&quot;glassOpacity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:90,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:50,&quot;section&quot;:&quot;Glass&quot;},&quot;glassBlur&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:40,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:12,&quot;section&quot;:&quot;Glass&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  renderVals() {
+    const o = this._oldVals();
+    const p = this.props;
+    const reach = p.fadeReach ?? 74, k = (p.fadeStrength ?? 100) / 100, ang = p.fadeAngle ?? 80;
+    const dx = ((p.posX ?? 50) - 50) / 50, dy = ((p.posY ?? 50) - 50) / 50;
+    const zf = (p.zoom ?? 100) / 100;
+    const at = (f) => Math.round(reach * f);
+    const a = (v) => (v * k).toFixed(2);
+    const bg = {
+      s1: (p.splash || 'Crystal stage') === 'Crystal stage', s2: p.splash === 'Smiling stage', s3: p.splash === 'Smiling stage alt', s4: p.splash === 'Crystal city', s5: p.splash === 'Set key art', s6: p.splash === 'Sky arena', s7: p.splash === 'Carry: Zeri',
+      zoom: zf, tx: Math.round(-dx * 480), ty: Math.round(-dy * 270),
+      grad: 'linear-gradient(' + ang + 'deg, rgba(0,0,0,' + a(1) + ') 0%, rgba(0,0,0,' + a(1) + ') ' + at(0.3) + '%, rgba(0,0,0,' + a(0.78) + ') ' + at(0.43) + '%, rgba(0,0,0,' + a(0.5) + ') ' + at(0.62) + '%, rgba(0,0,0,' + a(0.22) + ') ' + at(0.81) + '%, rgba(0,0,0,0) ' + reach + '%)'
+    };
+    const glass = { a: ((p.glassOpacity ?? 34) / 100).toFixed(2), b: p.glassBlur ?? 8 };
+    return { ...o, bg, glass };
+  }
+  _oldVals() {
+    const P = 'linear-gradient(135deg,#FFD9F7 0%,#E6BDFF 32%,#AFD9FF 66%,#CFFFF3 100%)';
+    const cost = { 1: '#9C9A93', 2: '#3BC47A', 3: '#3E8EF0', 4: '#B865F0', 5: '#E8A93A', 7: P };
+    const cp = (i) => ((i % 10) / 9 * 100).toFixed(3) + '% ' + (Math.floor(i / 10) / 9 * 100).toFixed(3) + '%';
+    const CI = { Jax: 21, Bard: 34, Galio: 40, Leona: 58, Vi: 87, Mundo: 74, Nunu: 81, Zeri: 89, Smeech: 92, Ahri: 49 };
+    const tpos = (i, s) => '-' + (i % 10) * s + 'px -' + Math.floor(i / 10) * s + 'px';
+    const lv = { b: 'linear-gradient(160deg,#E0A274,#8E5532)', s: 'linear-gradient(160deg,#F4F7FA,#9AA7B6)', g: 'linear-gradient(160deg,#FFE27A,#E39B10)' };
+    const traitChips = [[26, 3, 's'], [44, 3, 's'], [12, 2, 'g'], [29, 2, 'b'], [4, 2, 'b'], [16, 2, 'b']].map(([i, n, l]) => ({ pos: tpos(i, 16), n, bg: lv[l] }));
+    const ring = { p: P, g: lv.g, s: lv.s };
+    const augs = [['Jazz Crown', 0, 'p'], ['Jazz Circlet', 1, 'p'], ['Swiftstriker Crown', 5, 'p'], ['Aim High', 2, 'g'], ['Cybernetic Uplink', 6, 'g'], ['Rare Collection', 3, 'g'], ['Celestial Blessing', 7, 's'], ['3/4 Time', 4, 's']];
+    const augments = augs.map(([name, i, t]) => ({ name, ring: ring[t], pos: (i / 8 * 100).toFixed(3) + '% 0%' }));
+    const tc = { S: '#D9665F', A: '#DE9455', B: '#D9BD5E' };
+    const ip = (i, s) => tpos(i, s);
+    const img = { Jax: '2c3b6e8c3da211ec707e0a78b46af8f7', Bard: 'c6cd738a19297df767f1eb7217018886', Galio: 'd4ebe748bc8f6aa0ba75bd6ce6c73646', Leona: 'fb6e466780ef41a64e4211c8c32bbdbb', Vi: '43abf3fcb9a24e8ac7c3a816b587d5f5', Mundo: '221370b0a3f346603981e6cb140b46d5', Nunu: 'fe5a41bfe32beb4c1660f60589ca3d45', Zeri: 'f0874bb91d21dad7928732c8a0e5f3e0', Smeech: '10f89515f0d88585cc53c103e15ee60f', Ahri: '95ad7de104b600a9f831bfa736ad9a59' };
+    const U = (name, k, c, items) => ({ name, pos: cp(CI[k]), ring: cost[c], items: (items || []).map((i) => ({ pos: ip(i, 18) })) });
+    const finalBoard = [U('Jax', 'Jax', 2), U('Bard', 'Bard', 3, [26]), U('Galio', 'Galio', 3), U('Leona', 'Leona', 4, [4, 7]), U('Vi', 'Vi', 5), U('Dr. Mundo', 'Mundo', 5, [27]), U('Nunu', 'Nunu', 5), U('Zeri', 'Zeri', 5, [12, 11, 15]), U('Smeech', 'Smeech', 7)];
+    const nineUnits = [U('Ahri', 'Ahri', 4)];
+    const early = [U('Bard', 'Bard', 3), U('Galio', 'Galio', 3), U('Jax', 'Jax', 2), U('Leona', 'Leona', 4)];
+    const N = { 12: "Guinsoo's Rageblade", 11: 'Giant Slayer', 15: 'Infinity Edge', 2: 'Bloodthirster' };
+    const prio = [12, 11, 15, 2].map((i, k, a) => ({ name: N[i], pos: ip(i, 40), arrow: k < a.length - 1 }));
+    const flex = [U('Ahri', 'Ahri', 4), U('Vi', 'Vi', 5), U('Leona', 'Leona', 4)];
+    const place = { '0-1': ['Leona', 'Leona', 4, [4, 7]], '0-2': ['Galio', 'Galio', 3], '0-3': ['Dr. Mundo', 'Mundo', 5, [27]], '0-4': ['Nunu', 'Nunu', 5], '0-5': ['Vi', 'Vi', 5], '1-3': ['Jax', 'Jax', 2], '3-0': ['Zeri', 'Zeri', 5, [12, 11, 15], true], '3-1': ['Smeech', 'Smeech', 7], '3-6': ['Bard', 'Bard', 3, [26]] };
+    const W = 60, H = 70, G = 8, sx = W + G, sy = Math.round(H * 0.75 + G * 0.87);
+    const cells = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+      const p = place[r + '-' + c];
+      const base = { x: c * sx + (r % 2 ? sx / 2 : 0), y: r * sy, filled: !!p, name: '', pos: '', items: [], edge: 'rgba(237,228,214,0.10)', glow: 'none' };
+      if (p) Object.assign(base, { name: p[0], pos: cp(CI[p[1]]), items: (p[3] || []).map((i) => ({ pos: ip(i, 17) })), edge: cost[p[2]], glow: p[4] ? 'drop-shadow(0 0 12px rgba(232,220,200,0.75))' : 'none' });
+      cells.push(base);
+    }
+    const boardW = 6 * sx + sx / 2 + W, boardH = 3 * sy + H;
+    const alts = [{ name: 'Zeri', pos: cp(CI.Zeri), items: [12, 19, 15].map((i) => ({ pos: ip(i, 30) })) }, { name: 'Leona', pos: cp(CI.Leona), items: [22, 4, 27].map((i) => ({ pos: ip(i, 30) })) }];
+    const stages = [
+      { title: 'Stage 2', level: 'lv 4–6', text: 'Open with Jazz pairs and slam attack speed for Zeri. Hold Bard and Galio even when they sit on the bench.' },
+      { title: 'Stage 3', level: 'lv 6–7', text: 'Add Leona and Jax for front line. Stay healthy and keep gold above 30 heading into stage 4.' },
+      { title: 'Stage 4', level: 'lv 8–9', text: 'Roll at 8 for Zeri 2 and a 2-star frontliner. Once stable, push 9 for Vi, Nunu and Smeech.' }
+    ];
+    return { boardW, boardH, traitChips, augments, finalBoard, nineUnits, early, prio, flex, cells, alts, stages };
+  }
+}
+</script>
+</body>
+</html>

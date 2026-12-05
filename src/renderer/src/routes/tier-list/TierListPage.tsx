@@ -1,82 +1,203 @@
-// Tier list: every comp (shipped + saved on this PC), one row per tier. Each comp shows as its
-// icon champion's unit hex (the first Item priority row) with its key trait. Click opens it in
-// the Comp overview. Layout inspired by TFT Academy's tier list.
+// Tier list. Reference: docs/reference/redesign/1-tier-list.png (+ mockups/TierList).
+// Tabs like TFT Academy's tier lists: Comps, Items, Augments, Best in slot. A grid / list view
+// toggle and the Set dropdown sit beside them. #/tier-list?tab=items opens a tab directly.
+//   Comps:        every comp by its tier (set in the Team builder), with a Rising/Falling/New legend.
+//   Items:        Craftables / Radiants / Artifacts / Emblems, ranked by hand ("Edit tiers").
+//   Augments:     Silver / Gold / Prismatic, ranked by hand.
+//   Best in slot: each champion's best items, from the comps' item priority and alt builds.
 
-import { type ReactNode, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { TraitHex, UnitHex } from '../../components/game'
-import { Search } from '../../components/icons'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { AugmentTile, StatusHex } from '../../components/game'
+import { Check, Grid, List, Pencil, Search } from '../../components/icons'
+import { PageHeader } from '../../components/PageHeader'
 import { Select } from '../../components/Select'
-import { TooltipProvider, type TipDesc, useTooltip } from '../../components/tooltip'
-import { compIconChampion, playstyleLabel, SPEED_LABEL, SPEEDS } from '../../lib/comp-format'
-import { computeTraits } from '../../lib/game/traits'
-import { useSetData, useSetState } from '../../lib/set-data'
+import { useToast } from '../../components/Toast'
+import { TooltipProvider, type TipDesc } from '../../components/tooltip'
+import { AugmentTip } from '../../components/tips'
+import { SPEED_LABEL, SPEEDS } from '../../lib/comp-format'
+import { useSetChoice, useSetData, useSetState } from '../../lib/set-data'
+import { timeAgo } from '../../lib/time'
 import { useComps } from '../../lib/use-comps'
-import { type Comp, COMP_TIERS, type PlaystyleSpeed } from '../../types'
+import { type AugmentTier, type Comp, type ItemKind, type PlaystyleSpeed, type RankTier, type TierLists } from '../../types'
+import { BisTab } from './BisTab'
+import { CompsTab } from './CompsTab'
+import { ItemSquare, type RankedEntry, RankedTab } from './RankedTab'
+import type { View } from './TierRows'
 import './tier-list.css'
+
+type Tab = 'comps' | 'items' | 'augments' | 'bis'
+
+const TABS: { key: Tab; label: string; title: [string, string] }[] = [
+  { key: 'comps', label: 'Comps', title: ['Comps', 'Tier list'] },
+  { key: 'items', label: 'Items', title: ['Items', 'Tier list'] },
+  { key: 'augments', label: 'Augments', title: ['Augments', 'Tier list'] },
+  { key: 'bis', label: 'Best in slot', title: ['Best', 'In slot'] }
+]
+
+const ITEM_CATEGORIES: { key: ItemKind; label: string }[] = [
+  { key: 'completed', label: 'Craftables' },
+  { key: 'radiant', label: 'Radiants' },
+  { key: 'artifact', label: 'Artifacts' },
+  { key: 'emblem', label: 'Emblems' }
+]
+
+const AUGMENT_TIERS: { key: AugmentTier; label: string }[] = [
+  { key: 'silver', label: 'Silver' },
+  { key: 'gold', label: 'Gold' },
+  { key: 'prismatic', label: 'Prismatic' }
+]
+
+const VIEW_KEY = 'squire.tierListView'
 
 export default function TierListPage() {
   const s = useSetState()
   const { entries, error } = useComps()
-  if (s.status === 'error') return <div className="card page-state text-danger">Failed to load set data: {s.message}</div>
-  if (error) return <div className="card page-state text-danger">{error}</div>
-  if (s.status === 'loading' || !entries) return <div className="card page-state">Loading…</div>
-  return <TierList comps={entries.map((e) => e.comp)} />
+  const [params, setParams] = useSearchParams()
+  const tab = (TABS.find((t) => t.key === params.get('tab'))?.key ?? 'comps') as Tab
+  const setTab = (t: Tab): void => setParams(t === 'comps' ? {} : { tab: t }, { replace: true })
+  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'))
+  useEffect(() => localStorage.setItem(VIEW_KEY, view), [view])
+
+  const title = TABS.find((t) => t.key === tab)!.title
+  const ready = s.status === 'ready' && entries
+  const body =
+    s.status === 'error' ? (
+      <div className="card page-state text-danger">Failed to load set data: {s.message}</div>
+    ) : error ? (
+      <div className="card page-state text-danger">{error}</div>
+    ) : !ready ? (
+      <div className="card page-state">Loading…</div>
+    ) : null
+
+  return (
+    <div className="page page--tier-list">
+      {body ? (
+        <>
+          <PageHeader first={title[0]} second={title[1]} />
+          {body}
+        </>
+      ) : (
+        <TierList tab={tab} setTab={setTab} view={view} setView={setView} comps={entries!.map((e) => e.comp)} title={title} />
+      )}
+    </div>
+  )
 }
 
-function TierList({ comps }: { comps: Comp[] }) {
-  const { set, lk } = useSetData()
+function TierList({
+  tab,
+  setTab,
+  view,
+  setView,
+  comps: allComps,
+  title
+}: {
+  tab: Tab
+  setTab: (t: Tab) => void
+  view: View
+  setView: (v: View) => void
+  comps: Comp[]
+  title: [string, string]
+}) {
+  const { set, lk, augments } = useSetData()
+  const toast = useToast()
+  const setId = set.manifest.setId
+  const comps = useMemo(() => allComps.filter((c) => !c.setId || c.setId === setId), [allComps, setId])
+
+  // ---- Comps filters (search + playstyle), kept from the earlier tier list. ----
   const [q, setQ] = useState('')
   const [speed, setSpeed] = useState<PlaystyleSpeed | null>(null)
-  const byId = useMemo(() => new Map(comps.map((c) => [c.id, c])), [comps])
-
   const query = q.trim().toLowerCase()
   const shown = comps
     .filter((c) => !speed || c.playstyle.speed === speed)
-    .filter(
-      (c) =>
-        !query ||
-        c.name.toLowerCase().includes(query) ||
-        c.board.some((u) => lk.champions.get(u.championId)?.name.toLowerCase().includes(query))
-    )
+    .filter((c) => !query || c.name.toLowerCase().includes(query) || c.board.some((u) => lk.champions.get(u.championId)?.name.toLowerCase().includes(query)))
     // Best first inside a tier: lowest average placement, then name.
     .sort((a, b) => (a.stats.avgPlace ?? 9) - (b.stats.avgPlace ?? 9) || a.name.localeCompare(b.name))
 
-  const render = (desc: TipDesc): ReactNode | null => {
-    if (desc.kind !== 'comp') return null
-    const c = byId.get(desc.id)
-    if (!c) return null
-    const style = playstyleLabel(c.playstyle)
-    return (
-      <div className="tt">
-        <div className="tt__titles">
-          <span className="tt__title">{c.name}</span>
-          <span className="tt__sub" data-tier-letter={c.tier}>
-            <span className="tl-tip__tier">{c.tier} tier</span>
-            {style && ` · ${style}`}
-          </span>
-        </div>
-        <p className="tt__body">
-          Avg place <span className="mono">{c.stats.avgPlace?.toFixed(2) ?? '–'}</span>
-        </p>
-      </div>
-    )
+  // ---- Item / augment rankings. ----
+  const [lists, setLists] = useState<TierLists | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [itemCat, setItemCat] = useState<ItemKind>('completed')
+  const [augTier, setAugTier] = useState<AugmentTier>('silver')
+  useEffect(() => {
+    let live = true
+    setLists(null)
+    window.squire.tierLists
+      .get(setId)
+      .then((l) => live && setLists(l))
+      .catch((err: unknown) => {
+        console.error('Loading tier lists failed', err)
+        toast('The item and augment tier lists could not be loaded.', 'danger')
+      })
+    return () => {
+      live = false
+    }
+  }, [setId, toast])
+  useEffect(() => setEditing(false), [tab])
+
+  const rank = (kind: 'items' | 'augments') => async (id: string, tier: RankTier | null) => {
+    if (!lists) return
+    const next = { ...lists[kind] }
+    if (tier) next[id] = tier
+    else delete next[id]
+    const updated = { ...lists, [kind]: next }
+    setLists(updated)
+    try {
+      setLists(await window.squire.tierLists.save(updated))
+    } catch (err) {
+      console.error('Saving tier list failed', err)
+      toast('Saving the tier list failed. Please try again.', 'danger')
+    }
+  }
+
+  const itemEntries: RankedEntry[] = set.items
+    .filter((i) => i.kind === itemCat)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((i) => ({ id: i.id, name: i.name, icon: <ItemSquare item={i} /> }))
+  const augmentEntries: RankedEntry[] = [...augments.values()]
+    .filter((a) => (a.tier ?? 'silver') === augTier)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
+
+  // ---- Header chips. ----
+  const latest = (list: (string | null)[]): string | null => list.filter((x): x is string => !!x).sort().pop() ?? null
+  const updated = timeAgo(tab === 'items' || tab === 'augments' ? (lists?.updatedAt ?? null) : latest(comps.map((c) => c.updatedAt)))
+
+  const render = (desc: TipDesc) => {
+    if (desc.kind !== 'augment') return null
+    const a = augments.get(desc.id)
+    return a ? <AugmentTip augment={a} /> : null
   }
 
   return (
     <TooltipProvider render={render}>
-      <div className="tier-list">
-        <header className="tl-head">
-          <h1 className="tl-head__title">Comp tier list</h1>
-          <span className="nav__set mono">
-            Set {set.manifest.setNumber} · {set.manifest.patch}
-          </span>
-          <div className="tl-head__filters">
-            <label className="search tl-head__search">
+      <PageHeader first={title[0]} second={title[1]} chips={[`Patch ${set.manifest.patch}`, updated && `Updated ${updated}`]} />
+
+      <div className="tl-toolbar">
+        <div className="tl-tabs glass" role="tablist" aria-label="Tier list type">
+          {TABS.map((t) => (
+            <button key={t.key} className="tl-tabs__tab" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="tl-view glass" role="group" aria-label="View">
+          <button className="tl-view__btn" aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+            <List />
+          </button>
+          <button className="tl-view__btn" aria-label="Grid view" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>
+            <Grid />
+          </button>
+        </div>
+        <SetPicker />
+        {tab === 'comps' && (
+          <div className="tl-toolbar__end">
+            <label className="search tl-search">
               <Search />
-              <input className="field" type="search" placeholder="Search comps or champions" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="field" type="search" placeholder="Search comps" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
             <Select
+              variant="toolbar"
               label="Playstyle"
               placeholder="All playstyles"
               value={speed}
@@ -84,9 +205,54 @@ function TierList({ comps }: { comps: Comp[] }) {
               onChange={setSpeed}
             />
           </div>
-        </header>
+        )}
+      </div>
 
-        {comps.length === 0 ? (
+      {tab === 'comps' && (
+        <div className="tl-legend" aria-label="Legend">
+          <span className="tl-legend__item">
+            <StatusHex trend="rising" bare />
+            Rising
+          </span>
+          <span className="tl-legend__item">
+            <StatusHex trend="falling" bare />
+            Falling
+          </span>
+          <span className="tl-legend__item">
+            <StatusHex trend="new" bare />
+            New
+          </span>
+        </div>
+      )}
+
+      {(tab === 'items' || tab === 'augments') && (
+        <div className="tl-subbar">
+          <div className="tl-subtabs" role="tablist" aria-label={tab === 'items' ? 'Item type' : 'Augment tier'}>
+            {(tab === 'items' ? ITEM_CATEGORIES : AUGMENT_TIERS).map((c) => {
+              const on = tab === 'items' ? itemCat === c.key : augTier === c.key
+              return (
+                <button
+                  key={c.key}
+                  className="chip"
+                  role="tab"
+                  aria-selected={on}
+                  aria-pressed={on}
+                  onClick={() => (tab === 'items' ? setItemCat(c.key as ItemKind) : setAugTier(c.key as AugmentTier))}
+                >
+                  {c.label}
+                </button>
+              )
+            })}
+          </div>
+          <button className={`btn btn--sm${editing ? ' btn--primary' : ''} tl-edit`} onClick={() => setEditing((e) => !e)} disabled={!lists}>
+            {editing ? <Check /> : <Pencil />}
+            {editing ? 'Done' : 'Edit tiers'}
+          </button>
+        </div>
+      )}
+
+      {tab === 'comps' &&
+        (comps.length === 0 ? (
           <div className="card page-state">
             <h2 className="page-state__title">No comps yet</h2>
             <p className="page-state__text">Build a comp in the Team builder and save it; it shows up here by tier.</p>
@@ -95,50 +261,29 @@ function TierList({ comps }: { comps: Comp[] }) {
             </Link>
           </div>
         ) : (
-          <div className="tl-rows">
-            {COMP_TIERS.map((tier) => {
-              const row = shown.filter((c) => c.tier === tier)
-              return (
-                <div key={tier} className="tl-row" data-tier-letter={tier}>
-                  <span className="tl-row__tier" aria-label={`${tier} tier`}>
-                    {tier}
-                  </span>
-                  <div className="card tl-row__comps">
-                    {row.length === 0 ? (
-                      <p className="empty-note">{query || speed ? 'No comps match.' : 'No comps yet'}</p>
-                    ) : (
-                      row.map((c) => <CompToken key={c.id} comp={c} />)
-                    )}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
+          <CompsTab comps={shown} view={view} filtered={!!(query || speed)} />
+        ))}
+      {tab === 'items' && <RankedTab entries={itemEntries} ranks={lists?.items ?? {}} editing={editing} view={view} noun="items" onRank={rank('items')} />}
+      {tab === 'augments' && (
+        <RankedTab entries={augmentEntries} ranks={lists?.augments ?? {}} editing={editing} view={view} noun="augments" onRank={rank('augments')} />
+      )}
+      {tab === 'bis' && <BisTab comps={comps} view={view} />}
     </TooltipProvider>
   )
 }
 
-function CompToken({ comp }: { comp: Comp }) {
-  const { lk } = useSetData()
-  const tip = useTooltip()
-  const navigate = useNavigate()
-  const iconId = compIconChampion(comp)
-  const icon = iconId ? lk.champions.get(iconId) : undefined
-  // Key trait: the highest active non-unique trait.
-  const key = computeTraits(comp.board, lk).find((s) => s.tier !== 'none' && s.tier !== 'unique')
+/** Set dropdown: every harvested set. Switching changes the set for the whole app. */
+function SetPicker() {
+  const { sets, setId, choose } = useSetChoice()
   return (
-    <button className="tl-comp" aria-label={`Open ${comp.name}`} {...tip({ kind: 'comp', id: comp.id })} onClick={() => navigate(`/comp-overview/${encodeURIComponent(comp.id)}`)}>
-      <span className="tl-comp__hex">
-        {icon ? <UnitHex champion={icon} size="lg" /> : <span className="tl-comp__nohex" />}
-        {key && (
-          <span className="tl-comp__trait">
-            <TraitHex trait={key.trait} level={key.tier} size="sm" />
-          </span>
-        )}
-      </span>
-      <span className="tl-comp__name truncate">{comp.name}</span>
-    </button>
+    <Select
+      variant="toolbar"
+      label="Set"
+      placeholder="Set"
+      clearable={false}
+      value={setId}
+      options={sets.map((s) => ({ value: s.setId, label: `Set ${s.setNumber}` }))}
+      onChange={(v) => v && choose(v)}
+    />
   )
 }

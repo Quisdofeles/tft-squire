@@ -1,12 +1,14 @@
 /*
- * TFT Squire design tokens. The ONLY place colors, type, spacing, radii and glass recipes are
- * defined. Components reference these variables; never hard-code values in component CSS.
- * Visual reference: docs/reference/redesign/ (style-sheet.png, team-builder.png, comp-overview.png).
+ * TFT Squire design tokens: the medieval direction. The ONLY place colors, type, spacing, radii
+ * and glass recipes are defined; components reference these variables, never raw values.
+ * Source of truth: docs/reference/redesign/tokens.css (from the approved mockups) and the
+ * screenshots / mockups next to it.
  *
- * Responsive system: the root font size scales with the window (see `html` below), and every
- * size here is in rem. So the whole UI (cards, hexes, icons, text, gaps) grows and shrinks
- * together: a 2560px window looks like a bigger 1600px one, not a small layout in empty space.
- * The window is always at least ~88rem wide and ~54rem tall; layouts are designed for that box.
+ * Responsive system: the mockups are 1920×1080 and every size here is that pixel size / 16, in
+ * rem. The root font size scales with the window (see `html` below) so that 1rem = 16px at
+ * 1920×1080, and the whole UI keeps the same proportions at any window size: a 2560×1440 window
+ * looks like a bigger 1920×1080 one. On wider windows (ultrawide) the extra width becomes more
+ * open space on the right, where the splash art shows.
  */
 
 /* Fonts: bundled from Fontsource (SIL Open Font License), so they work offline and under the CSP. */
@@ -15,32 +17,43 @@
 @import '@fontsource-variable/geist-mono/index.css';
 
 html {
-  /* 1rem = the smaller of window width / 88 and window height / 54 (16px at 1440×900). */
-  font-size: clamp(10px, min(calc(100vw / 88), calc(100vh / 54)), 44px);
+  /* 1rem = the smaller of window width / 120 and window height / 67.5 (16px at 1920×1080). */
+  font-size: clamp(8px, min(calc(100vw / 120), calc(100vh / 67.5)), 64px);
 }
 
 :root {
   color-scheme: dark;
 
   /* ---- Core colors ---- */
-  --c-void: #04050a;
-  --c-ink: #f2f3f7;
-  --c-ink-2: #c3c7d2;
-  --c-mute: #8d93a3;
-  --c-mute-2: #5e6474;
-  --c-gold: #ffcf5a;
-  --c-live: #2bd67b;
-  --c-danger: #ff3b4e;
-  --c-on-light: #04050a; /* text on white / colored fills */
-  --c-ink-a90: rgba(242, 243, 247, 0.9);
+  --c-void: #000000; /* app base: black */
+  --c-paper: #e8dcc8; /* accent: active tabs, primary buttons, current nav tint */
+  --c-tan: #c8a58d; /* secondary: second half of page titles, small accents */
+  --c-ink-strong: #f3ece0; /* headings */
+  --c-ink-bright: #f6efe3; /* current nav item */
+  --c-ink: #ede4d6; /* text */
+  --c-ink-2: #cfc6b8; /* soft text */
+  --c-ink-3: #b3aa9d; /* tab / legend text */
+  --c-nav: #a89f92; /* nav items */
+  --c-body-copy: #ddd3c4; /* long text (notes) */
+  --c-body-copy-2: #d2c9bb;
+  --c-mute: #9a9186;
+  --c-mute-2: #8a8277;
+  --c-faint: #6b645b; /* arrows, grips */
+  --c-on-light: #14110d; /* ink on paper */
+  --c-ink-a90: rgba(237, 228, 214, 0.9);
+  --c-gold: #ffcf5a; /* stars, "Carry" */
+  --c-live: #3bc47a;
+  /* Error states only (bad paste, invalid field, refused item). Same red as the S tier. */
+  --c-danger: #d9665f;
+  --c-danger-soft: #f2c2bd;
 
   /* ---- Unit cost ---- */
-  --cost-1: #a3abb8;
-  --cost-2: #2bd67b;
-  --cost-3: #2f8cff;
-  --cost-4: #c64bff;
-  --cost-5: #ffb21e;
-  --cost-7: #e6bdff; /* solid stand-in where a gradient can't be used (text, outlines) */
+  --cost-1: #9c9a93;
+  --cost-2: #3bc47a;
+  --cost-3: #3e8ef0;
+  --cost-4: #b865f0;
+  --cost-5: #e8a93a;
+  --cost-7: #e0716b;
 
   /* ---- Trait level fills ---- */
   --fill-bronze: linear-gradient(160deg, #e0a274, #8e5532);
@@ -48,102 +61,137 @@ html {
   --fill-gold: linear-gradient(160deg, #ffe27a, #e39b10);
   --fill-prismatic: linear-gradient(135deg, #ffd9f7 0%, #e6bdff 32%, #afd9ff 66%, #cffff3 100%);
   --fill-unique: linear-gradient(160deg, #ffb35c, #e8601c);
-  --fill-inactive: rgba(255, 255, 255, 0.08);
-  --c-unique: #ffa04a; /* unique trait counts */
+  --fill-inactive: rgba(237, 228, 214, 0.08);
+  --c-unique: #ffb35c; /* unique trait counts */
   --c-bronze: #d08a5a;
   --c-silver: #c9d2dc;
   --c-gold-tier: #f5c242;
   --c-prismatic: #e6bdff;
 
-  /* ---- Tiers ---- */
-  --tier-s: #ff3b4e;
-  --tier-a: #ff7a1a;
-  --tier-b: #ffd21a;
-  --tier-c: #9be600;
-  --tier-x: #20e3e0;
+  /* ---- Tiers (block color / letter ink) ---- */
+  --tier-s: #d9665f;
+  --tier-s-ink: #1c0806;
+  --tier-s-ring: linear-gradient(160deg, #e38a84, #a8473f);
+  --tier-s-text: #e8857e;
+  --tier-a: #de9455;
+  --tier-a-ink: #1f1005;
+  --tier-a-ring: linear-gradient(160deg, #e8ab78, #a8662f);
+  --tier-a-text: #e8a674;
+  --tier-b: #d9bd5e;
+  --tier-b-ink: #1c1604;
+  --tier-b-ring: linear-gradient(160deg, #e6cf80, #a68b35);
+  --tier-b-text: #e3c977;
+  --tier-c: #8bb86b;
+  --tier-c-ink: #0d1a06;
+  --tier-c-ring: linear-gradient(160deg, #a5cb89, #5f8a42);
+  --tier-c-text: #a2c886;
+  --tier-x: #62b5ba;
+  --tier-x-ink: #04191a;
+  --tier-x-ring: linear-gradient(160deg, #84c8cc, #3c8a8f);
+  --tier-x-text: #80c6ca;
+  --tier-off: rgba(237, 228, 214, 0.06); /* unselected tier pick */
 
-  /* ---- Background sweep ---- */
-  --sweep: linear-gradient(100deg, #22d3ee, #3b82f6, #8b5cf6, #ec4899, #f97316, #facc15, #22d3ee);
-  --sweep-reverse: linear-gradient(100deg, #22d3ee, #facc15, #f97316, #ec4899, #8b5cf6, #3b82f6, #22d3ee);
-  --sweep-lines: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
-  --sweep-vignette: radial-gradient(120% 70% at 50% 0%, rgba(4, 5, 10, 0.1), rgba(4, 5, 10, 0.78) 75%);
-  --sweep-blur-1: 70px;
-  --sweep-blur-2: 80px;
-  --sweep-opacity-1: 0.42;
-  --sweep-opacity-2: 0.3;
-  --sweep-loop-1: 40s;
-  --sweep-loop-2: 50s;
+  /* ---- Status badges (hex, top-left of a carry). Red is ONLY used for falling. ---- */
+  --rising: #3bc47a;
+  --rising-ink: #0b1a10;
+  --falling: #e0716b;
+  --falling-ink: #1a0706;
+  --new: #ede4d6;
+  --new-ink: #14110d;
+  --badge-edge: #000000;
+  --badge-trait: #1a1a1a;
+  --carry-bg: #0e0c0a;
 
-  /* ---- Glass card ---- */
-  --glass-bg: linear-gradient(180deg, rgba(26, 29, 40, 0.56), rgba(12, 14, 20, 0.64));
-  --glass-border: rgba(255, 255, 255, 0.09);
-  --glass-filter: blur(26px) saturate(1.35);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -30px rgba(0, 0, 0, 0.8);
+  /* ---- Background: splash + black fade from the left ---- */
+  /* The fade gradient itself is built in components/Background.tsx from strength / reach / angle. */
+  --splash-fade-strength: 0.8;
+  --splash-fade-reach: 90;
+  --splash-fade-angle: 90deg;
+
+  /* ---- Glass panel ---- */
+  --glass-opacity: 0.5;
+  --glass-blur: 12px;
+  --glass-bg: rgba(0, 0, 0, var(--glass-opacity));
+  --glass-border: rgba(237, 228, 214, 0.09);
+  --glass-filter: blur(var(--glass-blur));
+  --glass-shadow: 0 1.5rem 3.125rem -2.125rem rgba(0, 0, 0, 0.8);
 
   /* ---- Tooltip / modal glass (darker) ---- */
-  --tip-bg: linear-gradient(180deg, rgba(24, 27, 37, 0.58), rgba(6, 7, 11, 0.7));
-  --tip-border: rgba(255, 255, 255, 0.12);
-  --tip-filter: blur(22px) saturate(1.5) brightness(0.8);
-  --tip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 30px 60px -20px rgba(0, 0, 0, 0.95);
-  --scrim: rgba(4, 5, 10, 0.55);
+  --tip-bg: rgba(0, 0, 0, 0.78);
+  --tip-border: rgba(237, 228, 214, 0.12);
+  --tip-filter: blur(22px);
+  --tip-shadow: 0 1.875rem 3.75rem -1.25rem rgba(0, 0, 0, 0.95);
+  --scrim: rgba(0, 0, 0, 0.55);
 
   /* ---- Chips, pills, fields, insets ---- */
-  --chip-bg: rgba(255, 255, 255, 0.07);
-  --chip-border: rgba(255, 255, 255, 0.06);
-  --chip-hover: rgba(255, 255, 255, 0.14);
-  --selected-bg: rgba(242, 243, 247, 0.9);
-  --selected-hover: #ffffff;
-  --field-bg: rgba(4, 5, 10, 0.55);
-  --field-border: rgba(255, 255, 255, 0.08);
-  --field-focus: rgba(255, 255, 255, 0.35);
-  --inset-bg: rgba(255, 255, 255, 0.035);
-  --inset-dark: rgba(4, 5, 10, 0.5);
-  --hairline-color: rgba(255, 255, 255, 0.07);
-  --dashed-color: rgba(255, 255, 255, 0.14);
-  --scrollbar: rgba(255, 255, 255, 0.14);
-  --scrollbar-hover: rgba(255, 255, 255, 0.26);
-  --danger-tint: rgba(255, 59, 78, 0.22);
-  --danger-border: rgba(255, 59, 78, 0.8);
-  --live-glow: 0 0 0.5rem rgba(43, 214, 123, 0.9);
+  --chip-bg: rgba(237, 228, 214, 0.07);
+  --chip-border: rgba(237, 228, 214, 0.07);
+  --chip-hover: rgba(237, 228, 214, 0.14);
+  --btn-hover: rgba(237, 228, 214, 0.1);
+  --selected-bg: var(--c-paper);
+  --selected-hover: #f3ecdf;
+  --paper-tint: rgba(232, 220, 200, 0.13); /* current nav item */
+  --paper-tint-2: rgba(232, 220, 200, 0.16); /* pressed icon toggle */
+  --nav-hover: rgba(237, 228, 214, 0.06);
+  --field-bg: rgba(0, 0, 0, 0.45);
+  --field-border: rgba(237, 228, 214, 0.1);
+  --field-focus: rgba(232, 220, 200, 0.45);
+  --inset-bg: rgba(237, 228, 214, 0.035);
+  --inset-dark: rgba(0, 0, 0, 0.5);
+  --hairline-color: rgba(237, 228, 214, 0.07);
+  --dashed-color: rgba(237, 228, 214, 0.14);
+  --dashed-color-2: rgba(237, 228, 214, 0.16);
+  --plus-color: rgba(237, 228, 214, 0.25);
+  --scrollbar: rgba(237, 228, 214, 0.22);
+  --scrollbar-hover: rgba(237, 228, 214, 0.34);
+  --danger-tint: rgba(217, 102, 95, 0.35);
+  --danger-border: #d9665f;
+  --focus-ring: var(--c-paper);
 
   /* ---- Glass hexes (board cells) ---- */
   --hex-fill: linear-gradient(180deg, rgba(40, 44, 58, 0.55), rgba(10, 12, 18, 0.7));
-  --hex-edge-empty: rgba(255, 255, 255, 0.1);
-  --hex-edge-hover: rgba(255, 255, 255, 0.45);
+  --hex-edge-empty: rgba(237, 228, 214, 0.1);
+  --hex-edge-hover: rgba(232, 220, 200, 0.5);
   --hex-filter: blur(14px);
-  --hex-badge-dark: rgba(10, 12, 18, 0.72);
+  --hex-badge-dark: rgba(0, 0, 0, 0.8);
   --hex-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 
   /* ---- Champion art ---- */
-  --art-fade: linear-gradient(180deg, rgba(4, 5, 10, 0) 45%, rgba(4, 5, 10, 0.55) 72%, rgba(6, 7, 11, 0.96) 100%);
-  --card-foot: rgba(8, 9, 14, 0.9);
+  --art-fade: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.9));
+  --card-foot: rgba(0, 0, 0, 0.75);
+  --card-edge: inset 0 0 0 1px rgba(237, 228, 214, 0.07);
   --dim-opacity: 0.32;
   --inactive-opacity: 0.5;
 
-  /* ---- Carry highlight ---- */
-  --carry-ring: 0 0 0 1.5px rgba(255, 207, 90, 0.9), 0 12px 30px -10px rgba(255, 207, 90, 0.55);
-  --carry-drop: drop-shadow(0 0 12px rgba(255, 207, 90, 0.75));
-  --highlight-ring: 0 0 0 1.5px rgba(242, 243, 247, 0.75), 0 10px 26px -12px rgba(242, 243, 247, 0.5);
-  --lift-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.9);
+  /* ---- Carry highlight (paper glow) ---- */
+  --carry-ring: 0 0 0 1.5px rgba(232, 220, 200, 0.9), 0 0.75rem 1.875rem -0.625rem rgba(232, 220, 200, 0.55);
+  --carry-drop: drop-shadow(0 0 0.6rem rgba(232, 220, 200, 0.6));
+  --highlight-ring: 0 0 0 1.5px rgba(237, 228, 214, 0.75), 0 0.625rem 1.625rem -0.75rem rgba(237, 228, 214, 0.5);
+  --lift-shadow: 0 1.125rem 2.25rem -1.125rem rgba(0, 0, 0, 0.9);
 
   /* ---- Type ---- */
   --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --font-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
-  --display-stretch: 125%;
+  /* The approved screenshots render Archivo at its normal width (the written spec said 125%;
+     the owner chose to match the screenshots). */
+  --display-stretch: 100%;
   --display-weight: 800;
-  --display-tracking: -0.02em;
+  --display-black: 900; /* tier letters */
+  --display-tracking: -0.01em;
 
-  --fs-hero: 2.75rem; /* page titles */
-  --fs-giant: 15rem; /* hero card's faded tier letter */
-  --fs-comp: 1.5rem; /* comp name */
-  --fs-title: 1.125rem; /* card titles */
-  --fs-lg: 1rem;
-  --fs-body: 0.875rem;
-  --fs-sm: 0.75rem;
-  --fs-xs: 0.6875rem;
-  --fs-tiny: 0.625rem;
-  --fs-stat: 1.375rem; /* stat numbers */
+  --fs-hero: 3.25rem; /* page titles, 52px */
+  --fs-tier: 6rem; /* tier letters, 96px */
+  --fs-comp: 1.5rem; /* comp name on the overview hero, 24px */
+  --fs-title: 1.125rem; /* card titles, 18px */
+  --fs-title-sm: 1rem; /* overview card titles, 16px */
+  --fs-title-xs: 0.875rem; /* small overview card titles, 14px */
+  --fs-stat: 1.25rem; /* stat numbers, 20px */
+  --fs-lg: 0.875rem; /* 14px */
+  --fs-body: 0.8125rem; /* 13px */
+  --fs-sm: 0.75rem; /* 12px */
+  --fs-xs: 0.6875rem; /* 11px */
+  --fs-tiny: 0.625rem; /* 10px */
 
   --w-body: 500;
   --w-medium: 600;
@@ -151,6 +199,7 @@ html {
   --w-heavy: 800;
   --lh-tight: 1.15;
   --lh-body: 1.5;
+  --lh-copy: 1.6;
 
   /* ---- Spacing ---- */
   --sp-0: 0.125rem;
@@ -164,67 +213,97 @@ html {
   --sp-10: 2.5rem;
 
   /* ---- Radii ---- */
-  --r-card: 1.125rem;
-  --r-tip: 1rem;
+  --r-card: 0.875rem; /* 14px panels */
+  --r-tier: 0.75rem; /* 12px tier blocks and rows */
+  --r-nav: 0.625rem; /* 10px nav items, fields */
+  --r-tip: 0.875rem;
   --r-champ: 0.875rem;
   --r-tile: 0.75rem;
   --r-pool: 0.625rem;
-  --r-item: 0.5rem;
-  --r-item-sm: 0.4375rem;
+  --r-item: 0.4375rem;
+  --r-item-sm: 0.25rem;
   --r-pill: 999px;
 
   /* ---- Lines ---- */
   --line: 1px;
   --line-2: 2px;
-  --line-thick: 1.5px; /* item badge outlines, dashed empty slots */
+  --line-thick: 1.5px;
   --ring-hex: 2px;
-  --ring-hex-lg: 0.3rem;
+  --ring-hex-lg: 0.5rem;
   --cost-bar: 3px;
 
-  /* ---- Sizes ---- */
-  --container: 86rem;
-  --gutter: 1.25rem;
-  --nav-h: 3.75rem;
+  /* ---- Shell ---- */
+  --edge: 1rem; /* sidebar inset from the window edges */
+  --sidebar-w: 14.5rem; /* 232px */
+  --sidebar-rail: 4.5rem; /* collapsed: icon-only rail */
+  --sidebar-pad: 1.25rem 0.875rem 1rem;
+  --lockup-w: 11.5rem; /* 184px */
+  --nav-item-h: 2.75rem;
+  --main-gap: 2.5rem; /* between the sidebar and the content */
+  --page-pad-top: 2.125rem;
+  --page-pad-bottom: 2.5rem;
+  --page-gap: 1.25rem;
+  /* Content width per page (mockups at 1920 wide). The rest of the window is splash art. */
+  --page-w-tier-list: 66.25rem; /* ends ≈ x 1350 */
+  --page-w-builder: 72rem; /* ends ≈ x 1440 */
+  --page-w-overview: 67.25rem; /* ends ≈ x 1365 */
+  --page-w-live: 66.25rem;
+  --pill-h: 1.875rem; /* page chips */
+
+  /* ---- Controls ---- */
   --icon-sm: 0.875rem;
   --icon: 1rem;
   --icon-lg: 1.25rem;
-  --btn-h: 2.25rem;
-  --btn-sm-h: 1.75rem;
-  --field-h: 2.5rem;
+  --btn-h: 2.125rem; /* 34px */
+  --btn-sm-h: 1.625rem; /* 26px */
+  --field-h: 2.25rem; /* 36px */
+  --tab-h: 2.25rem; /* tier list tabs */
+  --toolbar-h: 2.5rem; /* tier list toolbar pills */
 
-  /* Team builder */
-  --tb-row1: 31rem;
-  --tb-row2: 20rem;
-  --tb-pool-w: 26rem;
-  --tb-traits-w: 16rem;
-  --card-w: 6.75rem; /* board champion card */
-  --card-h: 9.75rem;
-  --card-art-h: 7.6rem;
-  --card-gap: 0.75rem;
-  --pool-tile: 3.1rem;
-  --pool-gap: 0.5rem;
+  /* ---- Team builder (mockup 2-team-builder.png) ---- */
+  --tb-col-pool: 21.875rem; /* 350px */
+  --tb-col-board: 31.25rem; /* 500px */
+  --tb-col-traits: 16.875rem; /* 270px */
+  --tb-gap: 1rem;
+  --tb-h: 55.25rem; /* 884px */
+  --card-w: 5.25rem; /* board champion card, 84px */
+  --card-h: 8.25rem; /* 132px */
+  --card-art-h: 6.625rem; /* 106px */
+  --card-gap: 0.625rem;
+  --pool-gap: 0.625rem 0.5rem;
   --item-tile: 2.6rem;
-  --trait-hex: 1.85rem;
-  --mini-hex: 1.15rem;
-  --card-item: 1.15rem;
-  --star: 0.7rem;
+  --trait-hex: 1.75rem; /* 28px */
+  --mini-hex: 1.25rem; /* 20px */
+  --card-item: 1.125rem; /* 18px */
+  --star: 0.6875rem; /* 11px */
+  --prio-hex: 2rem;
+  --prio-item: 1.75rem;
 
+  /* ---- Hexes ---- */
   /* Hex board: width W, height ≈ 1.155W, column step W + gap, row step 0.75H + 0.87 × gap. */
-  --hex-w: 3.6rem;
-  --hex-gap: 0.4rem;
-  --unit-hex: 3.25rem;
+  --hex-w: 3.75rem;
+  --hex-gap: 0.5rem;
+  --unit-hex: 3.375rem; /* 54px final board */
   --unit-hex-sm: 2.5rem;
-  --hero-hex: 10rem;
-  --item-badge: 1.05rem;
-  --augment-tile: 3.15rem;
+  --unit-hex-md: 3rem; /* early / flex units */
+  --carry-hex: 4.875rem; /* tier list carry, 78px */
+  --hero-hex: 10.25rem; /* 164px */
+  --item-badge: 1.125rem;
+  --augment-tile: 2.875rem; /* 46px */
   --augment-tile-sm: 3rem;
+  --badge-hex: 1.625rem; /* status badge, 26px */
+  --legend-hex: 1.25rem;
+
+  /* ---- Tier list ---- */
+  --tier-block: 7.75rem; /* 124px */
+  --tier-row-gap: 0.875rem;
 
   /* ---- Motion ---- */
   --dur-fast: 120ms;
   --dur: 180ms;
   --dur-flash: 650ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --lift: -0.15rem;
+  --lift: -0.1875rem;
 
   /* ---- Layers ---- */
   --z-bg: 0;
@@ -260,24 +339,39 @@ html {
 }
 [data-cost='7'] {
   --cost: var(--cost-7);
-  --cost-fill: var(--fill-prismatic);
+  --cost-fill: var(--cost-7);
 }
 
 /* Tier color per element: data-tier-letter="S|A|B|C|X". */
 [data-tier-letter='S'] {
   --tier: var(--tier-s);
+  --tier-ink: var(--tier-s-ink);
+  --tier-ring: var(--tier-s-ring);
+  --tier-text: var(--tier-s-text);
 }
 [data-tier-letter='A'] {
   --tier: var(--tier-a);
+  --tier-ink: var(--tier-a-ink);
+  --tier-ring: var(--tier-a-ring);
+  --tier-text: var(--tier-a-text);
 }
 [data-tier-letter='B'] {
   --tier: var(--tier-b);
+  --tier-ink: var(--tier-b-ink);
+  --tier-ring: var(--tier-b-ring);
+  --tier-text: var(--tier-b-text);
 }
 [data-tier-letter='C'] {
   --tier: var(--tier-c);
+  --tier-ink: var(--tier-c-ink);
+  --tier-ring: var(--tier-c-ring);
+  --tier-text: var(--tier-c-text);
 }
 [data-tier-letter='X'] {
   --tier: var(--tier-x);
+  --tier-ink: var(--tier-x-ink);
+  --tier-ring: var(--tier-x-ring);
+  --tier-text: var(--tier-x-text);
 }
 
 /* Trait level fill per element: data-level="bronze|silver|gold|prismatic|unique|none". */
@@ -304,4 +398,31 @@ html {
 [data-level='none'] {
   --level-fill: var(--fill-inactive);
   --level-color: var(--c-mute);
+}
+
+/* Status badge colors: data-trend="rising|falling|new". */
+[data-trend='rising'] {
+  --trend: var(--rising);
+  --trend-ink: var(--rising-ink);
+}
+[data-trend='falling'] {
+  --trend: var(--falling);
+  --trend-ink: var(--falling-ink);
+}
+[data-trend='new'] {
+  --trend: var(--new);
+  --trend-ink: var(--new-ink);
+}
+
+/* The glass panel recipe (also used by .card). */
+.glass {
+  background: var(--glass-bg);
+  border: var(--line) solid var(--glass-border);
+  border-radius: var(--r-card);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+}
+
+.hex {
+  clip-path: var(--hex-shape);
 }

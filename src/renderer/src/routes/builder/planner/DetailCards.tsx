@@ -1,26 +1,19 @@
-// The Team builder's second row: Item priority, Strong augments, How to play, Comp stats.
-// Everything here is saved with the comp and shown on the Comp overview.
+// The Team builder's detail cards: Item priority (left column), Strong augments and How to play
+// (middle), Comp stats (right). Everything here is saved with the comp and shown on the Comp
+// overview. The overview's extras (stages, early / flex units...) are edited in OverviewDetails.
 
 import { useState } from 'react'
 import { ConditionChip } from '../../../components/ConditionChip'
-import { AugmentTile, ChampionArt, ItemIcon, TierTile } from '../../../components/game'
-import { ChevronRight, Grip, Plus, X } from '../../../components/icons'
-import { Select } from '../../../components/Select'
+import { AugmentTile, ChampionArt, ItemIcon, StatusHex } from '../../../components/game'
+import { ChevronRight, Grip, Plus, Sliders, X } from '../../../components/icons'
 import { useTextTip, useTooltip } from '../../../components/tooltip'
-import {
-  DIFFICULTIES,
-  DIFFICULTY_LABEL,
-  MAX_PRIORITY_ITEMS,
-  PLAY_RATE_LABEL,
-  PLAY_RATES,
-  SPEED_LABEL,
-  SPEEDS
-} from '../../../lib/comp-format'
+import { MAX_PRIORITY_ITEMS, PLAY_RATE_LABEL, PLAY_RATES, TREND_LABEL } from '../../../lib/comp-format'
 import { timeAgo, useMinuteTick } from '../../../lib/time'
-import { COMP_TIERS, type Champion, type ItemPriorityRow } from '../../../types'
+import { COMP_TIERS, COMP_TRENDS, HIT_TIERS, type Champion, type ItemPriorityRow } from '../../../types'
 import { type Details, parseStat, STAT_FIELDS } from './comp'
 import { usePlanner } from './context'
 import { useDnd } from './dnd'
+import { OverviewDetailsDialog } from './OverviewDetails'
 import { AugmentPicker, ChampionPicker, ConditionPicker, ItemPicker } from './Pickers'
 
 // ---------- Item priority ----------
@@ -78,7 +71,6 @@ export function ItemPriorityCard() {
 function PriorityRow({ row, index, onPickItem }: { row: ItemPriorityRow; index: number; onPickItem: () => void }) {
   const { lk, doc, dispatch } = usePlanner()
   const { begin, hoverKey, dragging } = useDnd()
-  const tip = useTooltip()
   const textTip = useTextTip()
   const champion = lk.champions.get(row.championId)
   if (!champion) return null
@@ -96,6 +88,40 @@ function PriorityRow({ row, index, onPickItem }: { row: ItemPriorityRow; index: 
       data-off={!onBoard || undefined}
       data-hover={(accepting && hoverKey === `row:${index}`) || undefined}
     >
+      <span className="prow__portrait" data-cost={champion.cost} role="img" aria-label={champion.name}>
+        <ChampionArt champion={champion} variant="portrait" />
+      </span>
+      <span className="prow__who">
+        <span className="prow__name truncate">{champion.name}</span>
+        <span className="prow__role truncate" data-carry={(index === 0 && carry) || undefined}>
+          {role}
+        </span>
+      </span>
+      <span className="prow__items">
+        {row.itemIds.map((id, i) => {
+          const item = lk.items.get(id)
+          return (
+            <span key={`${id}-${i}`} className="prow__step">
+              {i > 0 && <ChevronRight className="prow__arrow" />}
+              <button
+                className="prow__item"
+                aria-label={`Remove ${item?.name ?? id}`}
+                onClick={() => dispatch({ type: 'removeRowItem', row: index, index: i })}
+              >
+                <ItemIcon item={item} />
+              </button>
+            </span>
+          )
+        })}
+        {row.itemIds.length < MAX_PRIORITY_ITEMS && (
+          <span className="prow__step">
+            {row.itemIds.length > 0 && <ChevronRight className="prow__arrow" />}
+            <button className="prow__empty" aria-label="Add an item" {...textTip('Add an item, or drag one here')} onClick={onPickItem}>
+              <Plus />
+            </button>
+          </span>
+        )}
+      </span>
       <button
         className="prow__grip"
         aria-label={`Reorder ${champion.name}'s row`}
@@ -119,41 +145,6 @@ function PriorityRow({ row, index, onPickItem }: { row: ItemPriorityRow; index: 
       >
         <Grip />
       </button>
-      <span className="prow__portrait" data-cost={champion.cost} {...tip({ kind: 'champion', id: champion.id })}>
-        <ChampionArt champion={champion} variant="portrait" />
-      </span>
-      <span className="prow__who">
-        <span className="prow__name truncate">{champion.name}</span>
-        <span className="prow__role truncate" data-carry={(index === 0 && carry) || undefined}>
-          {role}
-        </span>
-      </span>
-      <span className="prow__items">
-        {row.itemIds.map((id, i) => {
-          const item = lk.items.get(id)
-          return (
-            <span key={`${id}-${i}`} className="prow__step">
-              {i > 0 && <ChevronRight className="prow__arrow" />}
-              <button
-                className="prow__item"
-                aria-label={`Remove ${item?.name ?? id}`}
-                {...tip({ kind: 'item', id })}
-                onClick={() => dispatch({ type: 'removeRowItem', row: index, index: i })}
-              >
-                <ItemIcon item={item} />
-              </button>
-            </span>
-          )
-        })}
-        {row.itemIds.length < MAX_PRIORITY_ITEMS && (
-          <span className="prow__step">
-            {row.itemIds.length > 0 && <ChevronRight className="prow__arrow" />}
-            <button className="prow__empty" aria-label="Add an item" {...textTip('Add an item, or drag one here')} onClick={onPickItem}>
-              <Plus />
-            </button>
-          </span>
-        )}
-      </span>
       <button className="prow__remove icon-btn icon-btn--sm icon-btn--bare" aria-label={`Remove ${champion.name}'s row`} onClick={() => dispatch({ type: 'removeRow', row: index })}>
         <X />
       </button>
@@ -211,6 +202,8 @@ export function AugmentsCard() {
 export function HowToPlayCard({ details, setDetails }: { details: Details; setDetails: (d: Details) => void }) {
   const { doc, dispatch } = usePlanner()
   const [picking, setPicking] = useState(false)
+  const [extras, setExtras] = useState(false)
+  const textTip = useTextTip()
   const now = useMinuteTick()
   const edited = timeAgo(details.notesEditedAt, now)
   return (
@@ -218,6 +211,14 @@ export function HowToPlayCard({ details, setDetails }: { details: Details; setDe
       <div className="card__head">
         <h2 className="card__title">How to play</h2>
         {edited && <span className="card__meta">Edited {edited}</span>}
+        <button
+          className="icon-btn icon-btn--sm howto__extras"
+          aria-label="Overview details"
+          {...textTip('Overview details: playstyle, stages, early and flex units, alt builds')}
+          onClick={() => setExtras(true)}
+        >
+          <Sliders />
+        </button>
       </div>
       <div className="howto__when">
         <span className="label">Play when</span>
@@ -236,6 +237,7 @@ export function HowToPlayCard({ details, setDetails }: { details: Details; setDe
         onChange={(e) => setDetails({ ...details, notes: e.target.value, notesEditedAt: new Date().toISOString() })}
       />
       {picking && <ConditionPicker existing={doc.conditions} onAdd={(c) => dispatch({ type: 'addCondition', condition: c })} onClose={() => setPicking(false)} />}
+      {extras && <OverviewDetailsDialog details={details} setDetails={setDetails} onClose={() => setExtras(false)} />}
     </section>
   )
 }
@@ -250,32 +252,50 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
         <h2 className="card__title">Comp stats</h2>
       </div>
       <div className="stats__line">
-        <span className="label">Tier</span>
+        <span className="stats__label">Tier</span>
         <span className="stats__tiers" role="radiogroup" aria-label="Tier">
           {COMP_TIERS.map((t) => (
             <button key={t} className="tier-pick" role="radio" aria-checked={doc.tier === t} data-tier-letter={t} onClick={() => dispatch({ type: 'setTier', tier: t })}>
-              <TierTile tier={t} />
+              {t}
             </button>
           ))}
         </span>
       </div>
-      <div className="stats__line">
-        <span className="label">Playstyle</span>
-        <span className="stats__selects">
-          <Select
-            label="Speed"
-            placeholder="Speed"
-            value={doc.playstyle.speed}
-            options={SPEEDS.map((s) => ({ value: s, label: SPEED_LABEL[s] }))}
-            onChange={(speed) => dispatch({ type: 'setPlaystyle', playstyle: { ...doc.playstyle, speed } })}
-          />
-          <Select
-            label="Difficulty"
-            placeholder="Difficulty"
-            value={doc.playstyle.difficulty}
-            options={DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))}
-            onChange={(difficulty) => dispatch({ type: 'setPlaystyle', playstyle: { ...doc.playstyle, difficulty } })}
-          />
+      {doc.tier === 'X' && (
+        <div className="stats__line">
+          <span className="stats__label">Hits at</span>
+          <span className="stats__tiers" role="radiogroup" aria-label="Tier it plays at when it hits">
+            {HIT_TIERS.map((t) => (
+              <button
+                key={t}
+                className="tier-pick"
+                role="radio"
+                aria-checked={doc.hitTier === t}
+                data-tier-letter={t}
+                onClick={() => dispatch({ type: 'setExtras', patch: { hitTier: doc.hitTier === t ? null : t } })}
+              >
+                {t}
+              </button>
+            ))}
+          </span>
+        </div>
+      )}
+      <div className="stats__trend">
+        <span className="stats__label">Trend</span>
+        <span className="stats__trends" role="radiogroup" aria-label="Trend">
+          {COMP_TRENDS.map((t) => (
+            <button
+              key={t}
+              className="trend-pick"
+              role="radio"
+              aria-checked={doc.trend === t}
+              data-trend={t}
+              onClick={() => dispatch({ type: 'setExtras', patch: { trend: doc.trend === t ? null : t } })}
+            >
+              <StatusHex trend={t} bare />
+              {TREND_LABEL[t]}
+            </button>
+          ))}
         </span>
       </div>
       <div className="stats__fields">
@@ -283,7 +303,7 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
           const invalid = parseStat(details[f.key], f) === undefined
           return (
             <label key={f.key} className="stats__field">
-              <span className="label">{f.label}</span>
+              <span className="stats__label">{f.label}</span>
               <input
                 className="field field--mono"
                 inputMode="decimal"
@@ -304,7 +324,7 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
         })}
       </div>
       <div className="stats__rate">
-        <span className="label">Play rate</span>
+        <span className="stats__label">Play rate</span>
         <span className="seg seg--block" role="radiogroup" aria-label="Play rate">
           {PLAY_RATES.map((r) => (
             <button

@@ -1,55 +1,60 @@
-// The app background: a slow "anodized" color sweep behind everything (styles in global.css).
+// The app background: a full-window splash image behind everything, with a black fade from the
+// left so the UI stays readable and the art shows on the right (styles: .backdrop in global.css).
 //
-// Two blurred diagonal color bands move slowly sideways; fine brushed-metal lines and a vignette
-// sit on top. Fixed to the window, so it never scrolls away.
-//
-// Performance: each band's colors live on an extra-wide inner strip that only moves with
-// `transform` (handled by the GPU compositor, no repainting). The animation pauses while the
-// window is hidden or minimized, and is off entirely under prefers-reduced-motion (CSS).
-// The band tilt is eased on very wide windows so the bands cross the screen at the same visual
-// slope at every aspect ratio.
+// Pages pick their splash with usePageBackground() (see lib/backgrounds.ts); pages that don't
+// call it get the set-wide splash. If an image fails to load (e.g. a carry without a splash
+// file), the set-wide splash shows instead.
 
-import { useEffect, useRef } from 'react'
+import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useState } from 'react'
+import { assetUrl } from '../lib/assets'
+import { SET_BACKGROUND, type Splash } from '../lib/backgrounds'
 
-/** Window aspect ratio the base tilt (−12° / +9°) is designed for. */
-const BASE_ASPECT = 16 / 9
+const BackgroundContext = createContext<(s: Splash | null) => void>(() => {})
 
-export default function Background() {
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const visibility = (): void => {
-      el.dataset.paused = document.hidden ? 'true' : 'false'
-    }
-    const resize = (): void => {
-      // Same slope relative to the window: tan(angle) scales with height / width.
-      const scale = BASE_ASPECT / (window.innerWidth / window.innerHeight)
-      const tilt = (deg: number): string => `${(Math.atan(Math.tan((deg * Math.PI) / 180) * scale) * 180) / Math.PI}deg`
-      el.style.setProperty('--tilt-1', tilt(-12))
-      el.style.setProperty('--tilt-2', tilt(9))
-    }
-    visibility()
-    resize()
-    document.addEventListener('visibilitychange', visibility)
-    window.addEventListener('resize', resize)
-    return () => {
-      document.removeEventListener('visibilitychange', visibility)
-      window.removeEventListener('resize', resize)
-    }
-  }, [])
-
+export function BackgroundProvider({ children }: { children: ReactNode }) {
+  const [splash, setSplash] = useState<Splash | null>(null)
   return (
-    <div ref={ref} className="sweep" aria-hidden>
-      <div className="sweep__band sweep__band--1">
-        <div className="sweep__flow" />
-      </div>
-      <div className="sweep__band sweep__band--2">
-        <div className="sweep__flow" />
-      </div>
-      <div className="sweep__lines" />
-      <div className="sweep__vignette" />
+    <BackgroundContext.Provider value={setSplash}>
+      <Backdrop splash={splash ?? SET_BACKGROUND} />
+      {children}
+    </BackgroundContext.Provider>
+  )
+}
+
+/**
+ * Sets this page's background while it's shown. `null` = the set-wide splash. Pass a stable
+ * value (or the same path / frame numbers) to avoid re-rendering the background.
+ */
+export function usePageBackground(splash: Splash | null): void {
+  const set = useContext(BackgroundContext)
+  const key = splash ? `${splash.path}|${splash.frame.zoom}|${splash.frame.x}|${splash.frame.y}` : ''
+  useEffect(() => {
+    set(splash)
+    return () => set(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, set])
+}
+
+function Backdrop({ splash }: { splash: Splash }) {
+  // Paths that failed to load; they fall back to the set-wide splash.
+  const [failed, setFailed] = useState<Set<string>>(() => new Set())
+  const shown = failed.has(splash.path) ? SET_BACKGROUND : splash
+  const style = {
+    '--splash-zoom': shown.frame.zoom,
+    '--splash-x': shown.frame.x,
+    '--splash-y': shown.frame.y
+  } as CSSProperties
+  return (
+    <div className="backdrop" aria-hidden style={style}>
+      <img
+        key={shown.path}
+        className="backdrop__img"
+        src={assetUrl(shown.path)}
+        alt=""
+        draggable={false}
+        onError={() => setFailed((f) => new Set(f).add(shown.path))}
+      />
+      <div className="backdrop__fade" />
     </div>
   )
 }

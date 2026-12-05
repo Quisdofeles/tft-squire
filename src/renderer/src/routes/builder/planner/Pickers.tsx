@@ -35,7 +35,6 @@ const ITEM_PICK_KINDS: { key: Item['kind'] | 'all'; label: string }[] = [
 
 export function ItemPicker({ title, onPick, onClose }: { title: string; onPick: (itemId: string) => void; onClose: () => void }) {
   const { set } = usePlanner()
-  const tip = useTooltip()
   const [q, setQ] = useState('')
   const [kind, setKind] = useState<Item['kind'] | 'all'>('completed')
   const items = set.items
@@ -58,7 +57,7 @@ export function ItemPicker({ title, onPick, onClose }: { title: string; onPick: 
       <div className="picker__grid picker__grid--items scroll-area">
         {items.length === 0 && <p className="empty-note">No items match.</p>}
         {items.map((i) => (
-          <button key={i.id} className="item-tile" aria-label={i.name} {...tip({ kind: 'item', id: i.id })} onClick={() => onPick(i.id)}>
+          <button key={i.id} className="item-tile" aria-label={i.name} onClick={() => onPick(i.id)}>
             <ItemIcon item={i} />
           </button>
         ))}
@@ -169,7 +168,7 @@ export function ConditionPicker({ existing, onAdd, onClose }: { existing: CompCo
                 ? tip({ kind: 'trait', id: o.id })
                 : type === 'augment'
                   ? tip({ kind: 'augment', id: o.id })
-                  : tip({ kind: 'item', id: o.id })
+                  : {}
             return (
               <button
                 key={o.id}
@@ -193,16 +192,27 @@ export function ConditionPicker({ existing, onAdd, onClose }: { existing: CompCo
 
 // ---------- champions ----------
 
-export function ChampionPicker({ champions, onPick, onClose }: { champions: Champion[]; onPick: (id: string) => void; onClose: () => void }) {
-  const tip = useTooltip()
+export function ChampionPicker({
+  champions,
+  onPick,
+  onClose,
+  title = 'Add a champion row',
+  empty = 'Every champion on the board already has a row. Add champions to the board first.'
+}: {
+  champions: Champion[]
+  onPick: (id: string) => void
+  onClose: () => void
+  title?: string
+  empty?: string
+}) {
   return (
-    <Modal title="Add a champion row" onClose={onClose} size="sm">
+    <Modal title={title} onClose={onClose} size={champions.length > 12 ? 'lg' : 'sm'}>
       {champions.length === 0 ? (
-        <p className="empty-note">Every champion on the board already has a row. Add champions to the board first.</p>
+        <p className="empty-note">{empty}</p>
       ) : (
         <div className="picker__grid picker__grid--champions scroll-area">
           {champions.map((c) => (
-            <button key={c.id} className="picker__champion" data-cost={c.cost} {...tip({ kind: 'champion', id: c.id })} onClick={() => onPick(c.id)}>
+            <button key={c.id} className="picker__champion" data-cost={c.cost} aria-label={c.name} onClick={() => onPick(c.id)}>
               <span className="picker__champion-art">
                 <ChampionArt champion={c} variant="portrait" />
               </span>

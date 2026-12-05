@@ -9,13 +9,19 @@ export function Select<T extends string>({
   options,
   placeholder,
   label,
-  onChange
+  onChange,
+  variant,
+  clearable = true
 }: {
   value: T | null
   options: { value: T; label: string }[]
   placeholder: string
   label: string
   onChange: (v: T | null) => void
+  /** 'toolbar' = the taller glass pill used in page toolbars (Tier list). */
+  variant?: 'toolbar'
+  /** Offer "Not set" to clear the choice. */
+  clearable?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -40,7 +46,7 @@ export function Select<T extends string>({
     setOpen(false)
   }
   return (
-    <div ref={ref} className="select">
+    <div ref={ref} className="select" data-variant={variant}>
       <button className="select__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
         <span className={`truncate${current ? '' : ' select__placeholder'}`}>{current?.label ?? placeholder}</span>
         <ChevronDown />
@@ -52,7 +58,7 @@ export function Select<T extends string>({
               {o.label}
             </button>
           ))}
-          {value !== null && (
+          {clearable && value !== null && (
             <button className="menu__item menu__item--quiet" role="option" aria-selected={false} onClick={() => pick(null)}>
               Not set
             </button>

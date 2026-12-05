@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-jax19-test",
+  "name": "Jax test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "C",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Jax19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_Deathblade",
+        "DA_DragonsClaw",
+        "DA_EdgeOfNight"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Jax19",
+      "itemIds": [
+        "DA_Deathblade",
+        "DA_DragonsClaw",
+        "DA_EdgeOfNight"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.75,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": "falling",
+  "hitTier": null,
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

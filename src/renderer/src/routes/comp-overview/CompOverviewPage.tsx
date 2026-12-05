@@ -1,77 +1,88 @@
-// Comp overview: a read view of one comp, laid out like the TFT Academy comp page.
-// Reference: docs/reference/redesign/comp-overview.png. Everything here is edited in the Team
-// builder ("Edit in team builder"); sections the builder can't fill aren't shown.
+// Comp overview: a read view of one comp. Reference: docs/reference/redesign/3-comp-overview.png
+// (+ mockups/CompOverview). Two columns:
+//   left:  carry hero card, strong augments (+ augment path), stats
+//   right: final board with the level 9 add; early units, item priority, flex units;
+//          positioning with alt builds beside it; how to play with the three stages.
+// Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
+// to show are left out. Only traits and augments have hover tooltips.
 // #/comp-overview/<id> shows that comp; #/comp-overview shows the last opened one.
 
 import { type ReactNode, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { usePageBackground } from '../../components/Background'
 import { ConditionChip } from '../../components/ConditionChip'
 import { AugmentTile, ChampionArt, HexBoard, ItemIcon, TraitChip, UnitHex } from '../../components/game'
-import { ChevronRight, Copy } from '../../components/icons'
-import { AugmentTip, ChampionTip, ItemTip, TraitTip } from '../../components/tips'
+import { ChevronRight, Link as LinkIcon, Plus } from '../../components/icons'
+import { PageHeader } from '../../components/PageHeader'
+import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { compIconChampion, PLAY_RATE_LABEL, playstyleLabel } from '../../lib/comp-format'
+import { CARRY_FRAME } from '../../lib/backgrounds'
+import { AUGMENT_PATH_LABEL, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, STAGE_TITLES } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
 import { useSetData, useSetState } from '../../lib/set-data'
 import { timeAgo } from '../../lib/time'
 import { useComps } from '../../lib/use-comps'
-import type { Comp } from '../../types'
+import type { Champion, Comp } from '../../types'
 import { HEX_COLS, HEX_ROWS } from '../builder/planner/state'
 import { encodeGameCode } from '../builder/planner/share'
 import './overview.css'
+
+function Shell({ children, chips, actions }: { children: ReactNode; chips?: ReactNode[]; actions?: ReactNode }) {
+  return (
+    <div className="page page--overview">
+      <PageHeader first="Comp" second="Overview" chips={chips} actions={actions} />
+      {children}
+    </div>
+  )
+}
 
 export default function CompOverviewPage() {
   const s = useSetState()
   const { compId } = useParams()
   const { entries, error } = useComps()
-  if (s.status === 'error') return <div className="card page-state text-danger">Failed to load set data: {s.message}</div>
-  if (error) return <div className="card page-state text-danger">{error}</div>
-  if (s.status === 'loading' || !entries) return <div className="card page-state">Loading…</div>
+  if (s.status === 'error') return <Shell><div className="card page-state text-danger">Failed to load set data: {s.message}</div></Shell>
+  if (error) return <Shell><div className="card page-state text-danger">{error}</div></Shell>
+  if (s.status === 'loading' || !entries) return <Shell><div className="card page-state">Loading…</div></Shell>
 
   const id = compId ?? getLastCompId()
   const entry = id ? entries.find((e) => e.comp.id === id) : undefined
   if (!entry) {
     return (
-      <div className="card page-state">
-        <h1 className="page-state__title">{compId ? 'That comp could not be found' : 'No comp selected'}</h1>
-        <p className="page-state__text">Pick a comp on the Tier list, or build one in the Team builder.</p>
-        <div className="page-state__actions">
-          <Link className="btn btn--primary" to="/tier-list">
-            Open the Tier list
-          </Link>
-          <Link className="btn" to="/builder">
-            Team builder
-          </Link>
+      <Shell>
+        <div className="card page-state">
+          <h2 className="page-state__title">{compId ? 'That comp could not be found' : 'No comp selected'}</h2>
+          <p className="page-state__text">Pick a comp on the Tier list, or build one in the Team builder.</p>
+          <div className="page-state__actions">
+            <Link className="btn btn--primary" to="/tier-list">
+              Open the Tier list
+            </Link>
+            <Link className="btn" to="/builder">
+              Team builder
+            </Link>
+          </div>
         </div>
-      </div>
+      </Shell>
     )
   }
   return <Overview comp={entry.comp} />
 }
 
 function Overview({ comp }: { comp: Comp }) {
-  const { lk, augments } = useSetData()
+  const { lk, augments, set } = useSetData()
   const statuses = computeTraits(comp.board, lk)
+  const iconId = compIconChampion(comp)
+  const carry = iconId ? lk.champions.get(iconId) : undefined
+  usePageBackground(carry?.splashPath ? { path: carry.splashPath, frame: CARRY_FRAME } : null)
+  // Remember it, so the overview (and the Team builder) reopen it next time.
+  useEffect(() => setLastCompId(comp.id), [comp.id])
+
   const render = (desc: TipDesc): ReactNode | null => {
     switch (desc.kind) {
-      case 'champion': {
-        const c = lk.champions.get(desc.id)
-        return c ? <ChampionTip champion={c} lk={lk} /> : null
-      }
-      case 'unit': {
-        const u = comp.board[Number(desc.uid)]
-        const c = u && lk.champions.get(u.championId)
-        return c ? <ChampionTip champion={c} lk={lk} unit={u} /> : null
-      }
       case 'trait': {
         const t = lk.traits.get(desc.id)
         return t ? <TraitTip trait={t} status={statuses.find((s) => s.trait.id === desc.id)} lk={lk} /> : null
-      }
-      case 'item': {
-        const i = lk.items.get(desc.id)
-        return i ? <ItemTip item={i} lk={lk} /> : null
       }
       case 'augment': {
         const a = augments.get(desc.id)
@@ -81,59 +92,92 @@ function Overview({ comp }: { comp: Comp }) {
         return null
     }
   }
-  // Remember it, so the overview (and the Team builder) reopen it next time.
-  useEffect(() => setLastCompId(comp.id), [comp.id])
+  const updated = timeAgo(comp.updatedAt)
   return (
     <TooltipProvider render={render}>
-      <div className="overview">
-        <aside className="overview__side">
-          <Hero comp={comp} statuses={statuses} />
-          <Augments comp={comp} />
-          <Stats comp={comp} />
-        </aside>
-        <div className="overview__main">
-          <Header comp={comp} />
-          <BoardStrip comp={comp} />
-          <div className="overview__pair">
-            <Positioning comp={comp} />
-            <ItemPriority comp={comp} />
+      <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} />}>
+        <div className="overview">
+          <div className="overview__side">
+            <Hero comp={comp} carry={carry} statuses={statuses} />
+            <Augments comp={comp} />
+            <Stats comp={comp} />
           </div>
-          <HowToPlay comp={comp} />
+          <div className="overview__main">
+            <BoardStrip comp={comp} />
+            <Trio comp={comp} />
+            <div className="overview__pair">
+              <Positioning comp={comp} />
+              <AltBuilds comp={comp} />
+            </div>
+            <HowToPlay comp={comp} />
+          </div>
         </div>
-      </div>
+      </Shell>
     </TooltipProvider>
   )
 }
 
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="empty-note overview__empty">{children}</p>
+function HeaderActions({ comp }: { comp: Comp }) {
+  const { lk, set } = useSetData()
+  const toast = useToast()
+  const navigate = useNavigate()
+  const textTip = useTextTip()
+  const copy = async (): Promise<void> => {
+    if (!comp.board.length) return toast('This comp has no units.')
+    const suffix = set.manifest.teamPlannerSet ?? `TFTSet${set.manifest.setNumber}`
+    try {
+      await window.squire.clipboard.write(encodeGameCode(comp.board, lk, suffix).code)
+      toast('Team code copied')
+    } catch {
+      toast('Copy failed. Please try again.', 'danger')
+    }
+  }
+  return (
+    <>
+      <button className="icon-btn icon-btn--glass ov-head__copy" aria-label="Copy team code" {...textTip('Copy team code')} onClick={copy}>
+        <LinkIcon />
+      </button>
+      <button className="btn btn--primary ov-head__edit" onClick={() => navigate(`/builder?comp=${encodeURIComponent(comp.id)}`)}>
+        Edit in team builder
+      </button>
+    </>
+  )
+}
+
+/** Champion portrait hex in a cost ring (no tooltip; the label is for screen readers). */
+function Unit({ champion, size, items }: { champion: Champion; size: 'xs' | 'sm' | 'md' | 'lg'; items?: string[] }) {
+  const { lk } = useSetData()
+  return (
+    <span className="ov-unit" role="img" aria-label={champion.name}>
+      <UnitHex champion={champion} size={size} items={items?.map((id) => lk.items.get(id))} />
+    </span>
+  )
 }
 
 // ---------- left column ----------
 
-function Hero({ comp, statuses }: { comp: Comp; statuses: TraitStatus[] }) {
-  const { lk } = useSetData()
+function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefined; statuses: TraitStatus[] }) {
   const tip = useTooltip()
-  const iconId = compIconChampion(comp)
-  const icon = iconId ? lk.champions.get(iconId) : undefined
   const style = playstyleLabel(comp.playstyle)
   const chips = statuses.filter((s) => s.tier !== 'none' && s.tier !== 'unique')
   return (
-    <section className="card hero" data-tier-letter={comp.tier} aria-label="Comp">
-      <span className="hero__letter" aria-hidden>
-        {comp.tier}
-      </span>
+    <section className="card hero" data-tier-letter={comp.tier} aria-label={`${comp.name}, ${comp.tier} tier`}>
       <span className="hero__glow" aria-hidden />
       <div className="hero__hex">
-        {icon ? <UnitHex champion={icon} size="hero" tierRing={comp.tier} tip={tip({ kind: 'champion', id: icon.id })} /> : <span className="hero__nohex" />}
+        {carry ? (
+          <span role="img" aria-label={carry.name}>
+            <UnitHex champion={carry} size="hero" tierRing={comp.tier} />
+          </span>
+        ) : (
+          <span className="hero__nohex" />
+        )}
       </div>
-      <h1 className="hero__name" title={comp.name}>
-        {comp.name}
-      </h1>
-      <p className="hero__style">
-        <span className="hero__tier">{comp.tier} tier</span>
-        {style && ` · ${style}`}
-      </p>
+      <div className="hero__titles">
+        <h2 className="hero__name" title={comp.name}>
+          {comp.name}
+        </h2>
+        {style && <p className="hero__style">{style}</p>}
+      </div>
       {chips.length > 0 && (
         <div className="hero__chips">
           {chips.map((s) => (
@@ -149,17 +193,24 @@ function Augments({ comp }: { comp: Comp }) {
   const { augments } = useSetData()
   const tip = useTooltip()
   const list = comp.augments.map((id) => augments.get(id)).filter((a) => !!a)
+  if (!list.length && !comp.augmentPath.length) return null
   return (
-    <section className="card" aria-label="Strong augments">
-      <div className="card__head">
-        <h2 className="card__title">Strong augments</h2>
-      </div>
-      {list.length === 0 ? (
-        <Empty>No augments picked yet.</Empty>
-      ) : (
-        <div className="ov-augs">
+    <section className="card ov-augs" aria-label="Strong augments">
+      <h2 className="card__title card__title--sm">Strong augments</h2>
+      {list.length > 0 && (
+        <div className="ov-augs__grid">
           {list.map((a) => (
-            <AugmentTile key={a.id} augment={a} tip={tip({ kind: 'augment', id: a.id })} />
+            <AugmentTile key={a.id} augment={a} size="fill" tip={tip({ kind: 'augment', id: a.id })} />
+          ))}
+        </div>
+      )}
+      {comp.augmentPath.length > 0 && (
+        <div className="ov-path" aria-label="Augment path">
+          {comp.augmentPath.map((step, i) => (
+            <span key={`${step}-${i}`} className="ov-path__step">
+              {i > 0 && <ChevronRight className="ov-path__arrow" />}
+              <span className="chip ov-path__chip">{AUGMENT_PATH_LABEL[step]}</span>
+            </span>
           ))}
         </div>
       )}
@@ -175,14 +226,12 @@ function Stats({ comp }: { comp: Comp }) {
     { label: 'Win', value: win === null ? null : `${win}%` }
   ]
   return (
-    <section className="card" aria-label="Stats">
-      <div className="card__head">
-        <h2 className="card__title">Stats</h2>
-      </div>
-      <div className="ov-stats">
+    <section className="card ov-stats" aria-label="Stats">
+      <h2 className="card__title card__title--sm">Stats</h2>
+      <div className="ov-stats__tiles">
         {tiles.map((t) => (
-          <div key={t.label} className="ov-stat inset">
-            <span className="label">{t.label}</span>
+          <div key={t.label} className="ov-stat">
+            <span className="ov-stat__label">{t.label}</span>
             <span className="ov-stat__value mono" data-empty={t.value === null || undefined}>
               {t.value ?? '–'}
             </span>
@@ -190,12 +239,12 @@ function Stats({ comp }: { comp: Comp }) {
         ))}
       </div>
       <div className="ov-line">
-        <span className="label">Play rate</span>
-        {playRate ? <span className="chip chip--selected">{PLAY_RATE_LABEL[playRate]}</span> : <span className="empty-note">Not set</span>}
+        <span>Play rate</span>
+        {playRate ? <span className="ov-line__pill">{PLAY_RATE_LABEL[playRate]}</span> : <span className="ov-line__value">Not set</span>}
       </div>
       <div className="ov-line">
-        <span className="label">Your games</span>
-        <span className="empty-note">No games yet</span>
+        <span>Your games</span>
+        <span className="ov-line__value mono">No games yet</span>
       </div>
     </section>
   )
@@ -203,58 +252,94 @@ function Stats({ comp }: { comp: Comp }) {
 
 // ---------- right column ----------
 
-function Header({ comp }: { comp: Comp }) {
-  const { lk, set } = useSetData()
-  const toast = useToast()
-  const navigate = useNavigate()
-  const textTip = useTextTip()
-  const updated = timeAgo(comp.updatedAt)
-  const meta = [updated && `Updated ${updated}`, comp.patch && `patch ${comp.patch}`].filter(Boolean).join(' · ')
-  const copy = async (): Promise<void> => {
-    if (!comp.board.length) return toast('This comp has no units.')
-    const suffix = set.manifest.teamPlannerSet ?? `TFTSet${set.manifest.setNumber}`
-    try {
-      await window.squire.clipboard.write(encodeGameCode(comp.board, lk, suffix).code)
-      toast('Team code copied')
-    } catch {
-      toast('Copy failed. Please try again.', 'danger')
-    }
-  }
-  return (
-    <div className="ov-header">
-      <span className="ov-header__meta">{meta}</span>
-      <button className="icon-btn" aria-label="Copy team code" {...textTip('Copy team code')} onClick={copy}>
-        <Copy />
-      </button>
-      <button className="btn btn--primary" onClick={() => navigate(`/builder?comp=${encodeURIComponent(comp.id)}`)}>
-        Edit in team builder
-      </button>
-    </div>
-  )
-}
-
 function BoardStrip({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
-  const tip = useTooltip()
-  const units = [...comp.board].map((u, i) => ({ u, i })).sort((a, b) => (lk.champions.get(a.u.championId)?.cost ?? 0) - (lk.champions.get(b.u.championId)?.cost ?? 0) || a.u.slot - b.u.slot)
+  const units = [...comp.board].sort(
+    (a, b) => (lk.champions.get(a.championId)?.cost ?? 0) - (lk.champions.get(b.championId)?.cost ?? 0) || a.slot - b.slot
+  )
+  const nine = comp.level9.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
   return (
     <section className="card ov-strip" aria-label="Final board">
       {units.length === 0 ? (
-        <Empty>No units on this board yet.</Empty>
+        <p className="empty-note">No units on this board yet.</p>
       ) : (
-        units.map(({ u, i }) => {
+        units.map((u, i) => {
           const c = lk.champions.get(u.championId)
-          if (!c) return null
-          return <UnitHex key={i} champion={c} size="lg" carry={u.carry} items={u.itemIds.map((id) => lk.items.get(id))} tip={tip({ kind: 'unit', uid: String(i) })} />
+          return c ? <Unit key={i} champion={c} size="md" items={u.itemIds} /> : null
         })
+      )}
+      {nine.length > 0 && (
+        <>
+          <span className="ov-strip__plus" aria-hidden>
+            <Plus />
+          </span>
+          <div className="ov-strip__nine" aria-label="Level 9 add">
+            {nine.map((c) => (
+              <span key={c.id} className="ov-strip__nine-unit">
+                <Unit champion={c} size="md" />
+                <span className="ov-strip__lv mono">lv 9</span>
+              </span>
+            ))}
+          </div>
+        </>
       )}
     </section>
   )
 }
 
+function Trio({ comp }: { comp: Comp }) {
+  const { lk } = useSetData()
+  const champs = (ids: string[]): Champion[] => ids.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
+  const early = champs(comp.earlyUnits)
+  const flex = champs(comp.flexUnits)
+  const prio = (comp.itemPriority[0]?.itemIds ?? []).map((id) => lk.items.get(id)).filter((i) => !!i)
+  const cards = [
+    early.length > 0 && (
+      <section key="early" className="card ov-mini" aria-label="Early units">
+        <h2 className="card__title card__title--xs">Early units</h2>
+        <div className="ov-mini__row">
+          {early.map((c) => (
+            <Unit key={c.id} champion={c} size="md" />
+          ))}
+        </div>
+      </section>
+    ),
+    prio.length > 0 && (
+      <section key="prio" className="card ov-mini" aria-label="Item priority">
+        <h2 className="card__title card__title--xs">Item priority</h2>
+        <div className="ov-mini__row ov-mini__row--items">
+          {prio.map((item, i) => (
+            <span key={`${item.id}-${i}`} className="ov-mini__step">
+              {i > 0 && (
+                <svg className="ov-mini__arrow" viewBox="0 0 24 24" aria-hidden>
+                  <path d="M8 5l10 7-10 7z" />
+                </svg>
+              )}
+              <span className="ov-mini__item">
+                <ItemIcon item={item} />
+              </span>
+            </span>
+          ))}
+        </div>
+      </section>
+    ),
+    flex.length > 0 && (
+      <section key="flex" className="card ov-mini" aria-label="Flex units">
+        <h2 className="card__title card__title--xs">Flex units</h2>
+        <div className="ov-mini__row">
+          {flex.map((c) => (
+            <Unit key={c.id} champion={c} size="md" />
+          ))}
+        </div>
+      </section>
+    )
+  ].filter(Boolean)
+  if (!cards.length) return null
+  return <div className="ov-trio">{cards}</div>
+}
+
 function Positioning({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
-  const tip = useTooltip()
   const [names, setNames] = useState(false)
   const at = (row: number, col: number): number => comp.board.findIndex((u) => u.hex.row === row && u.hex.col === col)
   const carry = comp.board.find((u) => u.carry)
@@ -262,7 +347,7 @@ function Positioning({ comp }: { comp: Comp }) {
   return (
     <section className="card ov-pos" aria-label="Positioning">
       <div className="card__head">
-        <h2 className="card__title">Positioning</h2>
+        <h2 className="card__title card__title--sm">Positioning</h2>
         <button className="switch ov-pos__names" role="switch" aria-checked={names} onClick={() => setNames((n) => !n)}>
           <span className="switch__track">
             <span className="switch__knob" />
@@ -276,8 +361,7 @@ function Positioning({ comp }: { comp: Comp }) {
           cols={HEX_COLS}
           className="hex-board--overview"
           cell={({ row, col }) => {
-            const i = at(row, col)
-            const u = comp.board[i]
+            const u = comp.board[at(row, col)]
             const c = u ? lk.champions.get(u.championId) : undefined
             if (!u || !c) return {}
             const items = u.itemIds.map((id) => lk.items.get(id)).filter((x) => !!x)
@@ -287,7 +371,7 @@ function Positioning({ comp }: { comp: Comp }) {
               carry: u.carry,
               content: (
                 <>
-                  <span className="hex-cell__art" {...tip({ kind: 'unit', uid: String(i) })}>
+                  <span className="hex-cell__art" role="img" aria-label={c.name}>
                     <ChampionArt champion={c} variant="portrait" />
                   </span>
                   {items.length > 0 && (
@@ -309,62 +393,66 @@ function Positioning({ comp }: { comp: Comp }) {
   )
 }
 
-function ItemPriority({ comp }: { comp: Comp }) {
+function AltBuilds({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
-  const tip = useTooltip()
-  const rows = comp.itemPriority.filter((r) => lk.champions.has(r.championId))
+  const rows = comp.altBuilds.filter((r) => lk.champions.has(r.championId))
+  if (!rows.length) return null
   return (
-    <section className="card ov-prio" aria-label="Item priority">
-      <div className="card__head">
-        <h2 className="card__title">Item priority</h2>
-      </div>
-      {rows.length === 0 ? (
-        <Empty>No item priority yet.</Empty>
-      ) : (
-        <div className="ov-prio__rows">
-          {rows.map((r, n) => {
-            const c = lk.champions.get(r.championId)!
-            const carry = comp.board.some((u) => u.championId === c.id && u.carry)
-            return (
-              <div key={r.championId} className="ov-prio__row inset">
-                <span className="ov-prio__who">
-                  <UnitHex champion={c} size="sm" tip={tip({ kind: 'champion', id: c.id })} />
-                  <span className="ov-prio__name truncate" data-carry={(n === 0 && carry) || undefined}>
-                    {c.name}
+    <section className="card ov-alts" aria-label="Alt builds">
+      <h2 className="card__title card__title--sm">Alt builds</h2>
+      {rows.map((r, i) => {
+        const c = lk.champions.get(r.championId)!
+        return (
+          <div key={`${r.championId}-${i}`} className="ov-alt">
+            <span className="ov-alt__who">
+              <span className="ov-alt__hex" aria-hidden>
+                <ChampionArt champion={c} variant="portrait" />
+              </span>
+              <span className="ov-alt__name truncate">{c.name}</span>
+            </span>
+            {r.itemIds.length > 0 && (
+              <span className="ov-alt__items">
+                {r.itemIds.map((id, n) => (
+                  <span key={`${id}-${n}`} className="ov-alt__item">
+                    <ItemIcon item={lk.items.get(id)} />
                   </span>
-                </span>
-                <span className="ov-prio__items">
-                  {r.itemIds.map((id, i) => (
-                    <span key={`${id}-${i}`} className="ov-prio__step">
-                      {i > 0 && <ChevronRight className="prow__arrow" />}
-                      <span className="ov-prio__item" {...tip({ kind: 'item', id })}>
-                        <ItemIcon item={lk.items.get(id)} />
-                      </span>
-                    </span>
-                  ))}
-                  {r.itemIds.length === 0 && <span className="empty-note">No items yet</span>}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      )}
+                ))}
+              </span>
+            )}
+          </div>
+        )
+      })}
     </section>
   )
 }
 
 function HowToPlay({ comp }: { comp: Comp }) {
-  const hasAny = comp.conditions.length > 0 || comp.notes.trim()
+  const stages = comp.stages.map((s, i) => ({ ...s, title: STAGE_TITLES[i] })).filter((s) => s.text.trim() || s.levels.trim())
+  const notes = comp.notes.trim()
+  if (!notes && !comp.conditions.length && !stages.length) return null
   return (
     <section className="card ov-howto" aria-label="How to play">
       <div className="ov-howto__head">
-        <h2 className="card__title">How to play</h2>
-        {comp.conditions.length > 0 && <span className="label">Play when</span>}
+        <h2 className="card__title card__title--sm">How to play</h2>
+        {comp.conditions.length > 0 && <span className="ov-howto__when">Play when</span>}
         {comp.conditions.map((c) => (
           <ConditionChip key={`${c.type}:${c.id}`} condition={c} />
         ))}
       </div>
-      {comp.notes.trim() ? <p className="ov-howto__notes">{comp.notes}</p> : !hasAny ? <Empty>No notes yet.</Empty> : null}
+      {notes && <p className="ov-howto__notes">{comp.notes}</p>}
+      {stages.length > 0 && (
+        <div className="ov-stages">
+          {stages.map((s) => (
+            <div key={s.title} className="ov-stage">
+              <div className="ov-stage__head">
+                <h3 className="card__title card__title--xs">{s.title}</h3>
+                {s.levels.trim() && <span className="ov-stage__levels mono">{/^lv/i.test(s.levels.trim()) ? s.levels.trim() : `lv ${s.levels.trim()}`}</span>}
+              </div>
+              {s.text.trim() && <p className="ov-stage__text">{s.text}</p>}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

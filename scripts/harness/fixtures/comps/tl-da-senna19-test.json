@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-senna19-test",
+  "name": "Senna test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "B",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Senna19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_TitansResolve",
+        "DA_VoidStaff",
+        "DA_WarmogsArmor"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Senna19",
+      "itemIds": [
+        "DA_TitansResolve",
+        "DA_VoidStaff",
+        "DA_WarmogsArmor"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.6,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": null,
+  "hitTier": null,
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

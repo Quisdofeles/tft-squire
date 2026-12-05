@@ -19,6 +19,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   rmSync(comps, { recursive: true, force: true })
   cpSync(resolve('scripts/harness/fixtures/comps'), comps, { recursive: true })
   const shippedBefore = new Set(readdirSync(resolve('data/comps')))
+  const hadTierLists = existsSync(resolve('data/tier-lists'))
+
 
   const win = new BrowserWindow(
     windowOptions({ width: 1600, height: 1000, minWidth: 0, minHeight: 0, useContentSize: true, webPreferences: { offscreen: true } })
@@ -302,22 +304,62 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // Unsaved changes prompt on navigation
     await js('window.__confirms = 0')
     await click('.stats__tiers .tier-pick', 0)
-    await click('.nav__link', 0)
+    await click('.sidebar__link', 0)
     await wait(300)
     check('Navigating away with unsaved changes asks first', (await js('window.__confirms')) === 1)
 
     // ---------------- Overview + tier list ----------------
     await go('/tier-list')
-    check('Tier list shows comps by tier', (await count('.tl-comp')) >= 4)
-    await click('.tl-row[data-tier-letter="S"] .tl-comp', 0)
+    check('Tier list shows comps by tier', (await count('.tl-carry')) >= 4)
+    check('Tier list carries have no hover tooltip', (await js(`document.querySelector('.tl-carry').hasAttribute('data-tip-key')`)) === false)
+    await click('.tl-row[data-tier-letter="S"] .tl-carry[aria-label^="Open Jazz Zeri"]', 0)
     await wait(400)
     check('Click a comp opens the overview', /comp-overview/.test(wc.getURL()) && (await count('.hero')) === 1)
     check('Overview positioning shows saved hexes', (await count('.hex-board--overview .hex-cell[data-edge="unit"]')) === 9)
     await click('.ov-pos__names')
     check('Show names', (await count('.hex-cell__name')) === 9)
-    await click('.ov-header .btn--primary')
+    check('Overview background is the carry splash', /splash.DA_Zeri19/.test((await js(`document.querySelector('.backdrop__img').src`)) ?? ''))
+    await click('.ov-head__edit')
     await wait(500)
     check('Edit in team builder opens the builder with the comp', /builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap')
+    check('Builder background is the carry splash', /splash.DA_Zeri19/.test((await js(`document.querySelector('.backdrop__img').src`)) ?? ''))
+    check('Pool champions have no hover tooltip', (await count('.pool-tile [data-tip-key]')) === 0 && (await count('.unit-card[data-tip-key]')) === 0)
+
+    // Overview details dialog
+    await click('.howto__extras')
+    await wait(200)
+    check('Overview details opens', (await count('.extras')) === 1 && (await count('.extras__unit:not(.extras__unit--add)')) >= 4)
+    check('Augment path is full at 3 (no add buttons)', (await count('.extras__add-step')) === 0)
+    await key('Escape')
+
+    // Tier list tabs
+    await go('/tier-list')
+    check('Tier list has the four tabs', (await count('.tl-tabs__tab')) === 4)
+    await click('.tl-view__btn', 0)
+    check('List view shows comp lines', (await count('.tl-line')) >= 4)
+    await click('.tl-view__btn', 1)
+    await click('.tl-tabs__tab', 1)
+    await wait(300)
+    check('Items tab: sub-tabs + tier rows', (await count('.tl-subtabs .chip')) === 4 && (await count('.tl-row')) === 4)
+    await click('.tl-edit')
+    check('Edit tiers shows the Unranked row', (await count('.tl-row[data-muted] .tl-entry')) > 5)
+    await click('.tl-row[data-muted] .tl-entry', 0)
+    await click('.tl-row[data-tier-letter="S"] .tl-row__items')
+    await wait(400)
+    check('Click an item then a tier ranks it', (await count('.tl-row[data-tier-letter="S"] .tl-entry')) === 1)
+    await click('.tl-tabs__tab', 2)
+    await wait(200)
+    check('Augments tab: Silver / Gold / Prismatic', (await count('.tl-subtabs .chip')) === 3)
+    await click('.tl-tabs__tab', 3)
+    await wait(200)
+    check('Best in slot lists champion builds', (await count('.tl-bis__card')) >= 5)
+
+    // Sidebar collapse is remembered
+    await click('.sidebar__collapse')
+    await go('/tier-list')
+    check('Collapsed sidebar is remembered', (await count('.sidebar[data-collapsed]')) === 1)
+    await click('.sidebar__collapse')
+
     await go('/comp-overview/nope')
     check('Unknown comp shows the empty state', /could not be found/.test((await text('.page-state__title')) ?? ''))
   } catch (err) {
@@ -326,6 +368,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
 
   // Clean up anything the Save / Duplicate checks wrote into the repo.
   for (const f of readdirSync(resolve('data/comps'))) if (!shippedBefore.has(f)) unlinkSync(resolve('data/comps', f))
+  // ...and the tier list ranking check (dev saves to data/tier-lists/).
+  if (!hadTierLists) rmSync(resolve('data/tier-lists'), { recursive: true, force: true })
 
   const failed = results.filter((r) => !r.ok).length
   console.log(`\n${results.length - failed} passed, ${failed} failed`)

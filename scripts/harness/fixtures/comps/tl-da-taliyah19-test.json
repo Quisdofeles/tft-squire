@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-taliyah19-test",
+  "name": "Taliyah test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "B",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Taliyah19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_StrikersFlail",
+        "DA_SunfireCape",
+        "DA_TacticiansCape"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Taliyah19",
+      "itemIds": [
+        "DA_StrikersFlail",
+        "DA_SunfireCape",
+        "DA_TacticiansCape"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.5,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": null,
+  "hitTier": null,
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

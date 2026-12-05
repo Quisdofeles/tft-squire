@@ -1,15 +1,15 @@
 // Hover tooltips: one floating glass panel, rendered in a top-level layer (a React portal into
 // <body>) so it always sits above every card, and kept inside the window.
 //
-// A tooltip is described by WHAT it shows ({ kind: 'unit', uid }), not by a rendered snapshot.
+// A tooltip is described by WHAT it shows ({ kind: 'trait', id }), not by a rendered snapshot.
 // Each page's provider renders it from current data on every render, so a tooltip updates the
 // moment its subject changes. It closes:
 // - when its subject is gone (the renderer returns null, e.g. the unit was removed),
 // - when the element it points at is gone or now shows something else (moved / swapped units:
 //   every anchor carries data-tip-key, checked after each render),
 // - on any press outside that element, on scroll or wheel, Escape, and when a drag starts.
-// Presses on a placed unit keep its tooltip open (e.g. right-click to change stars) so it can
-// update live; those anchors carry data-tip-live. Any other press closes it.
+// Any press closes it. Only traits, augments and short text labels have tooltips; champions and
+// items don't (their elements carry aria-labels instead).
 
 import {
   createContext,
@@ -25,13 +25,8 @@ import { createPortal } from 'react-dom'
 
 export type TipDesc =
   | { kind: 'text'; text: string }
-  | { kind: 'champion'; id: string }
-  | { kind: 'unit'; uid: string }
-  | { kind: 'unitItem'; uid: string; index: number }
   | { kind: 'trait'; id: string }
-  | { kind: 'item'; id: string }
   | { kind: 'augment'; id: string }
-  | { kind: 'comp'; id: string }
 
 export const tipKey = (d: TipDesc): string => JSON.stringify(d)
 
@@ -92,13 +87,9 @@ export function TooltipProvider({
     if (suppressed) dismiss()
   }, [suppressed, dismiss])
 
-  const activeRef = useRef(active)
-  activeRef.current = active
   useEffect(() => {
     const press = (e: Event): void => {
       const anchor = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-tip-key]') : null
-      const current = activeRef.current
-      if (anchor && anchor.hasAttribute('data-tip-live') && (!current || current.el === anchor)) return
       dismiss(anchor)
     }
     const close = (): void => dismiss()
@@ -176,7 +167,6 @@ export function TooltipProvider({
 
 export interface TipProps {
   'data-tip-key': string
-  'data-tip-live'?: true
   onMouseEnter: (e: React.MouseEvent<HTMLElement>) => void
   onMouseLeave: (e: React.MouseEvent<HTMLElement>) => void
   onFocus: (e: React.FocusEvent<HTMLElement>) => void
@@ -189,7 +179,6 @@ export function useTooltip(): (desc: TipDesc) => TipProps {
   if (!ctx) throw new Error('useTooltip must be used inside <TooltipProvider>')
   return (desc) => ({
     'data-tip-key': tipKey(desc),
-    'data-tip-live': desc.kind === 'unit' || undefined,
     onMouseEnter: (e) => ctx.show(desc, e.currentTarget),
     onMouseLeave: (e) => ctx.leave(e.currentTarget),
     onFocus: (e) => {

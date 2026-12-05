@@ -1,8 +1,9 @@
-// The current set's game data, loaded once for the whole app (newest harvested set) and shared
-// by every page through useSetData().
+// The current set's game data, loaded once for the whole app and shared by every page through
+// useSetData(). Starts with the newest harvested set; the Tier list's Set dropdown can switch to
+// another harvested set (useSetChoice), which every page then uses.
 
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import type { Augment, SetData } from '../types'
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { Augment, SetData, SetManifest } from '../types'
 import { type Lookups, makeLookups } from './game/traits'
 
 export interface SetContextValue {
@@ -13,22 +14,44 @@ export interface SetContextValue {
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; value: SetContextValue }
 
+interface Choice {
+  /** Every harvested set, newest first. */
+  sets: SetManifest[]
+  setId: string | null
+  choose: (setId: string) => void
+}
+
 const SetContext = createContext<State>({ status: 'loading' })
+const ChoiceContext = createContext<Choice>({ sets: [], setId: null, choose: () => {} })
 
 export function SetDataProvider({ children }: { children: ReactNode }) {
+  const [sets, setSets] = useState<SetManifest[]>([])
+  const [setId, setSetId] = useState<string | null>(null)
   const [set, setSet] = useState<SetData | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     window.squire.sets
       .list()
-      .then((sets) => {
-        if (sets.length === 0) throw new Error('No harvested sets in data/sets/. Run `npm run harvest`.')
-        return window.squire.sets.get(sets[0].setId)
+      .then((list) => {
+        if (list.length === 0) throw new Error('No harvested sets in data/sets/. Run `npm run harvest`.')
+        setSets(list)
+        setSetId(list[0].setId)
       })
-      .then(setSet)
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
   }, [])
+
+  useEffect(() => {
+    if (!setId) return
+    let live = true
+    window.squire.sets
+      .get(setId)
+      .then((data) => live && setSet(data))
+      .catch((err: unknown) => live && setError(err instanceof Error ? err.message : String(err)))
+    return () => {
+      live = false
+    }
+  }, [setId])
 
   const state = useMemo<State>(() => {
     if (error) return { status: 'error', message: error }
@@ -36,11 +59,21 @@ export function SetDataProvider({ children }: { children: ReactNode }) {
     return { status: 'ready', value: { set, lk: makeLookups(set), augments: new Map(set.augments.map((a) => [a.id, a])) } }
   }, [set, error])
 
-  return <SetContext.Provider value={state}>{children}</SetContext.Provider>
+  const choose = useCallback((id: string) => setSetId(id), [])
+  const choice = useMemo<Choice>(() => ({ sets, setId, choose }), [sets, setId, choose])
+
+  return (
+    <ChoiceContext.Provider value={choice}>
+      <SetContext.Provider value={state}>{children}</SetContext.Provider>
+    </ChoiceContext.Provider>
+  )
 }
 
 /** Loading / error / ready state, for pages that show their own placeholder. */
 export const useSetState = (): State => useContext(SetContext)
+
+/** Harvested sets and the one in use, with a way to switch. */
+export const useSetChoice = (): Choice => useContext(ChoiceContext)
 
 /** The loaded set. Only call below a <SetGate> (or after checking useSetState). */
 export function useSetData(): SetContextValue {

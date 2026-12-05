@@ -1,7 +1,8 @@
 // Team builder state: the comp being edited, plus undo history.
 //
 // The undoable part (PlannerDoc) is the board and every structured choice: name, tier,
-// playstyle, play rate, item priority, augments and "play when" conditions. Every edit goes
+// playstyle, play rate, item priority, augments, "play when" conditions, and the Comp overview
+// extras (trend, hit tier, level 9 adds, early / flex units, alt builds, augment path). Every edit goes
 // through `plannerReducer`, which pushes the previous doc onto `past`, so the Undo button and
 // Ctrl+Z can step back (up to HISTORY_LIMIT steps, back to the last load).
 // Typed text (notes, stat numbers) is kept outside the undo history; text fields have their own
@@ -9,7 +10,17 @@
 
 import { MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
 import { emptyPlaystyle } from '../../../lib/comp-format'
-import type { CompCondition, CompTier, HexPosition, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
+import type {
+  AugmentPathStep,
+  CompCondition,
+  CompTier,
+  CompTrend,
+  HexPosition,
+  HitTier,
+  ItemPriorityRow,
+  Playstyle,
+  PlayRate
+} from '../../../types'
 
 export const SLOT_COUNT = 10 // Slots view: two rows of 5
 export const HEX_ROWS = 4 // Board view: row 0 is the front row
@@ -42,7 +53,18 @@ export interface PlannerDoc {
   itemPriority: ItemPriorityRow[]
   augments: string[]
   conditions: CompCondition[]
+  trend: CompTrend | null
+  hitTier: HitTier | null
+  level9: string[]
+  earlyUnits: string[]
+  flexUnits: string[]
+  altBuilds: ItemPriorityRow[]
+  augmentPath: AugmentPathStep[]
 }
+
+/** The Comp overview extras, edited in the Overview details dialog (one undo step per change). */
+export type ExtrasKey = 'trend' | 'hitTier' | 'level9' | 'earlyUnits' | 'flexUnits' | 'altBuilds' | 'augmentPath'
+export type ExtrasPatch = Partial<Pick<PlannerDoc, ExtrasKey>>
 
 export interface PlannerState {
   past: PlannerDoc[]
@@ -73,6 +95,7 @@ export type PlannerAction =
   | { type: 'toggleAugment'; id: string }
   | { type: 'addCondition'; condition: CompCondition }
   | { type: 'removeCondition'; index: number }
+  | { type: 'setExtras'; patch: ExtrasPatch }
   | { type: 'undo' }
   | { type: 'load'; doc: PlannerDoc }
 
@@ -84,7 +107,14 @@ export const emptyDoc = (): PlannerDoc => ({
   units: [],
   itemPriority: [],
   augments: [],
-  conditions: []
+  conditions: [],
+  trend: null,
+  hitTier: null,
+  level9: [],
+  earlyUnits: [],
+  flexUnits: [],
+  altBuilds: [],
+  augmentPath: []
 })
 export const initialState = (doc: PlannerDoc = emptyDoc()): PlannerState => ({ past: [], present: doc })
 
@@ -223,6 +253,11 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
     }
     case 'removeCondition':
       return doc.conditions[action.index] ? { ...doc, conditions: doc.conditions.filter((_, i) => i !== action.index) } : doc
+    case 'setExtras': {
+      const keys = Object.keys(action.patch) as ExtrasKey[]
+      const changed = keys.some((k) => JSON.stringify(action.patch[k]) !== JSON.stringify(doc[k]))
+      return changed ? { ...doc, ...action.patch } : doc
+    }
     default:
       return doc
   }

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useBlocker, useSearchParams } from 'react-router'
+import { usePageBackground } from '../../components/Background'
+import { PageHeader } from '../../components/PageHeader'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider } from '../../components/tooltip'
 import { itemRefusal } from '../../lib/game/items'
@@ -19,11 +21,13 @@ import { emptyDoc, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, uni
 import { renderBuilderTip } from './planner/tooltips'
 import { TraitList } from './planner/TraitList'
 import { MAX_PRIORITY_ITEMS } from '../../lib/comp-format'
+import { CARRY_FRAME } from '../../lib/backgrounds'
 import './builder.css'
 
 // Team builder: build, check and save comps. It is also the comp's edit mode: everything the
 // Comp overview and Tier list show is edited here.
-// Visual reference: docs/reference/redesign/team-builder.png.
+// Visual reference: docs/reference/redesign/2-team-builder.png. Three columns: champion pool +
+// item priority | board, augments, how to play | traits + comp stats.
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
@@ -41,9 +45,18 @@ const NO_CODE = 'No team code on the clipboard'
 
 export default function BuilderPage() {
   const s = useSetState()
-  if (s.status === 'error') return <div className="card page-state text-danger">Failed to load set data: {s.message}</div>
-  if (s.status === 'loading') return <div className="card page-state">Loading…</div>
+  if (s.status === 'error') return <BuilderShell><div className="card page-state text-danger">Failed to load set data: {s.message}</div></BuilderShell>
+  if (s.status === 'loading') return <BuilderShell><div className="card page-state">Loading…</div></BuilderShell>
   return <Builder />
+}
+
+function BuilderShell({ children, patch }: { children: React.ReactNode; patch?: string }) {
+  return (
+    <div className="page page--builder">
+      <PageHeader first="Team" second="Builder" chips={[patch && `Patch ${patch}`]} />
+      {children}
+    </div>
+  )
 }
 
 function Builder() {
@@ -67,6 +80,10 @@ function Builder() {
   const [highlightTrait, setHighlightTrait] = useState<string | null>(null)
   const [selectedUid, setSelectedUid] = useState<string | null>(null)
   const [rejection, setRejection] = useState<Rejection | null>(null)
+
+  // Background: the carry's splash (first Item priority row), else the set-wide splash.
+  const carry = doc.itemPriority[0] ? lk.champions.get(doc.itemPriority[0].championId) : undefined
+  usePageBackground(carry?.splashPath ? { path: carry.splashPath, frame: CARRY_FRAME } : null)
 
   const dirty = snapshot(doc, details) !== saved
   const statuses = useMemo(() => computeTraits(doc.units, lk), [doc.units, lk])
@@ -373,8 +390,8 @@ function Builder() {
   return (
     <PlannerContext.Provider value={ctx}>
       <DndProvider onDrop={onDrop}>
-        <TipLayer statuses={statuses} onBoard={onBoard} doc={doc}>
-          <div className="builder">
+        <TipLayer statuses={statuses} onBoard={onBoard}>
+          <BuilderShell patch={set.manifest.patch}>
             {warnings.length > 0 && (
               <div className="card builder__warnings" role="alert">
                 <div>
@@ -387,26 +404,30 @@ function Builder() {
                 </button>
               </div>
             )}
-            <div className="builder__row1">
-              <PoolCard
-                tab={tab}
-                setTab={(t) => {
-                  setTab(t)
-                  if (t === 'champions') setSelectedUid(null)
-                }}
-                onAddChampion={addChampion}
-                onPickItem={pickItem}
-              />
-              <TraitList statuses={statuses} />
-              <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
+            <div className="builder">
+              <div className="builder__col">
+                <PoolCard
+                  tab={tab}
+                  setTab={(t) => {
+                    setTab(t)
+                    if (t === 'champions') setSelectedUid(null)
+                  }}
+                  onAddChampion={addChampion}
+                  onPickItem={pickItem}
+                />
+                <ItemPriorityCard />
+              </div>
+              <div className="builder__col">
+                <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
+                <AugmentsCard />
+                <HowToPlayCard details={details} setDetails={setDetails} />
+              </div>
+              <div className="builder__col">
+                <TraitList statuses={statuses} />
+                <CompStatsCard details={details} setDetails={setDetails} />
+              </div>
             </div>
-            <div className="builder__row2">
-              <ItemPriorityCard />
-              <AugmentsCard />
-              <HowToPlayCard details={details} setDetails={setDetails} />
-              <CompStatsCard details={details} setDetails={setDetails} />
-            </div>
-          </div>
+          </BuilderShell>
 
           {dialog === 'comps' && comps && (
             <CompsDialog
@@ -428,11 +449,11 @@ function Builder() {
 }
 
 /** Tooltips render from current data, and close while something is being dragged. */
-function TipLayer({ children, statuses, onBoard, doc }: { children: React.ReactNode; statuses: ReturnType<typeof computeTraits>; onBoard: Set<string>; doc: PlannerDoc }) {
+function TipLayer({ children, statuses, onBoard }: { children: React.ReactNode; statuses: ReturnType<typeof computeTraits>; onBoard: Set<string> }) {
   const { dragging } = useDnd()
   const { lk, augments } = useSetData()
   return (
-    <TooltipProvider suppressed={!!dragging} render={(desc) => renderBuilderTip(desc, { lk, augments, units: doc.units, statuses, onBoard })}>
+    <TooltipProvider suppressed={!!dragging} render={(desc) => renderBuilderTip(desc, { lk, augments, statuses, onBoard })}>
       {children}
     </TooltipProvider>
   )

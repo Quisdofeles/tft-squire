@@ -1,5 +1,6 @@
 import type { Comp, CompEntry, CompList } from './comp'
 import type { SetData, SetManifest } from './game'
+import type { TierLists } from './tier-list'
 
 // The contract between the renderer (React) and the main process.
 // The preload script implements this and exposes it as window.squire.
@@ -29,6 +30,12 @@ export interface SquireApi {
     /** All game data for one set, e.g. get('set-19'). Image paths go through assetUrl(). */
     get: (setId: string) => Promise<SetData>
   }
+  tierLists: {
+    /** The set's item and augment tier lists (this PC's copy, else the shipped one, else empty). */
+    get: (setId: string) => Promise<TierLists>
+    /** Save. Dev: data/tier-lists/. Installed app: the user data folder. */
+    save: (lists: TierLists) => Promise<TierLists>
+  }
   updates: {
     /** Version of an update that has finished downloading, or null if none yet. */
     getDownloadedVersion: () => Promise<string | null>
@@ -49,6 +56,8 @@ export const IpcChannels = {
   compsDelete: 'comps:delete',
   setsList: 'sets:list',
   setsGet: 'sets:get',
+  tierListsGet: 'tier-lists:get',
+  tierListsSave: 'tier-lists:save',
   updatesGetDownloaded: 'updates:get-downloaded',
   updatesRestartAndInstall: 'updates:restart-and-install',
   /** Main -> renderer push event. */

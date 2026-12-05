@@ -1,5 +1,28 @@
 # Redesign plan
 
+## Medieval redesign (2026-12-04)
+
+Replaces the glass look below. Reference: `docs/reference/redesign/` (1-4 screenshots, mockups/,
+tokens.css); the earlier references moved to `docs/reference/redesign/previous/`.
+
+Decisions (from the owner):
+
+- The Comp overview's new sections (level 9 add, early / flex units, alt builds, augment path,
+  Stage 2/3/4 notes) and the Tier list badges (Rising / Falling / New, X "hits at" tier) are real
+  comp fields (format 3). Extras are edited in the builder's Overview details dialog; trend and
+  hit tier in Comp stats. Empty sections are hidden on the overview.
+- Tier list tabs follow TFT Academy: Comps, Items (Craftables / Radiants / Artifacts / Emblems),
+  Augments (Silver / Gold / Prismatic), Best in slot. Items and augments are ranked by hand
+  ("Edit tiers"); Best in slot comes from the comps' item priority and alt builds. Search and
+  the playstyle filter stay on the Comps tab.
+- No Settings / Appearance controls: the splash backgrounds use fixed defaults.
+- Display font at Archivo's normal width (matches the approved screenshots; the written spec
+  said 125%).
+- Kept from before: search + playstyle filter on the tier list, every Team builder behavior.
+  Playstyle moved from Comp stats into Overview details (Comp stats matches the mockup).
+- The Live game dot shows only when a game is detected, which nothing does yet, so it's hidden.
+
+
 The full UI redesign: glass design system, top nav shell, rebuilt Team builder, new Comp
 overview, Tier list, Live game placeholder. Source of truth for the look:
 `docs/reference/redesign/*.png` (the mockup zip and TFT Academy screenshots are not available).

@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-sona19-test",
+  "name": "Sona test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "X",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Sona19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_NashorsTooth",
+        "DA_ProtectorsVow",
+        "DA_Quicksilver"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Sona19",
+      "itemIds": [
+        "DA_NashorsTooth",
+        "DA_ProtectorsVow",
+        "DA_Quicksilver"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 5,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": null,
+  "hitTier": "B",
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

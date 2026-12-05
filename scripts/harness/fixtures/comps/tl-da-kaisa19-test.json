@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-kaisa19-test",
+  "name": "Kai'Sa test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "A",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Kaisa19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_KrakensFury",
+        "DA_LastWhisper",
+        "DA_Morellonomicon"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Kaisa19",
+      "itemIds": [
+        "DA_KrakensFury",
+        "DA_LastWhisper",
+        "DA_Morellonomicon"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.3,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": "rising",
+  "hitTier": null,
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

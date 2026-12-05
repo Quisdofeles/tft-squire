@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&amp;family=Manrope:wght@400..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000000}
+a{color:#EDE4D6;text-decoration:none}a:hover{color:#fff}
+.glass{background:rgba(0,0,0,var(--ga,0.34));border:1px solid rgba(237,228,214,0.09);border-radius:14px;backdrop-filter:blur(var(--gb,8px));-webkit-backdrop-filter:blur(var(--gb,8px));box-shadow:0 24px 50px -34px rgba(0,0,0,0.8)}
+.hair{border:1px solid rgba(237,228,214,0.08)}
+.csp{background-image:url(/_blob/6a27290f6e1643e94db836ec9acee86d);background-repeat:no-repeat;background-size:1000% 1000%}
+.tsp{background-image:url(/_blob/a55f0d444db7eef5482d9e4bda68e120);background-repeat:no-repeat;background-size:1000% 500%}
+.hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.disp{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-0.01em}
+.mono{font-family:'Geist Mono',monospace}
+.nav{height:44px;padding:0 12px;display:flex;align-items:center;gap:12px;border-radius:10px;font-size:14px;font-weight:600;color:#A89F92;transition:background .15s,color .15s}
+.nav:hover{background:rgba(237,228,214,0.06);color:#EDE4D6}
+.nav[aria-current=page]{background:rgba(232,220,200,0.13);color:#F6EFE3}
+.nav[aria-current=page] svg{color:#E8DCC8}
+.btn{cursor:pointer;transition:background .15s,transform .12s,color .15s}.btn:hover{background:rgba(237,228,214,0.1)}
+.row{transition:background .15s,transform .15s,border-color .15s;cursor:pointer}.row:hover{background:rgba(0,0,0,0.55);border-color:rgba(232,220,200,0.35)}
+.btn:focus-visible,.row:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #E8DCC8;outline-offset:2px}
+.field{background:rgba(0,0,0,0.45);border:1px solid rgba(237,228,214,0.1);border-radius:10px;color:#EDE4D6;font-family:inherit;outline:0}
+.field::placeholder{color:#8A8277}
+@keyframes drift{0%,100%{transform:scale(1.06) translate(0,0)}50%{transform:scale(1.12) translate(-24px,10px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.chip{background:rgba(237,228,214,0.07);border:1px solid rgba(237,228,214,0.07)}
+.field:focus{border-color:rgba(232,220,200,0.45)}
+.isp{background-image:url(/_blob/26c383790cb93b6b49663c18ff122f73);background-repeat:no-repeat}
+.asp{background-image:url(/_blob/ac3fbbc58b1a4b5ccb0b1c2367544aae);background-repeat:no-repeat;background-size:900% 100%}
+.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(237,228,214,0.22) transparent}
+.card{transition:transform .15s;cursor:pointer}.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:2px solid #E8DCC8;outline-offset:3px}
+.chip.btn:hover{background:rgba(237,228,214,0.14)}
+</style>
+</helmet>
+<div style="--ga: {{glass.a}}; --gb: {{glass.b}}px; width: 1920px; height: 1080px; box-sizing: border-box; position: relative; overflow: hidden; background: #000000; color: #EDE4D6; font-family: Manrope, system-ui, sans-serif; font-weight: 500">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; background: #000000">
+<sc-if value="{{bg.s1}}" hint-placeholder-val="{{ true }}"><img src="/_blob/db3222488506e5a8115f6324f6a80c08" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s2}}" hint-placeholder-val="{{ false }}"><img src="/_blob/44eb0f1d5a5930d35d5e953ff2db2e44" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s3}}" hint-placeholder-val="{{ false }}"><img src="/_blob/7e207d217a0e28e88f366abc7bd9dc05" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s4}}" hint-placeholder-val="{{ false }}"><img src="/_blob/22013152585ea00c552f55a11cc54ceb" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s5}}" hint-placeholder-val="{{ false }}"><img src="/_blob/e9f9bbb4f05c5ac9084ed8fb0ec23908" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s6}}" hint-placeholder-val="{{ false }}"><img src="/_blob/ebb5411671c5ea4cf08c69c1d3fd79ad" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if><sc-if value="{{bg.s7}}" hint-placeholder-val="{{ false }}"><img src="/_blob/092b8ec28824ef87b39ab73abf605f9e" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform: translate({{bg.tx}}px, {{bg.ty}}px) scale({{bg.zoom}}); transform-origin: 50% 50%"></sc-if>
+<div style="position: absolute; inset: 0; background: {{bg.grad}}"><main style="position: relative; z-index: 1; margin-left: 264px; box-sizing: border-box; padding: 34px 0 40px 24px; width: 1176px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 8px">
+<span class="glass" style="height: 30px; padding: 0 12px; display: flex; align-items: center; border-radius: 999px; font-size: 12px; font-weight: 700; color: #CFC6B8">Patch 19.1b</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 20px"><h1 class="disp" style="margin: 0; display: flex; align-items: center; gap: 16px; font-size: 52px; line-height: 1; text-transform: uppercase"><span style="color: #F3ECE0">Team</span><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path d="M0 0l14 9-14 9z" fill="#C8A58D"></path></svg><span style="color: #C8A58D">builder</span></h1>
+</div>
+<div style="display: grid; grid-template-columns: 350px 500px 270px; gap: 16px; height: 884px">
+<div style="display: flex; flex-direction: column; gap: 16px; min-height: 0">
+<section class="glass" style="flex: 1; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px; min-height: 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<div class="chip" role="tablist" style="display: flex; padding: 3px; border-radius: 999px">
+<button class="btn" role="tab" aria-selected="{{tabChamps}}" onClick="{{showChamps}}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{champTabBg}}; color: {{champTabFg}}; font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 800; font-size: 13px">Champions</button>
+<button class="btn" role="tab" aria-selected="{{tabItems}}" onClick="{{showItems}}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{itemTabBg}}; color: {{itemTabFg}}; font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 800; font-size: 13px">Items</button>
+</div>
+<div style="flex: 1"></div>
+<sc-if value="{{tabChamps}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #CFC6B8"><span class="chip" style="width: 34px; height: 20px; border-radius: 999px; display: flex; align-items: center; padding: 0 3px; box-sizing: border-box"><span style="width: 14px; height: 14px; border-radius: 999px; background: #9A9186"></span></span>Unlockables</label></sc-if>
+</div>
+<sc-if value="{{tabChamps}}" hint-placeholder-val="{{ true }}">
+<label class="field" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 999px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9186" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search champions or traits" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #EDE4D6; font-family: inherit; font-size: 13px"></label>
+<div style="display: flex; gap: 5px; flex-wrap: wrap">
+<sc-for list="{{costTabs}}" as="c" hint-placeholder-count="7"><span style="height: 26px; min-width: 34px; padding: 0 9px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Geist Mono', monospace; font-size: 11px"><span style="width: 6px; height: 6px; border-radius: 999px; background: {{c.dot}}"></span>{{c.label}}</span></sc-for>
+<button class="btn chip" style="height: 26px; padding: 0 11px; border-radius: 999px; color: #EDE4D6; font-family: inherit; font-size: 11px; font-weight: 600">Traits</button>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{activeFilters}}" as="f" hint-placeholder-count="2"><span style="height: 24px; padding: 0 6px 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; background: #E8DCC8; color: #14110D; font-size: 11px; font-weight: 700"><span class="tsp" style="width: 12px; height: 12px; background-size: 120px 60px; background-position: {{f.pos}}; filter: invert(1)"></span>{{f.name}}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#14110D" stroke-width="3" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></sc-for>
+<span style="font-size: 11px; color: #9A9186; margin-left: 4px">Clear all</span>
+</div>
+<div class="scroll" style="flex: 1; min-height: 0; margin: 0 -8px; padding: 2px 8px 16px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{g.color}}"></span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #CFC6B8">{{g.label}}</span><div style="flex: 1; height: 1px; background: rgba(237,228,214,0.07)"></div></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 8px">
+<sc-for list="{{g.units}}" as="p" hint-placeholder-count="6">
+<div class="card" tabindex="0" style="display: flex; flex-direction: column; gap: 4px; opacity: {{p.opacity}}">
+<div style="aspect-ratio: 1; box-sizing: border-box; border: 2px solid {{p.color}}; border-radius: 10px; overflow: hidden"><div class="csp" style="width: 100%; height: 100%; background-position: {{p.pos}}"></div></div>
+<div style="display: flex; gap: 3px; height: 11px"><sc-for list="{{p.traits}}" as="t" hint-placeholder-count="2"><span class="tsp" style="width: 11px; height: 11px; background-size: 110px 55px; background-position: {{t.pos}}; opacity: 0.7"></span></sc-for></div>
+<span style="font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{tabItems}}" hint-placeholder-val="{{ false }}">
+<label class="field" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 999px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9186" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Search items" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #EDE4D6; font-family: inherit; font-size: 13px"></label>
+<div style="display: flex; gap: 5px; flex-wrap: wrap"><sc-for list="{{itemTabs}}" as="t" hint-placeholder-count="6"><span style="height: 26px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 11px; font-weight: 600">{{t.label}}</span></sc-for></div>
+<span style="font-size: 11px; color: #9A9186">Drag onto a unit, or into item priority</span>
+<div class="scroll" style="flex: 1; min-height: 0; margin: 0 -8px; padding: 2px 8px 16px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-content: start">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="28"><button class="btn" aria-label="{{it.name}}" style="aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.7)"><span class="isp" style="display: block; width: 100%; height: 100%; background-size: 1000% 1100%; background-position: {{it.pos}}"></span></button></sc-for>
+</div>
+</sc-if>
+</section>
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-height: 0">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}">Item priority</h2><span style="font-size: 11px; color: #9A9186">Best first</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{priority}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: rgba(237,228,214,0.035)">
+<div class="hex csp" style="width: 32px; height: 36px; flex-shrink: 0; background-position: {{r.pos}}"></div>
+<div style="width: 74px; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 13px">{{r.name}}</span><span style="font-size: 11px; color: {{r.roleColor}}">{{r.role}}</span></div>
+<div style="flex: 1; display: flex; align-items: center; gap: 7px"><sc-for list="{{r.items}}" as="it" hint-placeholder-count="3"><span class="isp" style="width: 28px; height: 28px; border-radius: 7px; background-size: 280px 308px; background-position: {{it.pos}}"></span><sc-if value="{{it.arrow}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#6B645B" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></sc-if></sc-for></div>
+<button class="btn" aria-label="Reorder" style="width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: #6B645B; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+</div>
+</sc-for>
+<button class="btn" style="height: 34px; border: 1px dashed rgba(237,228,214,0.14); border-radius: 12px; background: transparent; color: #9A9186; font-family: inherit; font-size: 12px; font-weight: 600">Add a champion row</button>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; min-height: 0">
+<section class="glass" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="min-width: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Jazz Zeri high cap</span>
+<span style="height: 24px; min-width: 24px; padding: 0 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #D9665F; color: #1C0806; font-weight: 800; font-size: 12px">S</span>
+<div style="flex: 1"></div>
+<button class="btn chip" aria-label="My comps" title="My comps" style="width: 34px; height: 34px; border-radius: 999px; color: #EDE4D6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+<button class="btn chip" aria-label="Copy team code" title="Copy team code" style="width: 34px; height: 34px; border-radius: 999px; color: #EDE4D6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+<button class="btn" aria-label="Paste team code" title="Paste team code" onClick="{{paste}}" style="width: 34px; height: 34px; border-radius: 999px; border: 1px solid {{pasteBorder}}; background: {{pasteBg}}; color: {{pasteFg}}; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .2s, border-color .2s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg></button>
+<button class="btn" style="height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: #EDE4D6; color: #14110D; font-family: inherit; font-weight: 700; font-size: 13px; white-space: nowrap">Save comp</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, 84px); justify-content: space-between; gap: 10px">
+<sc-for list="{{board}}" as="u" hint-placeholder-count="10">
+<sc-if value="{{u.empty}}" hint-placeholder-val="{{ false }}">
+<div style="height: 132px; border-radius: 14px; border: 1px dashed rgba(237,228,214,0.14); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(237,228,214,0.25)" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
+</sc-if>
+<sc-if value="{{u.filled}}" hint-placeholder-val="{{ true }}">
+<div class="card" tabindex="0" style="position: relative; height: 132px; border-radius: 14px; overflow: hidden; background: rgba(0,0,0,0.75); box-shadow: {{u.glow}}; display: flex; flex-direction: column">
+<div style="position: relative; height: 106px; overflow: hidden">
+<div class="csp" role="img" aria-label="{{u.name}}" style="position: absolute; left: -11px; top: 0; width: 106px; height: 106px; background-position: {{u.pos}}"></div>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.9))"></div>
+<div style="position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 3px"><sc-for list="{{u.traits}}" as="t" hint-placeholder-count="2"><span class="hex" style="width: 20px; height: 22px; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center"><span class="tsp" style="width: 12px; height: 12px; background-size: 120px 60px; background-position: {{t.pos}}"></span></span></sc-for></div>
+<div style="position: absolute; left: 6px; right: 6px; bottom: 5px; display: flex; align-items: center; justify-content: space-between">
+<span style="display: flex; gap: 1px"><sc-for list="{{u.stars}}" as="s" hint-placeholder-count="3"><svg width="11" height="11" viewBox="0 0 24 24" fill="{{s.fill}}" stroke="#FFCF5A" stroke-width="2.2" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/></svg></sc-for></span>
+<span style="display: flex; gap: 2px"><sc-for list="{{u.items}}" as="it" hint-placeholder-count="2"><span class="isp" style="width: 18px; height: 18px; border-radius: 4px; background-size: 180px 198px; background-position: {{it.pos}}"></span></sc-for></span>
+</div>
+</div>
+<div style="height: 3px; background: {{u.costBg}}"></div>
+<div style="flex: 1; display: flex; align-items: center; padding: 0 8px; font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</div>
+</div>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 18px; padding-top: 12px; white-space: nowrap; border-top: 1px solid rgba(237,228,214,0.06); font-size: 12px; color: #9A9186; gap: 14px">
+<span><span style="font-family: 'Geist Mono', monospace; color: #EDE4D6">9</span> / 10 units</span>
+<span><span style="font-family: 'Geist Mono', monospace; color: #EDE4D6">43</span> gold</span>
+<div style="flex: 1"></div>
+<button class="btn chip" aria-label="Undo" style="width: 30px; height: 30px; border-radius: 999px; color: #EDE4D6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+<button class="btn" style="height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #9A9186; font-family: inherit; font-size: 12px; font-weight: 600">Clear</button>
+<div class="chip" style="display: flex; padding: 3px; border-radius: 999px"><span style="height: 24px; padding: 0 11px; display: flex; align-items: center; border-radius: 999px; background: #E8DCC8; color: #14110D; font-size: 12px; font-weight: 700">Slots</span><span style="height: 24px; padding: 0 11px; display: flex; align-items: center; font-size: 12px; color: #9A9186">Board</span></div>
+</div>
+</section>
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}">Strong augments</h2><button class="btn chip" aria-label="Add augment" style="width: 26px; height: 26px; border-radius: 999px; color: #EDE4D6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{augments}}" as="a" hint-placeholder-count="6"><span style="width: 46px; height: 46px; border-radius: 12px; padding: 2px; box-sizing: border-box; background: {{a.ring}}"><span class="asp" style="display: block; width: 100%; height: 100%; border-radius: 11px; background-color: #0A0B10; background-position: {{a.pos}}"></span></span></sc-for></div>
+<div style="margin-top: auto; display: flex; gap: 14px; font-size: 11px; color: #9A9186"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg,#FFD9F7,#E6BDFF,#AFD9FF,#CFFFF3)"></span>Prismatic</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(160deg,#FFE27A,#E39B10)"></span>Gold</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(160deg,#F4F7FA,#9AA7B6)"></span>Silver</span></div>
+</section>
+<section class="glass" style="flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}">How to play</h2><span style="font-size: 11px; color: #9A9186">Edited 2 min ago</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+<span style="font-size: 11px; color: #9A9186; margin-right: 2px">Play when</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 600"><span class="tsp" style="width: 12px; height: 12px; background-size: 120px 60px; background-position: -72px -24px"></span>Jazz opener</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 600"><span class="asp" style="width: 14px; height: 14px; border-radius: 4px"></span>Jazz Crown</span>
+<span class="chip" style="height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 999px; font-size: 11px; font-weight: 600"><span class="isp" style="width: 14px; height: 14px; border-radius: 3px; background-size: 140px 154px; background-position: -42px -140px"></span>Swiftstriker Emblem</span>
+<span style="height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: 999px; border: 1px dashed rgba(237,228,214,0.16); font-size: 11px; color: #9A9186">Add condition</span>
+</div>
+<textarea class="field" aria-label="How to play" style="flex: 1; resize: none; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: #DDD3C4">Open Jazz with Bard and Galio, slam attack speed early for Zeri. Stay healthy through stage 3 and roll at 8 for Zeri 2. Once Smeech unlocks, drop Jax for him and push 9 for Vi and Nunu.</textarea>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; min-height: 0">
+<section class="glass" style="flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 3px; min-height: 0">
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px 10px"><h2 style="margin: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}">Traits</h2><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #9A9186">6 active</span></div>
+<div class="scroll" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{traitRows}}" as="t" hint-placeholder-count="9">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 10px; opacity: {{t.opacity}}">
+<div class="hex" style="width: 28px; height: 31px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span class="tsp" style="width: 16px; height: 16px; background-size: 160px 80px; background-position: {{t.pos}}; filter: {{t.filter}}"></span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #9A9186">{{t.steps}}</span></div>
+<span style="font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 12px; color: {{t.countColor}}">{{t.count}}</span>
+</div>
+</sc-for>
+<button class="btn" onClick="{{toggleTraits}}" aria-label="{{moreLabel}}" style="align-self: flex-start; margin: 4px 0 0 6px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; color: #CFC6B8; font-family: inherit; font-size: 12px; font-weight: 600"><span class="hex" style="width: 28px; height: 31px; background: rgba(237,228,214,0.12); display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 11px; color: #EDE4D6">{{moreBadge}}</span>{{moreLabel}}</button>
+</div>
+</section>
+<section class="glass" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: {{font.css}}; font-stretch: {{font.stretch}}; font-weight: {{font.weight}}; font-size: 18px; letter-spacing: {{font.track}}; text-transform: {{font.case}}">Comp stats</h2>
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 64px; font-size: 12px; color: #9A9186">Tier</span><sc-for list="{{tiers}}" as="t" hint-placeholder-count="5"><span style="width: 32px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: {{t.bg}}; color: {{t.fg}}; font-weight: 800; font-size: 12px">{{t.l}}</span></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #9A9186">Avg place<input class="field" value="4.12" style="height: 40px; padding: 0 8px; font-family: 'Geist Mono', monospace; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #9A9186">Top 4<input class="field" value="56.1%" style="height: 40px; padding: 0 8px; font-family: 'Geist Mono', monospace; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #9A9186">Win<input class="field" value="14.8%" style="height: 40px; padding: 0 8px; font-family: 'Geist Mono', monospace; font-size: 14px"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; color: #9A9186">Play rate</span>
+<div class="chip" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; border-radius: 999px"><span style="height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 11px; color: #CFC6B8">Uncontested</span><span style="height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #E8DCC8; color: #14110D; font-size: 12px; font-weight: 700">Average</span><span style="height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 11px; color: #CFC6B8">Contested</span></div></div>
+<span style="margin-top: auto; font-size: 11px; color: #9A9186">Starts from MetaTFT numbers. Your edits win.</span>
+</section>
+</div>
+</div>
+</main></div>
+</div>
+
+<aside class="glass" style="position: absolute; left: 16px; top: 16px; bottom: 16px; width: 232px; box-sizing: border-box; padding: 20px 14px 16px; display: flex; flex-direction: column; gap: 26px; z-index: 2">
+<a href="#" aria-label="TFT Squire home" style="display: flex; justify-content: center; padding: 2px 0 4px"><img src="/_blob/0f60d32cbf8244058ae54af1d149dbb0" alt="TFT Squire" style="width: 184px; height: auto"></a>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h7"></path></svg><span>Tier list</span></a>
+<a href="#" class="nav" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l4 2.3v4.6L12 12 8 9.9V5.3zM7 12l4 2.3v4.6L7 21.2 3 18.9v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z"></path></svg><span>Team builder</span></a>
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"></path><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"></path></svg><span>Comp overview</span></a>
+<a href="#" class="nav"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4"></path></svg><span>Live game</span><span style="margin-left: auto; width: 7px; height: 7px; border-radius: 999px; background: #3BC47A"></span></a>
+</nav>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+<span class="mono" style="font-size: 11px; color: #8A8277">Set 19 · Patch 19.1</span>
+<div style="flex: 1"></div>
+<button class="btn" aria-label="Collapse sidebar" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(237,228,214,0.1); background: transparent; color: #A89F92; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6M20 6v12"></path></svg></button>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;splash&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Crystal stage&quot;,&quot;Smiling stage&quot;,&quot;Smiling stage alt&quot;,&quot;Crystal city&quot;,&quot;Set key art&quot;,&quot;Sky arena&quot;,&quot;Carry: Zeri&quot;],&quot;default&quot;:&quot;Carry: Zeri&quot;,&quot;section&quot;:&quot;Background&quot;},&quot;zoom&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:100,&quot;max&quot;:180,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:100,&quot;section&quot;:&quot;Background&quot;},&quot;posX&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:17,&quot;section&quot;:&quot;Background&quot;},&quot;posY&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:50,&quot;section&quot;:&quot;Background&quot;},&quot;fadeStrength&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:80,&quot;section&quot;:&quot;Fade&quot;},&quot;fadeReach&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:20,&quot;max&quot;:100,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:90,&quot;section&quot;:&quot;Fade&quot;},&quot;fadeAngle&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:180,&quot;step&quot;:1,&quot;unit&quot;:&quot;deg&quot;,&quot;default&quot;:90,&quot;section&quot;:&quot;Fade&quot;},&quot;glassOpacity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:90,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;default&quot;:50,&quot;section&quot;:&quot;Glass&quot;},&quot;glassBlur&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:40,&quot;step&quot;:1,&quot;unit&quot;:&quot;px&quot;,&quot;default&quot;:12,&quot;section&quot;:&quot;Glass&quot;},&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:1080}}">
+class Component extends DCLogic {
+  renderVals() {
+    const o = this._oldVals();
+    const p = this.props;
+    const reach = p.fadeReach ?? 74, k = (p.fadeStrength ?? 100) / 100, ang = p.fadeAngle ?? 80;
+    const dx = ((p.posX ?? 50) - 50) / 50, dy = ((p.posY ?? 50) - 50) / 50;
+    const zf = (p.zoom ?? 100) / 100;
+    const at = (f) => Math.round(reach * f);
+    const a = (v) => (v * k).toFixed(2);
+    const bg = {
+      s1: (p.splash || 'Crystal stage') === 'Crystal stage', s2: p.splash === 'Smiling stage', s3: p.splash === 'Smiling stage alt', s4: p.splash === 'Crystal city', s5: p.splash === 'Set key art', s6: p.splash === 'Sky arena', s7: p.splash === 'Carry: Zeri',
+      zoom: zf, tx: Math.round(-dx * 480), ty: Math.round(-dy * 270),
+      grad: 'linear-gradient(' + ang + 'deg, rgba(0,0,0,' + a(1) + ') 0%, rgba(0,0,0,' + a(1) + ') ' + at(0.3) + '%, rgba(0,0,0,' + a(0.78) + ') ' + at(0.43) + '%, rgba(0,0,0,' + a(0.5) + ') ' + at(0.62) + '%, rgba(0,0,0,' + a(0.22) + ') ' + at(0.81) + '%, rgba(0,0,0,0) ' + reach + '%)'
+    };
+    const glass = { a: ((p.glassOpacity ?? 34) / 100).toFixed(2), b: p.glassBlur ?? 8 };
+    return { ...o, bg, glass };
+  }
+  _oldVals() {
+    const st = this.state || {}; const tab = st.tab || 'c'; const flash = !!st.flash;
+    const fi = 0, bi = st.b === undefined ? 1 : st.b, open = !!st.more;
+    const font = { name: 'Archivo', css: 'Archivo, Manrope, sans-serif', stretch: '125%', weight: 800, track: '-0.01em', case: 'none', n: 1 };
+    const bgs = ['Caustic scan', 'Anodized sweep', 'Hex lattice', 'Neon grid', 'Light ribbons', 'Contours', 'Prism shards', 'Particles', 'Mesh blobs', 'Splash caustics'];
+    const bg = { name: bgs[bi], n: bi + 1 };
+    bgs.forEach((_, i) => { bg['b' + i] = i === bi; });
+    const P = 'linear-gradient(135deg,#FFD9F7 0%,#E6BDFF 32%,#AFD9FF 66%,#CFFFF3 100%)';
+    const cost = { 1: '#9C9A93', 2: '#3BC47A', 3: '#3E8EF0', 4: '#B865F0', 5: '#E8A93A', 7: P };
+    const cp = (i) => ((i % 10) / 9 * 100).toFixed(3) + '% ' + (Math.floor(i / 10) / 9 * 100).toFixed(3) + '%';
+    const CI = { Jax: 21, Bard: 34, Galio: 40, Leona: 58, Vi: 87, Mundo: 74, Nunu: 81, Zeri: 89, Smeech: 92, Ahri: 49 };
+    const tpos = (i, s) => '-' + (i % 10) * s + 'px -' + Math.floor(i / 10) * s + 'px';
+    const pct = (i, cols, rows) => ((i % cols) / (cols - 1) * 100).toFixed(3) + '% ' + (Math.floor(i / cols) / (rows - 1) * 100).toFixed(3) + '%';
+    const ipos = (i, s) => '-' + (i % 10) * s + 'px -' + Math.floor(i / 10) * s + 'px';
+    const lvl = { bronze: 'linear-gradient(160deg,#E0A274,#8E5532)', silver: 'linear-gradient(160deg,#F4F7FA,#9AA7B6)', gold: 'linear-gradient(160deg,#FFE27A,#E39B10)', unique: 'linear-gradient(160deg,#FFB35C,#E8601C)', off: 'rgba(237,228,214,0.08)' };
+    const tr = (name, i, lv, count, steps) => ({ name, count, steps, pos: tpos(i, 16), bg: lvl[lv], opacity: lv === 'off' ? 0.5 : 1, filter: lv === 'off' ? 'none' : 'invert(1)', countColor: lv === 'off' ? '#9A9186' : (lv === 'unique' ? '#FFB35C' : '#EDE4D6') });
+    const rows = [tr('Record Mogul', 38, 'unique', '1', 'Dr. Mundo'), tr('Disco', 11, 'unique', '1', 'Nunu & Willump'), tr('Goth', 17, 'unique', '1', 'Zeri'), tr('EDM', 12, 'gold', '2', '2'), tr('Jazz', 26, 'silver', '3', '2 · 3 · 4'), tr('Swiftstriker', 44, 'silver', '3', '2 · 3 · 4 · 5'), tr('Manager', 29, 'bronze', '2', '2 · 3 · 4'), tr('Bodyguard', 4, 'bronze', '2', '2 · 4 · 6'), tr('Frontman', 16, 'bronze', '2', '2 · 4 · 6')];
+    const inactive = [tr('K/DA', 28, 'off', '1', '3 · 5 · 7 · 10'), tr('Juggernaut', 27, 'off', '1', '2 · 4 · 6'), tr('Slayer', 42, 'off', '1', '2 · 4 · 6')];
+    const traitRows = open ? rows.concat(inactive) : rows;
+    const poolRaw = [["Elise",1,0,[25,16]],["Gnar",1,1,[34,47]],["Katarina",1,2,[7,42]],["Kayn",1,3,[19,42]],["Kennen",1,4,[48,4]],["Kobuko",1,5,[22,16]],["Lillia",1,6,[28,4]],["Neeko",1,7,[28,14,35]],["Olaf",1,8,[34,41,27]],["Sett",1,9,[19,16]],["Taric",1,10,[2,27]],["Varus",1,11,[41,14]],["Yunara",1,12,[25,44]],["Ziggs",1,13,[22,1,44]],["Zoe",1,14,[2,1]],["Annie",2,15,[25,1,27]],["Ashe",2,16,[2,44]],["Camille",2,17,[41,42]],["Ezreal",2,18,[19,14]],["Gragas",2,19,[28,27]],["Illaoi",2,20,[23,16]],["Jax",2,21,[12,4,44]],["Karthus",2,22,[34,1]],["Lucian",2,23,[26,20,14]],["Lulu",2,24,[22,6]],["Lux",2,25,[25,35]],["Nasus",2,26,[7,4]],["Qiyana",2,27,[48,39]],["Renata",2,28,[7,6]],["Renekton",2,29,[2,16]]];
+    const want = [26, 44];
+    const mk = ([name, c, i, t2]) => ({ name, color: cost[c], pos: cp(i), traits: t2.map((t) => ({ pos: tpos(t, 11) })), opacity: t2.some((t) => want.includes(t)) ? 1 : 0.32 });
+    const groups = [{ label: '1-cost', color: cost[1], units: poolRaw.filter((p) => p[1] === 1).map(mk) }, { label: '2-cost', color: cost[2], units: poolRaw.filter((p) => p[1] === 2).map(mk) }];
+    const costTabs = [['All', null, true], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['7', 7]].map(([label, c, on]) => ({ label, bg: on ? '#E8DCC8' : 'rgba(237,228,214,0.07)', fg: on ? '#14110D' : '#CFC6B8', dot: c ? cost[c] : 'transparent' }));
+    const activeFilters = [{ name: 'Jazz', pos: tpos(26, 12) }, { name: 'Swiftstriker', pos: tpos(44, 12) }];
+    const u = (name, img, c, t2, s, items, carry) => ({ filled: true, empty: false, name, pos: cp(CI[name.replace('Dr. ', '')]), costBg: cost[c], traits: t2.map((t) => ({ pos: tpos(t, 12) })), stars: [0, 1, 2].map((k) => ({ fill: k < s ? '#FFCF5A' : 'none' })), items: (items || []).map((i) => ({ pos: ipos(i, 18) })), glow: carry ? '0 0 0 1.5px rgba(232,220,200,0.9), 0 12px 30px -10px rgba(232,220,200,0.55)' : 'inset 0 0 0 1px rgba(237,228,214,0.07)' });
+    const img = { Zeri: 'f0874bb91d21dad7928732c8a0e5f3e0', Leona: 'fb6e466780ef41a64e4211c8c32bbdbb', Bard: 'c6cd738a19297df767f1eb7217018886', Mundo: '221370b0a3f346603981e6cb140b46d5' };
+    const board = [
+      u('Jax', '2c3b6e8c3da211ec707e0a78b46af8f7', 2, [12, 4, 44], 2), u('Bard', img.Bard, 3, [26, 44], 2, [26]), u('Galio', 'd4ebe748bc8f6aa0ba75bd6ce6c73646', 3, [26, 16], 2), u('Leona', img.Leona, 4, [28, 4, 29], 1, [4, 7]), u('Vi', '43abf3fcb9a24e8ac7c3a816b587d5f5', 5, [12, 27], 1),
+      u('Dr. Mundo', img.Mundo, 5, [38, 29], 1, [27]), u('Nunu', 'fe5a41bfe32beb4c1660f60589ca3d45', 5, [11, 16], 1), u('Zeri', img.Zeri, 5, [17, 44], 2, [12, 11, 15], true), u('Smeech', '10f89515f0d88585cc53c103e15ee60f', 7, [26, 42], 1), { filled: false, empty: true }
+    ];
+    const N = ["Adaptive Helm","Archangel's Staff","Bloodthirster","Blue Buff","Bramble Vest","Crownguard","Deathblade","Dragon's Claw","Edge of Night","Evenshroud","Gargoyle Stoneplate","Giant Slayer","Guinsoo's Rageblade","Hand of Justice","Hextech Gunblade","Infinity Edge","Ionic Spark","Jeweled Gauntlet","Kraken's Fury","Last Whisper","Morellonomicon","Nashor's Tooth","Protector's Vow","Quicksilver","Rabadon's Deathcap","Red Buff","Spear of Shojin","Spirit Visage"];
+    const row = (name, im, role, roleColor, ids) => ({ name, pos: cp(CI[name]), role, roleColor, items: ids.map((i, k) => ({ name: N[i], pos: ipos(i, 32), arrow: k < ids.length - 1 })) });
+    const priority = [row('Zeri', img.Zeri, 'Carry', '#FFCF5A', [12, 11, 15, 2]), row('Leona', img.Leona, 'Main tank', '#9A9186', [4, 7, 22]), row('Bard', img.Bard, 'Support', '#9A9186', [26, 3])];
+    const ring = { prism: P, gold: 'linear-gradient(160deg,#FFE27A,#E39B10)', silver: 'linear-gradient(160deg,#F4F7FA,#9AA7B6)' };
+    const augs = [['Jazz Crown', 0, 'prism'], ['Jazz Circlet', 1, 'prism'], ['Swiftstriker Crown', 5, 'prism'], ['Aim High', 2, 'gold'], ['Cybernetic Uplink', 6, 'gold'], ['Rare Collection', 3, 'gold'], ['Celestial Blessing', 7, 'silver'], ['3/4 Time', 4, 'silver']];
+    const augments = augs.map(([name, i, t]) => ({ name, ring: ring[t], pos: (i / 8 * 100).toFixed(3) + '% 0%' }));
+    const itemTabs = [['Craftable', true], ['Radiant'], ['Artifact'], ['Emblem'], ['Support'], ['Components']].map(([label, on]) => ({ label, bg: on ? '#E8DCC8' : 'rgba(237,228,214,0.07)', fg: on ? '#14110D' : '#CFC6B8' }));
+    const items = N.map((name, i) => ({ name, pos: pct(i, 10, 11) }));
+    const tc = { S: '#D9665F', A: '#DE9455', B: '#D9BD5E', C: '#8BB86B', X: '#62B5BA' };
+    const tiers = ['S', 'A', 'B', 'C', 'X'].map((l) => ({ l, bg: l === 'S' ? tc[l] : 'rgba(237,228,214,0.06)', fg: l === 'S' ? '#14110D' : tc[l] }));
+    const on = '#E8DCC8';
+    const tabVals = { tabChamps: tab === 'c', tabItems: tab === 'i', champTabBg: tab === 'c' ? on : 'transparent', champTabFg: tab === 'c' ? '#14110D' : '#B3AA9D', itemTabBg: tab === 'i' ? on : 'transparent', itemTabFg: tab === 'i' ? '#14110D' : '#B3AA9D', showChamps: () => this.setState({ tab: 'c' }), showItems: () => this.setState({ tab: 'i' }) };
+    const pasteVals = { pasteBg: flash ? 'rgba(217,102,95,0.35)' : 'rgba(237,228,214,0.07)', pasteBorder: flash ? '#D9665F' : 'rgba(237,228,214,0.06)', pasteFg: flash ? '#F2C2BD' : '#EDE4D6', paste: () => { this.setState({ flash: true }); setTimeout(() => this.setState({ flash: false }), 650); } };
+    return {
+      ...tabVals, ...pasteVals,
+      font, bg, traitRows, groups, costTabs, activeFilters, board, priority, augments, itemTabs, items, tiers,
+      moreBadge: open ? '−' : '3+', moreLabel: open ? 'Hide inactive' : 'Show 3 inactive',
+      nextFont: () => this.setState({ f: (fi + 1) % 10 }), nextBg: () => this.setState({ b: (bi + 1) % 10 }), toggleTraits: () => this.setState({ more: !open })
+    };
+  }
+}
+</script>
+</body>
+</html>

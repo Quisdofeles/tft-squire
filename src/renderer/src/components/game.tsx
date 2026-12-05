@@ -1,9 +1,9 @@
 // Game pieces shared by every page (styles in styles/game.css). See docs/reference/redesign/
-// style-sheet.png for how each one looks.
+// 4-style-sheet.png for how each one looks.
 
 import type { CSSProperties, ReactNode } from 'react'
 import { assetUrl } from '../lib/assets'
-import type { Augment, Champion, CompTier, HexPosition, Item, Trait } from '../types'
+import type { Augment, Champion, CompTier, CompTrend, HexPosition, Item, Trait } from '../types'
 import type { TraitTier } from '../lib/game/traits'
 import type { TipProps } from './tooltip'
 
@@ -77,7 +77,7 @@ export function UnitHex({
 }: {
   champion: Champion
   items?: (Item | undefined)[]
-  size?: 'sm' | 'md' | 'lg' | 'hero'
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'hero'
   carry?: boolean
   /** Ring in this tier's color instead of the cost color. */
   tierRing?: CompTier
@@ -117,7 +117,7 @@ export function UnitHex({
 
 export function AugmentTile({ augment, size = 'md', tip, onClick, selected, label }: {
   augment: Augment
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'fill'
   tip?: TipProps
   onClick?: () => void
   selected?: boolean
@@ -146,6 +146,38 @@ export function AugmentTile({ augment, size = 'md', tip, onClick, selected, labe
   ) : (
     <span {...common} role="img">
       {body}
+    </span>
+  )
+}
+
+// ---------- Status badges ----------
+
+const TREND_ICON: Record<CompTrend, ReactNode> = {
+  rising: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 15l7-7 7 7" />
+    </svg>
+  ),
+  falling: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 9l7 7 7-7" />
+    </svg>
+  ),
+  new: (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" />
+    </svg>
+  )
+}
+
+/**
+ * Hex badge for the top-left of a carry: a trend arrow (rising / falling / new), or for X comps
+ * the tier they play at when they hit. `bare` = without the black edge (legends).
+ */
+export function StatusHex({ trend, tier, bare, className }: { trend?: CompTrend; tier?: CompTier; bare?: boolean; className?: string }) {
+  return (
+    <span className={`status-hex${className ? ` ${className}` : ''}`} data-trend={trend} data-tier-letter={trend ? undefined : tier} data-bare={bare || undefined} aria-hidden>
+      <span className="status-hex__fill">{trend ? TREND_ICON[trend] : <span className="status-hex__letter">{tier}</span>}</span>
     </span>
   )
 }

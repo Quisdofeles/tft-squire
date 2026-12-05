@@ -1,36 +1,247 @@
 {
-  "format": 2,
+  "format": 3,
   "id": "jazz-zeri-test",
   "name": "Jazz Zeri high cap",
   "setId": "set-19",
   "patch": "19.1",
   "tier": "S",
-  "playstyle": { "speed": "fast9", "difficulty": "medium" },
+  "playstyle": {
+    "speed": "fast9",
+    "difficulty": "medium"
+  },
   "board": [
-    { "championId": "DA_Jax19", "carry": false, "core": false, "star": 2, "itemIds": [], "slot": 0, "hex": { "row": 0, "col": 3 } },
-    { "championId": "DA_Bard19", "carry": false, "core": false, "star": 2, "itemIds": ["DA_ZekesHerald"], "slot": 1, "hex": { "row": 3, "col": 6 } },
-    { "championId": "DA_Galio19", "carry": false, "core": true, "star": 2, "itemIds": [], "slot": 2, "hex": { "row": 0, "col": 2 } },
-    { "championId": "DA_Leona19", "carry": false, "core": true, "star": 1, "itemIds": ["DA_SunfireCape", "DA_ProtectorsVow", "DA_WarmogsArmor"], "slot": 3, "hex": { "row": 0, "col": 1 } },
-    { "championId": "DA_Vi19", "carry": false, "core": false, "star": 1, "itemIds": [], "slot": 4, "hex": { "row": 0, "col": 5 } },
-    { "championId": "DA_DrMundo19", "carry": false, "core": false, "star": 1, "itemIds": ["DA_WarmogsArmor"], "slot": 5, "hex": { "row": 0, "col": 4 } },
-    { "championId": "DA_Nunu19", "carry": false, "core": false, "star": 1, "itemIds": [], "slot": 6, "hex": { "row": 1, "col": 3 } },
-    { "championId": "DA_Zeri19", "carry": true, "core": false, "star": 2, "itemIds": ["DA_GuinsoosRageblade", "DA_InfinityEdge", "DA_LastWhisper"], "slot": 7, "hex": { "row": 3, "col": 0 } },
-    { "championId": "DA_Smeech19", "carry": false, "core": false, "star": 1, "itemIds": [], "slot": 8, "hex": { "row": 3, "col": 1 } }
+    {
+      "championId": "DA_Jax19",
+      "carry": false,
+      "core": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 0,
+      "hex": {
+        "row": 0,
+        "col": 3
+      }
+    },
+    {
+      "championId": "DA_Bard19",
+      "carry": false,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_ZekesHerald"
+      ],
+      "slot": 1,
+      "hex": {
+        "row": 3,
+        "col": 6
+      }
+    },
+    {
+      "championId": "DA_Galio19",
+      "carry": false,
+      "core": true,
+      "star": 2,
+      "itemIds": [],
+      "slot": 2,
+      "hex": {
+        "row": 0,
+        "col": 2
+      }
+    },
+    {
+      "championId": "DA_Leona19",
+      "carry": false,
+      "core": true,
+      "star": 1,
+      "itemIds": [
+        "DA_SunfireCape",
+        "DA_ProtectorsVow",
+        "DA_WarmogsArmor"
+      ],
+      "slot": 3,
+      "hex": {
+        "row": 0,
+        "col": 1
+      }
+    },
+    {
+      "championId": "DA_Vi19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [],
+      "slot": 4,
+      "hex": {
+        "row": 0,
+        "col": 5
+      }
+    },
+    {
+      "championId": "DA_DrMundo19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [
+        "DA_WarmogsArmor"
+      ],
+      "slot": 5,
+      "hex": {
+        "row": 0,
+        "col": 4
+      }
+    },
+    {
+      "championId": "DA_Nunu19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [],
+      "slot": 6,
+      "hex": {
+        "row": 1,
+        "col": 3
+      }
+    },
+    {
+      "championId": "DA_Zeri19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_GuinsoosRageblade",
+        "DA_InfinityEdge",
+        "DA_LastWhisper"
+      ],
+      "slot": 7,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Smeech19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [],
+      "slot": 8,
+      "hex": {
+        "row": 3,
+        "col": 1
+      }
+    }
   ],
   "itemPriority": [
-    { "championId": "DA_Zeri19", "itemIds": ["DA_GuinsoosRageblade", "DA_InfinityEdge", "DA_LastWhisper", "DA_Bloodthirster"] },
-    { "championId": "DA_Leona19", "itemIds": ["DA_SunfireCape", "DA_ProtectorsVow", "DA_WarmogsArmor"] },
-    { "championId": "DA_Bard19", "itemIds": ["DA_ZekesHerald", "DA_BlueBuff"] }
+    {
+      "championId": "DA_Zeri19",
+      "itemIds": [
+        "DA_GuinsoosRageblade",
+        "DA_InfinityEdge",
+        "DA_LastWhisper",
+        "DA_Bloodthirster"
+      ]
+    },
+    {
+      "championId": "DA_Leona19",
+      "itemIds": [
+        "DA_SunfireCape",
+        "DA_ProtectorsVow",
+        "DA_WarmogsArmor"
+      ]
+    },
+    {
+      "championId": "DA_Bard19",
+      "itemIds": [
+        "DA_ZekesHerald",
+        "DA_BlueBuff"
+      ]
+    }
   ],
-  "augments": ["DA_19_JazzCrown", "DA_19_JazzCirclet", "DA_LevelUp", "DA_Ascension", "DA_CyberneticImplants_Gold", "DA_PortableForge", "DA_PartialAscension", "DA_PandorasItemsI"],
+  "augments": [
+    "DA_19_JazzCrown",
+    "DA_19_JazzCirclet",
+    "DA_LevelUp",
+    "DA_Ascension",
+    "DA_CyberneticImplants_Gold",
+    "DA_PortableForge",
+    "DA_PartialAscension",
+    "DA_PandorasItemsI"
+  ],
   "conditions": [
-    { "type": "opener", "id": "DA_Jazz19" },
-    { "type": "augment", "id": "DA_19_JazzCrown" },
-    { "type": "emblem", "id": "DA_Swiftstriker19_Emblem" }
+    {
+      "type": "opener",
+      "id": "DA_Jazz19"
+    },
+    {
+      "type": "augment",
+      "id": "DA_19_JazzCrown"
+    },
+    {
+      "type": "emblem",
+      "id": "DA_Swiftstriker19_Emblem"
+    }
   ],
-  "notes": "Open Jazz with Bard and Galio, slam attack speed early for Zeri. Stay healthy through stage 3 and roll at 8 for Zeri 2. Once Smeech unlocks, drop Jax for him and push 9 for Vi and Nunu.",
+  "notes": "Jax is often fake on this board, so drop him for Smeech the moment Smeech unlocks. Hold Bard and Galio from the start, and keep Zeri's attack speed items even if you open something else.",
   "notesEditedAt": "2026-12-03T20:00:00.000Z",
-  "stats": { "avgPlace": 4.12, "top4": 56.1, "win": 14.8, "playRate": "average" },
+  "stats": {
+    "avgPlace": 4.12,
+    "top4": 56.1,
+    "win": 14.8,
+    "playRate": "average"
+  },
+  "trend": "rising",
+  "hitTier": null,
+  "level9": [
+    "DA_19_Ahri"
+  ],
+  "earlyUnits": [
+    "DA_Bard19",
+    "DA_Galio19",
+    "DA_Jax19",
+    "DA_Leona19"
+  ],
+  "flexUnits": [
+    "DA_19_Ahri",
+    "DA_Vi19",
+    "DA_Leona19"
+  ],
+  "altBuilds": [
+    {
+      "championId": "DA_Zeri19",
+      "itemIds": [
+        "DA_GuinsoosRageblade",
+        "DA_KrakensFury",
+        "DA_GiantSlayer"
+      ]
+    },
+    {
+      "championId": "DA_Leona19",
+      "itemIds": [
+        "DA_BrambleVest",
+        "DA_DragonsClaw",
+        "DA_GargoyleStoneplate"
+      ]
+    }
+  ],
+  "augmentPath": [
+    "combat",
+    "econ",
+    "emblem"
+  ],
+  "stages": [
+    {
+      "levels": "4–6",
+      "text": "Open with Jazz pairs and slam attack speed for Zeri. Hold Bard and Galio even when they sit on the bench."
+    },
+    {
+      "levels": "6–7",
+      "text": "Add Leona and Jax for front line. Stay healthy and keep gold above 30 heading into stage 4."
+    },
+    {
+      "levels": "8–9",
+      "text": "Roll at 8 for Zeri 2 and a 2-star frontliner. Once stable, push 9 for Vi, Nunu and Smeech."
+    }
+  ],
   "personalResults": [],
   "updatedAt": "2026-12-02T12:00:00.000Z"
 }

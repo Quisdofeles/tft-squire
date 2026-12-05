@@ -71,13 +71,13 @@
 .trait-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  height: 1.7rem;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-item);
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.5625rem 0 0.3125rem;
+  border-radius: 0.5625rem;
   background: var(--level-fill);
   color: var(--c-on-light);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-body);
   font-weight: var(--w-medium);
 }
 
@@ -100,7 +100,7 @@
 
 .unit-hex {
   --uh: var(--unit-hex);
-  --ring: var(--ring-hex);
+  --ring: 0.1875rem;
   position: relative;
   display: inline-block;
   flex: none;
@@ -113,10 +113,21 @@
 
 .unit-hex[data-size='sm'] {
   --uh: var(--unit-hex-sm);
+  --ring: var(--ring-hex);
+}
+
+.unit-hex[data-size='xs'] {
+  --uh: 1.75rem;
+  --ring: 0;
+}
+
+.unit-hex[data-size='md'] {
+  --uh: var(--unit-hex-md);
 }
 
 .unit-hex[data-size='lg'] {
-  --uh: 4rem;
+  --uh: var(--carry-hex);
+  --ring: 0.25rem;
 }
 
 .unit-hex[data-size='hero'] {
@@ -136,7 +147,7 @@
 }
 
 .unit-hex[data-ring='tier'] .unit-hex__ring {
-  background: var(--tier);
+  background: var(--tier-ring);
 }
 
 /* Inset so the ring is the same thickness on every edge of a regular hex. */
@@ -144,13 +155,13 @@
   position: absolute;
   inset: calc(var(--ring) * 1.1547) var(--ring);
   clip-path: var(--hex-shape);
-  background: var(--c-void);
+  background: var(--carry-bg);
 }
 
 .unit-hex__items {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--item-badge) * -0.3);
+  bottom: calc(var(--item-badge) * -0.45);
   display: flex;
   gap: var(--line);
   transform: translateX(-50%);
@@ -163,8 +174,8 @@
 .unit-hex__item {
   width: var(--item-badge);
   height: var(--item-badge);
-  border-radius: var(--r-item-sm);
-  box-shadow: 0 0 0 var(--line-thick) var(--c-void);
+  border-radius: 0.3125rem;
+  box-shadow: 0 0 0 var(--line-thick) var(--c-on-light);
 }
 
 /* ---- Augment tile ---- */
@@ -184,6 +195,17 @@
     opacity var(--dur-fast) var(--ease);
 }
 
+.augment-tile[data-size='fill'] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--r-card);
+}
+
+.augment-tile[data-size='fill'] .augment-tile__inner {
+  border-radius: var(--r-tile);
+}
+
 .augment-tile[data-size='sm'] {
   --size: var(--augment-tile-sm);
 }
@@ -197,8 +219,8 @@ button.augment-tile:hover {
   place-items: center;
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--r-tile) - var(--line-2));
-  background: var(--hex-fill), var(--c-void);
+  border-radius: calc(var(--r-tile) - var(--line));
+  background: var(--carry-bg);
   overflow: hidden;
 }
 
@@ -222,7 +244,7 @@ button.augment-tile:hover {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-4);
+  gap: 0.875rem;
   color: var(--c-mute);
   font-size: var(--fs-xs);
 }
@@ -230,13 +252,13 @@ button.augment-tile:hover {
 .legend__item {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: 0.375rem;
 }
 
 .legend__swatch {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 0.2rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
   background: var(--level-fill);
 }
 
@@ -312,10 +334,10 @@ button.augment-tile:hover {
 }
 
 .hex-cell__item {
-  width: var(--item-badge);
-  height: var(--item-badge);
-  border-radius: var(--r-item-sm);
-  box-shadow: 0 0 0 var(--line-thick) var(--c-void);
+  width: 1.0625rem;
+  height: 1.0625rem;
+  border-radius: 0.3125rem;
+  box-shadow: 0 0 0 var(--line-thick) var(--c-on-light);
 }
 
 .hex-cell__name {
@@ -349,14 +371,6 @@ button.augment-tile:hover {
   gap: var(--sp-3);
 }
 
-.tt__portrait {
-  width: 2.6rem;
-  height: 2.6rem;
-  flex: none;
-  border-radius: var(--r-item);
-  object-fit: cover;
-  box-shadow: 0 0 0 var(--line-2) var(--cost);
-}
 
 .tt__icon {
   width: 2.4rem;
@@ -387,38 +401,10 @@ button.augment-tile:hover {
   color: var(--c-mute);
 }
 
-.tt__sub--gold {
-  color: var(--c-gold);
-}
 
-.tt__sub [data-cost] {
-  color: var(--cost);
-}
 
-.tt__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-}
 
-.tt__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  height: 1.6rem;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  border: var(--line) solid var(--chip-border);
-  font-weight: var(--w-bold);
-  font-size: var(--fs-xs);
-}
 
-.tt__chip img {
-  width: 0.9rem;
-  height: 0.9rem;
-  object-fit: contain;
-}
 
 .tt__body {
   color: var(--c-ink-2);
@@ -430,48 +416,16 @@ button.augment-tile:hover {
   color: var(--c-mute);
 }
 
-.tt__note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--c-ink-2);
-}
 
-.tt__note img {
-  width: 0.9rem;
-  height: 0.9rem;
-}
 
-.tt__rule {
-  color: var(--c-gold);
-  font-size: var(--fs-xs);
-}
 
 .tt__hint {
   color: var(--c-mute);
   font-size: var(--fs-xs);
 }
 
-.tt__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
 
-.tt__item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--c-ink-2);
-  font-size: var(--fs-xs);
-}
 
-.tt__item img {
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 0.25rem;
-}
 
 .tt__breakpoints {
   display: flex;
@@ -528,54 +482,31 @@ button.augment-tile:hover {
   opacity: 1;
 }
 
-.tt__recipe {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--c-ink-2);
-  font-size: var(--fs-xs);
-}
 
-.tt__recipe img {
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 0.25rem;
-}
 
-.tt__plus {
-  color: var(--c-mute-2);
-}
 
-.tt__stars {
-  display: inline-flex;
-  color: var(--c-gold);
-}
 
-.tt__stars svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
 
 /* ---- "Play when" condition chips ---- */
 
 .condition-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: 0.375rem;
   max-width: 100%;
   height: var(--btn-sm-h);
-  padding: 0 var(--sp-3) 0 var(--sp-1);
+  padding: 0 0.625rem;
   border-radius: var(--r-pill);
   background: var(--chip-bg);
   border: var(--line) solid var(--chip-border);
+  color: var(--c-ink);
   font-size: var(--fs-xs);
   font-weight: var(--w-bold);
 }
 
 .condition-chip__kind {
-  color: var(--c-mute);
-  font-weight: var(--w-medium);
+  margin-left: -0.125rem;
+  font-weight: var(--w-bold);
 }
 
 .condition-chip__x {
@@ -598,8 +529,8 @@ button.augment-tile:hover {
 .condition-icon {
   display: grid;
   place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 0.875rem;
+  height: 0.875rem;
   flex: none;
   border-radius: var(--r-item-sm);
   overflow: hidden;
@@ -612,24 +543,69 @@ button.augment-tile:hover {
 }
 
 .condition-icon[data-type='opener'] {
-  clip-path: var(--hex-shape);
-  height: calc(1.3rem * 1.1547);
-  background: var(--fill-silver);
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0;
 }
 
 .condition-icon[data-type='opener'] img {
-  width: 62%;
-  height: 62%;
   object-fit: contain;
-  filter: invert(1);
 }
 
 .condition-icon[data-type='augment'] {
-  padding: var(--line-thick);
+  padding: var(--line);
   background: var(--level-fill);
 }
 
 .condition-icon[data-type='augment'] img {
   border-radius: 0.3rem;
   background: var(--c-void);
+}
+
+/* ---- Status badge (hex, top-left of a carry): rising / falling / new, or an X comp's tier ---- */
+
+.status-hex {
+  --size: var(--badge-hex);
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 1.115);
+  flex: none;
+  clip-path: var(--hex-shape);
+  background: var(--badge-edge);
+}
+
+.status-hex__fill {
+  display: grid;
+  place-items: center;
+  width: 84.6%;
+  height: 86.2%;
+  clip-path: var(--hex-shape);
+  background: var(--trend, var(--tier));
+  color: var(--trend-ink, var(--tier-ink));
+}
+
+.status-hex__fill svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.status-hex__letter {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--carry-bg);
+}
+
+/* Legend version: no black edge. */
+.status-hex[data-bare] {
+  --size: var(--legend-hex);
+  background: none;
+}
+
+.status-hex[data-bare] .status-hex__fill {
+  width: 100%;
+  height: 100%;
 }

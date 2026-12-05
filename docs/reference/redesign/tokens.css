@@ -1,0 +1,65 @@
+/* TFT Squire — medieval direction. Values taken from the approved mockups. */
+:root {
+  /* Core */
+  --black: #000000;          /* app base */
+  --paper: #E8DCC8;          /* accent: active tabs, primary buttons, current nav tint */
+  --tan: #C8A58D;            /* secondary: second half of page titles, small accents */
+  --text: #EDE4D6;
+  --text-strong: #F3ECE0;    /* headings */
+  --text-soft: #CFC6B8;
+  --text-muted: #9A9186;
+  --text-dim: #8A8277;
+  --ink: #14110D;            /* text on paper */
+
+  /* Tiers (block color / letter ink) */
+  --tier-s: #D9665F; --tier-s-ink: #1C0806;
+  --tier-a: #DE9455; --tier-a-ink: #1F1005;
+  --tier-b: #D9BD5E; --tier-b-ink: #1C1604;
+  --tier-c: #8BB86B; --tier-c-ink: #0D1A06;
+  --tier-x: #62B5BA; --tier-x-ink: #04191A;
+
+  /* Unit cost rings */
+  --cost-1: #9C9A93;
+  --cost-2: #3BC47A;
+  --cost-3: #3E8EF0;
+  --cost-4: #B865F0;
+  --cost-5: #E8A93A;
+  --cost-7: #E0716B;
+
+  /* Status badges (hex, top-left of a carry) */
+  --rising: #3BC47A;   /* icon ink #0B1A10 */
+  --falling: #E0716B;  /* icon ink #1A0706 — red is ONLY used for falling */
+  --new: #EDE4D6;      /* icon ink #14110D */
+
+  /* Glass — user-adjustable in Settings > Appearance */
+  --glass-opacity: 0.50;     /* range 0–0.90 */
+  --glass-blur: 12px;        /* range 0–40px */
+  --glass-border: rgba(237, 228, 214, 0.09);
+  --hair: rgba(237, 228, 214, 0.08);
+  --chip: rgba(237, 228, 214, 0.07);
+
+  /* Radii */
+  --r-panel: 14px;
+  --r-tier: 12px;
+  --r-nav: 10px;
+  --r-pill: 999px;
+
+  /* Type */
+  --font-display: 'Archivo', sans-serif;   /* font-stretch: 125%; weight 800 (tier letters 900) */
+  --font-ui: 'Manrope', system-ui, sans-serif;  /* 500 body, 600–700 labels */
+  --font-mono: 'Geist Mono', monospace;    /* numbers only */
+}
+
+.glass {
+  background: rgba(0, 0, 0, var(--glass-opacity));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-panel);
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.8);
+}
+
+.hex { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+/* Splash fade (left → right). Defaults: strength 80%, reach 90%, angle 90deg.
+   stops: strength*1 at 0% and reach*0.30, *0.78 at reach*0.43, *0.50 at reach*0.62,
+          *0.22 at reach*0.81, 0 at reach. All black. */

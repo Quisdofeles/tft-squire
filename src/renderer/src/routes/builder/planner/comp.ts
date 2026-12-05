@@ -1,10 +1,10 @@
 // Converting between the Team builder's state and the saved Comp format, with validation
 // against the set data.
 
-import { MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
+import { emptyStages, MAX_ALT_ITEMS, MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
 import { MAX_ITEMS } from '../../../lib/game/items'
 import type { Lookups } from '../../../lib/game/traits'
-import type { Augment, BoardUnit, Comp, CompCondition } from '../../../types'
+import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompCondition, type StageNote } from '../../../types'
 import {
   emptyDoc,
   firstFreeHex,
@@ -26,9 +26,11 @@ export interface Details {
   avgPlace: string
   top4: string
   win: string
+  /** Stage 2, 3, 4 notes (Overview details). */
+  stages: StageNote[]
 }
 
-export const emptyDetails = (): Details => ({ notes: '', notesEditedAt: null, avgPlace: '', top4: '', win: '' })
+export const emptyDetails = (): Details => ({ notes: '', notesEditedAt: null, avgPlace: '', top4: '', win: '', stages: emptyStages() })
 
 /** A readable, file-name-safe id: "jazz-zeri-high-cap-k3f9". */
 export function newCompId(name: string): string {
@@ -98,7 +100,7 @@ export function docToComp(
   const stat = (key: 'avgPlace' | 'top4' | 'win'): number | null =>
     parseStat(details[key], STAT_FIELDS.find((f) => f.key === key)!) ?? null
   return {
-    format: 2,
+    format: COMP_FORMAT,
     id,
     name: doc.name.trim() || 'Untitled comp',
     setId: meta.setId,
@@ -112,6 +114,15 @@ export function docToComp(
     notes: details.notes,
     notesEditedAt: details.notesEditedAt,
     stats: { avgPlace: stat('avgPlace'), top4: stat('top4'), win: stat('win'), playRate: doc.playRate },
+    trend: doc.trend,
+    // Only X comps have a "plays at when it hits" tier.
+    hitTier: doc.tier === 'X' ? doc.hitTier : null,
+    level9: doc.level9,
+    earlyUnits: doc.earlyUnits,
+    flexUnits: doc.flexUnits,
+    altBuilds: doc.altBuilds,
+    augmentPath: doc.augmentPath,
+    stages: details.stages.map((st) => ({ levels: st.levels.trim(), text: st.text })),
     // Not edited here yet; kept from the loaded comp.
     personalResults: base?.personalResults ?? [],
     updatedAt: new Date().toISOString()
@@ -192,6 +203,22 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
     if (!ok) dropped.push(c.id)
     return ok
   })
+  const champs = (ids: string[]): string[] =>
+    ids.filter((id) => {
+      if (lk.champions.has(id)) return true
+      dropped.push(id)
+      return false
+    })
+  const altBuilds = comp.altBuilds
+    .filter((r) => {
+      if (lk.champions.has(r.championId)) return true
+      dropped.push(r.championId)
+      return false
+    })
+    .map((r) => ({ championId: r.championId, itemIds: r.itemIds.filter((id) => lk.items.has(id)).slice(0, MAX_ALT_ITEMS) }))
+  const level9 = champs(comp.level9)
+  const earlyUnits = champs(comp.earlyUnits)
+  const flexUnits = champs(comp.flexUnits)
   if (dropped.length) warnings.push(`Entries no longer in the set data were removed: ${dropped.join(', ')}.`)
 
   const f = (n: number | null, key: 'avgPlace' | 'top4' | 'win'): string =>
@@ -206,14 +233,22 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       units,
       itemPriority,
       augments: augmentIds,
-      conditions
+      conditions,
+      trend: comp.trend,
+      hitTier: comp.hitTier,
+      level9,
+      earlyUnits,
+      flexUnits,
+      altBuilds,
+      augmentPath: comp.augmentPath
     },
     details: {
       notes: comp.notes,
       notesEditedAt: comp.notesEditedAt,
       avgPlace: f(comp.stats.avgPlace, 'avgPlace'),
       top4: f(comp.stats.top4, 'top4'),
-      win: f(comp.stats.win, 'win')
+      win: f(comp.stats.win, 'win'),
+      stages: comp.stages.map((st) => ({ ...st }))
     },
     warnings
   }

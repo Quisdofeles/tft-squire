@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-rakan19-test",
+  "name": "Rakan test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "X",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Rakan19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_KrakensFury",
+        "DA_LastWhisper",
+        "DA_Morellonomicon"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Rakan19",
+      "itemIds": [
+        "DA_KrakensFury",
+        "DA_LastWhisper",
+        "DA_Morellonomicon"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.95,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": null,
+  "hitTier": "B",
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

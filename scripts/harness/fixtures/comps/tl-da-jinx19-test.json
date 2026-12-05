@@ -1,0 +1,60 @@
+{
+  "format": 3,
+  "id": "tl-da-jinx19-test",
+  "name": "Jinx test comp",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "A",
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": "easy"
+  },
+  "board": [
+    {
+      "championId": "DA_Jinx19",
+      "carry": true,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_Evenshroud",
+        "DA_GargoyleStoneplate",
+        "DA_GiantSlayer"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Jinx19",
+      "itemIds": [
+        "DA_Evenshroud",
+        "DA_GargoyleStoneplate",
+        "DA_GiantSlayer"
+      ]
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 4.15,
+    "top4": 50,
+    "win": 12,
+    "playRate": "average"
+  },
+  "trend": "falling",
+  "hitTier": null,
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [],
+  "personalResults": [],
+  "updatedAt": "2026-12-04T10:00:00.000Z"
+}

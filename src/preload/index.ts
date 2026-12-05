@@ -21,6 +21,10 @@ const api: SquireApi = {
     list: () => ipcRenderer.invoke(IpcChannels.setsList),
     get: (setId) => ipcRenderer.invoke(IpcChannels.setsGet, setId)
   },
+  tierLists: {
+    get: (setId) => ipcRenderer.invoke(IpcChannels.tierListsGet, setId),
+    save: (lists) => ipcRenderer.invoke(IpcChannels.tierListsSave, lists)
+  },
   updates: {
     getDownloadedVersion: () => ipcRenderer.invoke(IpcChannels.updatesGetDownloaded),
     onDownloaded: (callback) => {
