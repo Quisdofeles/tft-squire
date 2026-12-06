@@ -78,7 +78,7 @@ export default function BuilderPage() {
 
 function BuilderShell({ children, patch }: { children: React.ReactNode; patch?: string }) {
   return (
-    <div className="page page--builder page--fill">
+    <div className="page page--builder">
       <PageHeader first="Team" second="Builder" chips={[patch && `Patch ${patch}`]} />
       {children}
     </div>

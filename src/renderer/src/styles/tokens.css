@@ -325,6 +325,7 @@ html {
   --tb-col-pool: 23.5rem;
   --tb-col-traits: 12.5rem;
   --tb-gap: 1rem;
+  --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
   --tb-top-h: 33rem; /* top row: pool = board + item priority = traits */
   --tb-prio-h: 4rem; /* Item priority card (the board card gets the rest of the top row) */
   /* Board champion cards scale with the board card (Board.tsx / builder.css .slots); these are

@@ -1,7 +1,7 @@
 /*
  * Team builder (Layout rounds 2-3; look: docs/reference/redesign/2-team-builder.png). Tokens only.
- * Three columns: pool and traits fixed, the board column takes the rest; the builder fills the
- * page down to the sidebar card's bottom edge (.page--fill), so Comp stats ends level with it. Every card's size comes from this grid, never from its content:
+ * Three columns: pool and traits fixed, the board column takes the rest; the whole builder is
+ * --tb-h tall. Every card's size comes from this grid, never from its content:
  *   row 1 (--tb-top-h, one height):  Champions / Items | Board + Item priority | Traits
  *   row 2 (the rest):                Comp stats        | (open, for later sections)
  * Inner lists scroll inside their cards.
@@ -15,8 +15,7 @@
     'pool mid traits'
     'stats . .';
   gap: var(--tb-gap);
-  flex: 1;
-  min-height: 0;
+  height: var(--tb-h);
 }
 
 .builder > .pool {

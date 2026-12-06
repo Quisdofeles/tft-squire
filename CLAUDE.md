@@ -301,8 +301,7 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   window width on every page (one value in tokens.css; `.page` in global.css). At 1920 wide
   every page ends at x 1536; ultrawide windows keep 16:9 proportions and get more splash.
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
-  builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest; the
-  builder fills the page down to the sidebar card's bottom, so Comp stats ends level with it). Content
+  builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item
   priority icons shrink to fit 9 on one row, lists scroll inside their card.
 - **Board view:** stars sit on a small dark pill over each hex's top point: always for a 3-star
