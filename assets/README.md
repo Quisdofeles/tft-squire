@@ -1,6 +1,6 @@
 # assets
 
-Game images per set, written by `npm run harvest` (see "Harvest pipeline" in
+Game images per set, written by the harvest script (removed for now; see "Game data and images" in
 [CLAUDE.md](../CLAUDE.md)). Files are named by id.
 
 ```

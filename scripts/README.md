@@ -2,9 +2,9 @@
 
 Developer scripts. They run on the developer's machine, never inside the app.
 
-- `harvest/`: downloads TFT game data and images into `data/sets/` and `assets/`.
-  Run with `npm run harvest`. See "Harvest pipeline" in [CLAUDE.md](../CLAUDE.md).
+- `harness/`: dev-only test harness (screenshots, QA, layout and splash checks).
+- `harvest/` (removed for now): downloaded TFT game data and images into `data/sets/` and
+  `assets/`. See "Game data and images" in [CLAUDE.md](../CLAUDE.md) to bring it back.
 
-Scripts are TypeScript run directly by Node (24+ strips the types itself; no build step).
-`scripts/package.json` marks the folder as ES modules; `tsconfig.scripts.json` type-checks it
-as part of `npm run typecheck`.
+Scripts are plain JavaScript modules (`.mjs`) run directly by Node.
+`scripts/package.json` marks the folder as ES modules.

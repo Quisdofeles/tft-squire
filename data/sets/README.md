@@ -1,7 +1,7 @@
 # data/sets
 
-Game data, one folder per TFT set (`set-19/`, ...), written by `npm run harvest`
-(see "Harvest pipeline" in [CLAUDE.md](../../CLAUDE.md)). Types are in
+Game data, one folder per TFT set (`set-19/`, ...), written by the harvest script
+(removed for now; see "Game data and images" in [CLAUDE.md](../../CLAUDE.md)). Types are in
 [src/renderer/src/types/game.ts](../../src/renderer/src/types/game.ts).
 
 | File             | Type            | Edit by hand? |
