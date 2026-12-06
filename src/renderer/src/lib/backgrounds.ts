@@ -61,7 +61,7 @@ export interface FrameInput {
   zoom: number
   /** Champion splashes: x where the page content ends (the open space starts). */
   contentRight: number
-  /** Champion splashes: the face's height in the window (share, e.g. 0.36). */
+  /** Champion splashes: the face's height in the window (share, e.g. 0.39). */
   faceY: number
   /** Champion splashes: most the art may grow past cover to place the face. */
   maxZoom: number

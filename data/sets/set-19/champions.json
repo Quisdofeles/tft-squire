@@ -13,8 +13,8 @@
     "iconPath": "set-19/champions/icons/DA_Elise19.png",
     "teamPlannerCode": 1021,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 73,
+      "y": 20
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Elise19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Elise19.webp",
@@ -34,8 +34,8 @@
     "iconPath": "set-19/champions/icons/DA_Gnar19.png",
     "teamPlannerCode": 1026,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 70,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Gnar19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gnar19.webp",
@@ -55,7 +55,7 @@
     "iconPath": "set-19/champions/icons/DA_Katarina19.png",
     "teamPlannerCode": 1036,
     "splashFocus": {
-      "x": 68,
+      "x": 71,
       "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Katarina19.webp",
@@ -76,8 +76,8 @@
     "iconPath": "set-19/champions/icons/DA_Kayn19.png",
     "teamPlannerCode": 1038,
     "splashFocus": {
-      "x": 81,
-      "y": 31
+      "x": 80,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Kayn19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kayn19.webp",
@@ -97,8 +97,8 @@
     "iconPath": "set-19/champions/icons/DA_Kennen19.png",
     "teamPlannerCode": 1039,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 74,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Kennen19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kennen19.webp",
@@ -120,8 +120,8 @@
     "unlockCondition": "Field a 2-star Ziggs holding 1 item.",
     "teamPlannerCode": 1040,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 74,
+      "y": 35
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Kobuko19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kobuko19.webp",
@@ -141,8 +141,8 @@
     "iconPath": "set-19/champions/icons/DA_Lillia19.png",
     "teamPlannerCode": 1043,
     "splashFocus": {
-      "x": 75,
-      "y": 39
+      "x": 73,
+      "y": 35
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Lillia19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lillia19.webp",
@@ -163,8 +163,8 @@
     "iconPath": "set-19/champions/icons/DA_Neeko19.png",
     "teamPlannerCode": 1052,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 71,
+      "y": 36
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Neeko19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Neeko19.webp",
@@ -185,8 +185,8 @@
     "iconPath": "set-19/champions/icons/DA_Olaf19.png",
     "teamPlannerCode": 1095,
     "splashFocus": {
-      "x": 69,
-      "y": 42
+      "x": 66,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Olaf19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Olaf19.webp",
@@ -206,8 +206,8 @@
     "iconPath": "set-19/champions/icons/DA_Sett19.png",
     "teamPlannerCode": 1064,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 72,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Sett19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Sett19.webp",
@@ -227,8 +227,8 @@
     "iconPath": "set-19/champions/icons/DA_Taric19.png",
     "teamPlannerCode": 1072,
     "splashFocus": {
-      "x": 62,
-      "y": 38
+      "x": 71,
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Taric19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Taric19.webp",
@@ -248,8 +248,8 @@
     "iconPath": "set-19/champions/icons/DA_Varus19.png",
     "teamPlannerCode": 1078,
     "splashFocus": {
-      "x": 69,
-      "y": 42
+      "x": 71,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Varus19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Varus19.webp",
@@ -269,8 +269,8 @@
     "iconPath": "set-19/champions/icons/DA_Yunara19.png",
     "teamPlannerCode": 1088,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 68,
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Yunara19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yunara19.webp",
@@ -291,8 +291,8 @@
     "iconPath": "set-19/champions/icons/DA_Ziggs19.png",
     "teamPlannerCode": 1092,
     "splashFocus": {
-      "x": 71,
-      "y": 42
+      "x": 75,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Ziggs19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ziggs19.webp",
@@ -312,8 +312,8 @@
     "iconPath": "set-19/champions/icons/DA_Zoe19.png",
     "teamPlannerCode": 1093,
     "splashFocus": {
-      "x": 64,
-      "y": 41
+      "x": 71,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Zoe19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zoe19.webp",
@@ -334,8 +334,8 @@
     "iconPath": "set-19/champions/icons/DA_Annie19.png",
     "teamPlannerCode": 1008,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 73,
+      "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Annie19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Annie19.webp",
@@ -357,8 +357,8 @@
     "unlockCondition": "Field a Beach Pop champion holding 2 items.",
     "teamPlannerCode": 1010,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 74,
+      "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Ashe19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ashe19.webp",
@@ -378,8 +378,8 @@
     "iconPath": "set-19/champions/icons/DA_Camille19.png",
     "teamPlannerCode": 1016,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 72,
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Camille19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Camille19.webp",
@@ -399,8 +399,8 @@
     "iconPath": "set-19/champions/icons/DA_Ezreal19.png",
     "teamPlannerCode": 1023,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 75,
+      "y": 26
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Ezreal19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ezreal19.webp",
@@ -420,8 +420,8 @@
     "iconPath": "set-19/champions/icons/DA_Gragas19.png",
     "teamPlannerCode": 1027,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 77,
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Gragas19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gragas19.webp",
@@ -441,8 +441,8 @@
     "iconPath": "set-19/champions/icons/DA_Illaoi19.png",
     "teamPlannerCode": 1029,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 69,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Illaoi19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Illaoi19.webp",
@@ -463,8 +463,8 @@
     "iconPath": "set-19/champions/icons/DA_Jax19.png",
     "teamPlannerCode": 1031,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 80,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Jax19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jax19.webp",
@@ -484,8 +484,8 @@
     "iconPath": "set-19/champions/icons/DA_Karthus19.png",
     "teamPlannerCode": 1035,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 70,
+      "y": 36
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Karthus19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Karthus19.webp",
@@ -506,8 +506,8 @@
     "iconPath": "set-19/champions/icons/DA_Lucian19.png",
     "teamPlannerCode": 1045,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 69,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Lucian19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lucian19.webp",
@@ -529,8 +529,8 @@
     "unlockCondition": "Have your Hyperpop champions cast 10 times while the trait is active.",
     "teamPlannerCode": 1046,
     "splashFocus": {
-      "x": 70,
-      "y": 41
+      "x": 78,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Lulu19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lulu19.webp",
@@ -550,8 +550,8 @@
     "iconPath": "set-19/champions/icons/DA_Lux19.png",
     "teamPlannerCode": 1047,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 76,
+      "y": 45
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Lux19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Lux19.webp",
@@ -571,8 +571,8 @@
     "iconPath": "set-19/champions/icons/DA_Nasus19.png",
     "teamPlannerCode": 1098,
     "splashFocus": {
-      "x": 69,
-      "y": 42
+      "x": 78,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Nasus19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Nasus19.webp",
@@ -593,7 +593,7 @@
     "teamPlannerCode": 1057,
     "splashFocus": {
       "x": 72,
-      "y": 38
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Qiyana19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Qiyana19.webp",
@@ -613,8 +613,8 @@
     "iconPath": "set-19/champions/icons/DA_RenataGlasc19.png",
     "teamPlannerCode": 1059,
     "splashFocus": {
-      "x": 64,
-      "y": 41
+      "x": 78,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_RenataGlasc19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_RenataGlasc19.webp",
@@ -634,8 +634,8 @@
     "iconPath": "set-19/champions/icons/DA_Renekton19.png",
     "teamPlannerCode": 1060,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 73,
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Renekton19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Renekton19.webp",
@@ -658,8 +658,8 @@
     "unlockCondition": "Field a Classical, Renegade or Trickshot champion holding 2 items.",
     "teamPlannerCode": 1061,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 72,
+      "y": 35
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Samira19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Samira19.webp",
@@ -680,7 +680,7 @@
     "unlockCondition": "Reroll your shop 4 times before the Stage 2 carousel.",
     "teamPlannerCode": 1063,
     "splashFocus": {
-      "x": 68,
+      "x": 79,
       "y": 42
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Seraphine19_Indie.webp",
@@ -703,8 +703,8 @@
     "unlockCondition": "Get 5 kills while Hyperpop is active.",
     "teamPlannerCode": 1076,
     "splashFocus": {
-      "x": 71,
-      "y": 42
+      "x": 68,
+      "y": 45
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Tristana19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Tristana19.webp",
@@ -724,7 +724,7 @@
     "teamPlannerCode": 1007,
     "splashFocus": {
       "x": 78,
-      "y": 37
+      "y": 35
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Amumu19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Amumu19.webp",
@@ -744,8 +744,8 @@
     "iconPath": "set-19/champions/icons/DA_Bard19.png",
     "teamPlannerCode": 1012,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 74,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Bard19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Bard19.webp",
@@ -765,8 +765,8 @@
     "iconPath": "set-19/champions/icons/DA_Braum19.png",
     "teamPlannerCode": 1014,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 75,
+      "y": 20
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Braum19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Braum19.webp",
@@ -786,8 +786,8 @@
     "iconPath": "set-19/champions/icons/DA_Briar19.png",
     "teamPlannerCode": 1015,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 72,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Briar19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Briar19.webp",
@@ -807,7 +807,7 @@
     "iconPath": "set-19/champions/icons/DA_Draven19.png",
     "teamPlannerCode": 1018,
     "splashFocus": {
-      "x": 71,
+      "x": 76,
       "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Draven19.webp",
@@ -829,8 +829,8 @@
     "iconPath": "set-19/champions/icons/DA_Ekko19.png",
     "teamPlannerCode": 1020,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 74,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Ekko19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Ekko19.webp",
@@ -852,8 +852,8 @@
     "unlockCondition": "Field 3 unique K/DA or Renegade champions.",
     "teamPlannerCode": 1022,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 74,
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Evelynn19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Evelynn19.webp",
@@ -873,8 +873,8 @@
     "iconPath": "set-19/champions/icons/DA_Galio19.png",
     "teamPlannerCode": 1024,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 72,
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Galio19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Galio19.webp",
@@ -894,8 +894,8 @@
     "iconPath": "set-19/champions/icons/DA_KSante19.png",
     "teamPlannerCode": 1041,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 76,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_KSante19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_KSante19.webp",
@@ -915,8 +915,8 @@
     "iconPath": "set-19/champions/icons/DA_Kaisa19.png",
     "teamPlannerCode": 1034,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 78,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Kaisa19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kaisa19.webp",
@@ -936,8 +936,8 @@
     "iconPath": "set-19/champions/icons/DA_Malzahar19.png",
     "teamPlannerCode": 1048,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 69,
+      "y": 24
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Malzahar19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Malzahar19.webp",
@@ -957,8 +957,8 @@
     "iconPath": "set-19/champions/icons/DA_Senna19.png",
     "teamPlannerCode": 1062,
     "splashFocus": {
-      "x": 71,
-      "y": 38
+      "x": 74,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Senna19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Senna19.webp",
@@ -979,8 +979,8 @@
     "iconPath": "set-19/champions/icons/DA_Swain19.png",
     "teamPlannerCode": 1069,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 75,
+      "y": 26
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Swain19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Swain19.webp",
@@ -1000,8 +1000,8 @@
     "iconPath": "set-19/champions/icons/DA_Syndra19.png",
     "teamPlannerCode": 1070,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 75,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Syndra19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Syndra19.webp",
@@ -1023,8 +1023,8 @@
     "unlockCondition": "Field a 2-star Annie holding 1 item.",
     "teamPlannerCode": 1075,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 76,
+      "y": 44
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Tibbers19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Tibbers19.webp",
@@ -1045,8 +1045,8 @@
     "iconPath": "set-19/champions/icons/DA_Viego19.png",
     "teamPlannerCode": 1081,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 70,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Viego19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Viego19.webp",
@@ -1066,8 +1066,8 @@
     "iconPath": "set-19/champions/icons/DA_19_Ahri.png",
     "teamPlannerCode": 1001,
     "splashFocus": {
-      "x": 69,
-      "y": 42
+      "x": 76,
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_19_Ahri.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_19_Ahri.webp",
@@ -1088,8 +1088,8 @@
     "unlockCondition": "At level 7, field a Caster or Marksman holding a Chain Vest.",
     "teamPlannerCode": 1005,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 73,
+      "y": 48
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Alistar19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Alistar19.webp",
@@ -1112,8 +1112,8 @@
     "unlockCondition": "At level 7, field 4 unique HEARTSTEEL or Prodigy champions.",
     "teamPlannerCode": 1006,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 74,
+      "y": 34
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Alune19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Alune19.webp",
@@ -1133,7 +1133,7 @@
     "iconPath": "set-19/champions/icons/DA_Aurora19.png",
     "teamPlannerCode": 1011,
     "splashFocus": {
-      "x": 69,
+      "x": 72,
       "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Aurora19.webp",
@@ -1154,8 +1154,8 @@
     "iconPath": "set-19/champions/icons/DA_Garen19.png",
     "teamPlannerCode": 1025,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 76,
+      "y": 26
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Garen19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Garen19.webp",
@@ -1175,8 +1175,8 @@
     "iconPath": "set-19/champions/icons/DA_Graves19.png",
     "teamPlannerCode": 1097,
     "splashFocus": {
-      "x": 67,
-      "y": 43
+      "x": 72,
+      "y": 30
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Graves19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Graves19.webp",
@@ -1196,8 +1196,8 @@
     "iconPath": "set-19/champions/icons/DA_Jhin19.png",
     "teamPlannerCode": 1032,
     "splashFocus": {
-      "x": 69,
-      "y": 42
+      "x": 82,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Jhin19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jhin19.webp",
@@ -1219,8 +1219,8 @@
     "unlockCondition": "At level 7, field an Ionic Spark or Hitmaker champion holding 3 items.",
     "teamPlannerCode": 1033,
     "splashFocus": {
-      "x": 68,
-      "y": 42
+      "x": 74,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Jinx19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jinx19.webp",
@@ -1242,8 +1242,8 @@
     "unlockCondition": "At level 7, field 4 unique Pentakill or Swiftstriker champions.",
     "teamPlannerCode": 1037,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 76,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Kayle19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Kayle19.webp",
@@ -1264,8 +1264,8 @@
     "iconPath": "set-19/champions/icons/DA_Leona19.png",
     "teamPlannerCode": 1042,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 79,
+      "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Leona19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Leona19.webp",
@@ -1285,8 +1285,8 @@
     "iconPath": "set-19/champions/icons/DA_Locke19.png",
     "teamPlannerCode": 1044,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 77,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Locke19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Locke19.webp",
@@ -1306,8 +1306,8 @@
     "iconPath": "set-19/champions/icons/DA_Mel19.png",
     "teamPlannerCode": 1049,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 75,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Mel19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Mel19.webp",
@@ -1327,8 +1327,8 @@
     "iconPath": "set-19/champions/icons/DA_Shyvana19.png",
     "teamPlannerCode": 1065,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 75,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Shyvana19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Shyvana19.webp",
@@ -1350,8 +1350,8 @@
     "unlockCondition": "Enemies spend 275 seconds Captivated by Classical.",
     "teamPlannerCode": 1074,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 68,
+      "y": 35
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Thresh19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Thresh19.webp",
@@ -1373,8 +1373,8 @@
     "unlockCondition": "At level 7, field 5 unique star levels of Rock or Trickshot champions.",
     "teamPlannerCode": 1079,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 75,
+      "y": 42
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Vayne19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vayne19.webp",
@@ -1395,8 +1395,8 @@
     "unlockCondition": "Allies deal 25,000 damage while Xayah is fielded.",
     "teamPlannerCode": 1083,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 68,
+      "y": 42
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Wukong19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Wukong19.webp",
@@ -1416,8 +1416,8 @@
     "iconPath": "set-19/champions/icons/DA_Xayah19.png",
     "teamPlannerCode": 1084,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 74,
+      "y": 36
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Xayah19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Xayah19.webp",
@@ -1440,7 +1440,7 @@
     "teamPlannerCode": 1085,
     "splashFocus": {
       "x": 71,
-      "y": 38
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Yasuo19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yasuo19.webp",
@@ -1461,7 +1461,7 @@
     "teamPlannerCode": 1086,
     "splashFocus": {
       "x": 71,
-      "y": 42
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Yone19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yone19.webp",
@@ -1481,8 +1481,8 @@
     "iconPath": "set-19/champions/icons/DA_Yorick19.png",
     "teamPlannerCode": 1087,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 71,
+      "y": 28
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Yorick19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yorick19.webp",
@@ -1502,8 +1502,8 @@
     "iconPath": "set-19/champions/icons/DA_Yuumi19.png",
     "teamPlannerCode": 1089,
     "splashFocus": {
-      "x": 71,
-      "y": 42
+      "x": 73,
+      "y": 48
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Yuumi19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Yuumi19.webp",
@@ -1525,8 +1525,8 @@
     "unlockCondition": "At level 7, field 5 unique Beach Pop or Juggernaut champions.",
     "teamPlannerCode": 1090,
     "splashFocus": {
-      "x": 68,
-      "y": 41
+      "x": 72,
+      "y": 36
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Zac19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zac19.webp",
@@ -1548,8 +1548,8 @@
     "unlockCondition": "Earn 320 True Damage Bling while K/DA Akali is not unlocked.",
     "teamPlannerCode": 1002,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 76,
+      "y": 43
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Akali_TrueDamage19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Akali_TrueDamage19.webp",
@@ -1570,8 +1570,8 @@
     "unlockCondition": "Field 12 unique star levels of K/DA while True Damage Akali is not unlocked.",
     "teamPlannerCode": 1004,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 77,
+      "y": 31
     },
     "splashFullPath": "set-19/champions/splash-full/DA_AkaliKDA19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_AkaliKDA19.webp",
@@ -1592,8 +1592,8 @@
     "unlockCondition": "Field a 2-star Alune or Yone.",
     "teamPlannerCode": 1009,
     "splashFocus": {
-      "x": 67,
-      "y": 38
+      "x": 74,
+      "y": 33
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Aphelios19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Aphelios19.webp",
@@ -1613,8 +1613,8 @@
     "iconPath": "set-19/champions/icons/DA_DrMundo19.png",
     "teamPlannerCode": 1019,
     "splashFocus": {
-      "x": 71,
-      "y": 38
+      "x": 72,
+      "y": 32
     },
     "splashFullPath": "set-19/champions/splash-full/DA_DrMundo19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_DrMundo19.webp",
@@ -1636,8 +1636,8 @@
     "unlockCondition": "Ionic Spark fans cheer 250 times.",
     "teamPlannerCode": 1028,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 71,
+      "y": 39
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Gwen19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Gwen19.webp",
@@ -1660,8 +1660,8 @@
     "unlockCondition": "Earn 25 interest while Xayah is fielded.",
     "teamPlannerCode": 1030,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 72,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Janna19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Janna19.webp",
@@ -1682,8 +1682,8 @@
     "unlockCondition": "Deal 40 player damage while Xayah is fielded.",
     "teamPlannerCode": 1103,
     "splashFocus": {
-      "x": 64,
-      "y": 41
+      "x": 71,
+      "y": 31
     },
     "splashFullPath": "set-19/champions/splash-full/DA_LeeSin19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_LeeSin19.webp",
@@ -1703,8 +1703,8 @@
     "iconPath": "set-19/champions/icons/DA_MissFortune19.png",
     "teamPlannerCode": 1050,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 71,
+      "y": 32
     },
     "splashFullPath": "set-19/champions/splash-full/DA_MissFortune19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_MissFortune19.webp",
@@ -1725,8 +1725,8 @@
     "unlockCondition": "Field 9 unique star levels of Pentakill.",
     "teamPlannerCode": 1099,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 72,
+      "y": 32
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Mordekaiser19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Mordekaiser19.webp",
@@ -1746,7 +1746,7 @@
     "iconPath": "set-19/champions/icons/DA_Nidalee19.png",
     "teamPlannerCode": 1053,
     "splashFocus": {
-      "x": 64,
+      "x": 69,
       "y": 42
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Nidalee19.webp",
@@ -1767,8 +1767,8 @@
     "iconPath": "set-19/champions/icons/DA_Nunu19.png",
     "teamPlannerCode": 1054,
     "splashFocus": {
-      "x": 62,
-      "y": 38
+      "x": 69,
+      "y": 36
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Nunu19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Nunu19.webp",
@@ -1790,8 +1790,8 @@
     "unlockCondition": "At level 7, end a combat with 85 or more gold.",
     "teamPlannerCode": 1056,
     "splashFocus": {
-      "x": 67,
-      "y": 42
+      "x": 78,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Pyke19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Pyke19.webp",
@@ -1811,8 +1811,8 @@
     "iconPath": "set-19/champions/icons/DA_Rell19.png",
     "teamPlannerCode": 1058,
     "splashFocus": {
-      "x": 66,
-      "y": 41
+      "x": 69,
+      "y": 25
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Rell19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Rell19.webp",
@@ -1834,8 +1834,8 @@
     "unlockCondition": "Start a combat with a champion of each cost in a Beach Pop hex.",
     "teamPlannerCode": 1071,
     "splashFocus": {
-      "x": 61,
-      "y": 41
+      "x": 73,
+      "y": 37
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Taliyah19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Taliyah19.webp",
@@ -1857,8 +1857,8 @@
     "unlockCondition": "Collect 900 Hyperpop Hype.",
     "teamPlannerCode": 1073,
     "splashFocus": {
-      "x": 70,
-      "y": 41
+      "x": 73,
+      "y": 42
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Teemo19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Teemo19.webp",
@@ -1878,8 +1878,8 @@
     "iconPath": "set-19/champions/icons/DA_TwistedFate19.png",
     "teamPlannerCode": 1077,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 72,
+      "y": 41
     },
     "splashFullPath": "set-19/champions/splash-full/DA_TwistedFate19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_TwistedFate19.webp",
@@ -1899,8 +1899,8 @@
     "iconPath": "set-19/champions/icons/DA_Vi19.png",
     "teamPlannerCode": 1080,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 71,
+      "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Vi19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vi19.webp",
@@ -1922,8 +1922,8 @@
     "unlockCondition": "At level 8, field only 1 champion in the 2 front rows.",
     "teamPlannerCode": 1082,
     "splashFocus": {
-      "x": 64,
-      "y": 38
+      "x": 71,
+      "y": 34
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Vladimir19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Vladimir19.webp",
@@ -1943,8 +1943,8 @@
     "iconPath": "set-19/champions/icons/DA_Zeri19.png",
     "teamPlannerCode": 1091,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 72,
+      "y": 41
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Zeri19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Zeri19.webp",
@@ -1966,8 +1966,8 @@
     "teamSlots": 2,
     "teamPlannerCode": 1013,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 70,
+      "y": 48
     },
     "splashFullPath": "set-19/champions/splash-full/DA_BaronNashor19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_BaronNashor19.webp",
@@ -1989,8 +1989,8 @@
     "unlockCondition": "At level 8 or higher, win 4 combats in a row or lose 3 combats in a row.",
     "teamPlannerCode": 1096,
     "splashFocus": {
-      "x": 71,
-      "y": 42
+      "x": 78,
+      "y": 38
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Rakan19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Rakan19.webp",
@@ -2012,8 +2012,8 @@
     "unlockCondition": "At level 9, have 9 or more non-unique traits active.",
     "teamPlannerCode": 1066,
     "splashFocus": {
-      "x": 69,
-      "y": 38
+      "x": 66,
+      "y": 27
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Smeech19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Smeech19.webp",
@@ -2035,8 +2035,8 @@
     "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat.",
     "teamPlannerCode": 1068,
     "splashFocus": {
-      "x": 64,
-      "y": 42
+      "x": 73,
+      "y": 34
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Sona19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Sona19.webp",
