@@ -3,7 +3,8 @@
 //   unit) with a cost-color ring, its key trait in a hex on the bottom point, and a status badge
 //   top-left: rising / falling / new.
 // - Rows (like TFT Academy, docs/reference/round-2/6-tft-academy-rows.png): one full-width row
-//   per comp with a border in its tier color: tier badge, carry hex, name, active trait chips,
+//   per comp with a border in its tier color: tier badge, carry hex, name, active trait chips (as
+//   many as fit on one line, then "+N"),
 //   then every unit with its items, and "+" the level 9 adds. Grouped by tier, in tier order.
 // Click opens the Comp overview.
 //
@@ -14,13 +15,13 @@
 // Keyboard: with a comp focused, Alt+Up / Alt+Down move it a tier up / down, Alt+Left /
 // Alt+Right move it one place left / right in its row.
 
-import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { ChampionArt, StatusHex, TraitChip, TraitIcon, UnitHex } from '../../components/game'
 import { Plus, Star } from '../../components/icons'
 import { compIconChampion, inBoardOrder, playstyleLabel, TREND_LABEL } from '../../lib/comp-format'
-import { computeTraits } from '../../lib/game/traits'
+import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { useSetData } from '../../lib/set-data'
 import { type Champion, type Comp, COMP_TIERS, type CompTier } from '../../types'
 import { stepTier } from './comp-moves'
@@ -28,8 +29,6 @@ import { TierRow, type View } from './TierRows'
 
 const TIER_NAME = { S: 'S tier', A: 'A tier', B: 'B tier', C: 'C tier', X: 'X tier, situational' } as const
 const DRAG_THRESHOLD = 5
-/** Row view: active trait chips shown per comp (TFT Academy shows five). */
-const ROW_TRAITS = 5
 
 interface Drag {
   id: string
@@ -295,14 +294,49 @@ function CompPill({ comp, carry }: { comp: Comp; carry: Champion | undefined }) 
   )
 }
 
+/**
+ * Row view: every active trait (unique ones too) on one line, as many as fit; the rest are
+ * counted in a "+N" chip at the end. How many fit is measured: start with all, drop one at a
+ * time until the line doesn't overflow; measured again when the traits or the width change.
+ */
+function RowTraits({ traits }: { traits: TraitStatus[] }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [fit, setFit] = useState(traits.length)
+  const [width, setWidth] = useState(0)
+  const key = traits.map((t) => `${t.trait.id}:${t.count}`).join('|')
+  useLayoutEffect(() => setFit(traits.length), [key, width, traits.length])
+  useLayoutEffect(() => {
+    const el = box.current
+    if (el && fit > 0 && el.scrollWidth > el.clientWidth + 1) setFit((n) => n - 1)
+  })
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const hidden = traits.length - fit
+  return (
+    <span ref={box} className="tl-crow__traits">
+      {traits.slice(0, fit).map((t) => (
+        <TraitChip key={t.trait.id} trait={t.trait} level={t.tier} count={t.count} />
+      ))}
+      {hidden > 0 && (
+        <span className="trait-chip tl-crow__more mono" aria-label={`${hidden} more traits`}>
+          +{hidden}
+        </span>
+      )}
+    </span>
+  )
+}
+
 /** Row view: one full-width row per comp, like TFT Academy's. */
 function CompRow(props: ItemProps) {
   const { comp } = props
   const { lk } = useSetData()
   const { carry, label } = useCompFace(comp)
-  const traits = computeTraits(comp.board, lk)
-    .filter((t) => t.tier !== 'none')
-    .slice(0, ROW_TRAITS)
+  const traits = computeTraits(comp.board, lk).filter((t) => t.tier !== 'none')
   // Units by cost, then board order (like the Comp overview's final board).
   const units = inBoardOrder(comp.board)
     .map((u) => ({ u, c: lk.champions.get(u.championId) }))
@@ -327,11 +361,7 @@ function CompRow(props: ItemProps) {
       <span className="tl-crow__info">
         <span className="tl-crow__name truncate">{comp.name}</span>
         {traits.length > 0 ? (
-          <span className="tl-crow__traits">
-            {traits.map((t) => (
-              <TraitChip key={t.trait.id} trait={t.trait} level={t.tier} count={t.count} />
-            ))}
-          </span>
+          <RowTraits traits={traits} />
         ) : (
           style && <span className="tl-crow__sub truncate">{style}</span>
         )}

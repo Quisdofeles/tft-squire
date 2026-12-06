@@ -535,11 +535,23 @@
   font-size: var(--fs-xs);
 }
 
+/* One line of trait chips; what doesn't fit is counted in "+N" (CompsTab.tsx RowTraits). */
 .tl-crow__traits {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--sp-1);
   min-width: 0;
+  overflow: hidden;
+}
+
+.tl-crow__traits .trait-chip {
+  flex: none;
+}
+
+.tl-crow__traits .tl-crow__more {
+  --level-fill: var(--chip-bg);
+  padding: 0 var(--sp-2);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink);
 }
 
 .tl-crow__traits .trait-chip {
