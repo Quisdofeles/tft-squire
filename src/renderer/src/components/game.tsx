@@ -242,17 +242,17 @@ export function StarPill({ star, shown }: { star: 1 | 2 | 3; shown: boolean }) {
 }
 
 /**
- * An empty board hex's engraving: an inner hex drawn only at its six corners (small paper
- * ticks), over a faint black glass fill with a paper hairline edge (game.css .hex-cell). Used by
- * the Team builder board and the Comp overview's Positioning.
+ * An empty board hex: a thin paper hairline around a nearly clear hex (game.css .hex-cell),
+ * drawn as a stroke so the see-through fill never lets a color show through. Used by the Team
+ * builder board and the Comp overview's Positioning. Hovering (builder) or a drop target lights
+ * the line and adds a soft glow inside.
  */
-const EMPTY_HEX_TICKS =
-  'M41.8 12.1L50 8L58.2 12.1M82.8 24.4L91 28.5L91 37.1M91 62.9L91 71.5L82.8 75.6M58.2 87.9L50 92L41.8 87.9M17.2 75.6L9 71.5L9 62.9M9 37.1L9 28.5L17.2 24.4'
+const EMPTY_HEX_OUTLINE = 'M50 0.6L99.4 25.3L99.4 74.7L50 99.4L0.6 74.7L0.6 25.3Z'
 
 function EmptyHexMarks() {
   return (
     <svg className="hex-cell__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden focusable={false}>
-      <path d={EMPTY_HEX_TICKS} />
+      <path d={EMPTY_HEX_OUTLINE} />
     </svg>
   )
 }

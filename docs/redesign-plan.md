@@ -11,7 +11,7 @@ scrolling, 5 Comp overview).
 - "Core" removed (comp format 7, which also maps the old playstyles: Fast 8 -> 4-Cost Fast 8,
   Standard -> not set).
 - Board view: rows interlock more tightly; stars only for 3-stars or while hovered; new empty
-  hexes (faint black glass, paper hairline, paper corner ticks; glow on hover / drop).
+  hexes (after a Settings preview, the owner picked a thin paper hairline, 1.25px; glow on hover / drop).
 - Items menu: no Components.
 - Team compositions: per-tab titles (TEAMS / ITEMS / AUGMENTS ▸ TIER LIST, BEST IN SLOT);
   playstyle filter = Show All + the six; dropdowns and popovers on `<body>` with a solid fill

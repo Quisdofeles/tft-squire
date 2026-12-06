@@ -686,7 +686,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Overview: the units card is titled "Characters" like the other cards', (await text('.ov-strip > .card__title')) === 'Characters' && (await js(`getComputedStyle(document.querySelector('.ov-strip > .card__title')).fontFamily === getComputedStyle(document.querySelector('.ov-pos .card__title')).fontFamily`)))
     check('Overview: no positioning caption', (await count('.ov-caption')) === 0 && !/Front row at the top/.test((await text('.ov-pos')) ?? ''))
     check('Overview: unique traits show too (Jazz Zeri has one)', (await count('.hero__chips .trait-chip[data-level="unique"]')) >= 1)
-    check('Overview: empty hexes use the new style (hairline edge + corner ticks), same as the builder', (await count('.hex-board--overview .hex-cell[data-edge="empty"] .hex-cell__marks')) === 19)
+    check('Overview: empty hexes use the hairline style, same as the builder', (await count('.hex-board--overview .hex-cell[data-edge="empty"] .hex-cell__marks')) === 19)
     const ovStats = await js(`[...document.querySelectorAll('.ov-stats .ov-line > span:first-child, .ov-stats .ov-stat__label')].map((e) => e.textContent)`)
     check('Overview Stats match the builder: tier, playstyle, trend, avg place, top 4, win, play rate', JSON.stringify(ovStats) === JSON.stringify(['Tier', 'Playstyle', 'Trend', 'Avg place', 'Top 4', 'Win', 'Play rate']), ovStats.join(', '))
     check("Overview Stats show the builder's values (4-Cost Fast 8)", /4-Cost Fast 8/.test((await text('.ov-stats')) ?? '') && (await count('.ov-stats .tier-tile')) === 1)
@@ -1027,8 +1027,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Help opens: "HELP" title and nothing else', /#\/help/.test(wc.getURL()) && (await text('.page-title')) === 'Help' && (await count('.page--help > *')) === 1 && (await count('.sidebar__help.active')) === 1)
     await click('.sidebar__settings')
     await wait(300)
-    // TEMPORARY: Settings holds only the Preview options card (design versions to pick from).
-    check('Settings opens: "SETTINGS" title and only the temporary Preview options card', (await text('.page-title')) === 'Settings' && (await count('.page--settings > *')) === 2 && (await count('.page--settings > .preview-opts')) === 1 && (await count('.page--settings .slider')) === 0)
+    check('Settings opens: "SETTINGS" title and nothing else', (await text('.page-title')) === 'Settings' && (await count('.page--settings > *')) === 1 && (await count('.page--settings .slider, .page--settings .card')) === 0)
     check('Help and Settings have no chips, but keep the chip row space', (await count('.page-chip')) === 0 && (await js(`document.querySelector('.page-head__chips').getBoundingClientRect().height`)) > 10)
 
     // ---------------- Round 4: title heights, Live game chips + icon, + New comp, overview traits ----------------

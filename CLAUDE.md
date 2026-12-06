@@ -58,10 +58,7 @@ src/renderer/src/
                             page, toasts, dialogs, draft restore on launch, close handling
   routes/<page>/            one folder per page (+ its own CSS): tier-list (shown as "Team
                             compositions"), builder, comp-overview, live-game, help, settings
-                            (help is title-only; settings holds only the TEMPORARY Preview
-                            options card: design versions the owner clicks through, empty board
-                            hexes, lib/preview-options.ts; remove it and
-                            the unused versions once the owner picks)
+                            (help and settings are title-only for now)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
                             (items + augments), BisTab (champion grid + detail); TierRows;
                             comp-moves (what a move changes)
@@ -313,8 +310,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   overview's Positioning uses the same rule). Items sit inside the hex's bottom point; both in an
   overlay layer above every hex (`HexBoard`'s `overlay`). A hex only takes clicks inside its
   visible shape. Rows interlock almost like the in-game board (`--hex-row-extra-share`). Empty
-  hexes: faint black glass, a paper hairline edge and paper corner ticks (`EmptyHexMarks`),
-  lit up on hover / as a drop target; the same in the Comp overview.
+  hexes: a thin paper hairline around a nearly clear hex (`EmptyHexMarks`, an SVG stroke), lit
+  up with a soft glow on hover / as a drop target; the same in the Comp overview.
 - **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): the image always covers
   the window (never an uncovered strip) and is placed by a focus point, not translated. Tier
   list / Live game / Help / Settings: the set-wide splash (fixed: Sky arena, zoom 110%, focus

@@ -199,24 +199,13 @@ html {
   --hex-fill: linear-gradient(180deg, rgba(40, 44, 58, 0.55), rgba(10, 12, 18, 0.7));
   --hex-edge-empty: rgba(237, 228, 214, 0.1);
   --hex-edge-hover: rgba(232, 220, 200, 0.5);
-  /* Empty board hex (builder board + overview Positioning): faint black glass, a paper hairline
-     edge and paper corner ticks; a soft paper glow inside on hover or as a drop target. */
-  --hex-empty-edge: rgba(232, 220, 200, 0.16);
-  --hex-empty-fill: radial-gradient(ellipse 80% 60% at 50% 15%, rgba(232, 220, 200, 0.06), transparent 70%), rgba(0, 0, 0, 0.4);
-  --hex-empty-glow: radial-gradient(circle at 50% 50%, rgba(232, 220, 200, 0.18), rgba(232, 220, 200, 0.04) 72%), rgba(0, 0, 0, 0.4);
-  --hex-empty-tick: rgba(232, 220, 200, 0.34);
-  --hex-empty-tick-on: rgba(232, 220, 200, 0.85);
-  --hex-empty-filter: blur(8px);
-  /* TEMPORARY preview versions of the empty hex (Settings > Preview options). */
-  --hex-preview-hairline: rgba(232, 220, 200, 0.3);
-  --hex-preview-hairline-strong: rgba(232, 220, 200, 0.42);
-  --hex-preview-pane: linear-gradient(180deg, rgba(232, 220, 200, 0.09), rgba(232, 220, 200, 0.035));
-  --hex-preview-pane-on: linear-gradient(180deg, rgba(232, 220, 200, 0.18), rgba(232, 220, 200, 0.08));
-  --hex-preview-pane-gap: 0.3rem; /* dark gap between the hairline and the glass pane */
-  --hex-preview-clear: rgba(0, 0, 0, 0.12);
-  --hex-preview-glass: rgba(232, 220, 200, 0.07);
-  --preview-box-w: 22rem;
-  --preview-box-h: 10rem;
+  /* Empty board hex (builder board + overview Positioning): a thin paper hairline around a
+     nearly clear hex; the line brightens and a soft glow fills it on hover or as a drop target. */
+  --hex-empty-line: rgba(232, 220, 200, 0.3);
+  --hex-empty-line-on: rgba(232, 220, 200, 0.75);
+  --hex-empty-line-w: 1.25px;
+  --hex-empty-fill: rgba(0, 0, 0, 0.12);
+  --hex-empty-glow: radial-gradient(circle at 50% 50%, rgba(232, 220, 200, 0.16), rgba(232, 220, 200, 0.03) 72%), rgba(0, 0, 0, 0.12);
   --hex-filter: blur(14px);
   --hex-badge-dark: rgba(0, 0, 0, 0.8);
   --hex-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
