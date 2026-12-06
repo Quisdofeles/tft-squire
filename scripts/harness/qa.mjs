@@ -1082,11 +1082,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       return { op: r.getPropertyValue('--glass-opacity').trim(), blur: card.backdropFilter, rem: parseFloat(r.fontSize), k: r.getPropertyValue('--splash-fade-strength').trim(), reach: r.getPropertyValue('--splash-fade-reach').trim(), angle: r.getPropertyValue('--splash-fade-angle').trim(), bg: document.querySelector('.backdrop__img').src, dim: getComputedStyle(document.querySelector('.backdrop__dim')).opacity } })()`)
     check('Glass is fixed at 50% / 12px (at 1920×1080)', Number(theme.op) === 0.5 && Math.abs(parseFloat(theme.blur.replace('blur(', '')) - theme.rem * 0.75) < 0.1, JSON.stringify(theme))
     check('Fade is fixed at 80 / 90 / 90°', Number(theme.k) === 0.8 && Number(theme.reach) === 90 && theme.angle === '90deg')
-    check('Set splash is Sky arena, no dim', /sky-arena/.test(theme.bg) && theme.dim === '0' && (await covers()))
+    check('Set splash is Band stage, no dim', /band-stage/.test(theme.bg) && theme.dim === '0' && (await covers()))
     // An old saved Appearance file is ignored (and cleared) on launch.
     await js(`localStorage.setItem('squire.appearance', JSON.stringify({ setSplash: 'crystal-stage', glassOpacity: 0, glassBlur: 0, fadeStrength: 10 }))`)
     await relaunch()
-    check('Old Appearance settings are ignored and cleared', /sky-arena/.test(await js(`document.querySelector('.backdrop__img').src`)) && (await js(`getComputedStyle(document.documentElement).getPropertyValue('--glass-opacity').trim()`)) == 0.5 && (await js(`localStorage.getItem('squire.appearance')`)) === null)
+    check('Old Appearance settings are ignored and cleared', /band-stage/.test(await js(`document.querySelector('.backdrop__img').src`)) && (await js(`getComputedStyle(document.documentElement).getPropertyValue('--glass-opacity').trim()`)) == 0.5 && (await js(`localStorage.getItem('squire.appearance')`)) === null)
     check('Collapsed rail: Help works there too', await (async () => {
       await click('.sidebar__collapse')
       await click('.sidebar__help')

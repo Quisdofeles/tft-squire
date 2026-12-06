@@ -283,8 +283,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   up with a soft glow on hover / as a drop target; the same in the Comp overview.
 - **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): the image always covers
   the window (never an uncovered strip) and is placed by a focus point, not translated. Tier
-  list / Live game / Help / Settings: the set-wide splash (fixed: Sky arena, zoom 110%, focus
-  50/50; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
+  list / Live game / Help / Settings: the set-wide splash (fixed: Band stage (`backgrounds/band-stage.jpg`, 3200×1800), zoom 125%, focus
+  0/50 so the guitarist's face lands in the open space; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
   (`champions/splash-full/`), its face (`splashFocus`) placed in the middle of the open space,
   39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.15×
   (`--splash-max-zoom`: faces near the middle of their art stop a little left of the target
