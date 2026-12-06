@@ -1,3 +1,4 @@
+import { LiveDot } from '../../components/LiveDot'
 import { PageHeader } from '../../components/PageHeader'
 import { useSetState } from '../../lib/set-data'
 import './live-game.css'
@@ -21,7 +22,10 @@ export default function LiveGamePage() {
         ]}
       />
       <section className="card live__card">
-        <span className="live__status">No game detected</span>
+        <span className="live__status">
+          <LiveDot live={false} />
+          No game detected
+        </span>
         <h2 className="page-state__title">The live tracker is coming</h2>
         <p className="page-state__text">
           It will follow your game from screenshots on a second screen and recommend comps as your board, items and augments

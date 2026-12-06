@@ -45,9 +45,13 @@ html {
   --c-on-light: #14110d; /* ink on paper */
   --c-ink-a90: rgba(237, 228, 214, 0.9);
   --c-gold: #ffcf5a; /* stars, "Carry" */
-  --c-live: #3bc47a;
+  /* Live tracker dot: glowing red while a game is live, dim paper when not. */
+  --c-live: #ff4d4f;
+  --c-live-glow: rgba(255, 77, 79, 0.65);
+  --c-offline: rgba(237, 228, 214, 0.28);
   /* Attention states (bad paste, invalid field, refused item, failed save): paper, never red.
-     Red only means "falling" (plus the window's close-button hover, --c-close-hover). */
+     Red only means "falling", plus the live tracker's "live" dot (--c-live) and the window's
+     close-button hover (--c-close-hover). */
   --c-alert: #f6efe3;
   --c-alert-soft: #f6efe3;
   --c-close-hover: #a8463f; /* muted red: the title bar's close button on hover */
@@ -306,6 +310,8 @@ html {
      ultrawide windows, where the extra width is more splash art. */
   --content-share: 0.8;
   --content-right: calc(var(--content-share) * min(100vw, 120rem));
+  --live-dot: 0.5rem; /* live tracker status dot */
+  --live-glow: 0.375rem;
   --pill-h: 1.875rem; /* page chips */
 
   /* ---- Controls ---- */

@@ -281,8 +281,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   states and primary buttons are paper with ink text. Other color only comes from game
   meaning: unit cost, trait level, tier, status badges. 7-cost units are prismatic: their rings,
   borders, dots and cost bars use `--cost-7-fill` (= `--prismatic-gradient`), so draw cost edges
-  as a background (`var(--cost-fill)`), not a border color. **Red only means "falling"** (the only
-  other red is the title bar's close button on hover, `--c-close-hover`). Errors, invalid fields
+  as a background (`var(--cost-fill)`), not a border color. **Red only means "falling"**, plus the live tracker's glowing "live" dot (`LiveDot`, dim
+  grey when not live) and the title bar's close button on hover (`--c-close-hover`). Errors, invalid fields
   and the bad-paste flash use paper (`--c-alert`, `--alert-*`). Tiers are the loudest thing.
 - **Window:** frameless with our own title bar (`components/TitleBar.tsx`): a transparent drag
   strip with minimize / maximize / close top-right, a glass-border outline when not maximized,

@@ -335,13 +335,48 @@ textarea {
   padding: 0;
 }
 
+/* Live tracker status (components/LiveDot.tsx): dim when not live, glowing red and pulsing
+   when a game is live. On the sidebar link it sits at the right end (top-right of the icon when
+   the sidebar is collapsed). */
 .live-dot {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  margin-left: auto;
+  width: var(--live-dot);
+  height: var(--live-dot);
   border-radius: var(--r-pill);
-  background: var(--c-live);
+  background: var(--c-offline);
   flex: none;
+}
+
+.live-dot[data-live] {
+  background: var(--c-live);
+  box-shadow: 0 0 var(--live-glow) var(--c-live-glow);
+  animation: live-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    box-shadow: 0 0 calc(var(--live-glow) * 2) var(--c-live-glow);
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot[data-live] {
+    animation: none;
+  }
+}
+
+.sidebar__link .live-dot {
+  margin-left: auto;
+}
+
+.sidebar[data-collapsed] .sidebar__link {
+  position: relative;
+}
+
+.sidebar[data-collapsed] .sidebar__link .live-dot {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
 }
 
 /* Help and Settings sit at the bottom of the sidebar, above the set / patch line. */

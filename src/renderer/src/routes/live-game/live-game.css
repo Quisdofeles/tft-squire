@@ -14,6 +14,7 @@
 .live__status {
   display: inline-flex;
   align-items: center;
+  gap: var(--sp-2);
   height: var(--btn-sm-h);
   padding: 0 var(--sp-3);
   border-radius: var(--r-pill);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
 import { useSetState } from '../lib/set-data'
+import { LiveDot } from './LiveDot'
 import { useTextTip } from './tooltip'
 
 // Left sidebar: plain glass, inset from the window edges. Lockup on top, the page links, then
@@ -59,7 +60,7 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
   }, [])
   const manifest = set.status === 'ready' ? set.value.set.manifest : null
   const textTip = useTextTip()
-  // A game is never detected yet (the Live game engine isn't built), so the dot stays hidden.
+  // A game is never detected yet (the Live game engine isn't built), so the dot stays "not live".
   const gameDetected = false
 
   return (
@@ -76,7 +77,7 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
           <NavLink key={l.to} to={l.to} className="sidebar__link" aria-label={collapsed ? l.label : undefined} {...(collapsed ? textTip(l.label) : {})}>
             {l.icon}
             {!collapsed && <span className="truncate">{l.label}</span>}
-            {l.to === '/live-game' && gameDetected && <span className="live-dot" aria-label="Game detected" />}
+            {l.to === '/live-game' && <LiveDot live={gameDetected} />}
           </NavLink>
         ))}
       </nav>
