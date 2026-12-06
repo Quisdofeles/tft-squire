@@ -410,6 +410,26 @@ button.augment-tile:hover {
   d: path('M50 0.6L99.4 25.3L99.4 74.7L50 99.4L0.6 74.7L0.6 25.3Z');
 }
 
+/* Hairline + glass: the hairline is a stroke on the hex's outer edge; the frosted pane sits
+   inset from it, so a thin dark gap separates the two. Hover lights both. */
+:root[data-preview-hex='hairglass'] {
+  --he-edge: transparent;
+  --he-inset: var(--hex-preview-pane-gap);
+  --he-fill: var(--hex-preview-pane);
+  --he-filter: var(--hex-empty-filter);
+  --he-edge-on: transparent;
+  --he-fill-on: var(--hex-preview-pane-on);
+}
+
+:root[data-preview-hex='hairglass'] .hex-cell__marks {
+  stroke: var(--hex-preview-hairline-strong);
+  stroke-width: var(--line);
+}
+
+:root[data-preview-hex='hairglass'] .hex-cell__marks path {
+  d: path('M50 0.6L99.4 25.3L99.4 74.7L50 99.4L0.6 74.7L0.6 25.3Z');
+}
+
 :root[data-preview-hex='glass'] {
   --he-edge: transparent;
   --he-inset: 0px;

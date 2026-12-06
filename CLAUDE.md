@@ -60,7 +60,7 @@ src/renderer/src/
                             compositions"), builder, comp-overview, live-game, help, settings
                             (help is title-only; settings holds only the TEMPORARY Preview
                             options card: design versions the owner clicks through, empty board
-                            hexes and the Live game icon, lib/preview-options.ts; remove it and
+                            hexes, lib/preview-options.ts; remove it and
                             the unused versions once the owner picks)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
                             (items + augments), BisTab (champion grid + detail); TierRows;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
-import { usePreviewOption } from '../lib/preview-options'
 import { useSetState } from '../lib/set-data'
 import { useTextTip } from './tooltip'
 
@@ -37,45 +36,14 @@ const links = [
   {
     to: '/live-game',
     label: 'Live game',
-    // TEMPORARY: the icon is picked in Settings > Preview options (LiveIcon below).
-    icon: <LiveIcon />
+    icon: (
+      <svg {...icon} aria-hidden>
+        {/* Crossed swords: a match in progress (picked by the owner after round 4). */}
+        <path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" />
+      </svg>
+    )
   }
 ]
-
-/** The Live game icon options (Settings > Preview options). Only the chosen one will stay. */
-export const LIVE_ICONS = {
-  // A board hex with a heartbeat line: a match that's live (round 4).
-  pulse: (
-    <>
-      <path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" />
-      <path d="M7.2 12.4h2.3l1.4-2.9 2.2 5.6 1.4-2.7h2.3" />
-    </>
-  ),
-  swords: <path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2" />,
-  screen: (
-    <>
-      <rect x="3" y="4" width="18" height="12.5" rx="2" />
-      <path d="M8.5 20.5h7M12 16.5v4" />
-      <circle cx="12" cy="10.25" r="1.6" />
-      <path d="M8.6 7.3a4.4 4.4 0 000 5.9M15.4 7.3a4.4 4.4 0 010 5.9" />
-    </>
-  ),
-  old: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4" />
-    </>
-  )
-} as const
-
-export function LiveIcon({ variant }: { variant?: keyof typeof LIVE_ICONS }) {
-  const chosen = usePreviewOption('liveIcon')
-  return (
-    <svg {...icon} aria-hidden>
-      {LIVE_ICONS[variant ?? chosen]}
-    </svg>
-  )
-}
 
 export function useSidebarCollapsed(): [boolean, (v: boolean) => void] {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1')

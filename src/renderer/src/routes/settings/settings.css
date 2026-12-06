@@ -67,19 +67,3 @@
   --hex-gap: 0.35rem;
   --hex-row-extra: calc(var(--hex-w) * var(--hex-row-extra-share));
 }
-
-.preview-opts__icons {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-6);
-}
-
-.preview-opts__icon-lg svg {
-  width: 3rem;
-  height: 3rem;
-  color: var(--c-ink);
-}
-
-.preview-opts__link {
-  pointer-events: none;
-}

@@ -20,7 +20,7 @@ scrolling, 5 Comp overview).
   scrollbar, soft fade, ends at the sidebar's bottom); portraits no longer dimmed.
 - Comp overview: Characters title; all traits incl. unique in a fixed three-row area with "+N";
   Stats = the builder's fields; no positioning caption; star rule as the builder.
-- Live game: Patch + "Live for 00:00" chips; new sidebar icon (a hex with a heartbeat). Help /
+- Live game: Patch + "Live for 00:00" chips; new sidebar icon (crossed swords, picked from a Settings preview). Help /
   Settings keep the chip row's space so every title sits at the same height.
 
 ## Builder fixes round 3 (2026-12-05)

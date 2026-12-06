@@ -4,7 +4,7 @@
 //
 // Each option is remembered in localStorage and set as a data attribute on <html>
 // (data-preview-<key>), so CSS can switch styles anywhere in the app; components that need the
-// value in React (the sidebar icon) use usePreviewOption().
+// value in React use usePreviewOption().
 
 import { useEffect, useState } from 'react'
 
@@ -12,24 +12,14 @@ export const PREVIEW_OPTIONS = {
   hex: {
     label: 'Empty board hexes',
     note: 'Team builder board view and the Comp overview’s Positioning. Hover an empty hex in the builder to see its hover state.',
-    default: 'engraved',
+    default: 'hairglass',
     choices: [
-      { value: 'engraved', label: 'All three', hint: 'Current: glass fill, hairline edge, corner ticks' },
+      { value: 'hairglass', label: 'Hairline + glass', hint: 'A crisp paper hairline at the edge, a dark gap, then a frosted glass pane inside' },
+      { value: 'engraved', label: 'All three', hint: 'Round 4: glass fill, hairline edge, corner ticks' },
       { value: 'hairline', label: 'Hairline', hint: 'Paper hairline edge, inner glow on hover' },
       { value: 'glass', label: 'Glass', hint: 'Very faint glass fill only, no edge' },
       { value: 'ticks', label: 'Ticks', hint: 'Corner ticks only' },
       { value: 'classic', label: 'Old grey', hint: 'Before round 4, for comparison' }
-    ]
-  },
-  liveIcon: {
-    label: 'Live game icon',
-    note: 'The sidebar icon for Live game.',
-    default: 'pulse',
-    choices: [
-      { value: 'pulse', label: 'Hex pulse', hint: 'Current: a board hex with a heartbeat' },
-      { value: 'swords', label: 'Swords', hint: 'Crossed swords' },
-      { value: 'screen', label: 'Screen', hint: 'A screen with broadcast waves' },
-      { value: 'old', label: 'Old', hint: 'Before round 4' }
     ]
   }
 } as const

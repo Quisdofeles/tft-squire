@@ -1042,7 +1042,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await go('/live-game')
     const liveChips = await js(`[...document.querySelectorAll('.page-chip')].map((c) => c.textContent)`)
     check('Live game: "Patch 19.1" and "Live for 00:00" chips above the title', JSON.stringify(liveChips) === '["Patch 19.1","Live for 00:00"]', liveChips.join(' | '))
-    check('Live game: the new sidebar icon (a hex with a heartbeat), same size and stroke as the others', await js(`(() => { const l = document.querySelector('.sidebar__link[href="#/live-game"] svg'), b = document.querySelector('.sidebar__link[href="#/builder"] svg'); return /M12 2.6l8.1 4.7/.test(l.innerHTML) && l.getAttribute('stroke-width') === b.getAttribute('stroke-width') && l.getBoundingClientRect().width === b.getBoundingClientRect().width })()`))
+    check('Live game: the new sidebar icon (crossed swords), same size and stroke as the others', await js(`(() => { const l = document.querySelector('.sidebar__link[href="#/live-game"] svg'), b = document.querySelector('.sidebar__link[href="#/builder"] svg'); return /M14.5 17.5L3 6V3h3/.test(l.innerHTML) && l.getAttribute('stroke-width') === b.getAttribute('stroke-width') && l.getBoundingClientRect().width === b.getBoundingClientRect().width })()`))
 
     // + New comp in the builder header, beside the folder button.
     await go('/builder?comp=jazz-zeri-test')
