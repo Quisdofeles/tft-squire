@@ -207,6 +207,12 @@ html {
   --hex-empty-tick: rgba(232, 220, 200, 0.34);
   --hex-empty-tick-on: rgba(232, 220, 200, 0.85);
   --hex-empty-filter: blur(8px);
+  /* TEMPORARY preview versions of the empty hex (Settings > Preview options). */
+  --hex-preview-hairline: rgba(232, 220, 200, 0.3);
+  --hex-preview-clear: rgba(0, 0, 0, 0.12);
+  --hex-preview-glass: rgba(232, 220, 200, 0.07);
+  --preview-box-w: 22rem;
+  --preview-box-h: 10rem;
   --hex-filter: blur(14px);
   --hex-badge-dark: rgba(0, 0, 0, 0.8);
   --hex-shape: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);

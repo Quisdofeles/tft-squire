@@ -1027,7 +1027,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Help opens: "HELP" title and nothing else', /#\/help/.test(wc.getURL()) && (await text('.page-title')) === 'Help' && (await count('.page--help > *')) === 1 && (await count('.sidebar__help.active')) === 1)
     await click('.sidebar__settings')
     await wait(300)
-    check('Settings opens: "SETTINGS" title and nothing else', (await text('.page-title')) === 'Settings' && (await count('.page--settings > *')) === 1 && (await count('.page--settings .slider, .page--settings .card')) === 0)
+    // TEMPORARY: Settings holds only the Preview options card (design versions to pick from).
+    check('Settings opens: "SETTINGS" title and only the temporary Preview options card', (await text('.page-title')) === 'Settings' && (await count('.page--settings > *')) === 2 && (await count('.page--settings > .preview-opts')) === 1 && (await count('.page--settings .slider')) === 0)
     check('Help and Settings have no chips, but keep the chip row space', (await count('.page-chip')) === 0 && (await js(`document.querySelector('.page-head__chips').getBoundingClientRect().height`)) > 10)
 
     // ---------------- Round 4: title heights, Live game chips + icon, + New comp, overview traits ----------------

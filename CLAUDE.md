@@ -58,7 +58,10 @@ src/renderer/src/
                             page, toasts, dialogs, draft restore on launch, close handling
   routes/<page>/            one folder per page (+ its own CSS): tier-list (shown as "Team
                             compositions"), builder, comp-overview, live-game, help, settings
-                            (help and settings are title-only for now)
+                            (help is title-only; settings holds only the TEMPORARY Preview
+                            options card: design versions the owner clicks through, empty board
+                            hexes and the Live game icon, lib/preview-options.ts; remove it and
+                            the unused versions once the owner picks)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
                             (items + augments), BisTab (champion grid + detail); TierRows;
                             comp-moves (what a move changes)

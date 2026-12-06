@@ -378,21 +378,78 @@ button.augment-tile:hover {
 }
 
 /* Empty hex: a hairline paper edge around faint black glass, with the corner ticks on top
-   (components/game.tsx EmptyHexMarks). Hover (Team builder) or a drop target lights it up. */
+   (components/game.tsx EmptyHexMarks). Hover (Team builder) or a drop target lights it up.
+   TEMPORARY: Settings > Preview options switches between versions (html[data-preview-hex],
+   lib/preview-options.ts) by setting these variables; the picked one stays, the rest go. */
+:root {
+  --he-edge: var(--hex-empty-edge);
+  --he-inset: var(--line);
+  --he-fill: var(--hex-empty-fill);
+  --he-filter: var(--hex-empty-filter);
+  --he-marks: block;
+  --he-edge-on: var(--hex-edge-hover);
+  --he-fill-on: var(--hex-empty-glow);
+}
+
+/* Hairline: the outline is drawn as a stroke (the marks SVG with a full hex path), so the
+   see-through fill doesn't let an edge color show through it. */
+:root[data-preview-hex='hairline'] {
+  --he-edge: transparent;
+  --he-inset: 0px;
+  --he-fill: var(--hex-preview-clear);
+  --he-filter: none;
+  --he-edge-on: transparent;
+}
+
+:root[data-preview-hex='hairline'] .hex-cell__marks {
+  stroke: var(--hex-preview-hairline);
+  stroke-width: var(--line);
+}
+
+:root[data-preview-hex='hairline'] .hex-cell__marks path {
+  d: path('M50 0.6L99.4 25.3L99.4 74.7L50 99.4L0.6 74.7L0.6 25.3Z');
+}
+
+:root[data-preview-hex='glass'] {
+  --he-edge: transparent;
+  --he-inset: 0px;
+  --he-fill: var(--hex-preview-glass);
+  --he-marks: none;
+  --he-edge-on: transparent;
+}
+
+:root[data-preview-hex='ticks'] {
+  --he-edge: transparent;
+  --he-inset: 0px;
+  --he-fill: var(--hex-preview-clear);
+  --he-filter: none;
+  --he-edge-on: transparent;
+}
+
+:root[data-preview-hex='classic'] {
+  --he-edge: var(--hex-edge-empty);
+  --he-inset: var(--ring-hex);
+  --he-fill: var(--hex-fill);
+  --he-filter: var(--hex-filter);
+  --he-marks: none;
+  --he-fill-on: var(--hex-fill);
+}
+
 .hex-cell[data-edge='empty'] .hex-cell__glass {
-  background: var(--hex-empty-edge);
+  background: var(--he-edge);
 }
 
 .hex-cell[data-edge='empty'] .hex-cell__glass::after {
-  inset: calc(var(--line) * 1.1547) var(--line);
-  background: var(--hex-empty-fill);
-  backdrop-filter: var(--hex-empty-filter);
+  inset: calc(var(--he-inset) * 1.1547) var(--he-inset);
+  background: var(--he-fill);
+  backdrop-filter: var(--he-filter);
   transition: background var(--dur-fast) var(--ease);
 }
 
 .hex-cell__marks {
   position: absolute;
   inset: 0;
+  display: var(--he-marks);
   width: 100%;
   height: 100%;
   fill: none;
@@ -400,7 +457,6 @@ button.augment-tile:hover {
   stroke-width: var(--line-thick);
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
   pointer-events: none;
   transition: stroke var(--dur-fast) var(--ease);
 }
@@ -411,12 +467,12 @@ button.augment-tile:hover {
 
 .hex-board--builder .hex-cell[data-edge='empty']:hover .hex-cell__glass,
 .hex-cell[data-edge='empty'][data-hover] .hex-cell__glass {
-  background: var(--hex-edge-hover);
+  background: var(--he-edge-on);
 }
 
 .hex-board--builder .hex-cell[data-edge='empty']:hover .hex-cell__glass::after,
 .hex-cell[data-edge='empty'][data-hover] .hex-cell__glass::after {
-  background: var(--hex-empty-glow);
+  background: var(--he-fill-on);
 }
 
 .hex-board--builder .hex-cell[data-edge='empty']:hover .hex-cell__marks,

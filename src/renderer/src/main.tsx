@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, Navigate, RouterProvider } from 'react-router'
 import App from './App'
+import { applyPreviewOptions } from './lib/preview-options'
 import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
 import HelpPage from './routes/help/HelpPage'
@@ -40,6 +41,9 @@ const router = createHashRouter([
     ]
   }
 ])
+
+// TEMPORARY: Settings > Preview options (lib/preview-options.ts).
+applyPreviewOptions()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
