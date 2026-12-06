@@ -5,7 +5,7 @@ import { PageHeader } from '../../components/PageHeader'
 export default function DevModePage() {
   return (
     <div className="page page--dev">
-      <PageHeader first="Dev" second="Mode" />
+      <PageHeader first="Dev mode" />
     </div>
   )
 }

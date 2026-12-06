@@ -1157,7 +1157,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Dev mode: a "Dev mode" link above Help in the sidebar', (await count('.sidebar__dev')) === 1 && (await js(`document.querySelector('.sidebar__dev').nextElementSibling?.classList.contains('sidebar__help')`)) === true)
     await click('.sidebar__dev')
     await wait(300)
-    check('Dev mode page: only its title, "DEV ▸ MODE"', /#\/dev/.test(wc.getURL()) && (await text('.page-title')) === 'DevMode' && (await count('.page--dev .card')) === 0)
+    check('Dev mode page: only its title, "DEV MODE" (one color, no arrow)', /#\/dev/.test(wc.getURL()) && (await text('.page-title')) === 'Dev mode' && (await count('.page-title__second')) === 0 && (await count('.page--dev .card')) === 0)
     // Item popup: champions an item is good on (separate from Best in slot), editable in dev mode.
     await go('/tier-list?tab=items')
     const sIds = () => js(`[...document.querySelectorAll('.tl-row[data-tier-letter="S"] .tl-entry')].map((e) => e.dataset.entryId)`)
