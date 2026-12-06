@@ -325,12 +325,13 @@ html {
   --tb-col-pool: 23.5rem;
   --tb-col-traits: 12.5rem;
   --tb-gap: 1rem;
-  --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
   --tb-top-h: 33rem; /* top row: pool = board + item priority = traits */
   --tb-prio-h: 4rem; /* Item priority card (the board card gets the rest of the top row) */
   /* Board champion cards scale with the board card (Board.tsx / builder.css .slots); these are
      the width : height ratio and the size outside the board (drag ghost). */
-  --card-ratio: 0.6;
+  --card-ratio: 0.6; /* narrowest slot card (width / height) */
+  --card-ratio-max: 0.82; /* widest: slot cards widen to fill the board up to this */
+  --card-item-max: 1.375rem; /* biggest item icon on a slot card */
   --card-w: 5.5rem;
   --card-h: 9.25rem;
   --card-name-h: 1.375rem;

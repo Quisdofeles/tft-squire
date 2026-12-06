@@ -618,13 +618,15 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await wait(400)
     check('New comp opens without asking', (await count('.dialog')) === 0 && (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp')
     const filesBefore = newFiles().length
+    // Earlier checks also made "New comp" files (random names): only the file this step creates counts.
+    const namesBefore = new Set(newFiles())
     await wait(1500)
     check('An empty new comp is not saved', newFiles().length === filesBefore)
     await click('.pool .seg__opt', 0)
     await click('.pool-tile__art', 0)
     await wait(1700)
-    const created = newFiles().filter((f) => readJson(join(shipped, f)).name === 'New comp')
-    check('A new comp autosaves as soon as it has a unit', newFiles().length === filesBefore + 1 && created.length >= 1 && readJson(join(shipped, created.at(-1))).board.length === 1)
+    const created = newFiles().filter((f) => !namesBefore.has(f) && readJson(join(shipped, f)).name === 'New comp')
+    check('A new comp autosaves as soon as it has a unit', newFiles().length === filesBefore + 1 && created.length === 1 && readJson(join(shipped, created.at(-1))).board.length === 1)
     const newId = created.at(-1).replace(/\.json$/, '')
     await click('.pool-tile__art', 1)
     await click('.sidebar__link', 0)
