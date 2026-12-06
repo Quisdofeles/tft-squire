@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 
 // Our own window title bar (the window is frameless, see src/main/window.ts): a transparent drag
 // strip across the top of the window with minimize, maximize / restore and close on the right.
-// Drag it to move the window; double-click it to maximize. Close hovers to a muted red.
+// Drag it to move the window; double-click it to maximize. The buttons sit on a small glass
+// pill so they read on any splash art. Close hovers to a muted red.
 // While not maximized, a thin border in the glass border color outlines the window.
 
 const glyph = { width: 10, height: 10, viewBox: '0 0 10 10', fill: 'none', stroke: 'currentColor', strokeWidth: 1, 'aria-hidden': true } as const
@@ -20,7 +21,7 @@ export function TitleBar() {
   return (
     <>
       <div className="titlebar" onDoubleClick={(e) => e.target === e.currentTarget && window.squire.window.toggleMaximize()}>
-        <div className="titlebar__buttons">
+        <div className="titlebar__buttons glass">
           <button className="titlebar__btn" aria-label="Minimize" onClick={() => window.squire.window.minimize()}>
             <svg {...glyph}>
               <path d="M0 5.5h10" />

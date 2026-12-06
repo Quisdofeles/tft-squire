@@ -6,18 +6,42 @@
 // Options (environment variables):
 //   SQUIRE_OUT     output folder (default: screenshots/, gitignored)
 //   SQUIRE_SIZES   e.g. "1280x720,1920x1080" (default: the five sizes in docs/redesign-plan.md)
-//   SQUIRE_ROUTES  e.g. "builder,comp-overview" (default: every page)
+//   SQUIRE_ROUTES  e.g. "builder,comp-overview-stress" (default: every shot in SHOTS)
 //
 // Uses an offscreen window, so sizes bigger than the screen work. Test comps from
 // fixtures/comps/ are copied into the temporary user data folder; nothing touches data/comps/.
-// Also prints layout problems it can see: a horizontal page scrollbar, and cards whose
-// content is wider than the card.
+// The shots cover every page, every Team compositions tab and view, the dialogs, and the
+// stress-test comp (fixtures/comps/stress-test.json: long names, unbroken text, every list
+// full). Also prints the layout problems overflow.mjs can see (sideways scrolling, content wider
+// than its card, text past an edge).
 
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { OVERFLOW_JS } from './overflow.mjs'
 
 const DEFAULT_SIZES = '1280x720,1600x900,1920x1080,2560x1440,3440x1440'
-const DEFAULT_ROUTES = 'tier-list,builder,comp-overview,live-game'
+
+/** name, route, optional localStorage to set first, optional script to run after loading (opens a dialog...). */
+const SHOTS = [
+  { name: 'tier-list', route: '/tier-list', view: 'grid' },
+  { name: 'tier-list-rows', route: '/tier-list', view: 'list' },
+  { name: 'tier-list-items', route: '/tier-list?tab=items', view: 'grid' },
+  { name: 'tier-list-items-rows', route: '/tier-list?tab=items', view: 'list' },
+  { name: 'tier-list-augments', route: '/tier-list?tab=augments', view: 'grid' },
+  { name: 'tier-list-bis', route: '/tier-list?tab=bis' },
+  { name: 'tier-list-bis-detail', route: '/tier-list?tab=bis', run: "document.querySelector('.tl-bis__tile:not([data-empty])').click()" },
+  { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
+  { name: 'builder-hex', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.board__foot .seg__opt')[1].click()" },
+  { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
+  { name: 'builder-stress', route: '/builder?comp=stress-test' },
+  { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions .icon-btn').click()" },
+  { name: 'builder-new', route: '/builder?comp=jazz-zeri-test', run: "document.querySelector('.board__actions .icon-btn').click(); setTimeout(() => document.querySelector('.modal .modal__footer .btn--primary').click(), 300)" },
+  { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },
+  { name: 'comp-overview-stress', route: '/comp-overview/stress-test' },
+  { name: 'live-game', route: '/live-game' },
+  { name: 'help', route: '/help' },
+  { name: 'settings', route: '/settings' }
+]
 
 const settle = `(async () => {
   await document.fonts.ready
@@ -25,10 +49,7 @@ const settle = `(async () => {
   await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r }))))
   await new Promise((r) => setTimeout(r, 400))
   const de = document.documentElement
-  const overflowing = [...document.querySelectorAll('.card')]
-    .filter((c) => c.scrollWidth > c.clientWidth + 1)
-    .map((c) => (c.getAttribute('aria-label') || c.className) + ' (' + c.scrollWidth + ' > ' + c.clientWidth + ')')
-  return { w: innerWidth, h: innerHeight, scrollH: de.scrollHeight, scrollW: de.scrollWidth, rem: parseFloat(getComputedStyle(de).fontSize), overflowing }
+  return { w: innerWidth, h: innerHeight, scrollH: de.scrollHeight, scrollW: de.scrollWidth, rem: parseFloat(getComputedStyle(de).fontSize) }
 })()`
 
 export default async function run({ app, BrowserWindow, windowOptions, loadApp }) {
@@ -44,7 +65,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   process.env.SQUIRE_SHIPPED_COMPS = shipped
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
-  const routes = (process.env.SQUIRE_ROUTES ?? DEFAULT_ROUTES).split(',')
+  const only = process.env.SQUIRE_ROUTES?.split(',')
+  const shots = only ? SHOTS.filter((s) => only.includes(s.name)) : SHOTS
+  let problemCount = 0
 
   /** Loads a page; a navigation that only changes the hash can report a spurious abort, so retry once. */
   const load = async (target, hash) => {
@@ -64,15 +87,24 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   await win.webContents.executeJavaScript("localStorage.setItem('squire.lastCompId', 'jazz-zeri-test')")
 
   for (const [w, h] of sizes) {
-    for (const route of routes) {
+    for (const shot of shots) {
       win.setContentSize(w, h)
-      await load(win, `/${route}`)
+      if (shot.view) await win.webContents.executeJavaScript(`localStorage.setItem('squire.tierListView', '${shot.view}')`)
+      await load(win, '/live-game') // leave the page first, so the same route reloads fresh
+      await load(win, shot.route)
+      if (shot.run) {
+        await new Promise((r) => setTimeout(r, 700))
+        await win.webContents.executeJavaScript(shot.run)
+        await new Promise((r) => setTimeout(r, 500))
+      }
       const info = await win.webContents.executeJavaScript(settle)
-      const name = `${route}-${w}x${h}`
+      info.overflowing = await win.webContents.executeJavaScript(OVERFLOW_JS)
+      const name = `${shot.name}-${w}x${h}`
       writeFileSync(join(out, `${name}.png`), (await win.webContents.capturePage()).toPNG())
       const notes = []
       if (info.scrollW > info.w) notes.push(`HORIZONTAL OVERFLOW ${info.scrollW} > ${info.w}`)
-      if (info.overflowing.length) notes.push(`cards overflowing: ${info.overflowing.join('; ')}`)
+      if (info.overflowing.length) notes.push(`overflow: ${info.overflowing.join('; ')}`)
+      problemCount += info.overflowing.length
       console.log(`${name}: rem ${info.rem.toFixed(1)}px, page ${info.scrollH}px tall${notes.length ? ' | ' + notes.join(' | ') : ''}`)
       // Pages taller than the window also get a full-length shot. The root font size follows
       // the window height, so pin it first or the taller window would scale everything up.
@@ -86,4 +118,6 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     }
   }
   win.destroy()
+  console.log(`
+${problemCount} overflow problem(s)`)
 }

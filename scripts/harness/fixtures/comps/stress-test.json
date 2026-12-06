@@ -1,0 +1,310 @@
+{
+  "format": 4,
+  "id": "stress-test",
+  "name": "Stress test WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW very long comp name that keeps going",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "A",
+  "order": null,
+  "playstyle": {
+    "speed": "reroll3",
+    "difficulty": "hard"
+  },
+  "board": [
+    {
+      "championId": "DA_Rakan19",
+      "carry": false,
+      "core": true,
+      "star": 3,
+      "itemIds": [
+        "DA_AdaptiveHelm",
+        "DA_ArchangelsStaff",
+        "DA_Bloodthirster"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 0,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Sona19",
+      "carry": false,
+      "core": false,
+      "star": 3,
+      "itemIds": [
+        "DA_BlueBuff",
+        "DA_BrambleVest",
+        "DA_Crownguard"
+      ],
+      "slot": 1,
+      "hex": {
+        "row": 0,
+        "col": 1
+      }
+    },
+    {
+      "championId": "DA_19_Ahri",
+      "carry": false,
+      "core": false,
+      "star": 3,
+      "itemIds": [
+        "DA_Deathblade",
+        "DA_DragonsClaw",
+        "DA_EdgeOfNight"
+      ],
+      "slot": 2,
+      "hex": {
+        "row": 0,
+        "col": 2
+      }
+    },
+    {
+      "championId": "DA_Alistar19",
+      "carry": false,
+      "core": true,
+      "star": 2,
+      "itemIds": [
+        "DA_Evenshroud",
+        "DA_GargoyleStoneplate",
+        "DA_GiantSlayer"
+      ],
+      "slot": 3,
+      "hex": {
+        "row": 0,
+        "col": 3
+      }
+    },
+    {
+      "championId": "DA_Aurora19",
+      "carry": false,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_GuinsoosRageblade",
+        "DA_HandOfJustice",
+        "DA_HextechGunblade"
+      ],
+      "slot": 4,
+      "hex": {
+        "row": 0,
+        "col": 4
+      }
+    },
+    {
+      "championId": "DA_Garen19",
+      "carry": false,
+      "core": false,
+      "star": 2,
+      "itemIds": [
+        "DA_InfinityEdge",
+        "DA_IonicSpark",
+        "DA_JeweledGauntlet"
+      ],
+      "slot": 5,
+      "hex": {
+        "row": 0,
+        "col": 5
+      }
+    },
+    {
+      "championId": "DA_Jhin19",
+      "carry": false,
+      "core": true,
+      "star": 1,
+      "itemIds": [
+        "DA_KrakensFury",
+        "DA_LastWhisper",
+        "DA_Morellonomicon"
+      ],
+      "slot": 6,
+      "hex": {
+        "row": 0,
+        "col": 6
+      }
+    },
+    {
+      "championId": "DA_Jinx19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [
+        "DA_NashorsTooth",
+        "DA_ProtectorsVow",
+        "DA_Quicksilver"
+      ],
+      "slot": 7,
+      "hex": {
+        "row": 1,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Kayle19",
+      "carry": false,
+      "core": false,
+      "star": 1,
+      "itemIds": [
+        "DA_RabadonsDeathcap",
+        "DA_RedBuff",
+        "DA_SpearOfShojin"
+      ],
+      "slot": 8,
+      "hex": {
+        "row": 1,
+        "col": 1
+      }
+    },
+    {
+      "championId": "DA_Mel19",
+      "carry": false,
+      "core": true,
+      "star": 1,
+      "itemIds": [
+        "DA_SpiritVisage",
+        "DA_SteadfastHeart",
+        "DA_SteraksGage"
+      ],
+      "slot": 9,
+      "hex": {
+        "row": 1,
+        "col": 2
+      }
+    }
+  ],
+  "itemPriority": [
+    {
+      "championId": "DA_Sona19",
+      "itemIds": [
+        "DA_BlueBuff"
+      ]
+    }
+  ],
+  "augments": [
+    "DA_ThreeFourTime",
+    "DA_FourFourTime",
+    "DA_AdvancedLoan",
+    "DA_AdvancedLoanPlus",
+    "DA_19_AimHigh",
+    "DA_AllThatShimmers",
+    "DA_AllThatShimmers+",
+    "DA_ArcaneViktory",
+    "DA_19_ArcanistCirclet",
+    "DA_19_ArcanistCrown",
+    "DA_ArmedAndGenerous",
+    "DA_ArmorStand",
+    "DA_Ascension",
+    "DA_AugmentedPower"
+  ],
+  "conditions": [
+    {
+      "type": "opener",
+      "id": "DA_Arcanist19"
+    },
+    {
+      "type": "opener",
+      "id": "DA_OceanSong19"
+    },
+    {
+      "type": "augment",
+      "id": "DA_AdvancedLoanPlus"
+    },
+    {
+      "type": "augment",
+      "id": "DA_AllThatShimmers+"
+    },
+    {
+      "type": "emblem",
+      "id": "DA_Arcanist19_Emblem"
+    },
+    {
+      "type": "emblem",
+      "id": "DA_Oceansong19_Emblem"
+    },
+    {
+      "type": "emblem",
+      "id": "DA_Bodyguard19_Emblem"
+    },
+    {
+      "type": "artifact",
+      "id": "DA_Artifact_AegisOfDawn"
+    },
+    {
+      "type": "artifact",
+      "id": "DA_Artifact_AegisOfDusk"
+    }
+  ],
+  "notes": "67676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767\n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. \n\nA long note with ordinary words too. ",
+  "notesEditedAt": "2026-12-05T10:00:00.000Z",
+  "stats": {
+    "avgPlace": 3.21,
+    "top4": 61.5,
+    "win": 18.2,
+    "playRate": "contested"
+  },
+  "trend": "rising",
+  "hitTier": null,
+  "level9": [
+    "DA_BaronNashor19",
+    "DA_Smeech19"
+  ],
+  "earlyUnits": [
+    "DA_Garen19",
+    "DA_Jinx19",
+    "DA_Kayle19",
+    "DA_Mel19"
+  ],
+  "flexUnits": [
+    "DA_Jhin19",
+    "DA_Aurora19",
+    "DA_Alistar19",
+    "DA_19_Ahri"
+  ],
+  "altBuilds": [
+    {
+      "championId": "DA_Sona19",
+      "itemIds": [
+        "DA_AdaptiveHelm",
+        "DA_ArchangelsStaff",
+        "DA_Bloodthirster"
+      ]
+    },
+    {
+      "championId": "DA_Rakan19",
+      "itemIds": [
+        "DA_BrambleVest",
+        "DA_Crownguard",
+        "DA_Deathblade"
+      ]
+    },
+    {
+      "championId": "DA_Jinx19",
+      "itemIds": [
+        "DA_DragonsClaw",
+        "DA_EdgeOfNight",
+        "DA_Evenshroud"
+      ]
+    }
+  ],
+  "augmentPath": [
+    "combat",
+    "econ",
+    "emblem"
+  ],
+  "stages": [
+    {
+      "levels": "4–6",
+      "text": "67676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767"
+    },
+    {
+      "levels": "6–8 and a very long level note",
+      "text": "Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. Stage three text. "
+    },
+    {
+      "levels": "8",
+      "text": "67676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767"
+    }
+  ],
+  "personalResults": [],
+  "updatedAt": "2026-12-05T10:00:00.000Z"
+}

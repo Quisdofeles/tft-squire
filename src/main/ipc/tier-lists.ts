@@ -34,9 +34,19 @@ async function getTierLists(setId: string): Promise<TierLists> {
   return user ?? (await readList(shippedDir, setId)) ?? emptyTierLists(setId)
 }
 
+/** Saves the rankings; each tab's own time (items / augments) moves only when its rankings changed. */
 async function saveTierLists(lists: TierLists): Promise<TierLists> {
   if (!SET_ID.test(lists.setId)) throw new Error(`Invalid set id: ${lists.setId}`)
-  const clean = { ...normalizeTierLists(lists, lists.setId), updatedAt: new Date().toISOString() }
+  const before = await getTierLists(lists.setId)
+  const next = normalizeTierLists(lists, lists.setId)
+  const now = new Date().toISOString()
+  const same = (a: object, b: object): boolean => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort())
+  const clean: TierLists = {
+    ...next,
+    updatedAt: now,
+    itemsUpdatedAt: same(before.items, next.items) ? before.itemsUpdatedAt : now,
+    augmentsUpdatedAt: same(before.augments, next.augments) ? before.augmentsUpdatedAt : now
+  }
   await mkdir(saveDir(), { recursive: true })
   await writeFile(join(saveDir(), `${clean.setId}.json`), JSON.stringify(clean, null, 2) + '\n', 'utf-8')
   return clean

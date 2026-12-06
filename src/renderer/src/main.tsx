@@ -6,6 +6,7 @@ import { createHashRouter, Navigate, RouterProvider } from 'react-router'
 import App from './App'
 import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
+import HelpPage from './routes/help/HelpPage'
 import LiveGamePage from './routes/live-game/LiveGamePage'
 import SettingsPage from './routes/settings/SettingsPage'
 import TierListPage from './routes/tier-list/TierListPage'
@@ -15,11 +16,13 @@ import TierListPage from './routes/tier-list/TierListPage'
 // because it supports useBlocker, which the Team builder uses to warn about unsaved changes.
 //
 // Routes:
-//   #/tier-list                 comps by tier
+//   #/tier-list                 Team compositions: comps by tier (+ items, augments, best in slot)
 //   #/builder[?comp=<id>]       Team builder (opens that comp, else the last opened one)
-//   #/comp-overview[/<id>]      one comp (else the last opened one)
+//   #/comp-overview[/<id>]      one comp (else the last opened one); not in the sidebar, opened
+//                               from a comp on the Team compositions page
 //   #/live-game                 placeholder
-//   #/settings                  Settings > Appearance
+//   #/help                      Help (title only for now)
+//   #/settings                  Settings (title only for now)
 const router = createHashRouter([
   {
     path: '/',
@@ -31,6 +34,7 @@ const router = createHashRouter([
       { path: 'comp-overview', element: <CompOverviewPage /> },
       { path: 'comp-overview/:compId', element: <CompOverviewPage /> },
       { path: 'live-game', element: <LiveGamePage /> },
+      { path: 'help', element: <HelpPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <Navigate to="/tier-list" replace /> }
     ]

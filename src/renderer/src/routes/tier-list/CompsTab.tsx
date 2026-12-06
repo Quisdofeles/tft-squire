@@ -1,28 +1,36 @@
-// Tier list > Comps: every comp (shipped + saved on this PC) by its tier. Each comp shows as its
-// carry's hex portrait (the first Item priority row) with a cost-color ring, its key trait in a
-// hex on the bottom point, and a status badge top-left: rising / falling / new, or for X
-// (situational) comps the tier it plays at when it hits. Click opens the Comp overview.
+// Team compositions > Comps: every comp (shipped + saved on this PC) by its tier, in two views:
+// - Tiled (default): one block per tier; each comp is its carry's hex portrait (the crowned
+//   unit) with a cost-color ring, its key trait in a hex on the bottom point, and a status badge
+//   top-left: rising / falling / new, or for X (situational) comps the tier it plays at when it
+//   hits.
+// - Rows (like TFT Academy, docs/reference/round-2/6-tft-academy-rows.png): one full-width row
+//   per comp with a border in its tier color: tier badge, carry hex, name, active trait chips,
+//   then every unit with its items, and "+" the level 9 adds. Grouped by tier, in tier order.
+// Click opens the Comp overview.
 //
-// Drag and drop (pointer events, no library): press a comp and move more than a few pixels to
-// pick it up. A ghost of the hex follows the pointer, the row under it lights up in its tier
-// color and a gap opens where it will land. Release to move it there (saved right away by the
-// page, see TierListPage's moveComp); Escape cancels. A press without moving is a click.
+// Drag and drop (pointer events, no library), both views: press a comp and move more than a few
+// pixels to pick it up. A ghost follows the pointer, the tier under it lights up in its color
+// and a gap opens where it will land. Release to move it there (saved right away by the page,
+// see TierListPage's moveComp); Escape cancels. A press without moving is a click.
 // Keyboard: with a comp focused, Alt+Up / Alt+Down move it a tier up / down, Alt+Left /
 // Alt+Right move it one place left / right in its row.
 
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router'
-import { ChampionArt, StatusHex, TraitIcon, UnitHex } from '../../components/game'
-import { compIconChampion, playstyleLabel, TREND_LABEL } from '../../lib/comp-format'
+import { useLocation, useNavigate } from 'react-router'
+import { ChampionArt, StatusHex, TraitChip, TraitIcon, UnitHex } from '../../components/game'
+import { Plus, Star } from '../../components/icons'
+import { compIconChampion, inBoardOrder, playstyleLabel, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits } from '../../lib/game/traits'
 import { useSetData } from '../../lib/set-data'
-import { type Comp, COMP_TIERS, type CompTier } from '../../types'
+import { type Champion, type Comp, COMP_TIERS, type CompTier } from '../../types'
 import { stepTier } from './comp-moves'
 import { TierRow, type View } from './TierRows'
 
 const TIER_NAME = { S: 'S tier', A: 'A tier', B: 'B tier', C: 'C tier', X: 'X tier, situational' } as const
 const DRAG_THRESHOLD = 5
+/** Row view: active trait chips shown per comp (TFT Academy shows five). */
+const ROW_TRAITS = 5
 
 interface Drag {
   id: string
@@ -54,6 +62,8 @@ export function CompsTab({
   const suppressClick = useRef(false)
   const onMoveRef = useRef(onMove)
   onMoveRef.current = onMove
+  const viewRef = useRef(view)
+  viewRef.current = view
 
   useLayoutEffect(() => {
     if (focusId) document.querySelector<HTMLElement>(`[data-comp-id="${CSS.escape(focusId)}"]`)?.focus()
@@ -85,7 +95,7 @@ export function CompsTab({
       if (!started && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return
       if (!started) document.documentElement.setAttribute('data-dragging', '')
       started = true
-      const { tier, index } = readTarget(ev.clientX, ev.clientY, comp.id)
+      const { tier, index } = readTarget(ev.clientX, ev.clientY, comp.id, viewRef.current)
       last = { id: comp.id, x: ev.clientX, y: ev.clientY, tier, index, preview }
       setDrag(last)
     }
@@ -123,17 +133,43 @@ export function CompsTab({
     onMove(comp.id, tier, index)
   }
 
+  const ghost =
+    drag &&
+    createPortal(
+      <div className="tl-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden>
+        {drag.preview}
+      </div>,
+      document.body
+    )
+
+  if (view === 'list') {
+    const none = comps.length === 0
+    return (
+      <div className="tl-crows" data-drag-active={drag ? true : undefined}>
+        {none && <p className="card page-state empty-note">{filtered ? 'No comps match.' : 'No comps yet'}</p>}
+        {COMP_TIERS.map((tier) => {
+          const inTier = comps.filter((c) => c.tier === tier && c.id !== drag?.id)
+          const over = drag?.tier === tier
+          // Empty tiers only show while dragging, as a place to drop.
+          if (!inTier.length && !drag) return null
+          const items: ReactNode[] = inTier.map((c) => <CompRow key={c.id} comp={c} begin={begin} suppressClick={suppressClick} onKey={onKey} />)
+          if (over) items.splice(Math.min(drag.index, items.length), 0, <span key="gap" className="tl-gap" data-view="list" data-tier-letter={tier} aria-hidden />)
+          return (
+            <section key={tier} className="tl-group" data-tier-letter={tier} data-drop-tier={tier} data-drop-target={over || undefined} aria-label={TIER_NAME[tier]}>
+              {items.length ? items : <p className="tl-group__empty">Drop here: {TIER_NAME[tier]}</p>}
+            </section>
+          )
+        })}
+        {ghost}
+      </div>
+    )
+  }
+
   return (
     <div className="tl-rows" data-drag-active={drag ? true : undefined}>
       {COMP_TIERS.map((tier) => {
         const inRow = comps.filter((c) => c.tier === tier && c.id !== drag?.id)
-        const items: ReactNode[] = inRow.map((c) =>
-          view === 'grid' ? (
-            <CarryToken key={c.id} comp={c} begin={begin} suppressClick={suppressClick} onKey={onKey} />
-          ) : (
-            <CompLine key={c.id} comp={c} begin={begin} suppressClick={suppressClick} onKey={onKey} />
-          )
-        )
+        const items: ReactNode[] = inRow.map((c) => <CarryToken key={c.id} comp={c} begin={begin} suppressClick={suppressClick} onKey={onKey} />)
         const over = drag?.tier === tier
         if (over) items.splice(Math.min(drag.index, items.length), 0, <span key="gap" className="tl-gap" data-view={view} aria-hidden />)
         return (
@@ -149,28 +185,23 @@ export function CompsTab({
           </TierRow>
         )
       })}
-      {drag &&
-        createPortal(
-          <div className="tl-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden>
-            {drag.preview}
-          </div>,
-          document.body
-        )}
+      {ghost}
     </div>
   )
 }
 
-/** Which row is under the pointer, and the index the comp would take in it. */
-function readTarget(x: number, y: number, id: string): { tier: CompTier | null; index: number } {
-  const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('.tl-row[data-tier-letter]')
-  const tier = (row?.dataset.tierLetter as CompTier | undefined) ?? null
+/** Which tier is under the pointer, and the index the comp would take in it. */
+function readTarget(x: number, y: number, id: string, view: View): { tier: CompTier | null; index: number } {
+  const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-tier]')
+  const tier = (row?.dataset.dropTier as CompTier | undefined) ?? null
   if (!row || !tier) return { tier: null, index: 0 }
-  // Reading order: the first comp that starts after the pointer (row by row, then left to right).
   const items = [...row.querySelectorAll<HTMLElement>('[data-comp-id]')].filter((el) => el.dataset.compId !== id)
   let index = items.length
   for (let i = 0; i < items.length; i++) {
     const r = items[i].getBoundingClientRect()
-    if (y < r.top || (y <= r.bottom && x < r.left + r.width / 2)) {
+    // Rows: above the middle of a row. Tiles: reading order (row by row, then left to right).
+    const before = view === 'list' ? y < r.top + r.height / 2 : y < r.top || (y <= r.bottom && x < r.left + r.width / 2)
+    if (before) {
       index = i
       break
     }
@@ -200,11 +231,13 @@ function useCompFace(comp: Comp) {
 
 function useItemHandlers({ comp, begin, suppressClick, onKey }: ItemProps, preview: ReactNode) {
   const navigate = useNavigate()
+  const location = useLocation()
   return {
     'data-comp-id': comp.id,
     onPointerDown: (e: React.PointerEvent) => begin(e, comp, preview),
     onClick: () => {
-      if (!suppressClick.current) navigate(`/comp-overview/${encodeURIComponent(comp.id)}`)
+      // The overview's back button returns here (same tab and view).
+      if (!suppressClick.current) navigate(`/comp-overview/${encodeURIComponent(comp.id)}`, { state: { from: location.pathname + location.search } })
     },
     onKeyDown: (e: React.KeyboardEvent) => onKey(e, comp),
     onDragStart: (e: React.DragEvent) => e.preventDefault()
@@ -248,12 +281,11 @@ function CarryToken(props: ItemProps) {
   )
 }
 
-function CompLine(props: ItemProps) {
-  const { comp } = props
-  const { carry, label } = useCompFace(comp)
+/** Small pill (carry hex + name + playstyle): the drag ghost of a row. */
+function CompPill({ comp, carry }: { comp: Comp; carry: Champion | undefined }) {
   const style = playstyleLabel(comp.playstyle)
-  const body = (
-    <>
+  return (
+    <span className="tl-line tl-line--ghost">
       <span className="tl-line__hex" data-cost={carry?.cost}>
         {carry && <ChampionArt champion={carry} variant="portrait" />}
       </span>
@@ -261,13 +293,80 @@ function CompLine(props: ItemProps) {
         <span className="tl-line__name truncate">{comp.name}</span>
         {style && <span className="tl-line__sub truncate">{style}</span>}
       </span>
-      <Badge comp={comp} />
-    </>
+    </span>
   )
-  const preview = <span className="tl-line tl-line--ghost">{body}</span>
+}
+
+/** Row view: one full-width row per comp, like TFT Academy's. */
+function CompRow(props: ItemProps) {
+  const { comp } = props
+  const { lk } = useSetData()
+  const { carry, label } = useCompFace(comp)
+  const traits = computeTraits(comp.board, lk)
+    .filter((t) => t.tier !== 'none')
+    .slice(0, ROW_TRAITS)
+  // Units by cost, then board order (like the Comp overview's final board).
+  const units = inBoardOrder(comp.board)
+    .map((u) => ({ u, c: lk.champions.get(u.championId) }))
+    .filter((x): x is { u: (typeof comp.board)[number]; c: Champion } => !!x.c)
+    .sort((a, b) => a.c.cost - b.c.cost)
+  const nine = comp.level9.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
+  const style = playstyleLabel(comp.playstyle)
   return (
-    <button className="tl-line" aria-label={`Open ${label}. Alt+arrow keys move it.`} {...useItemHandlers(props, preview)}>
-      {body}
+    <button
+      className="tl-crow"
+      data-tier-letter={comp.tier}
+      aria-label={`Open ${label}. Alt+arrow keys move it.`}
+      {...useItemHandlers(props, <CompPill comp={comp} carry={carry} />)}
+    >
+      <span className="tl-crow__tier" aria-hidden>
+        <span className="tl-crow__tier-fill">{comp.tier}</span>
+      </span>
+      <span className="tl-crow__carry">
+        {carry ? <UnitHex champion={carry} size="md" /> : <span className="tl-carry__empty" />}
+        <Badge comp={comp} />
+      </span>
+      <span className="tl-crow__info">
+        <span className="tl-crow__name truncate">{comp.name}</span>
+        {traits.length > 0 ? (
+          <span className="tl-crow__traits">
+            {traits.map((t) => (
+              <TraitChip key={t.trait.id} trait={t.trait} level={t.tier} count={t.count} />
+            ))}
+          </span>
+        ) : (
+          style && <span className="tl-crow__sub truncate">{style}</span>
+        )}
+      </span>
+      <span className="tl-crow__units">
+        {units.map(({ u, c }, i) => (
+          <span key={`${u.championId}-${i}`} className="tl-crow__unit" data-carry={u.carry || undefined}>
+            {u.star > 1 && (
+              <span className="tl-crow__stars" aria-hidden>
+                {Array.from({ length: u.star }, (_, n) => (
+                  <Star key={n} filled />
+                ))}
+              </span>
+            )}
+            <UnitHex champion={c} size="sm" items={u.itemIds.map((id) => lk.items.get(id))} />
+          </span>
+        ))}
+        {nine.length > 0 && (
+          <>
+            <span className="tl-crow__plus" aria-hidden>
+              <Plus />
+            </span>
+            {nine.map((c) => (
+              <span key={c.id} className="tl-crow__unit tl-crow__unit--nine">
+                <span className="tl-crow__lv mono" aria-hidden>
+                  9
+                </span>
+                <UnitHex champion={c} size="sm" />
+              </span>
+            ))}
+          </>
+        )}
+      </span>
     </button>
   )
 }

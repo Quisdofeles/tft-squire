@@ -1,26 +1,42 @@
 /*
- * Team builder. Reference: docs/reference/redesign/2-team-builder.png (+ mockups/TeamBuilder).
- * Tokens only. Three fixed-width columns of a fixed height (inner lists scroll):
- *   Champions/Items + Item priority | Board, Strong augments, How to play | Traits + Comp stats.
+ * Team builder (Layout round 2; look: docs/reference/redesign/2-team-builder.png). Tokens only.
+ * Three columns sharing the page width (--tb-col-*), the whole builder --tb-h tall:
+ *   row 1 (--tb-top-h, one height):  Champions / Items | Board + Item priority | Traits
+ *   row 2 (the rest):                Comp stats        | (open, for later sections)
+ * Inner lists scroll inside their cards.
  */
-
-.page--builder {
-  --page-w: var(--page-w-builder);
-}
 
 .builder {
   display: grid;
-  grid-template-columns: var(--tb-col-pool) var(--tb-col-board) var(--tb-col-traits);
+  grid-template-columns: minmax(0, var(--tb-col-pool)) minmax(0, var(--tb-col-board)) minmax(0, var(--tb-col-traits));
+  grid-template-rows: var(--tb-top-h) minmax(0, 1fr);
+  grid-template-areas:
+    'pool mid traits'
+    'stats . .';
   gap: var(--tb-gap);
   height: var(--tb-h);
 }
 
-.builder__col {
+.builder > .pool {
+  grid-area: pool;
+}
+
+.builder > .traits {
+  grid-area: traits;
+}
+
+.builder > .stats {
+  grid-area: stats;
+}
+
+/* Board on top, Item priority under it, together as tall as the pool. */
+.builder__mid {
+  grid-area: mid;
   display: flex;
   flex-direction: column;
   gap: var(--tb-gap);
-  min-height: 0;
   min-width: 0;
+  min-height: 0;
 }
 
 .builder__warnings {
@@ -41,7 +57,6 @@
  * ------------------------------------------------------------------------------------------- */
 
 .pool {
-  flex: 1;
   gap: 0.625rem;
   padding: var(--sp-4) var(--sp-4) 0;
 }
@@ -155,19 +170,25 @@
   opacity: var(--dim-opacity);
 }
 
+/* The cost border is a background behind the art (so 7-cost gets the prismatic gradient). */
 .pool-tile__art {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 1;
+  padding: var(--line-2);
   border-radius: var(--r-pool);
-  border: var(--line-2) solid var(--cost);
   overflow: hidden;
-  background: var(--c-void);
+  background: var(--cost-fill);
   cursor: grab;
   transition:
     transform var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease);
+}
+
+.pool-tile__art > .art {
+  border-radius: calc(var(--r-pool) - var(--line-2));
+  background: var(--c-void);
 }
 
 .pool-tile__art:hover {
@@ -320,7 +341,6 @@
  * ------------------------------------------------------------------------------------------- */
 
 .traits {
-  flex: 1;
   padding: var(--sp-4) var(--sp-3);
 }
 
@@ -428,6 +448,7 @@
  * ------------------------------------------------------------------------------------------- */
 
 .board {
+  flex: 1;
   gap: 0.875rem;
   padding: var(--sp-4) var(--sp-5);
 }
@@ -477,7 +498,8 @@
 }
 
 .board__body {
-  min-height: 17.125rem;
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
 }
@@ -731,6 +753,17 @@
   color: var(--c-ink);
 }
 
+/* The carry crown is always there: dimmed until chosen, gold on the carry. */
+.unit-flags__flag[data-flag='carry']:not([data-on]) {
+  opacity: var(--crown-off-opacity);
+}
+
+.unit-flags__flag[data-flag='carry']:not([data-on]):hover,
+.unit-flags__flag[data-flag='carry']:not([data-on]):focus-visible {
+  opacity: 1;
+  color: var(--c-gold);
+}
+
 .unit-flags__flag[data-on][data-flag='carry'] {
   color: var(--c-gold);
 }
@@ -873,7 +906,7 @@
 }
 
 .hex-board--builder {
-  --hex-w: 3.4rem;
+  --hex-w: 3.65rem;
   --hex-gap: 0.4rem;
 }
 
@@ -956,27 +989,40 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Item priority
+ * Item priority: the equipped items, carry first (DetailCards.tsx; .item-path in game.css)
  * ------------------------------------------------------------------------------------------- */
 
 .prio {
   flex: none;
-  max-height: 22rem;
-  gap: var(--sp-2);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--sp-4);
+  max-height: calc(var(--prio-item) * 2 + var(--sp-2) + var(--sp-3) * 2 + var(--line) * 2);
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
 }
 
-.prio .card__head {
-  align-items: baseline;
-  margin-bottom: 0;
+.prio .card__title {
+  flex: none;
 }
 
-.prio__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin: 0 calc(var(--sp-2) * -1);
-  padding: var(--sp-1) var(--sp-2);
+/* Centered while it fits; long lists start at the top and scroll (safe = never cut off). */
+.prio__items {
+  flex: 1;
+  align-self: stretch;
+  align-content: safe center;
+  padding: var(--line);
 }
+
+.prio__empty {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Item build rows (.prow): used by the Overview details dialog's alt builds (OverviewDetails.tsx,
+ * not shown anywhere right now; kept for the coming editor).
+ * ------------------------------------------------------------------------------------------- */
 
 .prow {
   position: relative;
@@ -1136,114 +1182,12 @@
   opacity: 1;
 }
 
-.prio__add {
-  flex: none;
-  height: var(--btn-h);
-  color: var(--c-mute);
-  font-size: var(--fs-sm);
-}
-
-.prio__add svg {
-  display: none;
-}
-
-/* ---------------------------------------------------------------------------------------------
- * Strong augments
- * ------------------------------------------------------------------------------------------- */
-
-.augs {
-  flex: none;
-  gap: var(--sp-3);
-}
-
-.augs .card__head {
-  margin-bottom: 0;
-}
-
-.augs__add {
-  margin-left: auto;
-}
-
-.augs__grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.625rem;
-  max-height: 7.5rem;
-  padding: var(--sp-1);
-  margin: calc(var(--sp-1) * -1);
-}
-
-.augs__empty {
-  width: 100%;
-  height: var(--augment-tile);
-  font-size: var(--fs-sm);
-}
-
-.augs__legend {
-  color: var(--c-mute);
-}
-
-/* ---------------------------------------------------------------------------------------------
- * How to play
- * ------------------------------------------------------------------------------------------- */
-
-.howto {
-  flex: 1;
-  gap: 0.625rem;
-}
-
-.howto .card__head {
-  margin-bottom: 0;
-}
-
-.howto__extras {
-  margin-left: var(--sp-2);
-}
-
-.howto .card__meta + .howto__extras {
-  margin-left: var(--sp-1);
-}
-
-.howto .card__title + .howto__extras {
-  margin-left: auto;
-}
-
-.howto__when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.howto__when .label {
-  margin-right: var(--sp-0);
-}
-
-.howto__add {
-  color: var(--c-mute);
-  background: transparent;
-  border: var(--line) dashed var(--dashed-color-2);
-  font-weight: var(--w-body);
-}
-
-.howto__add svg {
-  display: none;
-}
-
-.howto__notes {
-  flex: 1;
-  min-height: 4rem;
-  font-size: var(--fs-body);
-}
-
 /* ---------------------------------------------------------------------------------------------
  * Comp stats
  * ------------------------------------------------------------------------------------------- */
 
 .stats {
-  flex: none;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
 .stats .card__head {
@@ -1300,48 +1244,64 @@
   color: var(--c-on-light);
 }
 
-.stats__trend {
+/* A labelled group of picks (Playstyle, Trend, Play rate). */
+.stats__group {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
+  min-width: 0;
 }
 
-.stats__trends {
+/* Label beside the picks (Trend, Play rate), like the Tier line. */
+.stats__group[data-inline] {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.stats__group[data-inline] > .stats__label {
+  font-size: var(--fs-sm);
+}
+
+.stats__picks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-1);
 }
 
-.trend-pick {
+/* One choice in a pick grid: playstyle, trend. Click the chosen one again to clear it. */
+.pick {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3125rem;
+  min-width: 0;
   height: 1.75rem;
-  padding: 0 var(--sp-1);
+  padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--chip-bg);
   color: var(--c-mute);
   font-size: var(--fs-xs);
   font-weight: var(--w-medium);
+  white-space: nowrap;
   transition:
     background var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
 
-.trend-pick .status-hex {
-  --size: 1rem;
-  opacity: 0.45;
-}
-
-.trend-pick:hover {
+.pick:hover {
   color: var(--c-ink);
 }
 
-.trend-pick[aria-checked='true'] {
+.pick[aria-checked='true'] {
   background: var(--chip-hover);
   color: var(--c-ink);
   font-weight: var(--w-bold);
+}
+
+.trend-pick .status-hex {
+  --size: 1rem;
+  opacity: 0.45;
 }
 
 .trend-pick[aria-checked='true'] .status-hex {
@@ -1368,12 +1328,6 @@
   color: var(--c-mute-2);
   font-size: var(--fs-sm);
   pointer-events: none;
-}
-
-.stats__rate {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
 }
 
 .stats .card__foot-note {
@@ -1514,9 +1468,14 @@
 .picker__champion-art {
   width: 3rem;
   height: 3rem;
+  padding: var(--line-2);
   border-radius: var(--r-pool);
-  border: var(--line-2) solid var(--cost);
+  background: var(--cost-fill);
   overflow: hidden;
+}
+
+.picker__champion-art > .art {
+  border-radius: calc(var(--r-pool) - var(--line-2));
 }
 
 .picker__list {

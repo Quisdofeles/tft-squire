@@ -9,6 +9,9 @@
  * 1920×1080, and the whole UI keeps the same proportions at any window size: a 2560×1440 window
  * looks like a bigger 1920×1080 one. On wider windows (ultrawide) the extra width becomes more
  * open space on the right, where the splash art shows.
+ *
+ * Layout round 2: the sidebar plus the page content take --content-share (75%) of the window's
+ * width, the splash art the rest; see "Shell" below.
  */
 
 /* Fonts: bundled from Fontsource (SIL Open Font License), so they work offline and under the CSP. */
@@ -55,13 +58,18 @@ html {
   --cost-3: #3e8ef0;
   --cost-4: #b865f0;
   --cost-5: #e8a93a;
-  --cost-7: #e0716b;
+  /* 7-cost units are prismatic: rings, borders, dots and cost bars use the gradient; --cost-7 is
+     its solid stand-in where a gradient can't go (text, outlines). */
+  --cost-7: #e6bdff;
+  --cost-7-fill: var(--prismatic-gradient);
 
   /* ---- Trait level fills ---- */
   --fill-bronze: linear-gradient(160deg, #e0a274, #8e5532);
   --fill-silver: linear-gradient(160deg, #f4f7fa, #9aa7b6);
   --fill-gold: linear-gradient(160deg, #ffe27a, #e39b10);
-  --fill-prismatic: linear-gradient(135deg, #ffd9f7 0%, #e6bdff 32%, #afd9ff 66%, #cffff3 100%);
+  /* The prismatic gradient: prismatic trait / augment fills and every 7-cost unit. */
+  --prismatic-gradient: linear-gradient(135deg, #ffd9f7 0%, #e6bdff 32%, #afd9ff 66%, #cffff3 100%);
+  --fill-prismatic: var(--prismatic-gradient);
   --fill-unique: linear-gradient(160deg, #ffb35c, #e8601c);
   --fill-inactive: rgba(237, 228, 214, 0.08);
   --c-unique: #ffb35c; /* unique trait counts */
@@ -105,20 +113,20 @@ html {
   --carry-bg: #0e0c0a;
 
   /* ---- Background: splash + dim + black fade from the left ---- */
-  /* Defaults; Settings > Appearance overrides them on <html> (lib/appearance.tsx). The fade
-     gradient is .backdrop__fade in global.css. */
-  --splash-fade-strength: 0.8;
-  --splash-fade-reach: 90;
+  /* Fixed theme values (Settings > Appearance was removed in Layout round 2; these are the
+     values it was set to). The fade gradient is .backdrop__fade in global.css; which splash
+     shows, its framing and the dims are in lib/backgrounds.ts (THEME_SPLASH). */
+  --splash-fade-strength: 0.8; /* 80% */
+  --splash-fade-reach: 90; /* % of the window */
   --splash-fade-angle: 90deg;
-  --splash-dim: 0;
   /* Carry splashes: the face lands at this height (share of the window), in the open space. */
   --splash-face-y: 0.36;
   /* ...and the art may be enlarged up to this much past "cover" to get it there. */
   --splash-max-zoom: 2.1;
 
   /* ---- Glass panel ---- */
-  --glass-opacity: 0.5;
-  --glass-blur: 12px;
+  --glass-opacity: 0.5; /* 50% */
+  --glass-blur: 0.75rem; /* 12px at 1920×1080 */
   --glass-bg: rgba(0, 0, 0, var(--glass-opacity));
   --glass-border: rgba(237, 228, 214, 0.09);
   --glass-filter: blur(var(--glass-blur));
@@ -149,7 +157,6 @@ html {
   --inset-dark: rgba(0, 0, 0, 0.5);
   --hairline-color: rgba(237, 228, 214, 0.07);
   --dashed-color: rgba(237, 228, 214, 0.14);
-  --dashed-color-2: rgba(237, 228, 214, 0.16);
   --plus-color: rgba(237, 228, 214, 0.25);
   --scrollbar: rgba(237, 228, 214, 0.22);
   --scrollbar-hover: rgba(237, 228, 214, 0.34);
@@ -162,16 +169,17 @@ html {
 
   /* ---- Window frame (frameless window, our own title bar) ---- */
   --titlebar-h: 2rem;
-  --titlebar-btn-w: 2.875rem;
   --window-border: var(--glass-border);
   --titlebar-hover: rgba(237, 228, 214, 0.1);
+  /* Window buttons sit on a small glass pill so they read on light splash art. */
+  --titlebar-pill-inset: 0.375rem;
+  --titlebar-pill-btn-w: 2.5rem;
+  --titlebar-pill-h: 1.75rem;
 
-  /* ---- Settings controls ---- */
+  /* ---- Sliders (components/Slider.tsx) ---- */
   --slider-track: rgba(237, 228, 214, 0.12);
   --slider-h: 0.25rem;
   --slider-knob: 0.875rem;
-  --settings-label-w: 11rem;
-  --page-w-settings: 66.25rem;
   --boot-lockup-w: 15rem;
 
   /* ---- Tooltip arrow ---- */
@@ -181,8 +189,6 @@ html {
   /* ---- Tier list drag and drop ---- */
   --drop-gap: 4.875rem; /* the gap where a dragged comp will land (= --carry-hex) */
   --drag-tint: rgba(237, 228, 214, 0.06);
-  --drop-gap-line-w: 10rem;
-  --drop-gap-line-h: 2.75rem;
   --drag-shadow: drop-shadow(0 0.75rem 1.25rem rgba(0, 0, 0, 0.7));
 
   /* ---- Glass hexes (board cells) ---- */
@@ -224,6 +230,7 @@ html {
   --fs-title-sm: 1rem; /* overview card titles, 16px */
   --fs-title-xs: 0.875rem; /* small overview card titles, 14px */
   --fs-stat: 1.25rem; /* stat numbers, 20px */
+  --fs-stat-sm: 1.0625rem; /* overview stat tiles, 17px */
   --fs-lg: 0.875rem; /* 14px */
   --fs-body: 0.8125rem; /* 13px */
   --fs-sm: 0.75rem; /* 12px */
@@ -274,17 +281,19 @@ html {
   --sidebar-w: 14.5rem; /* 232px */
   --sidebar-rail: 4.5rem; /* collapsed: icon-only rail */
   --sidebar-pad: 1.25rem 0.875rem 1rem;
+  --sidebar-gap: 1.625rem; /* between the lockup, the links and the bottom group */
   --lockup-w: 11.5rem; /* 184px */
   --nav-item-h: 2.75rem;
   --main-gap: 2.5rem; /* between the sidebar and the content */
   --page-pad-top: 2.125rem;
   --page-pad-bottom: 2.5rem;
   --page-gap: 1.25rem;
-  /* Content width per page (mockups at 1920 wide). The rest of the window is splash art. */
-  --page-w-tier-list: 66.25rem; /* ends ≈ x 1350 */
-  --page-w-builder: 72rem; /* ends ≈ x 1440 */
-  --page-w-overview: 67.25rem; /* ends ≈ x 1365 */
-  --page-w-live: 66.25rem;
+  /* Share of the window width taken by the sidebar + page content, on every page (tune here).
+     The page's right edge sits at this share of a 16:9 window's width (120rem = 1920px at
+     1920×1080), so it is exactly 75% at 16:9 and narrower, and keeps its proportions on
+     ultrawide windows, where the extra width is more splash art. */
+  --content-share: 0.75;
+  --content-right: calc(var(--content-share) * min(100vw, 120rem));
   --pill-h: 1.875rem; /* page chips */
 
   /* ---- Controls ---- */
@@ -297,15 +306,18 @@ html {
   --tab-h: 2.25rem; /* tier list tabs */
   --toolbar-h: 2.5rem; /* tier list toolbar pills */
 
-  /* ---- Team builder (mockup 2-team-builder.png) ---- */
-  --tb-col-pool: 21.875rem; /* 350px */
-  --tb-col-board: 31.25rem; /* 500px */
-  --tb-col-traits: 16.875rem; /* 270px */
+  /* ---- Team builder (Layout round 2) ---- */
+  /* Column shares (fr): pool | board + item priority | traits. */
+  --tb-col-pool: 23.5fr;
+  --tb-col-board: 33fr;
+  --tb-col-traits: 13.5fr;
   --tb-gap: 1rem;
-  --tb-h: 55.25rem; /* 884px */
-  --card-w: 5.25rem; /* board champion card, 84px */
-  --card-h: 8.25rem; /* 132px */
-  --card-art-h: 6.625rem; /* 106px */
+  --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
+  --tb-top-h: 33rem; /* top row: pool = board + item priority = traits */
+  --card-w: 5.5rem; /* board champion card */
+  --card-h: 9.25rem;
+  --card-art-h: 7.5rem;
+  --crown-off-opacity: 0.45; /* the carry crown on a unit that isn't the carry */
   --card-gap: 0.625rem;
   --pool-gap: 0.625rem 0.5rem;
   --item-tile: 2.6rem;
@@ -313,8 +325,10 @@ html {
   --mini-hex: 1.25rem; /* 20px */
   --card-item: 1.125rem; /* 18px */
   --star: 0.6875rem; /* 11px */
-  --prio-hex: 2rem;
-  --prio-item: 1.75rem;
+  --cost-dot: 0.5rem; /* cost filter chips */
+  --prio-item: 2rem; /* Item priority icons */
+  --prio-arrow: 0.5rem;
+  --prio-hex: 2rem; /* item build rows (.prow) */
 
   /* ---- Hexes ---- */
   /* Hex board: width W, height ≈ 1.155W, column step W + gap, row step 0.75H + 0.87 × gap. */
@@ -334,6 +348,18 @@ html {
   /* ---- Tier list ---- */
   --tier-block: 7.75rem; /* 124px */
   --tier-row-gap: 0.875rem;
+  /* Row view (TFT Academy style, docs/reference/round-2/6-tft-academy-rows.png). */
+  --tl-row-h: 5.125rem;
+  --tl-row-gap: 0.625rem;
+  --tl-row-carry: 3.5rem;
+  --tl-row-unit: 2.625rem;
+  --tl-row-badge: 1.75rem;
+  --tl-row-name-w: 12rem;
+  --set-logo-h: var(--toolbar-h);
+  /* Best in slot */
+  --bis-tile-w: 7.25rem;
+  --bis-item: 1.5rem;
+  --bis-detail-item: 2.5rem;
 
   /* ---- Motion ---- */
   --dur-fast: 120ms;
@@ -378,7 +404,7 @@ html {
 }
 [data-cost='7'] {
   --cost: var(--cost-7);
-  --cost-fill: var(--cost-7);
+  --cost-fill: var(--cost-7-fill);
 }
 
 /* Tier color per element: data-tier-letter="S|A|B|C|X". */

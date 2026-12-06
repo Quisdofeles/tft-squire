@@ -16,20 +16,23 @@ import { type BoardActions, BoardCard, type BoardView, type SaveState } from './
 import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
 import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
-import { AugmentsCard, CompStatsCard, HowToPlayCard, ItemPriorityCard } from './planner/DetailCards'
+import { CompStatsCard, ItemPriorityCard } from './planner/DetailCards'
 import { DndProvider, type DragPayload, type DropInfo, useDnd } from './planner/dnd'
 import { PoolCard } from './planner/Pool'
 import { decodeGameCode, decodeShareCode, encodeGameCode, encodeShareCode, isGameCode } from './planner/share'
 import { emptyDoc, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, unitAtHex, unitAtSlot } from './planner/state'
 import { renderBuilderTip } from './planner/tooltips'
 import { TraitList } from './planner/TraitList'
-import { MAX_PRIORITY_ITEMS } from '../../lib/comp-format'
+import { carryUnit } from '../../lib/comp-format'
 import './builder.css'
 
 // Team builder: build, check and save comps. It is also the comp's edit mode: everything the
 // Comp overview and Tier list show is edited here.
-// Visual reference: docs/reference/redesign/2-team-builder.png. Three columns: champion pool +
-// item priority | board, augments, how to play | traits + comp stats.
+// Layout (docs/reference/round-2/, Layout round 2): three columns whose top row is one height:
+// Champions / Items | the board with Item priority under it | Traits. Comp stats sits under the
+// pool, filling the rest of the height; the space beside it is left open for later sections.
+// Strong augments, How to play and the Overview details dialog aren't shown here for now (their
+// data stays in the comp files and on the Comp overview).
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
@@ -104,8 +107,10 @@ function Builder() {
   const [selectedUid, setSelectedUid] = useState<string | null>(null)
   const [rejection, setRejection] = useState<Rejection | null>(null)
 
-  // Background: the carry's splash (first Item priority row), else the set-wide splash.
-  const carry = doc.itemPriority[0] ? lk.champions.get(doc.itemPriority[0].championId) : undefined
+  // Background: the carry's splash (the crowned unit, else the first unit with items, else the
+  // first unit), else the set-wide splash.
+  const carryId = carryUnit(doc.units)?.championId
+  const carry = useMemo(() => (carryId ? lk.champions.get(carryId) : undefined), [carryId, lk])
   usePageBackground(carry)
 
   const dirty = snapshot(doc, details) !== saved
@@ -306,12 +311,6 @@ function Builder() {
     }
     dispatch({ type: 'addItem', uid, itemId })
   }
-  const addRowItem = (row: number, itemId: string): void => {
-    const r = doc.itemPriority[row]
-    if (!r) return
-    if (r.itemIds.length >= MAX_PRIORITY_ITEMS) return toast(`A row holds ${MAX_PRIORITY_ITEMS} items. Remove one first.`)
-    dispatch({ type: 'addRowItem', row, itemId })
-  }
   const pickItem = (itemId: string): void => {
     if (!selectedUid) return toast('Drag the item onto a unit, or click an empty item slot on a unit first.')
     addItem(selectedUid, itemId)
@@ -326,17 +325,11 @@ function Builder() {
       traitIds: f.traitIds.includes(traitId) ? f.traitIds.filter((t) => t !== traitId) : [...f.traitIds, traitId]
     }))
   const onDrop = (payload: DragPayload, { target, insideBoard }: DropInfo): void => {
-    if (payload.kind === 'row') {
-      if (target?.kind === 'row') dispatch({ type: 'moveRow', from: payload.row, to: target.row })
-      return
-    }
     if (payload.kind === 'champion') {
-      if (target && target.kind !== 'row') dispatch({ type: 'add', championId: payload.championId, target })
+      if (target) dispatch({ type: 'add', championId: payload.championId, target })
     } else if (payload.kind === 'unit') {
-      if (target && target.kind !== 'row') dispatch({ type: 'move', uid: payload.uid, target })
+      if (target) dispatch({ type: 'move', uid: payload.uid, target })
       else if (!insideBoard) dispatch({ type: 'remove', uid: payload.uid })
-    } else if (target?.kind === 'row') {
-      addRowItem(target.row, payload.itemId)
     } else if (target) {
       const unit = target.kind === 'slot' ? unitAtSlot(doc.units, target.slot) : unitAtHex(doc.units, target.hex)
       if (unit) addItem(unit.uid, payload.itemId)
@@ -530,7 +523,6 @@ function Builder() {
     toggleTraitFilter,
     onBoard,
     addItem,
-    addRowItem,
     rejection,
     toast
   }
@@ -565,27 +557,21 @@ function Builder() {
               </div>
             )}
             <div className="builder">
-              <div className="builder__col">
-                <PoolCard
-                  tab={tab}
-                  setTab={(t) => {
-                    setTab(t)
-                    if (t === 'champions') setSelectedUid(null)
-                  }}
-                  onAddChampion={addChampion}
-                  onPickItem={pickItem}
-                />
+              <PoolCard
+                tab={tab}
+                setTab={(t) => {
+                  setTab(t)
+                  if (t === 'champions') setSelectedUid(null)
+                }}
+                onAddChampion={addChampion}
+                onPickItem={pickItem}
+              />
+              <div className="builder__mid">
+                <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
                 <ItemPriorityCard />
               </div>
-              <div className="builder__col">
-                <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
-                <AugmentsCard />
-                <HowToPlayCard details={details} setDetails={setDetails} />
-              </div>
-              <div className="builder__col">
-                <TraitList statuses={statuses} />
-                <CompStatsCard details={details} setDetails={setDetails} />
-              </div>
+              <TraitList statuses={statuses} />
+              <CompStatsCard details={details} setDetails={setDetails} />
             </div>
           </BuilderShell>
 

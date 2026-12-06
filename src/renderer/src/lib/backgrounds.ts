@@ -1,8 +1,8 @@
 // Splash backgrounds: which image sits behind each page, and how it's framed.
 //
-// - Tier list, Live game, Settings: a set-wide splash from assets/backgrounds/ (default Sky
-//   arena). Settings > Appearance picks the image, zoom and focus point.
-// - Team builder and Comp overview: the comp's carry champion (the first Item priority row).
+// - Tier list, Live game, Help, Settings: the set-wide splash (Sky arena, THEME_SPLASH below).
+// - Team builder and Comp overview: the comp's carry champion (the crowned unit, else the first
+//   unit with items, else the first unit; carryUnit() in lib/comp-format.ts).
 //   Its full-size splash (assets/<set>/champions/splash-full/: the set's own art, ~1006 wide,
 //   from the harvest) is preferred; then the set's 512 art (champions/splash/); then the set-wide splash.
 //
@@ -15,17 +15,19 @@
 
 import type { Champion } from '../types'
 
-/** Set-wide splashes in assets/backgrounds/. */
-export const SET_SPLASHES = [
-  { id: 'sky-arena', label: 'Sky arena', path: 'backgrounds/sky-arena.jpg' },
-  { id: 'crystal-stage', label: 'Crystal stage', path: 'backgrounds/crystal-stage.jpg' },
-  { id: 'smiling-stage', label: 'Smiling stage', path: 'backgrounds/smiling-stage.jpg' },
-  { id: 'smiling-stage-alt', label: 'Smiling stage alt', path: 'backgrounds/smiling-stage-alt.jpg' },
-  { id: 'crystal-city', label: 'Crystal city', path: 'backgrounds/crystal-city.jpg' },
-  { id: 'set-key-art', label: 'Set key art', path: 'backgrounds/set-key-art.jpg' }
-] as const
+/**
+ * The fixed background theme (Settings > Appearance was removed in Layout round 2; these are the
+ * values it was set to). The fade and glass values are in tokens.css.
+ */
+export const THEME_SPLASH = {
+  /** Set-wide splash (Tier list, Live game, Help, Settings): Sky arena, zoom 110%, focus 50 / 50, no dim. */
+  set: { path: 'backgrounds/sky-arena.jpg', zoom: 1.1, focus: { x: 50, y: 50 }, dim: 0 },
+  /** Champion splashes (Team builder, Comp overview): the full-size art, dimmed 20%. */
+  championDim: 0.2
+} as const
 
-export const DEFAULT_SET_SPLASH_ID = 'sky-arena'
+/** Settings > Appearance's old saved values (localStorage). Ignored and cleared on launch. */
+export const OLD_APPEARANCE_KEY = 'squire.appearance'
 
 /** Where the face is in a champion splash when overrides.json doesn't say. */
 export const DEFAULT_FACE = { x: 50, y: 30 }

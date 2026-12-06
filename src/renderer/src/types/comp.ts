@@ -9,11 +9,14 @@
 // alt builds, augment path, stage notes); older files get empty defaults.
 // Format 4 added `order`: the comp's place inside its tier on the Tier list (drag and drop);
 // older files get null (sorted after ordered comps, by average placement).
+// Format 5: one carry per comp (the unit with `carry: true`, the crown in the Team builder), and
+// `itemPriority` became a plain list of item ids worked out from the units' items (carry first).
+// Older files: the champion that headed the old item priority rows becomes the carry.
 //
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 4
+export const COMP_FORMAT = 5
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -57,7 +60,10 @@ export interface HexPosition {
 /** One unit on the final board. */
 export interface BoardUnit {
   championId: string
-  /** Main damage dealer / item holder. */
+  /**
+   * The comp's carry (main damage dealer / item holder). At most one unit per comp has it; it
+   * picks the comp's icon and splash background, and its items lead Item priority.
+   */
   carry: boolean
   /** Essential to the comp, but not a carry (e.g. main tank, trait enabler). */
   core: boolean
@@ -70,7 +76,7 @@ export interface BoardUnit {
   hex: HexPosition
 }
 
-/** One Item priority row: a champion and the items to build for it, best first (max 4). */
+/** A champion and the items to build for it, best first (alt builds). */
 export interface ItemPriorityRow {
   championId: string
   itemIds: string[]
@@ -120,8 +126,12 @@ export interface Comp {
   order: number | null
   playstyle: Playstyle
   board: BoardUnit[]
-  /** Best first. The first row's champion is the comp's icon (Tier list, overview hero). */
-  itemPriority: ItemPriorityRow[]
+  /**
+   * Item ids to build, in order: the carry's items as equipped, then the other units' items in
+   * board (slot) order, each item once. Always worked out from `board` (deriveItemPriority in
+   * lib/comp-format.ts); saved so the file reads on its own.
+   */
+  itemPriority: string[]
   /** Strong augment ids. */
   augments: string[]
   conditions: CompCondition[]

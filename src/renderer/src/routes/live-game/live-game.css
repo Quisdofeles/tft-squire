@@ -1,9 +1,5 @@
 /* Live game placeholder. Tokens only. */
 
-.page--live {
-  --page-w: var(--page-w-live);
-}
-
 .live__card {
   align-items: flex-start;
   gap: var(--sp-4);

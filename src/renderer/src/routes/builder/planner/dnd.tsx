@@ -8,7 +8,6 @@
 // Drop targets mark themselves with attributes:
 //   data-drop="slot" data-slot="3"           a board slot (Slots view)
 //   data-drop="hex"  data-row="0" data-col="4"  a board hex (Board view)
-//   data-drop="row"  data-row="1"            an Item priority row (items, and row reordering)
 //   data-board                               anything inside the board; a unit dropped outside it is removed
 
 import { createContext, type ReactNode, useCallback, useContext, useRef, useState } from 'react'
@@ -19,9 +18,8 @@ export type DragPayload =
   | { kind: 'champion'; championId: string }
   | { kind: 'unit'; uid: string }
   | { kind: 'item'; itemId: string }
-  | { kind: 'row'; row: number }
 
-export type DropSpot = DropTarget | { kind: 'row'; row: number }
+export type DropSpot = DropTarget
 
 export interface DropInfo {
   target: DropSpot | null
@@ -37,7 +35,7 @@ interface DragState {
 
 interface DndContextValue {
   dragging: DragState | null
-  /** Key of the drop target under the pointer, e.g. "slot:3", "hex:0:4" or "row:1". */
+  /** Key of the drop target under the pointer, e.g. "slot:3" or "hex:0:4". */
   hoverKey: string | null
   begin: (e: React.PointerEvent, payload: DragPayload, preview: ReactNode, onClick?: (e: PointerEvent) => void) => void
 }
@@ -54,10 +52,6 @@ function readTarget(x: number, y: number): DropInfo & { key: string | null } {
   if (drop.dataset.drop === 'slot') {
     const slot = Number(drop.dataset.slot)
     return { target: { kind: 'slot', slot }, insideBoard, key: `slot:${slot}` }
-  }
-  if (drop.dataset.drop === 'row') {
-    const row = Number(drop.dataset.row)
-    return { target: { kind: 'row', row }, insideBoard, key: `row:${row}` }
   }
   const row = Number(drop.dataset.row)
   const col = Number(drop.dataset.col)

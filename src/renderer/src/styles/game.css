@@ -178,6 +178,46 @@
   box-shadow: 0 0 0 var(--line-thick) var(--c-on-light);
 }
 
+/* ---- Item path: item icons with small arrows between them (Item priority, like TFT Academy) ---- */
+
+.item-path {
+  --item-path-size: var(--prio-item);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-path__step {
+  display: inline-flex;
+  align-items: center;
+}
+
+.item-path__arrow {
+  width: var(--prio-arrow);
+  height: var(--prio-arrow);
+  margin: 0 var(--sp-1);
+  flex: none;
+  fill: var(--c-faint);
+}
+
+.item-path__item {
+  width: var(--item-path-size);
+  height: var(--item-path-size);
+  flex: none;
+  border-radius: var(--r-item);
+  overflow: hidden;
+  box-shadow: 0 0 0 var(--line) var(--chip-border);
+}
+
+.item-path__item .item-icon {
+  border-radius: var(--r-item);
+}
+
 /* ---- Augment tile ---- */
 
 .augment-tile {
@@ -463,12 +503,14 @@ button.augment-tile:hover {
   gap: var(--sp-1);
 }
 
+/* Cost-colored edge as a background behind the art, so 7-cost units get the prismatic gradient. */
 .tt__member {
   width: 1.7rem;
   height: 1.7rem;
+  padding: var(--line-2);
   border-radius: 0.35rem;
   overflow: hidden;
-  box-shadow: inset 0 0 0 var(--line-2) var(--cost);
+  background: var(--cost-fill);
   opacity: 0.45;
 }
 
@@ -476,6 +518,7 @@ button.augment-tile:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 0.2rem;
 }
 
 .tt__member[data-on-board] {

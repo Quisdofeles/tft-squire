@@ -28,6 +28,7 @@ export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, 
     <section
       className="tl-row"
       data-tier-letter={label ? undefined : tier}
+      data-drop-tier={dropTarget !== undefined && !label ? tier : undefined}
       data-muted={label ? true : undefined}
       data-drop-target={dropTarget || undefined}
       aria-label={name}

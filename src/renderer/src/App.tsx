@@ -8,7 +8,7 @@ import { TitleBar } from './components/TitleBar'
 import { ToastProvider } from './components/Toast'
 import { TooltipProvider } from './components/tooltip'
 import UpdateNotice from './components/UpdateNotice'
-import { AppearanceProvider } from './lib/appearance'
+import { OLD_APPEARANCE_KEY } from './lib/backgrounds'
 import { setPendingDraft } from './lib/draft'
 import { canLeave } from './lib/leave-guard'
 import { SetDataProvider, useSetState } from './lib/set-data'
@@ -19,32 +19,38 @@ import { timeAgo } from './lib/time'
 // notice) in the bottom-right. Pages keep open space on their right, where the splash art shows.
 // The outer TooltipProvider only shows short text tooltips; pages add their own provider for
 // trait / augment tooltips.
+// Settings > Appearance is gone (Layout round 2): its saved values would do nothing, so they're
+// cleared once, on launch.
+try {
+  localStorage.removeItem(OLD_APPEARANCE_KEY)
+} catch {
+  // Storage unavailable: nothing to clear.
+}
+
 export default function App() {
   const [collapsed, setCollapsed] = useSidebarCollapsed()
   return (
-    <AppearanceProvider>
-      <SetDataProvider>
-        <ToastProvider persistent={<UpdateNotice />}>
-          <DialogProvider>
-            <TooltipProvider render={() => null}>
-              <BackgroundProvider>
-                <TitleBar />
-                <div className="app" data-sidebar={collapsed ? 'rail' : 'open'}>
-                  <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
-                  <main className="app__page">
-                    <Outlet />
-                  </main>
-                </div>
-                <ContextMenuLayer />
-                <CloseHandler />
-                <DraftRestore />
-                <BootDone />
-              </BackgroundProvider>
-            </TooltipProvider>
-          </DialogProvider>
-        </ToastProvider>
-      </SetDataProvider>
-    </AppearanceProvider>
+    <SetDataProvider>
+      <ToastProvider persistent={<UpdateNotice />}>
+        <DialogProvider>
+          <TooltipProvider render={() => null}>
+            <BackgroundProvider>
+              <TitleBar />
+              <div className="app" data-sidebar={collapsed ? 'rail' : 'open'}>
+                <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+                <main className="app__page">
+                  <Outlet />
+                </main>
+              </div>
+              <ContextMenuLayer />
+              <CloseHandler />
+              <DraftRestore />
+              <BootDone />
+            </BackgroundProvider>
+          </TooltipProvider>
+        </DialogProvider>
+      </ToastProvider>
+    </SetDataProvider>
   )
 }
 

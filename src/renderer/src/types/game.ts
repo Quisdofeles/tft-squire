@@ -182,6 +182,12 @@ export interface SetManifest {
     items: number
     augments: number
   }
+  /**
+   * The set's logo, relative to assets/ (e.g. "set-19/logo/Prismatic_Tour_Logo.png"). Not in
+   * manifest.json: the main process adds it when it finds an image in assets/<set-id>/logo/
+   * (src/main/ipc/sets.ts), so a new set shows its own logo by dropping one in that folder.
+   */
+  logoPath?: string
 }
 
 /** Everything the app knows about one set, as returned by window.squire.sets.get(). */

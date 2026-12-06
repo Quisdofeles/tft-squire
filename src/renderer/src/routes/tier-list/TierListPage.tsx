@@ -1,16 +1,22 @@
-// Tier list. Reference: docs/reference/redesign/1-tier-list.png (+ mockups/TierList).
-// Tabs like TFT Academy's tier lists: Comps, Items, Augments, Best in slot. A grid / list view
-// toggle and the Set dropdown sit beside them. #/tier-list?tab=items opens a tab directly.
+// Team compositions (the sidebar's first page, route #/tier-list). Reference:
+// docs/reference/redesign/1-tier-list.png and docs/reference/round-2/ (TFT Academy's rows).
+// Tabs like TFT Academy's tier lists: Comps, Items, Augments, Best in slot. The tiled / row view
+// toggle, the Set dropdown and the set's logo sit beside them. #/tier-list?tab=items opens a tab
+// directly. Every tab shows its own "Updated" chip ("Not ranked yet" until first edited).
 //   Comps:        every comp by its tier (set in the Team builder, or by dragging it here), with a
-//                 Rising/Falling/New legend. Drag (or Alt+arrows) moves a comp; Ctrl+Z undoes.
+//                 Rising/Falling/New legend. Tiled (carry hexes in tier blocks) or rows (one
+//                 full-width row per comp, like TFT Academy). Drag (or Alt+arrows) moves a comp;
+//                 Ctrl+Z undoes. A plain click opens the Comp overview.
 //   Items:        Craftables / Radiants / Artifacts / Emblems, ranked by hand ("Edit tiers").
 //   Augments:     Silver / Gold / Prismatic, ranked by hand.
-//   Best in slot: each champion's best items, from the comps' item priority and alt builds.
+//   Best in slot: not a tier list: every champion with its best three items, from the items on
+//                 units in the comps and their alt builds (BisTab.tsx). Search + cost filter.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { assetUrl } from '../../lib/assets'
 import { Link, useSearchParams } from 'react-router'
 import { AugmentTile, StatusHex } from '../../components/game'
-import { Check, Grid, List, Pencil, Search } from '../../components/icons'
+import { Check, Grid, Pencil, Rows, Search } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { Select } from '../../components/Select'
 import { useToast } from '../../components/Toast'
@@ -30,12 +36,14 @@ import './tier-list.css'
 
 type Tab = 'comps' | 'items' | 'augments' | 'bis'
 
-const TABS: { key: Tab; label: string; title: [string, string] }[] = [
-  { key: 'comps', label: 'Comps', title: ['Comps', 'Tier list'] },
-  { key: 'items', label: 'Items', title: ['Items', 'Tier list'] },
-  { key: 'augments', label: 'Augments', title: ['Augments', 'Tier list'] },
-  { key: 'bis', label: 'Best in slot', title: ['Best', 'In slot'] }
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'comps', label: 'Comps' },
+  { key: 'items', label: 'Items' },
+  { key: 'augments', label: 'Augments' },
+  { key: 'bis', label: 'Best in slot' }
 ]
+
+const TITLE: [string, string] = ['Team', 'Compositions']
 
 const ITEM_CATEGORIES: { key: ItemKind; label: string }[] = [
   { key: 'completed', label: 'Craftables' },
@@ -61,7 +69,7 @@ export default function TierListPage() {
   const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'))
   useEffect(() => localStorage.setItem(VIEW_KEY, view), [view])
 
-  const title = TABS.find((t) => t.key === tab)!.title
+  const title = TITLE
   const ready = s.status === 'ready' && entries
   const body =
     s.status === 'error' ? (
@@ -220,9 +228,15 @@ function TierList({
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
 
-  // ---- Header chips. ----
+  // ---- Header chips: each tab's own last edit (Comps and Best in slot come from the comps). ----
   const latest = (list: (string | null)[]): string | null => list.filter((x): x is string => !!x).sort().pop() ?? null
-  const updated = timeAgo(tab === 'items' || tab === 'augments' ? (lists?.updatedAt ?? null) : latest(comps.map((c) => c.updatedAt)))
+  const editedAt = tab === 'items' ? (lists?.itemsUpdatedAt ?? null) : tab === 'augments' ? (lists?.augmentsUpdatedAt ?? null) : latest(comps.map((c) => c.updatedAt))
+  const updated = timeAgo(editedAt)
+  const updatedChip = tab !== 'comps' && tab !== 'bis' && !lists ? null : updated ? `Updated ${updated}` : 'Not ranked yet'
+
+  // ---- Best in slot filters. ----
+  const [bisQ, setBisQ] = useState('')
+  const [bisCosts, setBisCosts] = useState<number[]>([])
 
   const render = (desc: TipDesc) => {
     if (desc.kind !== 'augment') return null
@@ -232,7 +246,7 @@ function TierList({
 
   return (
     <TooltipProvider render={render}>
-      <PageHeader first={title[0]} second={title[1]} chips={[`Patch ${set.manifest.patch}`, updated && `Updated ${updated}`]} />
+      <PageHeader first={title[0]} second={title[1]} chips={[`Patch ${set.manifest.patch}`, updatedChip]} />
 
       <div className="tl-toolbar">
         <div className="tl-tabs glass" role="tablist" aria-label="Tier list type">
@@ -242,15 +256,26 @@ function TierList({
             </button>
           ))}
         </div>
-        <div className="tl-view glass" role="group" aria-label="View">
-          <button className="tl-view__btn" aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-            <List />
-          </button>
-          <button className="tl-view__btn" aria-label="Grid view" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>
-            <Grid />
-          </button>
-        </div>
+        {tab !== 'bis' && (
+          <div className="tl-view glass" role="group" aria-label="View">
+            <button className="tl-view__btn" aria-label="Tiled view" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>
+              <Grid />
+            </button>
+            <button className="tl-view__btn" aria-label="Row view" aria-pressed={view === 'list'} onClick={() => setView('list')}>
+              <Rows />
+            </button>
+          </div>
+        )}
         <SetPicker />
+        {set.manifest.logoPath && <img className="tl-logo" src={assetUrl(set.manifest.logoPath)} alt={set.manifest.setName || `Set ${set.manifest.setNumber}`} draggable={false} />}
+        {tab === 'bis' && (
+          <div className="tl-toolbar__end">
+            <label className="search tl-search">
+              <Search />
+              <input className="field" type="search" placeholder="Search champions" value={bisQ} onChange={(e) => setBisQ(e.target.value)} />
+            </label>
+          </div>
+        )}
         {tab === 'comps' && (
           <div className="tl-toolbar__end">
             <label className="search tl-search">
@@ -334,7 +359,7 @@ function TierList({
       {tab === 'augments' && (
         <RankedTab entries={augmentEntries} ranks={lists?.augments ?? {}} editing={editing} view={view} noun="augments" onRank={rank('augments')} />
       )}
-      {tab === 'bis' && <BisTab comps={comps} view={view} />}
+      {tab === 'bis' && <BisTab comps={comps} search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
     </TooltipProvider>
   )
 }

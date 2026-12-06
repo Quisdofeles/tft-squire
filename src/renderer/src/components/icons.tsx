@@ -29,9 +29,10 @@ export const Pencil = wrap(L.Pencil)
 export const Duplicate = wrap(L.CopyPlus)
 export const FilePlus = wrap(L.FilePlus)
 export const Sliders = wrap(L.SlidersHorizontal)
-export const List = wrap(L.Rows2)
+export const Rows = wrap(L.Rows2)
 export const Grid = wrap(L.LayoutGrid)
 export const ExternalLink = wrap(L.ExternalLink)
+export const ArrowLeft = wrap(L.ArrowLeft)
 export const Check = wrap(L.Check)
 
 /** Star, outline or filled (filled stars use currentColor as the fill). */

@@ -1,12 +1,12 @@
 /*
- * Tier list. Reference: docs/reference/redesign/1-tier-list.png (+ mockups/TierList). Tokens only.
- * Toolbar (tabs, view toggle, Set), legend or sub-tabs, then one row per tier: a 124px block
- * with only the big letter, beside a glass row bordered in the tier color.
+ * Team compositions (the tier list). Reference: docs/reference/redesign/1-tier-list.png and
+ * docs/reference/round-2/6-tft-academy-rows.png. Tokens only.
+ * Toolbar (tabs, view toggle, Set, set logo, search), legend or sub-tabs, then:
+ *   tiled: one row per tier, a 124px block with the big letter beside a glass row bordered in
+ *          the tier color;
+ *   rows:  one full-width row per comp, bordered in its tier color (TFT Academy).
+ * Best in slot: a grid of every champion, and a detail dialog.
  */
-
-.page--tier-list {
-  --page-w: var(--page-w-tier-list);
-}
 
 /* ---- Toolbar ---- */
 
@@ -85,6 +85,15 @@
   height: var(--icon);
 }
 
+/* The set's logo, as tall as the toolbar pills (from assets/<set>/logo/, sets.ts). */
+.tl-logo {
+  height: var(--set-logo-h);
+  width: auto;
+  max-width: 8rem;
+  flex: none;
+  object-fit: contain;
+}
+
 .tl-toolbar__end {
   display: flex;
   align-items: center;
@@ -95,7 +104,8 @@
 
 .tl-search {
   width: 14rem;
-  min-width: 0;
+  min-width: 6rem;
+  flex: 0 1 auto;
 }
 
 .tl-search .field {
@@ -286,7 +296,7 @@
   top: -0.25rem;
 }
 
-/* ---- Comp lines (list view) ---- */
+/* ---- Comp pill (the drag ghost of a row) ---- */
 
 .tl-line {
   display: inline-flex;
@@ -302,11 +312,6 @@
   transition:
     background var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease);
-}
-
-.tl-line:hover {
-  background: var(--card-foot);
-  border-color: var(--field-focus);
 }
 
 .tl-line__hex {
@@ -415,12 +420,233 @@
   --size: 3.25rem;
 }
 
+/* ---- Comp rows (row view, like TFT Academy) ---- */
+
+.tl-crows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-row-gap);
+}
+
+/* One tier's rows; also the drop target while dragging. */
+.tl-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-row-gap);
+  border-radius: var(--r-tier);
+}
+
+.tl-group__empty {
+  display: grid;
+  place-items: center;
+  height: var(--tl-row-h);
+  border-radius: var(--r-tier);
+  border: var(--line-thick) dashed var(--tier);
+  color: var(--c-mute);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
+.tl-group[data-drop-target] .tl-group__empty {
+  background: color-mix(in srgb, var(--tier) 14%, var(--glass-bg));
+}
+
+.tl-crow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tl-row-h);
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-tier);
+  background: var(--glass-bg);
+  border: var(--line-thick) solid var(--tier);
+  backdrop-filter: var(--glass-filter);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.tl-crow:hover {
+  background: color-mix(in srgb, var(--tier) 8%, var(--glass-bg));
+  box-shadow: 0 0 1.25rem -0.5rem color-mix(in srgb, var(--tier) 60%, transparent);
+}
+
+/* Tier badge: a small hex in the tier color. */
+.tl-crow__tier {
+  display: grid;
+  place-items: center;
+  width: var(--tl-row-badge);
+  height: calc(var(--tl-row-badge) * 1.1547);
+  flex: none;
+  clip-path: var(--hex-shape);
+  background: var(--tier);
+}
+
+.tl-crow__tier-fill {
+  color: var(--tier-ink);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-black);
+  font-size: var(--fs-body);
+  line-height: 1;
+}
+
+.tl-crow__carry {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.tl-crow__carry .unit-hex[data-size] {
+  --uh: var(--tl-row-carry);
+}
+
+.tl-crow__carry .tl-carry__empty {
+  position: relative;
+  width: var(--tl-row-carry);
+  height: calc(var(--tl-row-carry) * 1.1547);
+}
+
+.tl-crow__carry .tl-carry__badge {
+  --size: 1.25rem;
+  left: -0.375rem;
+  top: -0.25rem;
+}
+
+.tl-crow__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex: 1 1 var(--tl-row-name-w);
+  min-width: 0;
+}
+
+.tl-crow__name {
+  font-size: var(--fs-lg);
+  font-weight: var(--w-heavy);
+  color: var(--c-ink-strong);
+}
+
+.tl-crow__sub {
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+}
+
+.tl-crow__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.tl-crow__traits .trait-chip {
+  height: 1.375rem;
+  gap: var(--sp-1);
+  padding: 0 0.4375rem 0 0.25rem;
+  border-radius: 0.375rem;
+  font-size: var(--fs-xs);
+}
+
+.tl-crow__traits .trait-chip__icon {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+/* Every unit with its items, then "+" and the level 9 adds. Never wraps; shrinks the name. */
+.tl-crow__units {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding-top: var(--sp-2);
+}
+
+.tl-crow__unit {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.tl-crow__unit .unit-hex[data-size] {
+  --uh: var(--tl-row-unit);
+  --ring: var(--ring-hex);
+  --item-badge: 0.875rem;
+}
+
+.tl-crow__unit[data-carry] .unit-hex {
+  filter: var(--carry-drop);
+}
+
+.tl-crow__stars {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -0.6rem;
+  display: flex;
+  transform: translateX(-50%);
+  color: var(--c-gold);
+}
+
+.tl-crow__stars svg {
+  width: 0.5625rem;
+  height: 0.5625rem;
+}
+
+.tl-crow__plus {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  margin: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink-2);
+}
+
+.tl-crow__plus svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  stroke-width: 2.6;
+}
+
+.tl-crow__lv {
+  position: absolute;
+  z-index: 1;
+  right: -0.3125rem;
+  top: -0.375rem;
+  display: grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.1875rem;
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  color: var(--c-on-light);
+  font-size: var(--fs-tiny);
+  font-weight: var(--w-bold);
+}
+
 /* ---- Best in slot ---- */
 
 .tl-bis {
   display: flex;
   flex-direction: column;
   gap: var(--sp-5);
+}
+
+.tl-bis__note {
+  margin-left: auto;
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+  text-align: right;
 }
 
 .tl-bis__divider {
@@ -433,8 +659,8 @@
 }
 
 .tl-bis__divider .cost-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: var(--cost-dot);
+  height: var(--cost-dot);
 }
 
 .tl-bis__divider::after {
@@ -444,115 +670,211 @@
   background: var(--hairline-color);
 }
 
-.tl-bis__list {
+.tl-bis__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15.75rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--bis-tile-w), 1fr));
   gap: var(--sp-3);
 }
 
-.tl-bis__list[data-view='list'] {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-2);
-}
-
-.tl-bis__card {
+/* One champion: hex portrait, name, its best three items under it. */
+.tl-bis__tile {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  align-items: center;
+  gap: var(--sp-2);
   min-width: 0;
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) var(--sp-2);
+  border-radius: var(--r-card);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
-.tl-bis__card[data-view='list'] {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  align-items: center;
+.tl-bis__tile:hover {
+  transform: translateY(var(--lift));
+  border-color: var(--field-focus);
 }
 
-.tl-bis__who {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-width: 0;
+.tl-bis__tile[data-empty] .unit-hex {
+  opacity: var(--inactive-opacity);
 }
 
 .tl-bis__name {
+  max-width: 100%;
+  font-size: var(--fs-sm);
   font-weight: var(--w-bold);
-  font-size: var(--fs-lg);
 }
 
-.tl-bis__builds {
+.tl-bis__best {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-
-.tl-bis__card[data-view='list'] .tl-bis__builds {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-5);
-}
-
-.tl-bis__build {
-  display: flex;
-  flex-direction: column;
+  justify-content: center;
   gap: var(--sp-1);
-  min-width: 0;
-}
-
-.tl-bis__items {
-  display: flex;
-  gap: 0.375rem;
+  min-height: var(--bis-item);
 }
 
 .tl-bis__item {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--bis-item);
+  height: var(--bis-item);
   flex: none;
-  border-radius: var(--r-nav);
+  border-radius: var(--r-item-sm);
+  overflow: hidden;
+  box-shadow: 0 0 0 var(--line) var(--chip-border);
+}
+
+.tl-bis__none {
+  display: grid;
+  place-items: center;
+  color: var(--c-mute-2);
+  font-size: var(--fs-tiny);
+}
+
+/* Detail dialog: ranked builds and single items. */
+.bis-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  min-height: 0;
+  margin-right: calc(var(--sp-3) * -1);
+  padding-right: var(--sp-3);
+}
+
+.bis-detail__who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.bis-detail__note {
+  color: var(--c-mute);
+  font-size: var(--fs-sm);
+}
+
+.bis-detail__empty {
+  padding: var(--sp-3) 0;
+}
+
+.bis-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.bis-detail__builds,
+.bis-detail__singles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bis-detail__build {
+  display: grid;
+  grid-template-columns: 1.25rem auto minmax(0, 1fr);
+  grid-template-areas:
+    'rank items names'
+    'rank items from';
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-tile);
+  background: var(--inset-bg);
+}
+
+.bis-detail__build .bis-detail__rank {
+  grid-area: rank;
+}
+
+.bis-detail__rank {
+  color: var(--c-mute);
+  font-size: var(--fs-sm);
+}
+
+.bis-detail__items {
+  grid-area: items;
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.bis-detail__item {
+  width: var(--bis-detail-item);
+  height: var(--bis-detail-item);
+  flex: none;
+  border-radius: var(--r-item);
   overflow: hidden;
 }
 
-.tl-bis__item .item-icon {
-  border-radius: var(--r-nav);
+.bis-detail__names {
+  grid-area: names;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--w-bold);
 }
 
-.tl-bis__from {
-  display: block;
+.bis-detail__from {
+  grid-area: from;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+}
+
+.bis-detail__comp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
   max-width: 100%;
   color: var(--c-mute);
   font-size: var(--fs-xs);
-  text-align: left;
 }
 
-.tl-bis__from:hover {
+.bis-detail__comp:hover {
   color: var(--c-ink);
 }
 
-.tl-bis__tier {
-  display: inline-grid;
-  place-items: center;
+.bis-detail__comp .tier-tile {
   min-width: 1rem;
   height: 1rem;
-  margin-right: 0.375rem;
-  padding: 0 0.1875rem;
-  border-radius: var(--r-item-sm);
-  background: var(--tier);
-  color: var(--tier-ink);
+  padding: 0 var(--sp-1);
   font-size: var(--fs-tiny);
-  font-weight: var(--w-heavy);
 }
 
-.tl-bis__more {
-  color: var(--c-mute-2);
+.bis-detail__singles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+}
+
+.bis-detail__single {
+  display: grid;
+  grid-template-columns: 1.25rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border-radius: var(--r-tile);
+  background: var(--inset-bg);
+}
+
+.bis-detail__single-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bis-detail__single-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+}
+
+.bis-detail__uses {
+  color: var(--c-mute);
   font-size: var(--fs-xs);
 }
 
 /* ---- Comps drag and drop (CompsTab.tsx) ---- */
 
 .tl-carry,
-.tl-line {
+.tl-crow {
   touch-action: none;
 }
 
@@ -584,10 +906,11 @@ html[data-dragging] * {
   animation: fade-in var(--dur-fast) var(--ease) both;
 }
 
+/* Row view: a full-width row-sized gap. */
 .tl-gap[data-view='list'] {
-  width: var(--drop-gap-line-w);
-  height: var(--drop-gap-line-h);
-  border-radius: var(--r-pill);
+  width: 100%;
+  height: var(--tl-row-h);
+  border-radius: var(--r-tier);
 }
 
 .tl-ghost {

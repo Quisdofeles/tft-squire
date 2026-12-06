@@ -1,7 +1,7 @@
 // Converting between the Team builder's state and the saved Comp format, with validation
 // against the set data.
 
-import { emptyStages, MAX_ALT_ITEMS, MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
+import { deriveItemPriority, emptyStages, MAX_ALT_ITEMS } from '../../../lib/comp-format'
 import { MAX_ITEMS } from '../../../lib/game/items'
 import type { Lookups } from '../../../lib/game/traits'
 import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompCondition, type StageNote } from '../../../types'
@@ -110,7 +110,7 @@ export function docToComp(
     order: base && base.tier === doc.tier ? base.order : null,
     playstyle: doc.playstyle,
     board,
-    itemPriority: doc.itemPriority,
+    itemPriority: deriveItemPriority(board),
     augments: doc.augments,
     conditions: doc.conditions,
     notes: details.notes,
@@ -164,6 +164,8 @@ export function unitsFromBoard(board: BoardUnit[], lk: Lookups, warnings: string
       missingItems.push(id)
       return false
     })
+    // One carry per comp (older share codes could mark several): the first one keeps it.
+    const carry = !!bu.carry && !placed.some((p) => p.carry)
     const slotOk = Number.isInteger(bu.slot) && bu.slot >= 0 && bu.slot < SLOT_COUNT && !placed.some((p) => p.slot === bu.slot)
     const hexOk = inHex(bu.hex) && !placed.some((p) => p.hex.row === bu.hex.row && p.hex.col === bu.hex.col)
     placed.push({
@@ -173,7 +175,7 @@ export function unitsFromBoard(board: BoardUnit[], lk: Lookups, warnings: string
       itemIds: itemIds.slice(0, MAX_ITEMS),
       slot: slotOk ? bu.slot : firstFreeSlot(placed),
       hex: hexOk ? bu.hex : firstFreeHex(placed)!,
-      carry: !!bu.carry,
+      carry,
       core: !!bu.core
     })
   }
@@ -188,13 +190,6 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
   const units = unitsFromBoard(comp.board, lk, warnings)
 
   const dropped: string[] = []
-  const itemPriority = comp.itemPriority
-    .filter((r) => {
-      if (lk.champions.has(r.championId)) return true
-      dropped.push(r.championId)
-      return false
-    })
-    .map((r) => ({ championId: r.championId, itemIds: r.itemIds.filter((id) => lk.items.has(id)).slice(0, MAX_PRIORITY_ITEMS) }))
   const augmentIds = comp.augments.filter((id) => {
     if (augments.has(id)) return true
     dropped.push(id)
@@ -233,7 +228,6 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       playstyle: comp.playstyle,
       playRate: comp.stats.playRate,
       units,
-      itemPriority,
       augments: augmentIds,
       conditions,
       trend: comp.trend,

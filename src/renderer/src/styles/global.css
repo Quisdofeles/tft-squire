@@ -35,6 +35,9 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
   overflow-x: hidden;
+  /* Long unbroken text ("676767…", long names) wraps inside its box instead of running past
+     it. Single-line labels use .truncate (ellipsis) instead. */
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -178,7 +181,7 @@ textarea {
   animation: fade-in var(--dur) var(--ease) both;
 }
 
-/* Darkens the art (Settings > Appearance > Splash dim), under the fade. */
+/* Darkens the art (THEME_SPLASH dims in lib/backgrounds.ts), under the fade. */
 .backdrop__dim {
   position: absolute;
   inset: 0;
@@ -218,8 +221,8 @@ textarea {
   --rail: var(--sidebar-rail);
 }
 
-/* Content starts right of the sidebar and never stretches: each page sets its own width
-   (--page-w), leaving open space on the right for the splash art. */
+/* Content starts right of the sidebar and ends at --content-right (75% of the window, tokens.css),
+   on every page, leaving the rest on the right for the splash art. */
 .app__page {
   margin-left: calc(var(--edge) + var(--rail) + var(--main-gap));
   padding: var(--page-pad-top) 0 var(--page-pad-bottom);
@@ -230,7 +233,8 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: var(--page-gap);
-  width: var(--page-w);
+  width: calc(var(--content-right) - var(--edge) - var(--rail) - var(--main-gap));
+  min-width: 0;
   max-width: calc(100vw - var(--edge) - var(--rail) - var(--main-gap) - var(--edge));
   animation: page-in var(--dur) var(--ease) both;
 }
@@ -252,7 +256,7 @@ textarea {
   width: var(--rail);
   display: flex;
   flex-direction: column;
-  gap: 1.625rem;
+  gap: var(--sidebar-gap);
   padding: var(--sidebar-pad);
   transition: width var(--dur) var(--ease);
 }
@@ -330,9 +334,13 @@ textarea {
   flex: none;
 }
 
-/* Settings sits at the bottom of the sidebar, above the set / patch line. */
-.sidebar__settings {
+/* Help and Settings sit at the bottom of the sidebar, above the set / patch line. */
+.sidebar__help {
   margin-top: auto;
+}
+
+.sidebar__help + .sidebar__settings {
+  margin-top: calc(var(--sp-1) - var(--sidebar-gap));
 }
 
 .sidebar__foot {
@@ -475,16 +483,22 @@ textarea {
   -webkit-app-region: drag;
 }
 
+/* The buttons sit on a small glass pill (the .glass recipe, pill-shaped) so they stay readable on
+   light splash art. */
 .titlebar__buttons {
   display: flex;
-  height: 100%;
+  align-self: flex-start;
+  height: var(--titlebar-pill-h);
+  margin: var(--titlebar-pill-inset) var(--titlebar-pill-inset) 0 0;
+  border-radius: var(--r-pill);
+  overflow: hidden;
   -webkit-app-region: no-drag;
 }
 
 .titlebar__btn {
   display: grid;
   place-items: center;
-  width: var(--titlebar-btn-w);
+  width: var(--titlebar-pill-btn-w);
   height: 100%;
   color: var(--c-ink-2);
   transition:

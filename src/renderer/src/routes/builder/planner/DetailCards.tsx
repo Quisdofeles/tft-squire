@@ -1,244 +1,55 @@
-// The Team builder's detail cards: Item priority (left column), Strong augments and How to play
-// (middle), Comp stats (right). Everything here is saved with the comp and shown on the Comp
-// overview. The overview's extras (stages, early / flex units...) are edited in OverviewDetails.
+// The Team builder's detail cards: Item priority (under the board) and Comp stats (under the
+// pool). Both are saved with the comp and shown on the Comp overview and the Tier list.
+//
+// Strong augments, How to play (conditions + notes) and the Overview details dialog were taken
+// out of the builder in Layout round 2; their data stays in the comp files and on the Comp
+// overview until a new editor for them is added (OverviewDetails.tsx and Pickers.tsx are kept
+// for that, but aren't shown anywhere right now).
 
-import { useState } from 'react'
-import { ConditionChip } from '../../../components/ConditionChip'
-import { AugmentTile, ChampionArt, ItemIcon, StatusHex } from '../../../components/game'
-import { ChevronRight, Grip, Plus, Sliders, X } from '../../../components/icons'
-import { useTextTip, useTooltip } from '../../../components/tooltip'
-import { MAX_PRIORITY_ITEMS, PLAY_RATE_LABEL, PLAY_RATES, TREND_LABEL } from '../../../lib/comp-format'
-import { timeAgo, useMinuteTick } from '../../../lib/time'
-import { COMP_TIERS, COMP_TRENDS, HIT_TIERS, type Champion, type ItemPriorityRow } from '../../../types'
+import { ItemIcon, StatusHex } from '../../../components/game'
+import { useTextTip } from '../../../components/tooltip'
+import { deriveItemPriority, PLAY_RATE_LABEL, PLAY_RATES, SPEED_LABEL, SPEEDS, TREND_LABEL } from '../../../lib/comp-format'
+import { COMP_TIERS, COMP_TRENDS, HIT_TIERS } from '../../../types'
 import { type Details, parseStat, STAT_FIELDS } from './comp'
 import { usePlanner } from './context'
-import { useDnd } from './dnd'
-import { OverviewDetailsDialog } from './OverviewDetails'
-import { AugmentPicker, ChampionPicker, ConditionPicker, ItemPicker } from './Pickers'
 
 // ---------- Item priority ----------
 
+/**
+ * The items already equipped on the board, as a row of icons with small arrows between them
+ * (like TFT Academy): the carry's items in the order they're equipped, then the other units'
+ * items in board order, each item once. Nothing to edit here; it follows the board live.
+ */
 export function ItemPriorityCard() {
-  const { doc, dispatch, lk, addRowItem } = usePlanner()
-  const [picker, setPicker] = useState<{ kind: 'champion' } | { kind: 'item'; row: number } | null>(null)
-
-  // Champions on the board without a row yet (each champion once).
-  const candidates = [...new Set(doc.units.map((u) => u.championId))]
-    .filter((id) => !doc.itemPriority.some((r) => r.championId === id))
-    .map((id) => lk.champions.get(id))
-    .filter((c): c is Champion => !!c)
-    .sort((a, b) => b.cost - a.cost || a.name.localeCompare(b.name))
-
+  const { doc, lk } = usePlanner()
+  const items = deriveItemPriority(doc.units).map((id) => lk.items.get(id)).filter((i) => !!i)
   return (
     <section className="card prio" aria-label="Item priority">
-      <div className="card__head">
-        <h2 className="card__title">Item priority</h2>
-        <span className="card__meta">Best first</span>
-      </div>
-      <div className="prio__rows scroll-area">
-        {doc.itemPriority.map((row, i) => (
-          <PriorityRow key={row.championId} row={row} index={i} onPickItem={() => setPicker({ kind: 'item', row: i })} />
-        ))}
-        <button className="btn btn--dashed btn--block prio__add" onClick={() => setPicker({ kind: 'champion' })}>
-          <Plus />
-          Add a champion row
-        </button>
-      </div>
-      {picker?.kind === 'champion' && (
-        <ChampionPicker
-          champions={candidates}
-          onPick={(id) => {
-            dispatch({ type: 'addRow', championId: id })
-            setPicker(null)
-          }}
-          onClose={() => setPicker(null)}
-        />
-      )}
-      {picker?.kind === 'item' && (
-        <ItemPicker
-          title={`Item for ${lk.champions.get(doc.itemPriority[picker.row]?.championId ?? '')?.name ?? 'this champion'}`}
-          onPick={(id) => {
-            addRowItem(picker.row, id)
-            setPicker(null)
-          }}
-          onClose={() => setPicker(null)}
-        />
-      )}
-    </section>
-  )
-}
-
-function PriorityRow({ row, index, onPickItem }: { row: ItemPriorityRow; index: number; onPickItem: () => void }) {
-  const { lk, doc, dispatch } = usePlanner()
-  const { begin, hoverKey, dragging } = useDnd()
-  const textTip = useTextTip()
-  const champion = lk.champions.get(row.championId)
-  if (!champion) return null
-  const units = doc.units.filter((u) => u.championId === row.championId)
-  const onBoard = units.length > 0
-  const carry = units.some((u) => u.carry)
-  const role = !onBoard ? 'Not on board' : carry ? 'Carry' : units.some((u) => u.core) ? 'Core' : (champion.role ?? 'Flex')
-  const accepting = dragging && (dragging.payload.kind === 'item' || dragging.payload.kind === 'row')
-
-  return (
-    <div
-      className="prow"
-      data-drop="row"
-      data-row={index}
-      data-off={!onBoard || undefined}
-      data-hover={(accepting && hoverKey === `row:${index}`) || undefined}
-    >
-      <span className="prow__portrait" data-cost={champion.cost} role="img" aria-label={champion.name}>
-        <ChampionArt champion={champion} variant="portrait" />
-      </span>
-      <span className="prow__who">
-        <span className="prow__name truncate">{champion.name}</span>
-        <span className="prow__role truncate" data-carry={(index === 0 && carry) || undefined}>
-          {role}
-        </span>
-      </span>
-      <span className="prow__items">
-        {row.itemIds.map((id, i) => {
-          const item = lk.items.get(id)
-          return (
-            <span key={`${id}-${i}`} className="prow__step">
-              {i > 0 && <ChevronRight className="prow__arrow" />}
-              <button
-                className="prow__item"
-                aria-label={`Remove ${item?.name ?? id}`}
-                onClick={() => dispatch({ type: 'removeRowItem', row: index, index: i })}
-              >
+      <h2 className="card__title">Item priority</h2>
+      {items.length === 0 ? (
+        <p className="empty-note prio__empty">Items on your units show here, the carry's first.</p>
+      ) : (
+        <ol className="item-path prio__items scroll-area" aria-label="Items in priority order">
+          {items.map((item, i) => (
+            <li key={item.id} className="item-path__step">
+              {i > 0 && <ItemArrow />}
+              <span className="item-path__item">
                 <ItemIcon item={item} />
-              </button>
-            </span>
-          )
-        })}
-        {row.itemIds.length < MAX_PRIORITY_ITEMS && (
-          <span className="prow__step">
-            {row.itemIds.length > 0 && <ChevronRight className="prow__arrow" />}
-            <button className="prow__empty" aria-label="Add an item" {...textTip('Add an item, or drag one here')} onClick={onPickItem}>
-              <Plus />
-            </button>
-          </span>
-        )}
-      </span>
-      <button
-        className="prow__grip"
-        aria-label={`Reorder ${champion.name}'s row`}
-        {...textTip('Drag to reorder')}
-        onPointerDown={(e) =>
-          begin(
-            e,
-            { kind: 'row', row: index },
-            <span className="prow prow--ghost">
-              <span className="prow__portrait" data-cost={champion.cost}>
-                <ChampionArt champion={champion} variant="portrait" />
               </span>
-              <span className="prow__name">{champion.name}</span>
-            </span>
-          )
-        }
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowUp') dispatch({ type: 'moveRow', from: index, to: index - 1 })
-          if (e.key === 'ArrowDown') dispatch({ type: 'moveRow', from: index, to: index + 1 })
-        }}
-      >
-        <Grip />
-      </button>
-      <button className="prow__remove icon-btn icon-btn--sm icon-btn--bare" aria-label={`Remove ${champion.name}'s row`} onClick={() => dispatch({ type: 'removeRow', row: index })}>
-        <X />
-      </button>
-    </div>
-  )
-}
-
-// ---------- Strong augments ----------
-
-export function AugmentsCard() {
-  const { doc, dispatch, augments } = usePlanner()
-  const [open, setOpen] = useState(false)
-  const tip = useTooltip()
-  const textTip = useTextTip()
-  const chosen = doc.augments.map((id) => augments.get(id)).filter((a) => !!a)
-  return (
-    <section className="card augs" aria-label="Strong augments">
-      <div className="card__head">
-        <h2 className="card__title">Strong augments</h2>
-        <button className="icon-btn icon-btn--sm augs__add" aria-label="Add augments" {...textTip('Add augments')} onClick={() => setOpen(true)}>
-          <Plus />
-        </button>
-      </div>
-      <div className="augs__grid scroll-area">
-        {chosen.length === 0 && (
-          <button className="btn btn--dashed augs__empty" onClick={() => setOpen(true)}>
-            <Plus /> Add augments that suit this comp
-          </button>
-        )}
-        {chosen.map((a) => (
-          <AugmentTile
-            key={a.id}
-            augment={a}
-            label={`Remove ${a.name}`}
-            tip={tip({ kind: 'augment', id: a.id })}
-            onClick={() => dispatch({ type: 'toggleAugment', id: a.id })}
-          />
-        ))}
-      </div>
-      <div className="legend augs__legend">
-        {(['prismatic', 'gold', 'silver'] as const).map((l) => (
-          <span key={l} className="legend__item">
-            <span className="legend__swatch" data-level={l} />
-            {l[0].toUpperCase() + l.slice(1)}
-          </span>
-        ))}
-      </div>
-      {open && <AugmentPicker selected={doc.augments} onToggle={(id) => dispatch({ type: 'toggleAugment', id })} onClose={() => setOpen(false)} />}
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }
 
-// ---------- How to play ----------
-
-export function HowToPlayCard({ details, setDetails }: { details: Details; setDetails: (d: Details) => void }) {
-  const { doc, dispatch } = usePlanner()
-  const [picking, setPicking] = useState(false)
-  const [extras, setExtras] = useState(false)
-  const textTip = useTextTip()
-  const now = useMinuteTick()
-  const edited = timeAgo(details.notesEditedAt, now)
+/** The small filled triangle between Item priority steps. */
+export function ItemArrow() {
   return (
-    <section className="card howto" aria-label="How to play">
-      <div className="card__head">
-        <h2 className="card__title">How to play</h2>
-        {edited && <span className="card__meta">Edited {edited}</span>}
-        <button
-          className="icon-btn icon-btn--sm howto__extras"
-          aria-label="Overview details"
-          {...textTip('Overview details: playstyle, stages, early and flex units, alt builds')}
-          onClick={() => setExtras(true)}
-        >
-          <Sliders />
-        </button>
-      </div>
-      <div className="howto__when">
-        <span className="label">Play when</span>
-        {doc.conditions.map((c, i) => (
-          <ConditionChip key={`${c.type}:${c.id}`} condition={c} onRemove={() => dispatch({ type: 'removeCondition', index: i })} />
-        ))}
-        <button className="chip howto__add" onClick={() => setPicking(true)}>
-          <Plus /> Add condition
-        </button>
-      </div>
-      <textarea
-        className="field howto__notes"
-        placeholder="How to play this comp: what to open, when to level and roll, what to hold."
-        value={details.notes}
-        aria-label="How to play notes"
-        onChange={(e) => setDetails({ ...details, notes: e.target.value, notesEditedAt: new Date().toISOString() })}
-      />
-      {picking && <ConditionPicker existing={doc.conditions} onAdd={(c) => dispatch({ type: 'addCondition', condition: c })} onClose={() => setPicking(false)} />}
-      {extras && <OverviewDetailsDialog details={details} setDetails={setDetails} onClose={() => setExtras(false)} />}
-    </section>
+    <svg className="item-path__arrow" viewBox="0 0 24 24" aria-hidden>
+      <path d="M8 5l10 7-10 7z" />
+    </svg>
   )
 }
 
@@ -281,13 +92,29 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
           </span>
         </div>
       )}
-      <div className="stats__trend">
+      <div className="stats__group">
+        <span className="stats__label">Playstyle</span>
+        <span className="stats__picks" role="radiogroup" aria-label="Playstyle">
+          {SPEEDS.map((sp) => (
+            <button
+              key={sp}
+              className="pick"
+              role="radio"
+              aria-checked={doc.playstyle.speed === sp}
+              onClick={() => dispatch({ type: 'setPlaystyle', playstyle: { ...doc.playstyle, speed: doc.playstyle.speed === sp ? null : sp } })}
+            >
+              <span className="truncate">{SPEED_LABEL[sp]}</span>
+            </button>
+          ))}
+        </span>
+      </div>
+      <div className="stats__group" data-inline>
         <span className="stats__label">Trend</span>
-        <span className="stats__trends" role="radiogroup" aria-label="Trend">
+        <span className="stats__picks" role="radiogroup" aria-label="Trend">
           {COMP_TRENDS.map((t) => (
             <button
               key={t}
-              className="trend-pick"
+              className="pick trend-pick"
               role="radio"
               aria-checked={doc.trend === t}
               data-trend={t}
@@ -324,7 +151,7 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
           )
         })}
       </div>
-      <div className="stats__rate">
+      <div className="stats__group" data-inline>
         <span className="stats__label">Play rate</span>
         <span className="seg seg--block" role="radiogroup" aria-label="Play rate">
           {PLAY_RATES.map((r) => (

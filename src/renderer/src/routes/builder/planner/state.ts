@@ -1,26 +1,16 @@
 // Team builder state: the comp being edited, plus undo history.
 //
-// The undoable part (PlannerDoc) is the board and every structured choice: name, tier,
-// playstyle, play rate, item priority, augments, "play when" conditions, and the Comp overview
-// extras (trend, hit tier, level 9 adds, early / flex units, alt builds, augment path). Every edit goes
+// The undoable part (PlannerDoc) is the board (with its one carry) and every structured choice:
+// name, tier, playstyle, play rate, augments, "play when" conditions, and the Comp overview
+// extras (trend, hit tier, level 9 adds, early / flex units, alt builds, augment path). Item
+// priority isn't stored here: it's worked out from the units' items. Every edit goes
 // through `plannerReducer`, which pushes the previous doc onto `past`, so the Undo button and
 // Ctrl+Z can step back (up to HISTORY_LIMIT steps, back to the last load).
 // Typed text (notes, stat numbers) is kept outside the undo history; text fields have their own
 // Ctrl+Z (see BuilderPage's `details`).
 
-import { MAX_PRIORITY_ITEMS } from '../../../lib/comp-format'
 import { emptyPlaystyle } from '../../../lib/comp-format'
-import type {
-  AugmentPathStep,
-  CompCondition,
-  CompTier,
-  CompTrend,
-  HexPosition,
-  HitTier,
-  ItemPriorityRow,
-  Playstyle,
-  PlayRate
-} from '../../../types'
+import type { AugmentPathStep, CompCondition, CompTier, CompTrend, HexPosition, HitTier, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
 
 export const SLOT_COUNT = 10 // Slots view: two rows of 5
 export const HEX_ROWS = 4 // Board view: row 0 is the front row
@@ -39,6 +29,7 @@ export interface PlannerUnit {
   itemIds: string[]
   slot: number
   hex: HexPosition
+  /** The comp's carry (the crown). At most one unit has it. */
   carry: boolean
   core: boolean
 }
@@ -50,7 +41,6 @@ export interface PlannerDoc {
   playstyle: Playstyle
   playRate: PlayRate | null
   units: PlannerUnit[]
-  itemPriority: ItemPriorityRow[]
   augments: string[]
   conditions: CompCondition[]
   trend: CompTrend | null
@@ -87,11 +77,6 @@ export type PlannerAction =
   | { type: 'setTier'; tier: CompTier }
   | { type: 'setPlaystyle'; playstyle: Playstyle }
   | { type: 'setPlayRate'; playRate: PlayRate | null }
-  | { type: 'addRow'; championId: string }
-  | { type: 'removeRow'; row: number }
-  | { type: 'moveRow'; from: number; to: number }
-  | { type: 'addRowItem'; row: number; itemId: string }
-  | { type: 'removeRowItem'; row: number; index: number }
   | { type: 'toggleAugment'; id: string }
   | { type: 'addCondition'; condition: CompCondition }
   | { type: 'removeCondition'; index: number }
@@ -105,7 +90,6 @@ export const emptyDoc = (): PlannerDoc => ({
   playstyle: emptyPlaystyle(),
   playRate: null,
   units: [],
-  itemPriority: [],
   augments: [],
   conditions: [],
   trend: null,
@@ -145,8 +129,6 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
     ...doc,
     units: units.map((u) => (u.uid === uid ? fn(u) : u))
   })
-  const updateRow = (row: number, fn: (r: ItemPriorityRow) => ItemPriorityRow): PlannerDoc =>
-    doc.itemPriority[row] ? { ...doc, itemPriority: doc.itemPriority.map((r, i) => (i === row ? fn(r) : r)) } : doc
 
   switch (action.type) {
     case 'add': {
@@ -202,8 +184,14 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
       if (!unit || unit.star === action.star) return doc
       return update(action.uid, (u) => ({ ...u, star: action.star }))
     }
-    case 'toggleFlag':
-      return update(action.uid, (u) => ({ ...u, [action.flag]: !u[action.flag] }))
+    case 'toggleFlag': {
+      const unit = units.find((u) => u.uid === action.uid)
+      if (!unit) return doc
+      if (action.flag === 'core') return update(action.uid, (u) => ({ ...u, core: !u.core }))
+      // One carry per comp: crowning a unit uncrowns the old carry.
+      const on = !unit.carry
+      return { ...doc, units: units.map((u) => (u.uid === action.uid ? { ...u, carry: on } : u.carry && on ? { ...u, carry: false } : u)) }
+    }
     case 'addItem':
       // Item rules are checked before dispatching (lib/game/items.ts), where the set data is.
       return update(action.uid, (u) => ({ ...u, itemIds: [...u.itemIds, action.itemId] }))
@@ -221,27 +209,6 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
         : { ...doc, playstyle: action.playstyle }
     case 'setPlayRate':
       return action.playRate === doc.playRate ? doc : { ...doc, playRate: action.playRate }
-    case 'addRow':
-      return doc.itemPriority.some((r) => r.championId === action.championId)
-        ? doc
-        : { ...doc, itemPriority: [...doc.itemPriority, { championId: action.championId, itemIds: [] }] }
-    case 'removeRow':
-      return doc.itemPriority[action.row] ? { ...doc, itemPriority: doc.itemPriority.filter((_, i) => i !== action.row) } : doc
-    case 'moveRow': {
-      const { from, to } = action
-      const rows = doc.itemPriority
-      if (from === to || !rows[from] || to < 0 || to >= rows.length) return doc
-      const next = [...rows]
-      const [moved] = next.splice(from, 1)
-      next.splice(to, 0, moved)
-      return { ...doc, itemPriority: next }
-    }
-    case 'addRowItem':
-      return updateRow(action.row, (r) =>
-        r.itemIds.length >= MAX_PRIORITY_ITEMS ? r : { ...r, itemIds: [...r.itemIds, action.itemId] }
-      )
-    case 'removeRowItem':
-      return updateRow(action.row, (r) => ({ ...r, itemIds: r.itemIds.filter((_, i) => i !== action.index) }))
     case 'toggleAugment':
       return {
         ...doc,

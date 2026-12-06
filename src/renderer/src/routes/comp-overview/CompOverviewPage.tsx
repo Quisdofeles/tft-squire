@@ -5,19 +5,21 @@
 //          positioning with alt builds beside it; how to play with the three stages.
 // Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
 // to show are left out. Only traits and augments have hover tooltips.
-// #/comp-overview/<id> shows that comp; #/comp-overview shows the last opened one.
+// #/comp-overview/<id> shows that comp; #/comp-overview shows the last opened one. Not in the
+// sidebar: it opens from a comp on the Team compositions page (or a Best in slot comp link); the
+// back button beside the title returns there.
 
 import { type ReactNode, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { usePageBackground } from '../../components/Background'
 import { ConditionChip } from '../../components/ConditionChip'
 import { AugmentTile, ChampionArt, HexBoard, ItemIcon, TraitChip, UnitHex } from '../../components/game'
-import { ChevronRight, Link as LinkIcon, Plus } from '../../components/icons'
+import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { AUGMENT_PATH_LABEL, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, STAGE_TITLES } from '../../lib/comp-format'
+import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, STAGE_TITLES } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
 import { useSetData, useSetState } from '../../lib/set-data'
@@ -25,15 +27,34 @@ import { timeAgo } from '../../lib/time'
 import { useComps } from '../../lib/use-comps'
 import type { Champion, Comp } from '../../types'
 import { HEX_COLS, HEX_ROWS } from '../builder/planner/state'
+import { ItemArrow } from '../builder/planner/DetailCards'
 import { encodeGameCode } from '../builder/planner/share'
 import './overview.css'
 
 function Shell({ children, chips, actions }: { children: ReactNode; chips?: ReactNode[]; actions?: ReactNode }) {
   return (
     <div className="page page--overview">
-      <PageHeader first="Comp" second="Overview" chips={chips} actions={actions} />
+      <PageHeader first="Comp" second="Overview" chips={chips} actions={actions} lead={<BackButton />} />
       {children}
     </div>
+  )
+}
+
+/** Back to where the overview was opened from (a Team compositions tab), else Team compositions. */
+function BackButton() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const textTip = useTextTip()
+  const from = (location.state as { from?: unknown } | null)?.from
+  return (
+    <button
+      className="icon-btn icon-btn--glass ov-head__back"
+      aria-label="Back"
+      {...textTip('Back')}
+      onClick={() => (typeof from === 'string' ? navigate(from) : location.key !== 'default' ? navigate(-1) : navigate('/tier-list'))}
+    >
+      <ArrowLeft />
+    </button>
   )
 }
 
@@ -52,10 +73,10 @@ export default function CompOverviewPage() {
       <Shell>
         <div className="card page-state">
           <h2 className="page-state__title">{compId ? 'That comp could not be found' : 'No comp selected'}</h2>
-          <p className="page-state__text">Pick a comp on the Tier list, or build one in the Team builder.</p>
+          <p className="page-state__text">Pick a comp on Team compositions, or build one in the Team builder.</p>
           <div className="page-state__actions">
             <Link className="btn btn--primary" to="/tier-list">
-              Open the Tier list
+              Open Team compositions
             </Link>
             <Link className="btn" to="/builder">
               Team builder
@@ -287,12 +308,15 @@ function BoardStrip({ comp }: { comp: Comp }) {
   )
 }
 
+/** More items than fit beside Early / Flex units: Item priority gets its own line. */
+const LONG_PRIORITY = 6
+
 function Trio({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
   const champs = (ids: string[]): Champion[] => ids.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
   const early = champs(comp.earlyUnits)
   const flex = champs(comp.flexUnits)
-  const prio = (comp.itemPriority[0]?.itemIds ?? []).map((id) => lk.items.get(id)).filter((i) => !!i)
+  const prio = comp.itemPriority.map((id) => lk.items.get(id)).filter((i) => !!i)
   const cards = [
     early.length > 0 && (
       <section key="early" className="card ov-mini" aria-label="Early units">
@@ -305,22 +329,18 @@ function Trio({ comp }: { comp: Comp }) {
       </section>
     ),
     prio.length > 0 && (
-      <section key="prio" className="card ov-mini" aria-label="Item priority">
+      <section key="prio" className="card ov-mini" data-long={prio.length > LONG_PRIORITY || undefined} aria-label="Item priority">
         <h2 className="card__title card__title--xs">Item priority</h2>
-        <div className="ov-mini__row ov-mini__row--items">
+        <ol className="item-path ov-mini__items" aria-label="Items in priority order">
           {prio.map((item, i) => (
-            <span key={`${item.id}-${i}`} className="ov-mini__step">
-              {i > 0 && (
-                <svg className="ov-mini__arrow" viewBox="0 0 24 24" aria-hidden>
-                  <path d="M8 5l10 7-10 7z" />
-                </svg>
-              )}
-              <span className="ov-mini__item">
+            <li key={item.id} className="item-path__step">
+              {i > 0 && <ItemArrow />}
+              <span className="item-path__item">
                 <ItemIcon item={item} />
               </span>
-            </span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
     ),
     flex.length > 0 && (
@@ -342,7 +362,7 @@ function Positioning({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
   const [names, setNames] = useState(false)
   const at = (row: number, col: number): number => comp.board.findIndex((u) => u.hex.row === row && u.hex.col === col)
-  const carry = comp.board.find((u) => u.carry)
+  const carry = carryUnit(comp.board)
   const carryName = carry ? lk.champions.get(carry.championId)?.name : null
   return (
     <section className="card ov-pos" aria-label="Positioning">
@@ -368,7 +388,7 @@ function Positioning({ comp }: { comp: Comp }) {
             return {
               edge: 'unit',
               cost: c.cost,
-              carry: u.carry,
+              carry: u === carry,
               content: (
                 <>
                   <span className="hex-cell__art" role="img" aria-label={c.name}>

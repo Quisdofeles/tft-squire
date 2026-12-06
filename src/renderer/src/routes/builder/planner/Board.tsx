@@ -3,7 +3,9 @@
 //
 // Unit controls (both views):
 //   left-click = remove · right-click = cycle stars 1 → 2 → 3 → 1 · click a star = set that level
-//   crown / shield = carry / core (show on hover, stay visible when on)
+//   crown = the comp's carry: always shown (dimmed until chosen), one per comp; choosing another
+//     unit moves it. The carry picks the background and the comp's icon, and leads Item priority.
+//   shield = core (shows on hover, stays visible when on)
 //   drag = move or swap (drop outside the board = remove)
 //   items: click an item to remove it; click an empty item slot to pick items for this unit.
 // Buttons inside a card stop the press from reaching the card, so they never remove the unit.
@@ -227,17 +229,21 @@ const FLASH_TIP_MS = 2200
 
 function PasteButton({ onPaste }: { onPaste: () => Promise<string | null> }) {
   const [flash, setFlash] = useState(0)
-  const [message, setMessage] = useState<string | null>(null)
+  /** The message and when it was shown (a repeat of the same message restarts its timer). */
+  const [message, setMessage] = useState<{ text: string; at: number } | null>(null)
   const textTip = useTextTip()
+  // Two separate timers: ending the outline flash must not cancel the message's own timer (it
+  // used to, and the message then stayed on screen, over the board, until the page changed).
   useEffect(() => {
     if (!flash) return
-    const a = window.setTimeout(() => setFlash(0), FLASH_MS)
-    const b = window.setTimeout(() => setMessage(null), FLASH_TIP_MS)
-    return () => {
-      window.clearTimeout(a)
-      window.clearTimeout(b)
-    }
+    const t = window.setTimeout(() => setFlash(0), FLASH_MS)
+    return () => window.clearTimeout(t)
   }, [flash])
+  useEffect(() => {
+    if (!message) return
+    const t = window.setTimeout(() => setMessage(null), FLASH_TIP_MS)
+    return () => window.clearTimeout(t)
+  }, [message])
   return (
     <span className="paste-btn">
       <button
@@ -249,7 +255,7 @@ function PasteButton({ onPaste }: { onPaste: () => Promise<string | null> }) {
         onClick={async () => {
           const err = await onPaste()
           if (err) {
-            setMessage(err)
+            setMessage({ text: err, at: Date.now() })
             setFlash(Date.now())
           }
         }}
@@ -258,7 +264,7 @@ function PasteButton({ onPaste }: { onPaste: () => Promise<string | null> }) {
       </button>
       {message && (
         <span className="flash-tip" role="alert">
-          {message}
+          {message.text}
         </span>
       )}
     </span>
@@ -378,13 +384,13 @@ function UnitItems({ unit, size }: { unit: PlannerUnit; size: 'card' | 'hex' }) 
   )
 }
 
-/** Carry / core toggles. Interactive on cards; on hexes they only show when set. */
+/** Carry crown + core toggle. Interactive on cards; on hexes they only show when set. */
 function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean }) {
   const { dispatch } = usePlanner()
   const textTip = useTextTip()
   const flags = [
-    { flag: 'carry' as const, on: unit.carry, Icon: Crown, label: 'Carry' },
-    { flag: 'core' as const, on: unit.core, Icon: Shield, label: 'Core' }
+    { flag: 'carry' as const, on: unit.carry, Icon: Crown, label: 'Carry', mark: 'Make this the carry' },
+    { flag: 'core' as const, on: unit.core, Icon: Shield, label: 'Core', mark: 'Mark as core' }
   ]
   if (!interactive) {
     if (!unit.carry && !unit.core) return null
@@ -402,15 +408,15 @@ function Flags({ unit, interactive }: { unit: PlannerUnit; interactive: boolean 
   }
   return (
     <span className="unit-flags">
-      {flags.map(({ flag, on, Icon, label }) => (
+      {flags.map(({ flag, on, Icon, label, mark }) => (
         <button
           key={flag}
           className="unit-flags__flag"
           data-flag={flag}
           data-on={on || undefined}
           aria-pressed={on}
-          aria-label={on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`}
-          {...textTip(on ? `${label} (click to unmark)` : `Mark as ${label.toLowerCase()}`)}
+          aria-label={on ? `${label} (click to unmark)` : mark}
+          {...textTip(on ? `${label} (click to unmark)` : mark)}
           onPointerDown={stop}
           onContextMenu={stop}
           onClick={(e) => {

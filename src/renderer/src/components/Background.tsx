@@ -3,28 +3,31 @@
 // .backdrop in global.css). Framing rules are in lib/backgrounds.ts (frameSplash).
 //
 // Pages pick their splash with usePageBackground(); pages that don't call it get the set-wide
-// splash from Settings > Appearance. If an image fails to load, the next path is tried, and
-// finally the set-wide splash.
+// splash (THEME_SPLASH in lib/backgrounds.ts). If an image fails to load, the next path is
+// tried, and finally the set-wide splash.
 
 import { createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { useAppearance } from '../lib/appearance'
 import { assetUrl } from '../lib/assets'
-import { DEFAULT_FACE, frameSplash, type PageSplash, SET_ART_FACE, SET_SPLASHES, type Splash } from '../lib/backgrounds'
+import { DEFAULT_FACE, frameSplash, type PageSplash, SET_ART_FACE, type Splash, THEME_SPLASH } from '../lib/backgrounds'
 import type { Champion } from '../types'
 
 const BackgroundContext = createContext<(s: PageSplash | null) => void>(() => {})
 
+const SET_SPLASH: Splash = {
+  kind: 'set',
+  paths: [THEME_SPLASH.set.path],
+  focus: THEME_SPLASH.set.focus,
+  zoom: THEME_SPLASH.set.zoom,
+  dim: THEME_SPLASH.set.dim
+}
+
 export function BackgroundProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<PageSplash | null>(null)
-  const { appearance: a } = useAppearance()
-  const setSplash = useMemo<Splash>(() => {
-    const path = SET_SPLASHES.find((s) => s.id === a.setSplash)?.path ?? SET_SPLASHES[0].path
-    return { kind: 'set', paths: [path], focus: { x: a.focusX, y: a.focusY }, zoom: a.zoom / 100, dim: a.dimSet / 100 }
-  }, [a.setSplash, a.focusX, a.focusY, a.zoom, a.dimSet])
+  const setSplash = SET_SPLASH
   const splash = useMemo<Splash>(() => {
     if (request?.kind !== 'champion') return setSplash
     const c = request.champion
-    const full = a.championArt === 'full' && c.splashFullPath ? c.splashFullPath : null
+    const full = c.splashFullPath ?? null
     const paths = [full, c.splashPath].filter((p): p is string => !!p)
     if (!paths.length) return setSplash
     return {
@@ -33,10 +36,10 @@ export function BackgroundProvider({ children }: { children: ReactNode }) {
       // splashFocus describes the full splash; a champion without one has it for the set art.
       focus: full ? (c.splashFocus ?? DEFAULT_FACE) : c.splashFullPath ? SET_ART_FACE : (c.splashFocus ?? SET_ART_FACE),
       zoom: 1,
-      dim: a.dimChampion / 100,
+      dim: THEME_SPLASH.championDim,
       flip: !!(full && c.splashFlip)
     }
-  }, [request, setSplash, a.championArt, a.dimChampion])
+  }, [request, setSplash])
   return (
     <BackgroundContext.Provider value={setRequest}>
       <Backdrop splash={splash} fallback={setSplash} />

@@ -4,10 +4,11 @@ import { assetUrl } from '../lib/assets'
 import { useSetState } from '../lib/set-data'
 import { useTextTip } from './tooltip'
 
-// Left sidebar: plain glass, inset from the window edges. Lockup on top, the page links, and the
-// set / patch with Settings and a collapse button at the bottom. Collapsed, it's an icon-only
-// rail (labels show as branded tooltips); the choice is remembered (localStorage). Icons are
-// the mockup's own line icons.
+// Left sidebar: plain glass, inset from the window edges. Lockup on top, the page links, then
+// Help and Settings at the bottom above the set / patch and a collapse button. Collapsed, it's an
+// icon-only rail (labels show as branded tooltips); the choice is remembered (localStorage).
+// Icons are the mockup's own line icons. The Comp overview has no link: it opens from a comp on
+// the Team compositions page.
 
 const COLLAPSED_KEY = 'squire.sidebarCollapsed'
 
@@ -16,7 +17,7 @@ const icon = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke
 const links = [
   {
     to: '/tier-list',
-    label: 'Tier list',
+    label: 'Team compositions',
     icon: (
       <svg {...icon} aria-hidden>
         <path d="M4 6h16M4 12h11M4 18h7" />
@@ -29,16 +30,6 @@ const links = [
     icon: (
       <svg {...icon} aria-hidden>
         <path d="M12 3l4 2.3v4.6L12 12 8 9.9V5.3zM7 12l4 2.3v4.6L7 21.2 3 18.9v-4.6zM17 12l4 2.3v4.6l-4 2.3-4-2.3v-4.6z" />
-      </svg>
-    )
-  },
-  {
-    to: '/comp-overview',
-    label: 'Comp overview',
-    icon: (
-      <svg {...icon} aria-hidden>
-        <path d="M5 4h10l4 4v12H5z" />
-        <path d="M15 4v4h4M8.5 12.5h7M8.5 16h5" />
       </svg>
     )
   },
@@ -89,6 +80,14 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
           </NavLink>
         ))}
       </nav>
+      <NavLink to="/help" className="sidebar__link sidebar__help" aria-label={collapsed ? 'Help' : undefined} {...(collapsed ? textTip('Help') : {})}>
+        <svg {...icon} aria-hidden>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.4 9.2a2.7 2.7 0 015.2 1c0 1.8-2.6 2.4-2.6 4" />
+          <path d="M12 17.4h.01" />
+        </svg>
+        {!collapsed && <span className="truncate">Help</span>}
+      </NavLink>
       <NavLink to="/settings" className="sidebar__link sidebar__settings" aria-label={collapsed ? 'Settings' : undefined} {...(collapsed ? textTip('Settings') : {})}>
         <svg {...icon} aria-hidden>
           <circle cx="12" cy="12" r="3" />

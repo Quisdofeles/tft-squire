@@ -8,6 +8,9 @@
 //
 // Format 1 (the first Team Planner build) had: finalBoard, recommendedAugments, priorityItems,
 // conditions as { kind, refId, description }, stats as fractions with a source, and level.
+// Formats 2–4 had item priority rows ({ championId, itemIds }[]) picked by hand and any number of
+// carries; format 5 keeps one carry (the champion of the first old row, if it's on the board)
+// and works item priority out from the units' items.
 
 import {
   type AugmentPathStep,
@@ -32,7 +35,6 @@ import {
   type PlayRate
 } from '../types/comp'
 
-export const MAX_PRIORITY_ITEMS = 4
 export const MAX_BOARD_UNITS = 10
 
 export const SPEED_LABEL: Record<PlaystyleSpeed, string> = {
@@ -122,12 +124,27 @@ function normalizeUnit(raw: unknown): BoardUnit | null {
   }
 }
 
-function normalizeRows(raw: unknown): ItemPriorityRow[] {
+function normalizeRows(raw: unknown, maxItems: number): ItemPriorityRow[] {
   if (!Array.isArray(raw)) return []
   return raw
     .filter(isObj)
-    .map((r) => ({ championId: str(r.championId) ?? '', itemIds: strings(r.itemIds).slice(0, MAX_PRIORITY_ITEMS) }))
+    .map((r) => ({ championId: str(r.championId) ?? '', itemIds: strings(r.itemIds).slice(0, maxItems) }))
     .filter((r) => r.championId)
+}
+
+/**
+ * One carry per comp. Format 5+: the first unit marked carry. Older files: the champion that
+ * headed the old Item priority rows, if it's on the board; else the first unit marked carry.
+ */
+function withOneCarry(board: BoardUnit[], format: number, oldPriority: unknown): BoardUnit[] {
+  let at = -1
+  if (format < 5 && Array.isArray(oldPriority)) {
+    const first = oldPriority.find(isObj)
+    const champ = first ? str(first.championId) : null
+    if (champ) at = board.findIndex((u) => u.championId === champ)
+  }
+  if (at < 0) at = board.findIndex((u) => u.carry)
+  return board.map((u, i) => (u.carry === (i === at) ? u : { ...u, carry: i === at }))
 }
 
 function normalizeConditions(raw: unknown): CompCondition[] {
@@ -182,6 +199,11 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
   const r = isObj(raw) ? raw : {}
   const format = num(r.format) ?? 1
   const boardRaw = Array.isArray(r.board) ? r.board : Array.isArray(r.finalBoard) ? r.finalBoard : []
+  const board = withOneCarry(
+    boardRaw.map((u) => normalizeUnit(u)).filter((u): u is BoardUnit => !!u),
+    format,
+    r.itemPriority ?? r.priorityItems
+  )
   const playstyle = isObj(r.playstyle)
     ? {
         speed: oneOf(r.playstyle.speed, SPEEDS),
@@ -197,8 +219,8 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     tier: oneOf<CompTier>(r.tier, COMP_TIERS) ?? 'X',
     order: Number.isInteger(r.order) && (r.order as number) >= 0 ? (r.order as number) : null,
     playstyle,
-    board: boardRaw.map((u) => normalizeUnit(u)).filter((u): u is BoardUnit => !!u),
-    itemPriority: normalizeRows(r.itemPriority ?? r.priorityItems),
+    board,
+    itemPriority: deriveItemPriority(board),
     augments: [...new Set(strings(r.augments ?? r.recommendedAugments))],
     conditions: normalizeConditions(r.conditions),
     notes: str(r.notes) ?? '',
@@ -209,9 +231,7 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     level9: [...new Set(strings(r.level9))].slice(0, MAX_LEVEL9),
     earlyUnits: [...new Set(strings(r.earlyUnits))].slice(0, MAX_EARLY),
     flexUnits: [...new Set(strings(r.flexUnits))].slice(0, MAX_FLEX),
-    altBuilds: normalizeRows(r.altBuilds)
-      .slice(0, MAX_ALT_BUILDS)
-      .map((b) => ({ ...b, itemIds: b.itemIds.slice(0, MAX_ALT_ITEMS) })),
+    altBuilds: normalizeRows(r.altBuilds, MAX_ALT_ITEMS).slice(0, MAX_ALT_BUILDS),
     augmentPath: (Array.isArray(r.augmentPath) ? r.augmentPath : [])
       .map((s) => oneOf<AugmentPathStep>(s, AUGMENT_PATH_STEPS))
       .filter((s): s is AugmentPathStep => !!s)
@@ -222,7 +242,42 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
   }
 }
 
-/** The comp's icon champion: the first Item priority row's champion, else the first carry, else the first unit. */
+/** What the carry and item priority helpers need from a unit (saved BoardUnit or the builder's). */
+interface UnitLike {
+  championId: string
+  carry: boolean
+  itemIds: string[]
+  slot: number
+}
+
+/** Units in board order: by slot (the Team builder's Slots view), units without one last. */
+export function inBoardOrder<U extends UnitLike>(units: readonly U[]): U[] {
+  const key = (u: U): number => (u.slot >= 0 ? u.slot : Number.MAX_SAFE_INTEGER)
+  return [...units].sort((a, b) => key(a) - key(b))
+}
+
+/**
+ * The comp's carry: the unit marked carry (the crown); without one, the first unit with items,
+ * then the first unit (board order). Null for an empty board.
+ */
+export function carryUnit<U extends UnitLike>(units: readonly U[]): U | null {
+  const ordered = inBoardOrder(units)
+  return units.find((u) => u.carry) ?? ordered.find((u) => u.itemIds.length > 0) ?? ordered[0] ?? null
+}
+
+/**
+ * Item priority: the carry's items in the order they're equipped, then every other unit's
+ * items in board order. Each item once.
+ */
+export function deriveItemPriority(units: readonly UnitLike[]): string[] {
+  const carry = carryUnit(units)
+  const rest = inBoardOrder(units).filter((u) => u !== carry)
+  const out: string[] = []
+  for (const u of carry ? [carry, ...rest] : rest) for (const id of u.itemIds) if (!out.includes(id)) out.push(id)
+  return out
+}
+
+/** The comp's icon champion (Tier list token, overview hero, splash background): its carry. */
 export function compIconChampion(comp: Comp): string | null {
-  return comp.itemPriority[0]?.championId ?? comp.board.find((u) => u.carry)?.championId ?? comp.board[0]?.championId ?? null
+  return carryUnit(comp.board)?.championId ?? null
 }

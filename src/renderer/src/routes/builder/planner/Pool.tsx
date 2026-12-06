@@ -3,8 +3,9 @@
 // Champions: search, cost chips, the trait filter, the Unlockables switch, and the pool grouped
 // by cost. Search, cost and Unlockables narrow the list; trait filters dim the champions that
 // don't have any of the chosen traits (to about a third), like the mockup.
-// Items: search, category chips, and the item grid. Drag items onto a unit or an Item priority
-// row, or click an empty item slot on a unit first and then click items.
+// Items: search, category chips, and the item grid. Drag items onto a unit, or click an empty
+// item slot on a unit first and then click items. Components are alphabetical, except Frying Pan
+// and Spatula (the emblem components), which come last, together.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChampionArt, ItemIcon, TraitIcon } from '../../../components/game'
@@ -251,6 +252,10 @@ function PoolTile({ champion, onAdd, dim }: { champion: Champion; onAdd: (id: st
 
 type ItemCategory = 'completed' | 'radiant' | 'artifact' | 'emblem' | 'support' | 'component'
 
+/** Components that only make emblems: listed together at the end of the components. */
+const LAST_COMPONENTS = ['Frying Pan', 'Spatula']
+const componentRank = (i: Item): number => (i.kind === 'component' ? LAST_COMPONENTS.indexOf(i.name) + 1 : 0)
+
 const CATEGORIES: { key: ItemCategory; label: string }[] = [
   { key: 'completed', label: 'Craftable' },
   { key: 'radiant', label: 'Radiant' },
@@ -269,7 +274,7 @@ function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
   const selectedName = selected ? lk.champions.get(selected.championId)?.name : null
   // Emblems are sorted by their trait's name; everything else by item name.
   const sortName = (i: Item): string => (i.kind === 'emblem' && i.trait ? (lk.traits.get(i.trait)?.name ?? i.name) : i.name)
-  const sorted = (list: Item[]): Item[] => [...list].sort((a, b) => sortName(a).localeCompare(sortName(b)))
+  const sorted = (list: Item[]): Item[] => [...list].sort((a, b) => componentRank(a) - componentRank(b) || sortName(a).localeCompare(sortName(b)))
 
   let groups: { label: string | null; items: Item[] }[]
   if (q) {
@@ -305,7 +310,7 @@ function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
         ))}
       </div>
       <p className="pool__hint" data-armed={selected ? true : undefined}>
-        {selected ? `Click items to give them to ${selectedName}. Esc to stop.` : 'Drag onto a unit, or into item priority.'}
+        {selected ? `Click items to give them to ${selectedName}. Esc to stop.` : 'Drag onto a unit, or click an empty item slot on a unit first.'}
       </p>
       {groups.length === 0 ? (
         <p className="pool__empty empty-note">No items match.</p>

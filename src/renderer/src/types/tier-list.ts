@@ -13,10 +13,23 @@ export interface TierLists {
   items: Record<string, RankTier>
   /** Augment id -> tier. */
   augments: Record<string, RankTier>
+  /** When anything was last saved, ISO date-time. */
   updatedAt: string | null
+  /** When the item rankings last changed (the Items tab's "Updated" chip); null = never. */
+  itemsUpdatedAt: string | null
+  /** When the augment rankings last changed (the Augments tab's chip); null = never. */
+  augmentsUpdatedAt: string | null
 }
 
-export const emptyTierLists = (setId: string): TierLists => ({ format: 1, setId, items: {}, augments: {}, updatedAt: null })
+export const emptyTierLists = (setId: string): TierLists => ({
+  format: 1,
+  setId,
+  items: {},
+  augments: {},
+  updatedAt: null,
+  itemsUpdatedAt: null,
+  augmentsUpdatedAt: null
+})
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -29,14 +42,25 @@ function ranks(raw: unknown): Record<string, RankTier> {
   return out
 }
 
-/** Any tier list JSON -> a valid TierLists (bad entries dropped). */
+const date = (v: unknown): string | null => (typeof v === 'string' ? v : null)
+
+/**
+ * Any tier list JSON -> a valid TierLists (bad entries dropped). Files from before the per-tab
+ * times only have `updatedAt`; it counts for a tab only if that tab has rankings.
+ */
 export function normalizeTierLists(raw: unknown, setId: string): TierLists {
   const r = isObj(raw) ? raw : {}
+  const items = ranks(r.items)
+  const augments = ranks(r.augments)
+  const updatedAt = date(r.updatedAt)
+  const legacy = (list: Record<string, RankTier>): string | null => (Object.keys(list).length ? updatedAt : null)
   return {
     format: 1,
     setId,
-    items: ranks(r.items),
-    augments: ranks(r.augments),
-    updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : null
+    items,
+    augments,
+    updatedAt,
+    itemsUpdatedAt: 'itemsUpdatedAt' in r ? date(r.itemsUpdatedAt) : legacy(items),
+    augmentsUpdatedAt: 'augmentsUpdatedAt' in r ? date(r.augmentsUpdatedAt) : legacy(augments)
   }
 }

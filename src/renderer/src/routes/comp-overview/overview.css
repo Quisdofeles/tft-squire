@@ -1,12 +1,9 @@
 /*
  * Comp overview. Reference: docs/reference/redesign/3-comp-overview.png (+ mockups/CompOverview).
- * Tokens only. Left (300px): hero, strong augments, stats. Right (760px): final board strip,
- * early units / item priority / flex units, positioning + alt builds, how to play.
+ * Tokens only. Left (300px): hero, strong augments, stats. Right (the rest of the 75% page):
+ * final board strip, early units / item priority / flex units, positioning + alt builds, how to
+ * play. Long text wraps inside its card (overflow-wrap: anywhere on body, global.css).
  */
-
-.page--overview {
-  --page-w: var(--page-w-overview);
-}
 
 .overview {
   display: grid;
@@ -23,12 +20,20 @@
   min-width: 0;
 }
 
-.ov-head__copy {
+.ov-head__copy,
+.ov-head__back {
   width: 2.375rem;
   height: 2.375rem;
+  flex: none;
 }
 
-.ov-head__copy svg {
+/* Back sits before the title, centered on its cap height. */
+.ov-head__back {
+  align-self: center;
+}
+
+.ov-head__copy svg,
+.ov-head__back svg {
   width: 0.9375rem;
   height: 0.9375rem;
 }
@@ -172,7 +177,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-0);
-  padding: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-2);
   border-radius: var(--r-tile);
   background: var(--inset-dark);
 }
@@ -182,8 +188,10 @@
   font-size: var(--fs-xs);
 }
 
+/* "61.5%" always on one line: sized to fit a third of the side column. */
 .ov-stat__value {
-  font-size: var(--fs-stat);
+  font-size: var(--fs-stat-sm);
+  white-space: nowrap;
 }
 
 .ov-stat__value[data-empty] {
@@ -287,9 +295,20 @@
 /* ---- Early units / Item priority / Flex units ---- */
 
 .ov-trio {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-4);
+}
+
+.ov-trio > .ov-mini {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Many items: Item priority takes its own full line. */
+.ov-trio > .ov-mini[data-long] {
+  flex-basis: 100%;
+  order: 1;
 }
 
 .ov-mini {
@@ -310,34 +329,10 @@
   gap: var(--sp-2);
 }
 
-.ov-mini__row--items {
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.ov-mini__step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.ov-mini__arrow {
-  width: 0.625rem;
-  height: 0.625rem;
-  fill: var(--c-faint);
-}
-
-.ov-mini__item {
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  border-radius: var(--r-nav);
-  overflow: hidden;
-}
-
-.ov-mini__item .item-icon {
-  border-radius: var(--r-nav);
+/* Item priority: every equipped item (carry first), wrapping onto more lines when long. */
+.ov-mini__items {
+  --item-path-size: var(--bis-detail-item);
+  justify-content: center;
 }
 
 /* ---- Positioning + Alt builds ---- */
@@ -467,6 +462,7 @@
 
 .ov-howto__notes {
   max-width: 56.25rem;
+  min-width: 0;
   color: var(--c-body-copy);
   font-size: var(--fs-lg);
   line-height: 1.65;
@@ -483,6 +479,7 @@
 .ov-stage {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 0.375rem;
   padding-top: var(--sp-3);
   border-top: var(--line) solid var(--hairline-color);

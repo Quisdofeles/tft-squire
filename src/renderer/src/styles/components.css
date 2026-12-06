@@ -328,12 +328,18 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
   opacity: 0.7;
 }
 
+/* Cost color dot; 7-cost is the prismatic gradient (--cost-fill). Larger in chips. */
 .cost-dot {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: var(--r-pill);
   background: var(--cost-fill);
   flex: none;
+}
+
+.chip .cost-dot {
+  width: var(--cost-dot);
+  height: var(--cost-dot);
 }
 
 /* Segmented toggle: a pill track with options; the selected one is solid white. */
@@ -476,6 +482,13 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
 
 .field:focus {
   border-color: var(--field-focus);
+}
+
+/* Fields show focus with their border, not the global outline: an outline sits outside the box
+   and was clipped by scrolling / overflow-hidden parents (the augment picker's search bar). */
+.field:focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
 }
 
 .field[aria-invalid='true'] {

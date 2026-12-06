@@ -1,5 +1,35 @@
 # Redesign plan
 
+## Layout round 2, empty Settings, Help page (2026-12-05)
+
+Notes and references: `docs/reference/round-2/` (1-5 = the app before, 6 + 8 = TFT Academy).
+Splash art placement was not touched (focus points, zoom, per-champion tuning).
+
+- **75% layout:** sidebar + content take `--content-share` (0.75) of the window on every page.
+  The Team builder already ended at 75% at 16:9, so it gained room from the new layout, not width.
+  Ultrawide windows keep 16:9 proportions (the right edge sits at 75% of 120rem).
+- **Window buttons** sit on a glass pill.
+- **Overflow:** body wraps unbroken text (`overflow-wrap: anywhere`); fields show focus with
+  their border (the global outline was clipped, e.g. the augment picker's search bar); overview
+  stats never break; QA + screenshots report overflow (`scripts/harness/overflow.mjs`) with a
+  stress-test comp.
+- **Team compositions** (was Tier list): per-tab "Updated" chip ("Not ranked yet"); tiled view
+  first and default; a TFT Academy row view (drag and drop too); the set logo from
+  `assets/<set>/logo/`; Best in slot is a champion grid with a detail view, automatic only
+  (owner's choice), from units' items and alt builds.
+- **Team builder:** pool | board + Item priority | traits in one top row, Comp stats under the
+  pool, open space beside it. Strong augments, How to play and the Overview details button are
+  removed for now (owner's choice: their fields aren't editable until a new editor exists; the
+  data stays in the files and on the overview). Item priority is the equipped items, carry
+  first. One carry per comp (crown, always visible). Playstyle in Comp stats. 7-cost =
+  prismatic gradient everywhere. Components: Frying Pan + Spatula last.
+- **Comp format 5:** one carry; `itemPriority` = item ids worked out from the board. Older files:
+  the first old item priority row's champion becomes the carry.
+- **Comp overview:** not in the sidebar; back button beside the title.
+- **Settings** is empty (title only); Appearance and its store are gone, its values are fixed
+  (Sky arena, fade 80/90/90, glass 50% / 12px, dim 20% champion / 0% set). **Help** page added
+  (title only), above Settings in the sidebar.
+
 ## Splash fixes, tier list drag and drop, autosave, branded UI (2026-12-05)
 
 Reported problem: `docs/reference/redesign/issues/team-builder-splash-problems.png`.
@@ -62,7 +92,7 @@ overview, Tier list, Live game placeholder. Source of truth for the look:
   is not built.
 - Playstyle = fixed choices (speed + difficulty), edited in the builder.
 - Where old behavior conflicts with the new design, the new design wins.
-- No help button. Undo button + Ctrl+Z cover the builder's structured edits (board, item
+- No help button (a Help page was added in Layout round 2). Undo button + Ctrl+Z cover the builder's structured edits (board, item
   priority, augments, conditions, tier, playstyle, play rate, name). Notes and the stat number
   fields are not in the undo history; they use the text field's own Ctrl+Z.
 - "Your games" is a placeholder for now.

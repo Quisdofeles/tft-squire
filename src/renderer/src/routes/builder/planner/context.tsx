@@ -49,8 +49,6 @@ export interface PlannerContextValue {
   onBoard: Set<string>
   /** Try to put an item on a unit; refused with a reason shown on the unit when a rule says no. */
   addItem: (uid: string, itemId: string) => void
-  /** Add an item to an Item priority row (max 4). */
-  addRowItem: (row: number, itemId: string) => void
   rejection: Rejection | null
   toast: (message: string) => void
 }
