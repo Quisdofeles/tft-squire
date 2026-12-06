@@ -117,9 +117,9 @@ function Backdrop({ splash, fallback }: { splash: Splash; fallback: Splash }) {
   const [natural, setNatural] = useState<{ src: string; w: number; h: number } | null>(null)
   const win = useWindowSize()
   const contentRight = useContentRight()
-  const [tokens, setTokens] = useState({ faceY: 0.39, maxZoom: 2.1 })
+  const [tokens, setTokens] = useState({ faceY: 0.39, maxZoom: 1.25 })
   useLayoutEffect(() => {
-    setTokens({ faceY: tokenNumber('--splash-face-y', 0.39), maxZoom: tokenNumber('--splash-max-zoom', 2.1) })
+    setTokens({ faceY: tokenNumber('--splash-face-y', 0.39), maxZoom: tokenNumber('--splash-max-zoom', 1.25) })
   }, [])
 
   // Until the image's size is known it covers the window via object-fit.
