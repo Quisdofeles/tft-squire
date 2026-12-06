@@ -31,7 +31,6 @@ export interface PlannerUnit {
   hex: HexPosition
   /** The comp's carry (the crown). At most one unit has it. */
   carry: boolean
-  core: boolean
 }
 
 /** Everything undo covers. */
@@ -68,7 +67,7 @@ export type PlannerAction =
   | { type: 'remove'; uid: string }
   | { type: 'cycleStar'; uid: string }
   | { type: 'setStar'; uid: string; star: Star }
-  | { type: 'toggleFlag'; uid: string; flag: 'carry' | 'core' }
+  | { type: 'toggleFlag'; uid: string; flag: 'carry' }
   | { type: 'addItem'; uid: string; itemId: string }
   | { type: 'removeItem'; uid: string; index: number }
   | { type: 'clear' }
@@ -149,8 +148,7 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
         itemIds: [],
         slot,
         hex,
-        carry: false,
-        core: false
+        carry: false
       }
       return { ...doc, units: [...rest, unit] }
     }
@@ -185,7 +183,6 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
     case 'toggleFlag': {
       const unit = units.find((u) => u.uid === action.uid)
       if (!unit) return doc
-      if (action.flag === 'core') return update(action.uid, (u) => ({ ...u, core: !u.core }))
       // One carry per comp: crowning a unit uncrowns the old carry.
       const on = !unit.carry
       return { ...doc, units: units.map((u) => (u.uid === action.uid ? { ...u, carry: on } : u.carry && on ? { ...u, carry: false } : u)) }

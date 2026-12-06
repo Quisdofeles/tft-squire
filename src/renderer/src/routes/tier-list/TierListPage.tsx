@@ -43,7 +43,14 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'bis', label: 'Best in slot' }
 ]
 
-const TITLE: [string, string] = ['Team', 'Compositions']
+/** The page title follows the tab (the sidebar link still says Team compositions). Best in slot
+ * is one word group in one color: no arrow, no tan second half. */
+const TITLES: Record<Tab, [string, string?]> = {
+  comps: ['Teams', 'Tier list'],
+  items: ['Items', 'Tier list'],
+  augments: ['Augments', 'Tier list'],
+  bis: ['Best in slot']
+}
 
 const ITEM_CATEGORIES: { key: ItemKind; label: string }[] = [
   { key: 'completed', label: 'Craftables' },
@@ -69,7 +76,7 @@ export default function TierListPage() {
   const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'))
   useEffect(() => localStorage.setItem(VIEW_KEY, view), [view])
 
-  const title = TITLE
+  const title = TITLES[tab]
   const ready = s.status === 'ready' && entries
   const body =
     s.status === 'error' ? (
@@ -81,7 +88,7 @@ export default function TierListPage() {
     ) : null
 
   return (
-    <div className="page page--tier-list">
+    <div className={`page page--tier-list${tab === 'bis' ? ' page--fill' : ''}`}>
       {body ? (
         <>
           <PageHeader first={title[0]} second={title[1]} />
@@ -109,7 +116,7 @@ function TierList({
   setView: (v: View) => void
   entries: CompEntry[]
   setEntries: (fn: (e: CompEntry[] | null) => CompEntry[] | null) => void
-  title: [string, string]
+  title: [string, string?]
 }) {
   const { set, lk, augments } = useSetData()
   const toast = useToast()
@@ -228,11 +235,12 @@ function TierList({
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
 
-  // ---- Header chips: each tab's own last edit (Comps and Best in slot come from the comps). ----
+  // ---- Header chips: each tab's own last edit (Comps: the newest comp). Best in slot is a file
+  // set by hand, so it has no Updated chip. ----
   const latest = (list: (string | null)[]): string | null => list.filter((x): x is string => !!x).sort().pop() ?? null
   const editedAt = tab === 'items' ? (lists?.itemsUpdatedAt ?? null) : tab === 'augments' ? (lists?.augmentsUpdatedAt ?? null) : latest(comps.map((c) => c.updatedAt))
   const updated = timeAgo(editedAt)
-  const updatedChip = tab !== 'comps' && tab !== 'bis' && !lists ? null : updated ? `Updated ${updated}` : 'Not ranked yet'
+  const updatedChip = tab === 'bis' || (tab !== 'comps' && !lists) ? null : updated ? `Updated ${updated}` : 'Not ranked yet'
 
   // ---- Best in slot filters. ----
   const [bisQ, setBisQ] = useState('')
@@ -285,10 +293,12 @@ function TierList({
             <Select
               variant="toolbar"
               label="Playstyle"
-              placeholder="All playstyles"
-              value={speed}
-              options={SPEEDS.map((sp) => ({ value: sp, label: SPEED_LABEL[sp] }))}
-              onChange={setSpeed}
+              placeholder="Show All"
+              align="end"
+              clearable={false}
+              value={speed ?? 'all'}
+              options={[{ value: 'all' as const, label: 'Show All' }, ...SPEEDS.map((sp) => ({ value: sp, label: SPEED_LABEL[sp] }))]}
+              onChange={(v) => setSpeed(v === 'all' ? null : v)}
             />
           </div>
         )}
@@ -359,7 +369,7 @@ function TierList({
       {tab === 'augments' && (
         <RankedTab entries={augmentEntries} ranks={lists?.augments ?? {}} editing={editing} view={view} noun="augments" onRank={rank('augments')} />
       )}
-      {tab === 'bis' && <BisTab comps={comps} search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
+      {tab === 'bis' && <BisTab search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
     </TooltipProvider>
   )
 }

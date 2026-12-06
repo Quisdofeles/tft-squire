@@ -4,12 +4,13 @@
 // by cost. Search, cost and Unlockables narrow the list; trait filters dim the champions that
 // don't have any of the chosen traits (to about a third), like the mockup.
 // Items: search, category chips, and the item grid. Drag items onto a unit, or click an empty
-// item slot on a unit first and then click items. Components are alphabetical, except Frying Pan
-// and Spatula (the emblem components), which come last, together.
+// item slot on a unit first and then click items. Components (half items) aren't listed: comps
+// are planned with finished items only.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChampionArt, ItemIcon, TraitIcon } from '../../../components/game'
 import { Lock, Search, X } from '../../../components/icons'
+import { SegPill } from '../../../components/SegPill'
 import type { Champion, ChampionCost, Item, Trait } from '../../../types'
 import { activeFilterCount, emptyFilters, type Filters, type PoolTab, usePlanner } from './context'
 import { useDnd } from './dnd'
@@ -30,6 +31,7 @@ export function PoolCard({
     <section className="card pool" aria-label="Champions and items">
       <div className="card__head">
         <div className="seg seg--display" role="tablist">
+          <SegPill />
           {(['champions', 'items'] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className="seg__opt" onClick={() => setTab(t)}>
               {t === 'champions' ? 'Champions' : 'Items'}
@@ -250,19 +252,14 @@ function PoolTile({ champion, onAdd, dim }: { champion: Champion; onAdd: (id: st
 
 // ---------- Items ----------
 
-type ItemCategory = 'completed' | 'radiant' | 'artifact' | 'emblem' | 'support' | 'component'
-
-/** Components that only make emblems: listed together at the end of the components. */
-const LAST_COMPONENTS = ['Frying Pan', 'Spatula']
-const componentRank = (i: Item): number => (i.kind === 'component' ? LAST_COMPONENTS.indexOf(i.name) + 1 : 0)
+type ItemCategory = 'completed' | 'radiant' | 'artifact' | 'emblem' | 'support'
 
 const CATEGORIES: { key: ItemCategory; label: string }[] = [
   { key: 'completed', label: 'Craftable' },
   { key: 'radiant', label: 'Radiant' },
   { key: 'artifact', label: 'Artifact' },
   { key: 'emblem', label: 'Emblem' },
-  { key: 'support', label: 'Support' },
-  { key: 'component', label: 'Components' }
+  { key: 'support', label: 'Support' }
 ]
 
 function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
@@ -274,12 +271,12 @@ function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
   const selectedName = selected ? lk.champions.get(selected.championId)?.name : null
   // Emblems are sorted by their trait's name; everything else by item name.
   const sortName = (i: Item): string => (i.kind === 'emblem' && i.trait ? (lk.traits.get(i.trait)?.name ?? i.name) : i.name)
-  const sorted = (list: Item[]): Item[] => [...list].sort((a, b) => componentRank(a) - componentRank(b) || sortName(a).localeCompare(sortName(b)))
+  const sorted = (list: Item[]): Item[] => [...list].sort((a, b) => sortName(a).localeCompare(sortName(b)))
 
   let groups: { label: string | null; items: Item[] }[]
   if (q) {
-    // Searching looks through every category.
-    groups = [{ label: null, items: sorted(set.items.filter((i) => i.name.toLowerCase().includes(q))) }]
+    // Searching looks through every category (never components).
+    groups = [{ label: null, items: sorted(set.items.filter((i) => i.kind !== 'component' && i.name.toLowerCase().includes(q))) }]
   } else if (category === 'emblem') {
     const type = (i: Item): Trait['type'] => (i.trait ? lk.traits.get(i.trait)?.type : undefined)
     const emblems = set.items.filter((i) => i.kind === 'emblem')

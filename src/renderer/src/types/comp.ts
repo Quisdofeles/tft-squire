@@ -14,17 +14,20 @@
 // Older files: the champion that headed the old item priority rows becomes the carry.
 // Format 6 removed `hitTier` (an X comp's "plays at this tier when it hits" badge); older
 // files simply lose it.
+// Format 7 removed `core` from board units (only the carry is marked now) and changed the playstyles
+// to TFT Academy's six: "standard" becomes not set; the others keep their ids (fast8 is now shown
+// as "4-Cost Fast 8") and "loseStreak" is new.
 //
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 6
+export const COMP_FORMAT = 7
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
 
-/** How the comp is played: how fast you level, or which cost you reroll. */
-export type PlaystyleSpeed = 'fast8' | 'fast9' | 'standard' | 'reroll1' | 'reroll2' | 'reroll3'
+/** How the comp is played (TFT Academy's six): which cost you reroll, how fast you level, or lose streak. */
+export type PlaystyleSpeed = 'reroll1' | 'reroll2' | 'reroll3' | 'fast8' | 'fast9' | 'loseStreak'
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
 export interface Playstyle {
@@ -63,8 +66,6 @@ export interface BoardUnit {
    * picks the comp's icon and splash background, and its items lead Item priority.
    */
   carry: boolean
-  /** Essential to the comp, but not a carry (e.g. main tank, trait enabler). */
-  core: boolean
   star: 1 | 2 | 3
   /** Items on this unit (up to 3 item slots), item ids. */
   itemIds: string[]

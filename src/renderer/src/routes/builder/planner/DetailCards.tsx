@@ -6,9 +6,10 @@
 // overview until a new editor for them is added (OverviewDetails.tsx and Pickers.tsx are kept
 // for that, but aren't shown anywhere right now).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Floating } from '../../../components/Floating'
 import { ItemIcon, StatusHex } from '../../../components/game'
+import { SegPill } from '../../../components/SegPill'
 import { useTextTip } from '../../../components/tooltip'
 import { deriveItemPriority, pickItemPriority, PLAY_RATE_LABEL, PLAY_RATES, SPEED_LABEL, SPEEDS, TREND_LABEL } from '../../../lib/comp-format'
 import { COMP_TIERS, COMP_TRENDS } from '../../../types'
@@ -72,35 +73,11 @@ export function ItemPriorityCard() {
   )
 }
 
-/** The full ordered list, in a small glass popover above the "+N" button (portal on <body>). */
+/** The full ordered list, in a small popover above the "+N" button (components/Floating.tsx). */
 function PriorityPopover({ anchor, ids, onClose }: { anchor: HTMLElement; ids: string[]; onClose: () => void }) {
   const { lk } = usePlanner()
-  const ref = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null)
-  useLayoutEffect(() => {
-    const r = anchor.getBoundingClientRect()
-    const w = ref.current?.offsetWidth ?? 0
-    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5
-    setPos({ left: Math.max(gap, Math.min(window.innerWidth - w - gap, r.right - w)), bottom: window.innerHeight - r.top + gap })
-  }, [anchor])
-  useEffect(() => {
-    const away = (e: PointerEvent): void => {
-      if (!ref.current?.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose()
-    }
-    const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('pointerdown', away)
-    window.addEventListener('keydown', key)
-    window.addEventListener('resize', onClose)
-    return () => {
-      window.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', key)
-      window.removeEventListener('resize', onClose)
-    }
-  }, [anchor, onClose])
-  return createPortal(
-    <div ref={ref} className="popover prio-pop" role="dialog" aria-label="All items in priority order" style={pos ? { left: pos.left, bottom: pos.bottom } : { visibility: 'hidden' }}>
+  return (
+    <Floating anchor={anchor} onClose={onClose} side="above" align="end" className="popover prio-pop" role="dialog" aria-label="All items in priority order">
       <ol className="prio-pop__list">
         {ids.map((id, i) => {
           const item = lk.items.get(id)
@@ -115,8 +92,7 @@ function PriorityPopover({ anchor, ids, onClose }: { anchor: HTMLElement; ids: s
           )
         })}
       </ol>
-    </div>,
-    document.body
+    </Floating>
   )
 }
 
@@ -151,11 +127,13 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
       </div>
       <div className="stats__group">
         <span className="stats__label">Playstyle</span>
-        <span className="stats__picks" role="radiogroup" aria-label="Playstyle">
+        {/* Two rows of three, one control: only one can be on. Click the active one to clear it. */}
+        <span className="seg seg--block seg--grid stats__seg" role="radiogroup" aria-label="Playstyle">
+          <SegPill />
           {SPEEDS.map((sp) => (
             <button
               key={sp}
-              className="pick"
+              className="seg__opt"
               role="radio"
               aria-checked={doc.playstyle.speed === sp}
               onClick={() => dispatch({ type: 'setPlaystyle', playstyle: { ...doc.playstyle, speed: doc.playstyle.speed === sp ? null : sp } })}
@@ -167,11 +145,12 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
       </div>
       <div className="stats__group" data-inline>
         <span className="stats__label">Trend</span>
-        <span className="stats__picks" role="radiogroup" aria-label="Trend">
+        <span className="seg seg--block stats__seg" role="radiogroup" aria-label="Trend">
+          <SegPill />
           {COMP_TRENDS.map((t) => (
             <button
               key={t}
-              className="pick trend-pick"
+              className="seg__opt trend-opt"
               role="radio"
               aria-checked={doc.trend === t}
               data-trend={t}
@@ -210,7 +189,8 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
       </div>
       <div className="stats__group" data-inline>
         <span className="stats__label">Play rate</span>
-        <span className="seg seg--block" role="radiogroup" aria-label="Play rate">
+        <span className="seg seg--block stats__seg" role="radiogroup" aria-label="Play rate">
+          <SegPill />
           {PLAY_RATES.map((r) => (
             <button
               key={r}

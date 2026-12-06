@@ -2,6 +2,7 @@
 // augments), "play when" conditions (How to play), and champions (a new Item priority row).
 
 import { useMemo, useState } from 'react'
+import { SegPill } from '../../../components/SegPill'
 import { ConditionIcon } from '../../../components/ConditionChip'
 import { AugmentTile, ChampionArt, ItemIcon } from '../../../components/game'
 import { Search } from '../../../components/icons'
@@ -100,6 +101,7 @@ export function AugmentPicker({ selected, onToggle, onClose }: { selected: strin
     >
       <SearchField value={q} onChange={setQ} placeholder="Search augments" />
       <div className="seg" role="radiogroup" aria-label="Augment tier">
+        <SegPill />
         {TIERS.map((t) => (
           <button key={t.key} className="seg__opt" role="radio" aria-checked={tier === t.key} onClick={() => setTier(t.key)}>
             {t.label}
@@ -152,6 +154,7 @@ export function ConditionPicker({ existing, onAdd, onClose }: { existing: CompCo
   return (
     <Modal title="Add condition" onClose={onClose} size="lg">
       <div className="seg" role="radiogroup" aria-label="Condition type">
+        <SegPill />
         {CONDITION_TYPES.map((t) => (
           <button key={t} className="seg__opt" role="radio" aria-checked={type === t} onClick={() => setType(t)}>
             {CONDITION_LABEL[t]}

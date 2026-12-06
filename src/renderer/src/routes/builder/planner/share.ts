@@ -9,7 +9,7 @@
 //    one entry even though he uses two team slots. PBE exports end in "None" instead of the set.
 //
 // 2. The full TFT Squire code, e.g. "TSQ1.eyJzIjoic2V0LTE5Ii...": keeps stars, items, slots,
-//    hexes and carry/core. The payload uses champion and item IDS (never list positions), so
+//    hexes and the carry. The payload uses champion and item IDS (never list positions), so
 //    codes survive data changes, and carries the set id. "TSQ1." is the format version; bump it
 //    if the shape changes.
 
@@ -97,7 +97,7 @@ export function decodeGameCode(text: string, lk: Lookups, setSuffix: string): Ga
 
 const PREFIX = 'TSQ1.'
 
-/** [championId, star, itemIds, slot, hexRow, hexCol, flags (1 = carry, 2 = core)] */
+/** [championId, star, itemIds, slot, hexRow, hexCol, flags (1 = carry; 2 was "core", removed in format 7 and ignored)] */
 type PackedUnit = [string, number, string[], number, number, number, number]
 interface Payload {
   s: string
@@ -124,7 +124,7 @@ export function encodeShareCode(doc: PlannerDoc, setId: string): string {
   const payload: Payload = {
     s: setId,
     n: doc.name,
-    u: doc.units.map((u) => [u.championId, u.star, u.itemIds, u.slot, u.hex.row, u.hex.col, (u.carry ? 1 : 0) | (u.core ? 2 : 0)])
+    u: doc.units.map((u) => [u.championId, u.star, u.itemIds, u.slot, u.hex.row, u.hex.col, u.carry ? 1 : 0])
   }
   return PREFIX + toBase64Url(JSON.stringify(payload))
 }
@@ -157,8 +157,7 @@ export function decodeShareCode(code: string): DecodedShare {
         itemIds: Array.isArray(itemIds) ? itemIds.filter((i) => typeof i === 'string') : [],
         slot: typeof slot === 'number' ? slot : -1,
         hex: { row: typeof row === 'number' ? row : -1, col: typeof col === 'number' ? col : -1 },
-        carry: !!(flags & 1),
-        core: !!(flags & 2)
+        carry: !!(flags & 1)
       }))
   }
 }

@@ -239,6 +239,16 @@ textarea {
   animation: page-in var(--dur) var(--ease) both;
 }
 
+/* A page that fills the window instead of scrolling (Best in slot): its bottom lines up with the
+   sidebar card's (both var(--edge) from the window's bottom); an inner area scrolls instead. */
+.page--fill {
+  height: calc(100vh - var(--page-pad-top) - var(--edge));
+}
+
+.app__page:has(> .page--fill) {
+  padding-bottom: 0;
+}
+
 @keyframes page-in {
   from {
     opacity: 0;
@@ -397,6 +407,7 @@ textarea {
 .page-head__chips {
   display: flex;
   gap: var(--sp-2);
+  min-height: var(--pill-h);
 }
 
 .page-chip {

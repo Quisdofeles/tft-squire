@@ -11,6 +11,8 @@
 // Formats 2–4 had item priority rows ({ championId, itemIds }[]) picked by hand and any number of
 // carries; format 5 keeps one carry (the champion of the first old row, if it's on the board)
 // and works item priority out from the units' items.
+// Format 7 drops `core` (only the carry is marked) and uses the six playstyles: "standard" (gone)
+// becomes not set; fast8 / fast9 / reroll1-3 keep their ids.
 
 import {
   type AugmentPathStep,
@@ -35,13 +37,14 @@ import {
 
 export const MAX_BOARD_UNITS = 10
 
+/** The six playstyles, in TFT Academy's order (the builder shows them as two rows of three). */
 export const SPEED_LABEL: Record<PlaystyleSpeed, string> = {
-  fast8: 'Fast 8',
+  reroll1: '1-Cost Reroll',
+  reroll2: '2-Cost Reroll',
+  reroll3: '3-Cost Reroll',
+  fast8: '4-Cost Fast 8',
   fast9: 'Fast 9',
-  standard: 'Standard',
-  reroll1: '1-cost reroll',
-  reroll2: '2-cost reroll',
-  reroll3: '3-cost reroll'
+  loseStreak: 'Lose Streak'
 }
 export const SPEEDS = Object.keys(SPEED_LABEL) as PlaystyleSpeed[]
 
@@ -113,7 +116,6 @@ function normalizeUnit(raw: unknown): BoardUnit | null {
   return {
     championId,
     carry: raw.carry === true,
-    core: raw.core === true,
     star,
     itemIds: strings(raw.itemIds),
     // -1 = no position yet; the Team builder assigns free spots when it loads the comp.

@@ -38,8 +38,9 @@ const links = [
     label: 'Live game',
     icon: (
       <svg {...icon} aria-hidden>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M6.3 6.3a8 8 0 000 11.4M17.7 6.3a8 8 0 010 11.4" />
+        {/* A board hex with a heartbeat line: a match that's live (round 4). */}
+        <path d="M12 2.6l8.1 4.7v9.4L12 21.4l-8.1-4.7V7.3z" />
+        <path d="M7.2 12.4h2.3l1.4-2.9 2.2 5.6 1.4-2.7h2.3" />
       </svg>
     )
   }

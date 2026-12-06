@@ -1,0 +1,18 @@
+{
+  "format": 6,
+  "id": "migrate-7-test",
+  "name": "Format 6 migration test",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "C",
+  "playstyle": { "speed": "standard", "difficulty": null },
+  "board": [
+    { "championId": "DA_Leona19", "carry": false, "core": true, "star": 2, "itemIds": [], "slot": 0, "hex": { "row": 0, "col": 3 } },
+    { "championId": "DA_Zeri19", "carry": true, "core": false, "star": 1, "itemIds": [], "slot": 1, "hex": { "row": 3, "col": 3 } }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "stats": { "avgPlace": null, "top4": null, "win": null, "playRate": null },
+  "trend": null
+}

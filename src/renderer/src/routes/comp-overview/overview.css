@@ -111,12 +111,39 @@
   font-weight: var(--w-heavy);
 }
 
+/* Always three chip rows tall (the card never changes size); what doesn't fit is behind "+N". */
 .hero__chips {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.375rem;
+  align-content: flex-start;
+  gap: var(--hero-chip-gap);
+  width: 100%;
+  height: calc(var(--trait-chip-h) * 3 + var(--hero-chip-gap) * 2);
+  overflow: hidden;
+}
+
+.hero__more {
+  --level-fill: var(--chip-bg);
+  padding: 0 var(--sp-2);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.hero__more:hover,
+.hero__more[aria-expanded='true'] {
+  --level-fill: var(--chip-hover);
+}
+
+.hero__more-pop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hero-chip-gap);
+  max-width: 16rem;
 }
 
 /* ---- Strong augments ---- */
@@ -222,14 +249,31 @@
   color: var(--c-ink-2);
 }
 
+.ov-line__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--c-ink);
+  font-weight: var(--w-bold);
+}
+
+.ov-line__trend .status-hex {
+  --size: 1rem;
+}
+
 /* ---- Final board strip (+ level 9 add) ---- */
 
+/* Characters: the card title, then the units in one wrapping row. */
 .ov-strip {
-  flex-direction: row;
+  gap: var(--sp-3);
+  padding: 1.125rem var(--sp-5);
+}
+
+.ov-strip__row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
-  padding: 1.125rem;
 }
 
 .ov-unit {
@@ -373,9 +417,35 @@
   inset: 0.125rem;
 }
 
-.ov-caption {
+/* Star level over a hex's top point: 3-stars always, others while hovered (game.tsx StarPill). */
+.hex-board--overview .star-pill {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  gap: var(--line);
+  padding: 0.125rem var(--sp-1);
+  transform: translate(-50%, -50%);
+  border-radius: var(--r-pill);
+  background: var(--float-bg);
+  border: var(--line) solid var(--tip-border);
+  box-shadow: var(--lift-shadow);
+  color: var(--c-gold);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.hex-board--overview .star-pill[data-shown] {
+  opacity: 1;
+}
+
+.hex-board--overview .star-pill svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+.hex-board--overview .star-pill svg:not([data-filled]) {
   color: var(--c-mute);
-  font-size: var(--fs-xs);
 }
 
 .ov-alts {

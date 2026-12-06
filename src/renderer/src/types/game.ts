@@ -197,6 +197,19 @@ export interface SetManifest {
   logoPath?: string
 }
 
+/**
+ * One champion's Best in slot, set by hand in data/sets/<set-id>/best-in-slot.json (Team
+ * compositions > Best in slot shows it; nobody edits it in the app). Item ids, best first.
+ */
+export interface ChampionBis {
+  /** The three items the grid shows, in order. */
+  top: string[]
+  /** Full 3-item builds, ranked. */
+  builds: string[][]
+  /** Single items, ranked. */
+  items: string[]
+}
+
 /** Everything the app knows about one set, as returned by window.squire.sets.get(). */
 export interface SetData {
   manifest: SetManifest
@@ -204,4 +217,6 @@ export interface SetData {
   traits: Trait[]
   items: Item[]
   augments: Augment[]
+  /** Best in slot per champion id (best-in-slot.json); champions without an entry have none. */
+  bestInSlot: Record<string, ChampionBis>
 }

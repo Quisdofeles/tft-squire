@@ -636,17 +636,45 @@
 
 /* ---- Best in slot ---- */
 
+/* The page fills the window down to the sidebar's bottom edge (.page--fill, global.css); only
+   the grid scrolls, with no visible scrollbar, and fades out at its edges. */
 .tl-bis {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-4);
+  flex: 1;
+  min-height: 0;
 }
 
-.tl-bis__note {
-  margin-left: auto;
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-  text-align: right;
+.tl-bis__scroll {
+  --fade-top: 0px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  flex: 1;
+  min-height: 0;
+  /* Room for a hovered tile's lift and outline, inside the clipped area. */
+  padding: var(--sp-1) var(--sp-1) var(--bis-fade);
+  margin: calc(var(--sp-1) * -1) calc(var(--sp-1) * -1) 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  mask-image: linear-gradient(to bottom, transparent 0, var(--mask-solid) var(--fade-top), var(--mask-solid) calc(100% - var(--bis-fade)), transparent 100%);
+}
+
+.tl-bis__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tl-bis__scroll[data-scrolled] {
+  --fade-top: var(--bis-fade-top);
+}
+
+.tl-bis__scroll[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .tl-bis__divider {
@@ -695,10 +723,6 @@
   border-color: var(--field-focus);
 }
 
-.tl-bis__tile[data-empty] .unit-hex {
-  opacity: var(--inactive-opacity);
-}
-
 .tl-bis__name {
   max-width: 100%;
   font-size: var(--fs-sm);
@@ -744,10 +768,6 @@
   gap: var(--sp-4);
 }
 
-.bis-detail__note {
-  color: var(--c-mute);
-  font-size: var(--fs-sm);
-}
 
 .bis-detail__empty {
   padding: var(--sp-3) 0;
@@ -772,9 +792,7 @@
 .bis-detail__build {
   display: grid;
   grid-template-columns: 1.25rem auto minmax(0, 1fr);
-  grid-template-areas:
-    'rank items names'
-    'rank items from';
+  grid-template-areas: 'rank items names';
   align-items: center;
   gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-2) var(--sp-3);
@@ -812,33 +830,9 @@
   font-weight: var(--w-bold);
 }
 
-.bis-detail__from {
-  grid-area: from;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-3);
-  min-width: 0;
-}
 
-.bis-detail__comp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  max-width: 100%;
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
 
-.bis-detail__comp:hover {
-  color: var(--c-ink);
-}
 
-.bis-detail__comp .tier-tile {
-  min-width: 1rem;
-  height: 1rem;
-  padding: 0 var(--sp-1);
-  font-size: var(--fs-tiny);
-}
 
 .bis-detail__singles {
   display: grid;
@@ -866,10 +860,6 @@
   font-weight: var(--w-bold);
 }
 
-.bis-detail__uses {
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
 
 /* ---- Comps drag and drop (CompsTab.tsx) ---- */
 

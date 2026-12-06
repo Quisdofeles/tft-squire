@@ -58,7 +58,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       tier: 'A',
       order: null,
       playstyle: { speed: null, difficulty: null },
-      board: [{ championId: c.id, carry: true, core: false, star: 2, itemIds: [], slot: 0, hex: { row: 3, col: 3 } }],
+      board: [{ championId: c.id, carry: true, star: 2, itemIds: [], slot: 0, hex: { row: 3, col: 3 } }],
       itemPriority: [{ championId: c.id, itemIds: [] }],
       augments: [],
       conditions: [],

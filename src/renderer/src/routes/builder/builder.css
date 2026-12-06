@@ -263,9 +263,8 @@
   bottom: var(--sp-3);
   padding: var(--sp-3);
   border-radius: var(--r-tip);
-  background: var(--tip-bg);
+  background: var(--float-bg);
   border: var(--line) solid var(--tip-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   animation: fade-in var(--dur-fast) var(--ease) both;
 }
@@ -593,9 +592,8 @@
   z-index: 10;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-tile);
-  background: var(--tip-bg);
+  background: var(--float-bg);
   border: var(--line) solid var(--alert-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   font-size: var(--fs-sm);
   font-weight: var(--w-medium);
@@ -775,10 +773,6 @@
   color: var(--c-gold);
 }
 
-.unit-flags__flag[data-on][data-flag='core'] {
-  color: var(--c-ink);
-}
-
 /* Stars on one row, the (up to 3) items on the row under it: both always fit the card. */
 .unit-card__bottom {
   --card-item: min(1.125rem, calc((var(--cw, var(--card-w)) - 0.75rem - 0.25rem) / 3));
@@ -915,12 +909,13 @@
   box-shadow: 0 0 0 var(--line-thick) var(--c-void);
 }
 
-/* Width = 8.15 W, height = 5.06 W with the extra row room (W = hex width). The extra room lets
-   a row's star pills sit clear of the items of the row above. */
+/* Width = 8.15 W, height = 4.55 W with the extra row room (W = hex width). Rows interlock
+   almost like the in-game board; the small extra room keeps a row's star pill clear of the items
+   of the row above. */
 .hex-board--builder {
-  --hex-w: min(calc(100cqw / 8.3), calc((100cqh - var(--hex-pill-room) - var(--hex-items-room)) / 5.1));
+  --hex-w: min(calc(100cqw / 8.3), calc((100cqh - var(--hex-pill-room) - var(--hex-items-room)) / 4.6));
   --hex-gap: calc(var(--hex-w) * 0.1);
-  --hex-row-extra: calc(var(--hex-w) * 0.35);
+  --hex-row-extra: calc(var(--hex-w) * var(--hex-row-extra-share));
 }
 
 .hex-unit {
@@ -959,12 +954,24 @@
   top: 0;
   display: flex;
   padding: 0 var(--sp-1);
-  transform: translate(-50%, -55%);
+  transform: translate(-50%, -50%);
   border-radius: var(--r-pill);
-  background: var(--tip-bg);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    visibility 0s linear var(--dur-fast);
+  background: var(--float-bg);
   border: var(--line) solid var(--tip-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--lift-shadow);
+}
+
+/* 3-star units always; 1- and 2-star units while hovered (Board.tsx useHoverStars). Hidden, it
+   takes no clicks, so the hex under it stays clickable. */
+.hex-unit__stars[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
 .hex-unit__stars .stars__btn {
@@ -992,7 +999,7 @@
 .unit-items--hex {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--hex-w) * 0.06);
+  bottom: calc(var(--hex-w) * 0.13);
   transform: translateX(-50%);
 }
 
@@ -1351,48 +1358,34 @@
   font-size: var(--fs-sm);
 }
 
-.stats__picks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-1);
+/* Playstyle, Trend and Play rate: segmented controls (.seg, components.css) filling the card's
+   width; the paper pill slides to the chosen option. Click the chosen one again to clear it. */
+.stats__seg {
+  width: 100%;
+  min-width: 0;
 }
 
-/* One choice in a pick grid: playstyle, trend. Click the chosen one again to clear it. */
-.pick {
+.stats__seg .seg__opt {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3125rem;
   min-width: 0;
-  height: 1.75rem;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  color: var(--c-mute);
+  height: 1.625rem;
+}
+
+.stats__seg .seg__opt[aria-checked='true'] {
   font-size: var(--fs-xs);
-  font-weight: var(--w-medium);
-  white-space: nowrap;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
 }
 
-.pick:hover {
-  color: var(--c-ink);
-}
-
-.pick[aria-checked='true'] {
-  background: var(--chip-hover);
-  color: var(--c-ink);
-  font-weight: var(--w-bold);
-}
-
-.trend-pick .status-hex {
-  --size: 1rem;
+.trend-opt .status-hex {
+  --size: 0.9375rem;
+  flex: none;
   opacity: 0.45;
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
-.trend-pick[aria-checked='true'] .status-hex {
+.trend-opt[aria-checked='true'] .status-hex {
   opacity: 1;
 }
 

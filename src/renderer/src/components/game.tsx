@@ -1,10 +1,11 @@
 // Game pieces shared by every page (styles in styles/game.css). See docs/reference/redesign/
 // 4-style-sheet.png for how each one looks.
 
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { assetUrl } from '../lib/assets'
 import type { Augment, Champion, CompTier, CompTrend, HexPosition, Item, Trait } from '../types'
 import type { TraitTier } from '../lib/game/traits'
+import { Star } from './icons'
 import type { TipProps } from './tooltip'
 
 // ---------- Images ----------
@@ -205,6 +206,57 @@ export function TierTile({ tier, className }: { tier: CompTier; className?: stri
  * (stars, items, badges) is drawn in a layer above every cell, positioned like its cell, so it is
  * always on top and clickable.
  */
+/** How long a 1- or 2-star unit's stars stay after the pointer leaves it (moving onto the pill). */
+const STAR_GRACE_MS = 160
+
+/**
+ * Board star rule (Team builder board, Comp overview Positioning): a 3-star unit always shows its
+ * stars; a 1- or 2-star unit only while it (or its star pill) is hovered. This tracks which unit
+ * is hovered. Entering shows it at once; leaving starts a short timer, so crossing the gap between
+ * the hex and the pill never flickers.
+ */
+export function useHoverStars() {
+  const [uid, setUid] = useState<string | null>(null)
+  const timer = useRef<number>(0)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const enter = useCallback((id: string) => {
+    window.clearTimeout(timer.current)
+    setUid(id)
+  }, [])
+  const leave = useCallback(() => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setUid(null), STAR_GRACE_MS)
+  }, [])
+  return { uid, enter, leave }
+}
+
+/** Read-only star level on a small dark pill (Comp overview Positioning). */
+export function StarPill({ star, shown }: { star: 1 | 2 | 3; shown: boolean }) {
+  return (
+    <span className="star-pill" data-shown={shown || undefined} role="img" aria-label={`${star}-star`}>
+      {[1, 2, 3].map((n) => (
+        <Star key={n} filled={n <= star} data-filled={n <= star || undefined} />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * An empty board hex's engraving: an inner hex drawn only at its six corners (small paper
+ * ticks), over a faint black glass fill with a paper hairline edge (game.css .hex-cell). Used by
+ * the Team builder board and the Comp overview's Positioning.
+ */
+const EMPTY_HEX_TICKS =
+  'M41.8 12.1L50 8L58.2 12.1M82.8 24.4L91 28.5L91 37.1M91 62.9L91 71.5L82.8 75.6M58.2 87.9L50 92L41.8 87.9M17.2 75.6L9 71.5L9 62.9M9 37.1L9 28.5L17.2 24.4'
+
+function EmptyHexMarks() {
+  return (
+    <svg className="hex-cell__marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden focusable={false}>
+      <path d={EMPTY_HEX_TICKS} />
+    </svg>
+  )
+}
+
 export function HexBoard({
   rows,
   cols,
@@ -238,6 +290,7 @@ export function HexBoard({
               {...c.props}
             >
               <span className="hex-cell__glass" />
+              {(c.edge ?? 'empty') === 'empty' && <EmptyHexMarks />}
               {c.content}
             </div>
           )

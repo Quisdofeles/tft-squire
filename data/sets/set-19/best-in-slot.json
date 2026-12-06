@@ -1,0 +1,569 @@
+{
+  "_about": "Best in slot for Set 19, set by hand (Team compositions > Best in slot shows it; the app never edits it). One entry per champion id: top = its 3 best items in order (the grid shows these), builds = full 3-item builds, best first (each a list of 3 item ids), items = single items, best first. Item ids are the ids in items.json (e.g. \"TFT_Item_InfinityEdge\"); name is only there to make the file readable. Unknown ids are skipped.",
+  "champions": {
+    "DA_Elise19": {
+      "name": "Elise",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Gnar19": {
+      "name": "Gnar",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Katarina19": {
+      "name": "Katarina",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Kayn19": {
+      "name": "Kayn",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Kennen19": {
+      "name": "Kennen",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Kobuko19": {
+      "name": "Kobuko",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Lillia19": {
+      "name": "Lillia",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Neeko19": {
+      "name": "Neeko",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Olaf19": {
+      "name": "Olaf",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Sett19": {
+      "name": "Sett",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Taric19": {
+      "name": "Taric",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Varus19": {
+      "name": "Varus",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Yunara19": {
+      "name": "Yunara",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Ziggs19": {
+      "name": "Ziggs",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Zoe19": {
+      "name": "Zoe",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Annie19": {
+      "name": "Annie",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Ashe19": {
+      "name": "Ashe",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Camille19": {
+      "name": "Camille",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Ezreal19": {
+      "name": "Ezreal",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Gragas19": {
+      "name": "Gragas",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Illaoi19": {
+      "name": "Illaoi",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Jax19": {
+      "name": "Jax",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Karthus19": {
+      "name": "Karthus",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Lucian19": {
+      "name": "Lucian",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Lulu19": {
+      "name": "Lulu",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Lux19": {
+      "name": "Lux",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Nasus19": {
+      "name": "Nasus",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Qiyana19": {
+      "name": "Qiyana",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_RenataGlasc19": {
+      "name": "Renata Glasc",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Renekton19": {
+      "name": "Renekton",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Samira19": {
+      "name": "Samira",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Seraphine19_Indie": {
+      "name": "Seraphine",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Tristana19": {
+      "name": "Tristana",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Amumu19": {
+      "name": "Amumu",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Bard19": {
+      "name": "Bard",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Braum19": {
+      "name": "Braum",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Briar19": {
+      "name": "Briar",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Draven19": {
+      "name": "Draven",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Ekko19": {
+      "name": "Ekko",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Evelynn19": {
+      "name": "Evelynn",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Galio19": {
+      "name": "Galio",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_KSante19": {
+      "name": "K'Sante",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Kaisa19": {
+      "name": "Kai'Sa",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Malzahar19": {
+      "name": "Malzahar",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Senna19": {
+      "name": "Senna",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Swain19": {
+      "name": "Swain",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Syndra19": {
+      "name": "Syndra",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Tibbers19": {
+      "name": "Tibbers",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Viego19": {
+      "name": "Viego",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_19_Ahri": {
+      "name": "Ahri",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Alistar19": {
+      "name": "Alistar",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Alune19": {
+      "name": "Alune",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Aurora19": {
+      "name": "Aurora",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Garen19": {
+      "name": "Garen",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Graves19": {
+      "name": "Graves",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Jhin19": {
+      "name": "Jhin",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Jinx19": {
+      "name": "Jinx",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Kayle19": {
+      "name": "Kayle",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Leona19": {
+      "name": "Leona",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Locke19": {
+      "name": "Locke",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Mel19": {
+      "name": "Mel",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Shyvana19": {
+      "name": "Shyvana",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Thresh19": {
+      "name": "Thresh",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Vayne19": {
+      "name": "Vayne",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Wukong19": {
+      "name": "Wukong",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Xayah19": {
+      "name": "Xayah",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Yasuo19": {
+      "name": "Yasuo",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Yone19": {
+      "name": "Yone",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Yorick19": {
+      "name": "Yorick",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Yuumi19": {
+      "name": "Yuumi",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Zac19": {
+      "name": "Zac",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Akali_TrueDamage19": {
+      "name": "Akali",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_AkaliKDA19": {
+      "name": "Akali",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Aphelios19": {
+      "name": "Aphelios",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_DrMundo19": {
+      "name": "Dr. Mundo",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Gwen19": {
+      "name": "Gwen",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Janna19": {
+      "name": "Janna",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_LeeSin19": {
+      "name": "Lee Sin",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_MissFortune19": {
+      "name": "Miss Fortune",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Mordekaiser19": {
+      "name": "Mordekaiser",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Nidalee19": {
+      "name": "Nidalee",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Nunu19": {
+      "name": "Nunu & Willump",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Pyke19": {
+      "name": "Pyke",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Rell19": {
+      "name": "Rell",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Taliyah19": {
+      "name": "Taliyah",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Teemo19": {
+      "name": "Teemo",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_TwistedFate19": {
+      "name": "Twisted Fate",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Vi19": {
+      "name": "Vi",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Vladimir19": {
+      "name": "Vladimir",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Zeri19": {
+      "name": "Zeri",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_BaronNashor19": {
+      "name": "Baron Nashor",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Rakan19": {
+      "name": "Rakan",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Smeech19": {
+      "name": "Smeech",
+      "top": [],
+      "builds": [],
+      "items": []
+    },
+    "DA_Sona19": {
+      "name": "Sona",
+      "top": [],
+      "builds": [],
+      "items": []
+    }
+  }
+}

@@ -22,7 +22,9 @@ import { OVERFLOW_JS } from './overflow.mjs'
 const DEFAULT_SIZES = '1280x720,1600x900,1920x1080,2560x1440,3440x1440'
 
 /** name, route, optional localStorage to set first, optional script to run after loading (opens a dialog...). */
-const NEW_COMP = "document.querySelector('.board__actions .icon-btn').click(); setTimeout(() => document.querySelector('.modal .modal__footer .btn--primary').click(), 300)"
+const NEW_COMP = "document.querySelector('.board__new').click()"
+// A synthetic pointerover reaches React's onPointerEnter (the board's hover-only stars).
+const HOVER_UNIT = (n) => `setTimeout(() => document.querySelectorAll('.hex-unit .hex-cell__art')[${n}].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 400)`
 const HEX = "document.querySelectorAll('.board__foot .seg__opt')[1].click()"
 const SHOTS = [
   { name: 'tier-list', route: '/tier-list', view: 'grid' },
@@ -31,19 +33,26 @@ const SHOTS = [
   { name: 'tier-list-items-rows', route: '/tier-list?tab=items', view: 'list' },
   { name: 'tier-list-augments', route: '/tier-list?tab=augments', view: 'grid' },
   { name: 'tier-list-bis', route: '/tier-list?tab=bis' },
-  { name: 'tier-list-bis-detail', route: '/tier-list?tab=bis', run: "document.querySelector('.tl-bis__tile:not([data-empty])').click()" },
+  { name: 'tier-list-dropdown', route: '/tier-list', view: 'grid', run: "document.querySelector('.tl-toolbar__end .select__btn').click()" },
+  { name: 'tier-list-bis-scrolled', route: '/tier-list?tab=bis', run: "document.querySelector('.tl-bis__scroll').scrollTop = 700" },
+  { name: 'tier-list-bis-detail', route: '/tier-list?tab=bis', run: "document.querySelector('.tl-bis__tile').click()" },
   { name: 'builder-empty', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP },
   { name: 'builder-empty-board', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP + '; setTimeout(() => ' + 'document.querySelectorAll(".board__foot .seg__opt")[1].click()' + ', 600)' },
   { name: 'builder-half', route: '/builder?comp=half-board-test' },
   { name: 'builder-half-board', route: '/builder?comp=half-board-test', run: HEX },
   { name: 'builder-full', route: '/builder?comp=stress-test' },
   { name: 'builder-full-board', route: '/builder?comp=stress-test', run: HEX },
+  { name: 'builder-half-board-hover', route: '/builder?comp=half-board-test', run: HEX + '; ' + HOVER_UNIT(0) },
   { name: 'builder-full-more', route: '/builder?comp=stress-test', run: "document.querySelector('.prio__more').click()" },
   { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
   { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
-  { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions .icon-btn').click()" },
+  { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()" },
   { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },
   { name: 'comp-overview-stress', route: '/comp-overview/stress-test' },
+  { name: 'comp-overview-traits-1', route: '/comp-overview/traits-1-test' },
+  { name: 'comp-overview-traits-10', route: '/comp-overview/traits-10-test' },
+  { name: 'comp-overview-traits-16', route: '/comp-overview/traits-16-test', run: "document.querySelector('.hero__more').click()" },
+  { name: 'comp-overview-hover', route: '/comp-overview/half-board-test', run: "setTimeout(() => document.querySelectorAll('.hex-board--overview .hex-cell__art')[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 400)" },
   { name: 'live-game', route: '/live-game' },
   { name: 'help', route: '/help' },
   { name: 'settings', route: '/settings' }

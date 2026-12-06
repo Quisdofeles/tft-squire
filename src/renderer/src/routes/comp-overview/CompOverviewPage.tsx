@@ -1,7 +1,9 @@
 // Comp overview: a read view of one comp. Reference: docs/reference/redesign/3-comp-overview.png
 // (+ mockups/CompOverview). Two columns:
-//   left:  carry hero card, strong augments (+ augment path), stats
-//   right: final board with the level 9 add; early units, item priority, flex units;
+//   left:  carry hero card (name, playstyle, every active trait incl. unique ones, in a fixed
+//          three-row area with "+N" for the rest), strong augments (+ augment path), stats
+//          (the same fields as the Team builder's Comp stats)
+//   right: Characters (the final board) with the level 9 add; early units, item priority, flex units;
 //          positioning with alt builds beside it; how to play with the three stages.
 // Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
 // to show are left out. Only traits and augments have hover tooltips.
@@ -9,17 +11,18 @@
 // sidebar: it opens from a comp on the Team compositions page (or a Best in slot comp link); the
 // back button beside the title returns there.
 
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { usePageBackground } from '../../components/Background'
 import { ConditionChip } from '../../components/ConditionChip'
-import { AugmentTile, ChampionArt, HexBoard, ItemIcon, TraitChip, UnitHex } from '../../components/game'
+import { AugmentTile, ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
+import { Floating } from '../../components/Floating'
 import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, STAGE_TITLES } from '../../lib/comp-format'
+import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, SPEED_LABEL, STAGE_TITLES, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
 import { useSetData, useSetState } from '../../lib/set-data'
@@ -177,10 +180,9 @@ function Unit({ champion, size, items }: { champion: Champion; size: 'xs' | 'sm'
 // ---------- left column ----------
 
 function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefined; statuses: TraitStatus[] }) {
-  const tip = useTooltip()
   const textTip = useTextTip()
   const style = playstyleLabel(comp.playstyle)
-  const chips = statuses.filter((s) => s.tier !== 'none' && s.tier !== 'unique')
+  const chips = statuses.filter((s) => s.tier !== 'none')
   return (
     <section className="card hero" data-tier-letter={comp.tier} aria-label={`${comp.name}, ${comp.tier} tier`}>
       <span className="hero__glow" aria-hidden />
@@ -199,14 +201,53 @@ function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefin
         </h2>
         {style && <p className="hero__style">{style}</p>}
       </div>
-      {chips.length > 0 && (
-        <div className="hero__chips">
-          {chips.map((s) => (
-            <TraitChip key={s.trait.id} trait={s.trait} level={s.tier} count={s.count} tip={tip({ kind: 'trait', id: s.trait.id })} />
-          ))}
-        </div>
-      )}
+      <HeroTraits statuses={chips} />
     </section>
+  )
+}
+
+/**
+ * The comp's active traits (unique ones too), always three rows tall so the card never changes
+ * size. When they don't all fit, the last chip is "+N", which opens the rest in a popover. How
+ * many fit is measured: start with all, drop one at a time until the area doesn't overflow.
+ */
+function HeroTraits({ statuses }: { statuses: TraitStatus[] }) {
+  const tip = useTooltip()
+  const box = useRef<HTMLDivElement>(null)
+  const more = useRef<HTMLButtonElement>(null)
+  const [fit, setFit] = useState(statuses.length)
+  const [open, setOpen] = useState(false)
+  const [width, setWidth] = useState(0)
+  const key = statuses.map((s) => `${s.trait.id}:${s.count}`).join('|')
+  // New traits or a new width: measure again from "all of them".
+  useLayoutEffect(() => setFit(statuses.length), [key, width, statuses.length])
+  useLayoutEffect(() => {
+    const el = box.current
+    if (el && fit > 0 && el.scrollHeight > el.clientHeight + 1) setFit((f) => f - 1)
+  })
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const hidden = statuses.slice(fit)
+  const chip = (s: TraitStatus) => <TraitChip key={s.trait.id} trait={s.trait} level={s.tier} count={s.count} tip={tip({ kind: 'trait', id: s.trait.id })} />
+  return (
+    <div ref={box} className="hero__chips" aria-label="Traits">
+      {statuses.slice(0, fit).map(chip)}
+      {hidden.length > 0 && (
+        <button ref={more} className="trait-chip hero__more mono" aria-label={`Show ${hidden.length} more traits`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          +{hidden.length}
+        </button>
+      )}
+      {open && hidden.length > 0 && more.current && (
+        <Floating anchor={more.current} onClose={() => setOpen(false)} className="popover hero__more-pop" role="dialog" aria-label="More traits">
+          {hidden.map(chip)}
+        </Floating>
+      )}
+    </div>
   )
 }
 
@@ -239,8 +280,10 @@ function Augments({ comp }: { comp: Comp }) {
   )
 }
 
+/** The same fields as the Team builder's Comp stats: tier, playstyle, trend, the stats, play rate. */
 function Stats({ comp }: { comp: Comp }) {
   const { avgPlace, top4, win, playRate } = comp.stats
+  const speed = comp.playstyle.speed
   const tiles = [
     { label: 'Avg place', value: avgPlace === null ? null : avgPlace.toFixed(2) },
     { label: 'Top 4', value: top4 === null ? null : `${top4}%` },
@@ -249,6 +292,25 @@ function Stats({ comp }: { comp: Comp }) {
   return (
     <section className="card ov-stats" aria-label="Stats">
       <h2 className="card__title card__title--sm">Stats</h2>
+      <div className="ov-line">
+        <span>Tier</span>
+        <TierTile tier={comp.tier} />
+      </div>
+      <div className="ov-line">
+        <span>Playstyle</span>
+        {speed ? <span className="ov-line__pill">{SPEED_LABEL[speed]}</span> : <span className="ov-line__value">Not set</span>}
+      </div>
+      <div className="ov-line">
+        <span>Trend</span>
+        {comp.trend ? (
+          <span className="ov-line__trend" data-trend={comp.trend}>
+            <StatusHex trend={comp.trend} bare />
+            {TREND_LABEL[comp.trend]}
+          </span>
+        ) : (
+          <span className="ov-line__value">Not set</span>
+        )}
+      </div>
       <div className="ov-stats__tiles">
         {tiles.map((t) => (
           <div key={t.label} className="ov-stat">
@@ -263,10 +325,6 @@ function Stats({ comp }: { comp: Comp }) {
         <span>Play rate</span>
         {playRate ? <span className="ov-line__pill">{PLAY_RATE_LABEL[playRate]}</span> : <span className="ov-line__value">Not set</span>}
       </div>
-      <div className="ov-line">
-        <span>Your games</span>
-        <span className="ov-line__value mono">No games yet</span>
-      </div>
     </section>
   )
 }
@@ -280,7 +338,9 @@ function BoardStrip({ comp }: { comp: Comp }) {
   )
   const nine = comp.level9.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
   return (
-    <section className="card ov-strip" aria-label="Final board">
+    <section className="card ov-strip" aria-label="Characters">
+      <h2 className="card__title card__title--sm">Characters</h2>
+      <div className="ov-strip__row">
       {units.length === 0 ? (
         <p className="empty-note">No units on this board yet.</p>
       ) : (
@@ -304,6 +364,7 @@ function BoardStrip({ comp }: { comp: Comp }) {
           </div>
         </>
       )}
+      </div>
     </section>
   )
 }
@@ -363,7 +424,7 @@ function Positioning({ comp }: { comp: Comp }) {
   const [names, setNames] = useState(false)
   const at = (row: number, col: number): number => comp.board.findIndex((u) => u.hex.row === row && u.hex.col === col)
   const carry = carryUnit(comp.board)
-  const carryName = carry ? lk.champions.get(carry.championId)?.name : null
+  const hover = useHoverStars()
   return (
     <section className="card ov-pos" aria-label="Positioning">
       <div className="card__head">
@@ -391,7 +452,13 @@ function Positioning({ comp }: { comp: Comp }) {
               carry: u === carry,
               content: (
                 <>
-                  <span className="hex-cell__art" role="img" aria-label={c.name}>
+                  <span
+                    className="hex-cell__art"
+                    role="img"
+                    aria-label={`${c.name}, ${u.star}-star`}
+                    onPointerEnter={() => hover.enter(`${row}:${col}`)}
+                    onPointerLeave={hover.leave}
+                  >
                     <ChampionArt champion={c} variant="portrait" />
                   </span>
                   {items.length > 0 && (
@@ -406,9 +473,14 @@ function Positioning({ comp }: { comp: Comp }) {
               )
             }
           }}
+          overlay={({ row, col }) => {
+            const u = comp.board[at(row, col)]
+            if (!u || !lk.champions.has(u.championId)) return null
+            // Same rule as the builder board: 3-stars always, others while hovered.
+            return <StarPill star={u.star} shown={u.star === 3 || hover.uid === `${row}:${col}`} />
+          }}
         />
       </div>
-      <p className="ov-caption">Front row at the top.{carryName ? ` ${carryName} is the carry.` : ''}</p>
     </section>
   )
 }

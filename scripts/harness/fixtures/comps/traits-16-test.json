@@ -1,0 +1,159 @@
+{
+  "format": 7,
+  "id": "traits-16-test",
+  "name": "Traits 16 test",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "B",
+  "order": null,
+  "playstyle": {
+    "speed": "reroll2",
+    "difficulty": null
+  },
+  "board": [
+    {
+      "championId": "DA_Vi19",
+      "carry": true,
+      "star": 1,
+      "itemIds": [
+        "DA_Manager19_Emblem",
+        "DA_TrueDamage19_Emblem",
+        "DA_Renegade19_Emblem"
+      ],
+      "slot": 0,
+      "hex": {
+        "row": 0,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Ashe19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_IonicSpark19_Emblem",
+        "DA_Renegade19_Emblem",
+        "TFT_Emblem_CHANGEME"
+      ],
+      "slot": 1,
+      "hex": {
+        "row": 0,
+        "col": 1
+      }
+    },
+    {
+      "championId": "DA_Yorick19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_IonicSpark19_Emblem",
+        "DA_IllBeats19_Emblem",
+        "DA_Mosher19_Emblem"
+      ],
+      "slot": 2,
+      "hex": {
+        "row": 0,
+        "col": 2
+      }
+    },
+    {
+      "championId": "DA_Janna19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_Mosher19_Emblem",
+        "DA_Swiftstriker19_Emblem",
+        "DA_IllBeats19_Emblem"
+      ],
+      "slot": 3,
+      "hex": {
+        "row": 0,
+        "col": 3
+      }
+    },
+    {
+      "championId": "DA_Elise19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_Manager19_Emblem",
+        "DA_IonicSpark19_Emblem",
+        "DA_Renegade19_Emblem"
+      ],
+      "slot": 4,
+      "hex": {
+        "row": 0,
+        "col": 4
+      }
+    },
+    {
+      "championId": "DA_Seraphine19_Indie",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_Arcanist19_Emblem",
+        "DA_Bodyguard19_Emblem"
+      ],
+      "slot": 5,
+      "hex": {
+        "row": 0,
+        "col": 5
+      }
+    },
+    {
+      "championId": "DA_Malzahar19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_Renegade19_Emblem",
+        "DA_Frontman19_Emblem",
+        "DA_Bodyguard19_Emblem"
+      ],
+      "slot": 6,
+      "hex": {
+        "row": 0,
+        "col": 6
+      }
+    },
+    {
+      "championId": "DA_Aurora19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_IonicSpark19_Emblem",
+        "DA_Jazz19_Emblem",
+        "DA_Choreographer19_Emblem"
+      ],
+      "slot": 7,
+      "hex": {
+        "row": 1,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Lulu19",
+      "carry": false,
+      "star": 1,
+      "itemIds": [
+        "DA_Jazz19_Emblem",
+        "DA_Hitmaker19_Emblem",
+        "DA_Heartsteel19_Emblem"
+      ],
+      "slot": 8,
+      "hex": {
+        "row": 1,
+        "col": 1
+      }
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "stats": {
+    "avgPlace": null,
+    "top4": null,
+    "win": null,
+    "playRate": null
+  },
+  "trend": null
+}

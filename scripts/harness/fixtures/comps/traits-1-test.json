@@ -1,0 +1,36 @@
+{
+  "format": 7,
+  "id": "traits-1-test",
+  "name": "Traits 1 test",
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "B",
+  "order": null,
+  "playstyle": {
+    "speed": "reroll2",
+    "difficulty": null
+  },
+  "board": [
+    {
+      "championId": "DA_Seraphine19_Indie",
+      "carry": true,
+      "star": 1,
+      "itemIds": [],
+      "slot": 0,
+      "hex": {
+        "row": 0,
+        "col": 0
+      }
+    }
+  ],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "stats": {
+    "avgPlace": null,
+    "top4": null,
+    "win": null,
+    "playRate": null
+  },
+  "trend": null
+}

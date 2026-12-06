@@ -37,6 +37,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   const tierListFile = resolve('data/tier-lists/set-19.json')
   const hadTierLists = existsSync(resolve('data/tier-lists'))
   const tierListBefore = existsSync(tierListFile) ? readFileSync(tierListFile, 'utf-8') : null
+  // The Best in slot check writes a test entry into the real best-in-slot.json and puts it back.
+  const bisPath = resolve('data/sets/set-19/best-in-slot.json')
+  const bisBefore = readFileSync(bisPath, 'utf-8')
 
 
   const win = new BrowserWindow(
@@ -134,6 +137,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     js(`(() => { const r = document.querySelector('.backdrop__img[data-framed]')?.getBoundingClientRect(); return !!r && r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && r.bottom >= innerHeight - 0.5 })()`)
 
   const UNIT = '.slots .unit-card:not(.unit-card--empty)'
+  const MY_COMPS = '.board__actions [aria-label="My comps"]'
+  const NEW_BTN = '.board__actions .board__new'
   const slotUnit = (slot) => `.slot[data-slot="${slot}"] .unit-card:not(.unit-card--empty)`
 
   try {
@@ -175,13 +180,10 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await dragTo(await must(slotUnit(9)), { x: 40, y: 950 })
     check('Drag a unit off the board removes it', (await count(UNIT)) === 9)
 
-    // Carry / core
-    const coreBefore = await attr(slotUnit(1) + ' .unit-flags__flag[data-flag="core"]', 'aria-pressed')
+    // Core is gone (round 4): only the carry crown on unit cards.
     mouse('mouseMove', await must(slotUnit(1)))
     await wait(150)
-    await click(slotUnit(1) + ' .unit-flags__flag[data-flag="core"]')
-    check('Core toggle', (await attr(slotUnit(1) + ' .unit-flags__flag[data-flag="core"]', 'aria-pressed')) !== coreBefore)
-    check('Core toggle does not remove the unit', (await count(UNIT)) === 9)
+    check('No core button on unit cards, only the crown', (await count('.unit-flags__flag[data-flag="core"]')) === 0 && (await count(slotUnit(1) + ' .unit-flags__flag')) === 1)
 
     // Trait hover + click
     mouse('mouseMove', await must('.traits__list .trait-row', 4))
@@ -265,8 +267,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // TFT Squire code via the menu
     await click(slotUnit(0), 0, 'right')
     await click('.copy-btn', 0, 'right')
-    check('Right-click on Copy opens the code menu', (await count('.copy-btn .menu')) === 1)
-    await click('.copy-btn .menu__item', 1)
+    check('Right-click on Copy opens the code menu (a layer on <body>)', (await count('body > .floating.menu[role="menu"]')) === 1)
+    await click('.floating.menu .menu__item', 1)
     const squire = (await clipboard.readText())
     check('TFT Squire code copied', squire.startsWith('TSQ1.'))
     await click('.board__foot .btn--ghost') // Clear
@@ -342,15 +344,50 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Board view shows the carry crown', (await count('.hex-unit__controls .unit-flags__flag[data-flag="carry"][data-on]')) === 1)
     await click('.board__foot .seg__opt', 0)
 
-    // Playstyle in Comp stats.
-    await click('.stats [aria-label="Playstyle"] .pick', 0)
-    check('Comp stats has a Playstyle control', (await attr('.stats [aria-label="Playstyle"] .pick', 'aria-checked', 0)) === 'true' && (await count('.stats [aria-label="Playstyle"] .pick')) === 6)
+    // ---------------- Segmented controls in Comp stats (round 4) ----------------
+    const PS = '.stats [aria-label="Playstyle"]'
+    const segOpts = (sel) => js(`[...document.querySelectorAll('${sel} .seg__opt')].map((o) => o.textContent.trim())`)
+    const checked = (sel) => js(`[...document.querySelectorAll('${sel} .seg__opt')].findIndex((o) => o.getAttribute('aria-checked') === 'true')`)
+    const rowsOf = (sel) => js(`new Set([...document.querySelectorAll('${sel} .seg__opt')].map((o) => Math.round(o.getBoundingClientRect().top))).size`)
+    /** The sliding pill sits exactly on the checked option (after its slide). */
+    const pillOn = async (sel) => {
+      await wait(450)
+      return js(`(() => { const p = document.querySelector('${sel} .seg__pill'); const o = document.querySelector('${sel} .seg__opt[aria-checked="true"], ${sel} .seg__opt[aria-selected="true"]'); if (!p || !o) return false; const a = p.getBoundingClientRect(), b = o.getBoundingClientRect(); return p.dataset.on === 'true' && Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 })()`)
+    }
+    check('Playstyle: the six TFT Academy options in order, two rows of three, one control', JSON.stringify(await segOpts(PS)) === JSON.stringify(['1-Cost Reroll', '2-Cost Reroll', '3-Cost Reroll', '4-Cost Fast 8', 'Fast 9', 'Lose Streak']) && (await rowsOf(PS)) === 2 && (await count(PS + '.seg')) === 1, (await segOpts(PS)).join(', '))
+    await click(PS + ' .seg__opt', 1)
+    check('Playstyle: clicking an option selects it, the pill slides there', (await checked(PS)) === 1 && (await pillOn(PS)))
+    await click(PS + ' .seg__opt', 4)
+    check('Playstyle: one option across both rows (row 2 replaces row 1)', (await checked(PS)) === 4 && (await count(PS + ' .seg__opt[aria-checked="true"]')) === 1 && (await pillOn(PS)))
+    await click(PS + ' .seg__opt', 4)
+    await wait(450)
+    check('Playstyle: clicking the active option clears it (not set), the pill fades out', (await checked(PS)) === -1 && (await attr(PS + ' .seg__pill', 'data-on')) === 'false')
+    await click(PS + ' .seg__opt', 3) // 4-Cost Fast 8 (saved as fast8 below)
+    const TR = '.stats [aria-label="Trend"]'
+    check('Trend: Rising, Falling, New as a segmented control', JSON.stringify(await segOpts(TR)) === '["Rising","Falling","New"]' && (await count(TR + ' .seg__pill')) === 1)
+    const trendWas = await checked(TR)
+    await click(TR + ' .seg__opt', 1)
+    check('Trend: the pill slides to the chosen option', (await checked(TR)) === 1 && (await pillOn(TR)))
+    await click(TR + ' .seg__opt', 1)
+    check('Trend: clicking the active option clears it', (await checked(TR)) === -1)
+    if (trendWas >= 0) await click(TR + ' .seg__opt', trendWas)
+    check('Play rate, Champions / Items and Slots / Board use the same sliding pill', (await count('.stats [aria-label="Play rate"] .seg__pill')) === 1 && (await count('.pool .seg .seg__pill')) === 1 && (await count('.board__foot .seg .seg__pill')) === 1 && (await pillOn('.pool .seg')))
+    const sameLook = await js(`(() => { const s = ['.stats [aria-label="Playstyle"]', '.stats [aria-label="Trend"]', '.stats [aria-label="Play rate"]'].map((q) => { const e = document.querySelector(q); const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopColor, getComputedStyle(e.querySelector('.seg__pill')).backgroundColor].join() }); return s.every((x) => x === s[0]) })()`)
+    check('Playstyle, Trend and Play rate look the same', sameLook)
+    check('Comp stats: every control fits inside the card padding', await js(`(() => { const c = document.querySelector('.stats'); const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); const l = r.left + parseFloat(cs.paddingLeft) - 0.5, rr = r.right - parseFloat(cs.paddingRight) + 0.5, b = r.bottom - parseFloat(cs.paddingBottom) + 0.5; return [...c.querySelectorAll('.seg, .seg__opt, .field, .tier-pick')].every((e) => { const x = e.getBoundingClientRect(); return x.left >= l && x.right <= rr && x.bottom <= b }) })()`))
+    check('Playstyle labels are not cut off', await js(`[...document.querySelectorAll('${PS} .seg__opt .truncate')].every((t) => t.scrollWidth <= t.clientWidth + 1)`))
 
-    // Items menu: components alphabetical, Frying Pan + Spatula last.
-    await click('.pool__chips .chip', 5) // Components
-    const comps0 = await js(`[...document.querySelectorAll('.item-grid .item-tile')].map((t) => t.getAttribute('aria-label'))`)
-    const head = comps0.slice(0, -2)
-    check('Components: alphabetical, Frying Pan and Spatula together at the end', JSON.stringify(comps0.slice(-2)) === '["Frying Pan","Spatula"]' && JSON.stringify(head) === JSON.stringify([...head].sort((x, y) => x.localeCompare(y))), comps0.join(', '))
+    // Items menu: no Components (round 4); every other category stays.
+    await click('.pool .seg__opt', 1)
+    const cats = await js(`[...document.querySelectorAll('.pool__chips .chip')].map((c) => c.textContent)`)
+    check('Items menu: no Components filter, the other categories stay', JSON.stringify(cats) === '["Craftable","Radiant","Artifact","Emblem","Support"]', cats.join(', '))
+    await click('.pool__search input')
+    wc.insertText('sword')
+    await wait(200)
+    check('Item search never lists components (B.F. Sword)', !(await js(`[...document.querySelectorAll('.item-grid .item-tile')].some((t) => t.getAttribute('aria-label') === 'B.F. Sword')`)))
+    await click('.pool__search input')
+    await key('A', ['control'])
+    await key('Backspace')
     await click('.pool .seg__opt', 0)
 
     // 7-cost prismatic styling.
@@ -394,8 +431,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const cardSizes = () =>
       js(`JSON.stringify(['.pool', '.board', '.prio', '.traits', '.stats'].map((s) => { const r = document.querySelector('.builder ' + s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }))`)
     await toastsGone()
-    await click('.board__actions .icon-btn', 0)
-    await click('.modal .modal__footer .btn--primary') // New comp
+    await click(NEW_BTN) // the + button
     await wait(400)
     const emptySizes = await cardSizes()
     await click('.pool .seg__opt', 0)
@@ -431,6 +467,37 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Full board: 10 units with star pills', ctrlCount === 10 && (await count('.hex-unit__stars .stars__btn')) === 30)
     const pointOf = (sel, i) => js(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${i}]; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } })()`)
     const hitIs = (sel, i, q) => js(`document.elementFromPoint(${q.x}, ${q.y})?.closest('button') === document.querySelectorAll(${JSON.stringify(sel)})[${i}]`)
+    // Tighter rows (round 4): row-to-row step under one hex height (it was 1.13 hex heights).
+    const rowStep = await js(`(() => { const c = [...document.querySelectorAll('.hex-board--builder .hex-cell')]; const h = c[0].getBoundingClientRect().height; return (c[7].getBoundingClientRect().top - c[0].getBoundingClientRect().top) / h })()`)
+    check('Board rows interlock more tightly (row step < 1 hex height)', rowStep < 1 && rowStep > 0.9, rowStep.toFixed(3))
+    // Hover-only stars (round 4): 3-stars always, 1- and 2-stars only while hovered.
+    const shownStars = () => js(`[...document.querySelectorAll('.hex-unit__controls')].map((c) => c.querySelector('.hex-unit__stars').hasAttribute('data-shown') && getComputedStyle(c.querySelector('.hex-unit__stars')).visibility === 'visible')`)
+    const starLevels = () => js(`[...document.querySelectorAll('.hex-unit__controls .stars')].map((s) => s.dataset.star)`)
+    mouse('mouseMove', { x: 5, y: 5 })
+    await wait(500)
+    const lv0 = await starLevels()
+    const sh0 = await shownStars()
+    check('Board: 3-star units always show their stars, 1- and 2-stars do not', sh0.every((v, i) => v === (lv0[i] === '3')) && lv0.includes('3') && lv0.some((l) => l !== '3'), lv0.join(''))
+    const low = lv0.findIndex((l) => l !== '3')
+    const art = (u) => pointOf('.hex-unit .hex-cell__art', u)
+    mouse('mouseMove', await art(low))
+    await wait(120)
+    check('Hovering a 1- or 2-star unit shows its star level', (await shownStars())[low] === true)
+    // Glide from the portrait to its pill in small steps: the pill must stay up the whole way.
+    const glideFrom = await art(low)
+    const to = await pointOf('.hex-unit__controls .stars__btn', low * 3 + 2)
+    let steady = true
+    for (let k = 1; k <= 12; k++) {
+      mouse("mouseMove", { x: Math.round(glideFrom.x + ((to.x - glideFrom.x) * k) / 12), y: Math.round(glideFrom.y + ((to.y - glideFrom.y) * k) / 12) })
+      await wait(25)
+      if (!(await shownStars())[low]) steady = false
+    }
+    check('Moving from the hex onto its star pill never hides it (no flicker)', steady)
+    check('…and the hovered pill is clickable', await hitIs('.hex-unit__controls .stars__btn', low * 3 + 2, to))
+    mouse('mouseMove', { x: 5, y: 5 })
+    await wait(500)
+    check('Leaving the unit hides its stars again', (await shownStars())[low] === false)
+    check('A hidden star pill takes no clicks (the hex under it does)', await js(`(() => { const b = document.querySelectorAll('.hex-unit__controls .stars__btn')[${low * 3 + 1}]; const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.hex-unit__stars') === null })()`))
     let undoSteps = 0
     let starsOk = true
     const starFails = []
@@ -438,6 +505,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       for (const n of [1, 3, 2]) {
         const sel = '.hex-unit__controls .stars__btn'
         const idx = u * 3 + (n - 1)
+        // Hover the unit first (a 1- or 2-star unit's pill only shows then), then go to the star.
+        mouse('mouseMove', await art(u))
+        await wait(80)
         const q = await pointOf(sel, idx)
         const before = await attr('.hex-unit__controls .stars', 'data-star', u)
         const topHit = await hitIs(sel, idx, q)
@@ -450,7 +520,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
         }
       }
     }
-    check('Every star on a full board is on top and sets that level', starsOk, starFails.join(', '))
+    check('Every star on a full board is on top and sets that level (hovering the unit first)', starsOk, starFails.join(', '))
+    mouse('mouseMove', { x: 5, y: 5 })
+    await wait(400)
     let itemsOk = true
     let removed = 0
     const itemFails = []
@@ -521,12 +593,12 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await wait(400)
     check('…and the draft is cleared', !existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
     const saved = readJson(jazzFile)
-    check('Saved file: format 6, one carry, item priority = item ids (carry first), no hitTier', saved.format === 6 && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
+    check('Saved file: format 7, one carry, no core, item priority = item ids (carry first), no hitTier', saved.format === 7 && saved.board.every((u) => !('core' in u)) && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
     check('Saved file: playstyle from Comp stats', saved.playstyle.speed === 'fast8')
     check('Saved file keeps augments, conditions and notes (not editable here now)', saved.augments.length > 0 && saved.conditions.length > 0 && saved.notes.length > 0)
 
     // My comps
-    await click('.board__actions .icon-btn', 0)
+    await click(MY_COMPS)
     check('My comps lists comps', (await count('.comp-list__row')) >= 4)
     await click('.comp-list__actions .icon-btn', 1) // duplicate first
     await wait(300)
@@ -541,8 +613,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // ---------------- New comps autosave; leaving never asks ----------------
     const newFiles = () => readdirSync(shipped).filter((f) => !shippedBefore.has(f))
     await toastsGone()
-    await click('.board__actions .icon-btn', 0)
-    await click('.modal .modal__footer .btn--primary') // New comp
+    await click(MY_COMPS)
+    await click('.modal .modal__footer .btn--primary') // New comp, from the folder menu
     await wait(400)
     check('New comp opens without asking', (await count('.dialog')) === 0 && (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp')
     const filesBefore = newFiles().length
@@ -573,7 +645,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     win.removeAllListeners('close')
     // Delete the open comp from My comps: branded confirm, the board clears, it isn't re-saved.
     await toastsGone()
-    await click('.board__actions .icon-btn', 0)
+    await click(MY_COMPS)
     const currentRow = await js(`[...document.querySelectorAll('.comp-list__row')].findIndex((r) => r.hasAttribute('data-current'))`)
     await click('.comp-list__row .btn--danger', currentRow)
     await wait(200)
@@ -587,7 +659,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // ---------------- Overview + tier list ----------------
     await js("localStorage.removeItem('squire.tierListView')")
     await go('/tier-list')
-    check('Team compositions: sidebar label and title', /Team compositions/.test((await text('.sidebar__link.active')) ?? '') && (await text('.page-title')) === 'TeamCompositions')
+    check('Team compositions: sidebar label "Team compositions", Comps title "TEAMS ▸ TIER LIST"', /Team compositions/.test((await text('.sidebar__link.active')) ?? '') && (await text('.page-title')) === 'TeamsTier list' && (await count('.page-title__arrow')) === 1)
     check('Comp overview is not in the sidebar', (await count('.sidebar__link[href*="comp-overview"]')) === 0)
     check('Tiled view is the default, and its button is on the left', (await attr('.tl-view__btn', 'aria-label', 0)) === 'Tiled view' && (await attr('.tl-view__btn', 'aria-pressed', 0)) === 'true' && (await count('.tl-row .tl-carry')) >= 4)
     check('The set logo sits between the Set dropdown and the search, as tall as the toolbar', await js(`(() => {
@@ -608,6 +680,28 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await click('.tl-row[data-tier-letter="S"] .tl-carry[aria-label^="Open Jazz Zeri"]', 0)
     await wait(400)
     check('Overview positioning shows saved hexes', (await count('.hex-board--overview .hex-cell[data-edge="unit"]')) === 9)
+    // ---- Comp overview, round 4 ----
+    check('Overview: the units card is titled "Characters" like the other cards', (await text('.ov-strip > .card__title')) === 'Characters' && (await js(`getComputedStyle(document.querySelector('.ov-strip > .card__title')).fontFamily === getComputedStyle(document.querySelector('.ov-pos .card__title')).fontFamily`)))
+    check('Overview: no positioning caption', (await count('.ov-caption')) === 0 && !/Front row at the top/.test((await text('.ov-pos')) ?? ''))
+    check('Overview: unique traits show too (Jazz Zeri has one)', (await count('.hero__chips .trait-chip[data-level="unique"]')) >= 1)
+    check('Overview: empty hexes use the new style (hairline edge + corner ticks), same as the builder', (await count('.hex-board--overview .hex-cell[data-edge="empty"] .hex-cell__marks')) === 19)
+    const ovStats = await js(`[...document.querySelectorAll('.ov-stats .ov-line > span:first-child, .ov-stats .ov-stat__label')].map((e) => e.textContent)`)
+    check('Overview Stats match the builder: tier, playstyle, trend, avg place, top 4, win, play rate', JSON.stringify(ovStats) === JSON.stringify(['Tier', 'Playstyle', 'Trend', 'Avg place', 'Top 4', 'Win', 'Play rate']), ovStats.join(', '))
+    check("Overview Stats show the builder's values (4-Cost Fast 8)", /4-Cost Fast 8/.test((await text('.ov-stats')) ?? '') && (await count('.ov-stats .tier-tile')) === 1)
+    // Star rule on Positioning: 3-stars always, others on hover.
+    const ovShown = () => js(`[...document.querySelectorAll('.hex-board--overview .star-pill')].map((p) => p.hasAttribute('data-shown') && getComputedStyle(p).opacity !== '0')`)
+    const ovLevels = await js(`[...document.querySelectorAll('.hex-board--overview .star-pill')].map((p) => p.getAttribute('aria-label'))`)
+    mouse('mouseMove', { x: 5, y: 5 })
+    await wait(400)
+    const ovS0 = await ovShown()
+    check('Positioning: only 3-star units show their stars', ovS0.length === 9 && ovS0.every((v, i) => v === (ovLevels[i] === '3-star')), ovLevels.join(' '))
+    const ovLow = ovLevels.findIndex((l) => l !== '3-star')
+    mouse('mouseMove', await must('.hex-board--overview .hex-cell__art', ovLow))
+    await wait(300)
+    check('Positioning: hovering a unit shows its star level', (await ovShown())[ovLow] === true)
+    mouse('mouseMove', { x: 5, y: 5 })
+    await wait(400)
+    check('…and leaving hides it again', (await ovShown())[ovLow] === false)
     await click('.ov-pos__names')
     check('Show names', (await count('.hex-cell__name')) === 9)
     check('Overview background is the carry\'s full-size splash', /splash-full.DA_Zeri19/.test((await js(`document.querySelector('.backdrop__img').src`)) ?? ''))
@@ -620,7 +714,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Pool champions have no hover tooltip', (await count('.pool-tile [data-tip-key]')) === 0 && (await count('.unit-card[data-tip-key]')) === 0)
 
     // My comps dialog: focus stays inside it.
-    await click('.board__actions .icon-btn', 0)
+    await click(MY_COMPS)
     await key('Tab')
     await key('Tab')
     check('Focus stays inside an open dialog', await js(`!!document.activeElement.closest('.modal__panel')`))
@@ -681,15 +775,33 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await key('Backspace')
     await wait(200)
     await click('.tl-view__btn', 0)
-    // Playstyle filter uses the playstyle set in the builder (Jazz Zeri was set to Fast 8 above).
+    // Playstyle filter (round 4): Show All, then the six playstyles in the builder's order.
+    await click('.tl-toolbar .select__btn', 1)
+    const filterOpts = await js(`[...document.querySelectorAll('.menu--select [role="option"]')].map((o) => o.textContent)`)
+    check('Playstyle filter: "Show All" then the six playstyles; no Standard, no Not set', JSON.stringify(filterOpts) === JSON.stringify(['Show All', '1-Cost Reroll', '2-Cost Reroll', '3-Cost Reroll', '4-Cost Fast 8', 'Fast 9', 'Lose Streak']), filterOpts.join(', '))
+    check('The dropdown is a layer on <body>, lined up with the button\'s right edge, inside the window', await js(`(() => { const m = document.querySelector('body > .floating.menu--select'); const b = document.querySelectorAll('.tl-toolbar .select__btn')[1].getBoundingClientRect(); if (!m) return false; const r = m.getBoundingClientRect(); return Math.abs(r.right - b.right) < 1 && r.top >= b.bottom && r.right <= innerWidth })()`))
+    // The shading bug (round 4): the menu was a blurred layer inside the toolbar, over glass rows;
+    // hovering the search or the button left a shaded box behind it. Floating layers are now solid
+    // (no backdrop-filter) and live on <body>.
+    const noBlur = await js(`['.floating.menu--select'].concat([...document.querySelectorAll('.tip, .popover, .menu')].map(() => null)).filter(Boolean).every((q) => getComputedStyle(document.querySelector(q)).backdropFilter === 'none')`)
+    mouse('mouseMove', await must('.tl-toolbar .tl-search'))
+    await wait(250)
+    const hoverSearch = await js(`!!document.querySelector('.floating.menu--select')`)
+    mouse('mouseMove', await must('.tl-toolbar .select__btn', 1))
+    await wait(250)
+    check('Dropdown: no backdrop blur, and hovering the search / button keeps it open and unchanged', noBlur && hoverSearch && (await count('.floating.menu--select')) === 1)
+    await click('.menu--select [role="option"]', 4) // 4-Cost Fast 8 (Jazz Zeri was set to it above)
+    await wait(200)
+    check('Playstyle filter uses the builder\'s playstyle', (await count('.tl-carry[aria-label^="Open Jazz Zeri"]')) === 1 && (await count('.tl-carry[aria-label^="Open Smeech"]')) === 0)
     await click('.tl-toolbar .select__btn', 1)
     await click('.menu--select [role="option"]', 0)
     await wait(200)
-    check('Playstyle filter uses the builder\'s playstyle', (await count('.tl-carry[aria-label^="Open Jazz Zeri"]')) === 1 && (await count('.tl-carry[aria-label^="Open Smeech"]')) === 0)
+    check('"Show All" clears the filter', (await count('.tl-carry')) >= 20 && (await text('.tl-toolbar__end .select__btn')) === 'Show All')
     await go('/tier-list')
     await click('.tl-tabs__tab', 1)
     await wait(300)
     check('Items tab: sub-tabs + tier rows', (await count('.tl-subtabs .chip')) === 4 && (await count('.tl-row')) === 4)
+    check('Items tab title: "ITEMS ▸ TIER LIST"', (await text('.page-title')) === 'ItemsTier list')
     check('Items tab has its own chip ("Not ranked yet" until edited)', (await chip()) === 'Not ranked yet', await chip())
     await click('.tl-edit')
     check('Edit tiers shows the Unranked row', (await count('.tl-row[data-muted] .tl-entry')) > 5)
@@ -701,16 +813,53 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await click('.tl-tabs__tab', 2)
     await wait(200)
     check('Augments tab: Silver / Gold / Prismatic', (await count('.tl-subtabs .chip')) === 3)
+    check('Augments tab title: "AUGMENTS ▸ TIER LIST"', (await text('.page-title')) === 'AugmentsTier list')
     check('Augments tab keeps its own chip', (await chip()) === 'Not ranked yet', await chip())
     await click('.tl-tabs__tab', 3)
     await wait(300)
-    // ---- Best in slot ----
+    // ---- Best in slot (round 4: set by hand in data/sets/set-19/best-in-slot.json) ----
+    check('Best in slot title: "BEST IN SLOT", one color, no arrow', (await text('.page-title')) === 'Best in slot' && (await count('.page-title__arrow, .page-title__second')) === 0)
     const champCount = await js("window.squire.sets.get('set-19').then((s) => s.champions.length)")
     check('Best in slot: a grid of every champion', (await count('.tl-bis__tile')) === champCount, String(champCount))
-    check('Best in slot: "Updated" chip and no tier rows', /^Updated /.test((await chip()) ?? '') && (await count('.tl-row')) === 0 && (await count('.tl-view')) === 0)
+    check('Best in slot: no "Updated" chip, no tier rows, no note under the search, nothing to edit', (await chip()) === null && (await count('.tl-row')) === 0 && (await count('.tl-view')) === 0 && (await count('.tl-bis__note')) === 0 && (await count('.page--tier-list .tl-edit')) === 0)
+    const bisFile = JSON.parse(readFileSync(bisPath, 'utf-8'))
+    check('best-in-slot.json has an entry (empty lists) for every Set 19 champion', Object.keys(bisFile.champions).length === champCount && Object.values(bisFile.champions).every((c) => Array.isArray(c.top) && Array.isArray(c.builds) && Array.isArray(c.items)))
+    check('Champions without data: "No builds yet", portraits at full color (no dimming)', (await count('.tl-bis__tile[data-empty] .tl-bis__none')) > 0 && (await js(`[...document.querySelectorAll('.tl-bis__tile[data-empty]')].every((t) => { for (let e = t.querySelector('.unit-hex'); e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (parseFloat(c.opacity) < 1 || c.filter !== 'none') return false } return true })`)))
+    // Fixed header, scrolling grid, bottom edge level with the sidebar's.
+    const bisGeom = () => js(`(() => { const s = document.querySelector('.tl-bis__scroll'), r = s.getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect(); return { bottom: r.bottom, side: side.bottom, top: document.querySelector('.page-title').getBoundingClientRect().top, chips: document.querySelector('.tl-bis .tl-subtabs').getBoundingClientRect().top, search: document.querySelector('.tl-search').getBoundingClientRect().top, st: s.scrollTop, sh: s.scrollHeight, ch: s.clientHeight, page: document.documentElement.scrollHeight, win: innerHeight, bar: s.offsetWidth - s.clientWidth, sbw: getComputedStyle(s).scrollbarWidth } })()`)
+    const g0 = await bisGeom()
+    check('Best in slot: the grid scroll area ends exactly at the sidebar card\'s bottom', Math.abs(g0.bottom - g0.side) < 1, `${g0.bottom} vs ${g0.side}`)
+    check('Best in slot: the page itself doesn\'t scroll, only the grid does', g0.page <= g0.win + 1 && g0.sh > g0.ch, JSON.stringify(g0))
+    check('Best in slot: no visible scrollbar', g0.bar === 0 && g0.sbw === 'none')
+    check('Best in slot: the grid fades out at its bottom edge', /linear-gradient/.test(await js(`getComputedStyle(document.querySelector('.tl-bis__scroll')).maskImage`)))
+    mouse('mouseMove', await must('.tl-bis__tile', 4))
+    wc.sendInputEvent({ type: 'mouseWheel', x: (await must('.tl-bis__tile', 4)).x, y: (await must('.tl-bis__tile', 4)).y, deltaX: 0, deltaY: -400 })
+    await wait(500)
+    const g1 = await bisGeom()
+    check('Mouse wheel scrolls the grid; title, chips, tabs and search stay put', g1.st > 0 && g1.top === g0.top && g1.chips === g0.chips && g1.search === g0.search && g1.page <= g1.win + 1, `scrollTop ${g1.st}`)
+    await js("document.querySelector('.tl-bis__scroll').focus()")
+    await key('End')
+    await wait(400)
+    const g2 = await bisGeom()
+    check('Keyboard (End) scrolls the grid to the bottom', g2.st >= g2.sh - g2.ch - 2, `${g2.st} / ${g2.sh - g2.ch}`)
+    await key('Home')
+    await wait(400)
+    const dragFrom = await must('.tl-bis__tile', 12)
+    await dragTo(dragFrom, { x: dragFrom.x, y: dragFrom.y - 300 })
+    await wait(200)
+    const g3 = await bisGeom()
+    check('Dragging scrolls the grid, and the drag does not open a champion', g3.st > 200 && (await count('.bis-detail')) === 0, `scrollTop ${g3.st}`)
+    // Hand-set data: a temporary entry for Zeri (the file is put back afterwards).
+    const zeri = bisFile.champions.DA_Zeri19
+    writeFileSync(bisPath, JSON.stringify({ ...bisFile, champions: { ...bisFile.champions, DA_Zeri19: { ...zeri, top: ['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer'], builds: [['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer'], ['DA_GuinsoosRageblade', 'DA_InfinityEdge', 'DA_LastWhisper']], items: ['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer', 'DA_GuinsoosRageblade'] } } }, null, 2))
+    // A real reload (like a new launch): changing routes only changes the hash, and the set data
+    // is loaded once per launch.
+    await go('/tier-list?tab=bis')
+    await relaunch()
+    await answerDiscard()
     const zeriTile = '.tl-bis__tile[aria-label^="Zeri:"]'
-    check('Zeri shows its best three items (from the comps)', (await count(zeriTile + ' .tl-bis__item')) === 3)
-    check('Champions with no data show an empty state', (await count('.tl-bis__tile[data-empty] .tl-bis__none')) > 0 && (await count('.tl-bis__tile[data-empty] .tl-bis__item')) === 0)
+    const zeriBis = await js(`[...document.querySelectorAll('${zeriTile} .item-icon')].map((i) => i.alt)`)
+    check('Zeri shows the three items from best-in-slot.json, in order', JSON.stringify(zeriBis) === JSON.stringify(['Infinity Edge', 'Last Whisper', 'Giant Slayer']), zeriBis.join(', '))
     await click('.tl-bis .chip[data-cost="5"]')
     check('Cost filter', (await count('.tl-bis__tile')) > 0 && (await count('.tl-bis__group')) === 1)
     await click('.tl-bis .chip', 0)
@@ -720,11 +869,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Search', (await count('.tl-bis__tile')) === 1)
     await click(zeriTile)
     await wait(300)
-    check('Detail: ranked full builds and single items', (await count('.bis-detail__build')) >= 1 && (await count('.bis-detail__build .bis-detail__item')) % 3 === 0 && (await count('.bis-detail__single')) >= 3)
-    await click('.bis-detail__comp', 0)
-    await wait(400)
-    check('Detail comp links open the Comp overview', /comp-overview/.test(wc.getURL()) && (await count('.hero')) === 1)
-    await go('/tier-list?tab=bis')
+    check('Detail: the ranked builds and single items from the file, nothing to edit', (await count('.bis-detail__build')) === 2 && (await count('.bis-detail__build .bis-detail__item')) === 6 && (await count('.bis-detail__single')) === 4 && (await count('.bis-detail input, .bis-detail .btn--primary')) === 0)
+    await key('Escape')
+    writeFileSync(bisPath, bisBefore)
+    await relaunch()
+    await answerDiscard()
     await click('.tl-bis__tile[data-empty]', 0)
     await wait(300)
     check('Detail for a champion with no data: an empty state, no items', (await count('.bis-detail__empty')) === 1 && (await count('.bis-detail__item')) === 0)
@@ -736,6 +885,13 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Migration: Item priority = carry items first (9 shown + "+21")', (await count('.prio__items .item-path__item')) === 9 && (await text('.prio__more')) === '+21' && (await js(`document.querySelector('.prio__items .item-icon').alt`)) === 'Blue Buff')
     await go('/builder?comp=old-format-test')
     check('Migration: format 1 carry kept', JSON.stringify(await crowned()) === '["Kobuko"]' && (await count('.prio__items .item-path__item')) === 1)
+    // Format 7 (round 4): "core" dropped, "standard" playstyle becomes not set, the others keep their ids.
+    const migrated = await js(`window.squire.comps.list().then((l) => JSON.stringify(Object.fromEntries(l.entries.filter((e) => ['migrate-7-test', 'half-board-test', 'jazz-zeri-test'].includes(e.comp.id)).map((e) => [e.comp.id, { format: e.comp.format, speed: e.comp.playstyle.speed, core: e.comp.board.some((u) => 'core' in u), carry: e.comp.board.filter((u) => u.carry).map((u) => u.championId) }]))))`)
+    const mg = JSON.parse(migrated)
+    check('Migration (format 7): "core" removed from every unit, the carry kept', mg['migrate-7-test'].format === 7 && !mg['migrate-7-test'].core && !mg['half-board-test'].core && JSON.stringify(mg['migrate-7-test'].carry) === '["DA_Zeri19"]', migrated)
+    check('Migration (format 7): Standard becomes not set; Fast 9 keeps its id', mg['migrate-7-test'].speed === null && mg['half-board-test'].speed === 'fast9', migrated)
+    await go('/builder?comp=migrate-7-test')
+    check('Migration: the builder shows no playstyle for an old Standard comp', (await count('.stats [aria-label="Playstyle"] .seg__opt[aria-checked="true"]')) === 0)
 
     // ---------------- Tier list drag and drop ----------------
     await go('/tier-list')
@@ -870,6 +1026,56 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await click('.sidebar__settings')
     await wait(300)
     check('Settings opens: "SETTINGS" title and nothing else', (await text('.page-title')) === 'Settings' && (await count('.page--settings > *')) === 1 && (await count('.page--settings .slider, .page--settings .card')) === 0)
+    check('Help and Settings have no chips, but keep the chip row space', (await count('.page-chip')) === 0 && (await js(`document.querySelector('.page-head__chips').getBoundingClientRect().height`)) > 10)
+
+    // ---------------- Round 4: title heights, Live game chips + icon, + New comp, overview traits ----------------
+    const titleAt = () => js(`(() => { const t = document.querySelector('.page-title').getBoundingClientRect(); return Math.round(t.top * 10) / 10 + '/' + Math.round(t.height * 10) / 10 })()`)
+    const titles = {}
+    for (const [name, hash] of [['Comps', '/tier-list'], ['Items', '/tier-list?tab=items'], ['Augments', '/tier-list?tab=augments'], ['Best in slot', '/tier-list?tab=bis'], ['Team builder', '/builder?comp=jazz-zeri-test'], ['Comp overview', '/comp-overview/jazz-zeri-test'], ['Live game', '/live-game'], ['Help', '/help'], ['Settings', '/settings']]) {
+      await go(hash)
+      titles[name] = await titleAt()
+    }
+    check('Every page title sits at exactly the same height', new Set(Object.values(titles)).size === 1, JSON.stringify(titles))
+    await go('/live-game')
+    const liveChips = await js(`[...document.querySelectorAll('.page-chip')].map((c) => c.textContent)`)
+    check('Live game: "Patch 19.1" and "Live for 00:00" chips above the title', JSON.stringify(liveChips) === '["Patch 19.1","Live for 00:00"]', liveChips.join(' | '))
+    check('Live game: the new sidebar icon (a hex with a heartbeat), same size and stroke as the others', await js(`(() => { const l = document.querySelector('.sidebar__link[href="#/live-game"] svg'), b = document.querySelector('.sidebar__link[href="#/builder"] svg'); return /M12 2.6l8.1 4.7/.test(l.innerHTML) && l.getAttribute('stroke-width') === b.getAttribute('stroke-width') && l.getBoundingClientRect().width === b.getBoundingClientRect().width })()`))
+
+    // + New comp in the builder header, beside the folder button.
+    await go('/builder?comp=jazz-zeri-test')
+    const headBtns = await js(`[...document.querySelectorAll('.board__actions > .icon-btn, .board__actions > span > .icon-btn')].map((b) => b.getAttribute('aria-label'))`)
+    check('Builder header: a + New comp button next to the folder', headBtns[0] === 'New comp' && headBtns[1] === 'My comps', headBtns.join(', '))
+    await toastsGone()
+    await click(NEW_BTN)
+    await wait(400)
+    check('+ starts a new empty comp without asking', (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp' && (await count('.dialog, .modal')) === 0)
+    check('…and the jazz comp was kept (opens again)', (await js(`window.squire.comps.list().then((l) => l.entries.some((e) => e.comp.id === 'jazz-zeri-test'))`)))
+    await click(MY_COMPS)
+    check('"New comp" is still in the folder menu', /New comp/.test((await text('.modal .modal__footer')) ?? ''))
+    await key('Escape')
+
+    // Comp overview traits: always three rows tall, "+N" when more than fit.
+    const heroTraits = () => js(`(() => { const b = document.querySelector('.hero__chips'), h = document.querySelector('.hero'); const chips = [...b.querySelectorAll('.trait-chip:not(.hero__more)')]; return { box: Math.round(b.getBoundingClientRect().height * 10) / 10, card: Math.round(h.getBoundingClientRect().height * 10) / 10, shown: chips.length, more: b.querySelector('.hero__more')?.textContent ?? null, fits: chips.concat([...b.querySelectorAll('.hero__more')]).every((c) => c.getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 0.5), rowH: chips[0] ? chips[0].getBoundingClientRect().height : 0 } })()`)
+    const tr = {}
+    for (const n of [1, 10, 16]) {
+      await go(`/comp-overview/traits-${n}-test`)
+      tr[n] = await heroTraits()
+    }
+    check('Overview traits: the area is the same height (three rows) with 1, 10 and 16 traits, and so is the card', tr[1].box === tr[10].box && tr[10].box === tr[16].box && tr[1].card === tr[16].card && tr[1].box >= tr[1].rowH * 3, JSON.stringify(tr))
+    check('Overview traits: 1 and 10 traits all show, no "+N"', tr[1].shown === 1 && tr[1].more === null && tr[10].shown === 10 && tr[10].more === null)
+    check('Overview traits: 16 traits show "+N" as the last chip, inside the three rows', tr[16].more !== null && tr[16].shown + Number(tr[16].more.slice(1)) === 16 && tr[16].fits && tr[16].shown >= 12, JSON.stringify(tr[16]))
+    await click('.hero__more')
+    await wait(200)
+    check('"+N" opens the rest in a small branded popover', (await count('body > .floating.popover .trait-chip')) === Number(tr[16].more.slice(1)))
+    mouse('mouseMove', await must('body > .floating.popover .trait-chip', 0))
+    await wait(700)
+    check('…with trait tooltips', (await count('.tip')) === 1)
+    await key('Escape')
+    check('Escape closes it', (await count('.floating.popover')) === 0)
+    await go('/comp-overview/stress-test')
+    check('Overview: 7-cost units have the prismatic border (Characters and Positioning)', /linear-gradient/.test(await js(`getComputedStyle(document.querySelector('.ov-strip .unit-hex[data-cost="7"] .unit-hex__ring')).backgroundImage`)) && /linear-gradient/.test(await js(`getComputedStyle(document.querySelector('.hex-board--overview .hex-cell[data-cost="7"] .hex-cell__glass')).backgroundImage`)))
+    await go('/settings')
+
     const theme = await js(`(() => { const r = getComputedStyle(document.documentElement); const card = getComputedStyle(document.querySelector('.sidebar'))
       return { op: r.getPropertyValue('--glass-opacity').trim(), blur: card.backdropFilter, rem: parseFloat(r.fontSize), k: r.getPropertyValue('--splash-fade-strength').trim(), reach: r.getPropertyValue('--splash-fade-reach').trim(), angle: r.getPropertyValue('--splash-fade-angle').trim(), bg: document.querySelector('.backdrop__img').src, dim: getComputedStyle(document.querySelector('.backdrop__dim')).opacity } })()`)
     check('Glass is fixed at 50% / 12px (at 1920×1080)', Number(theme.op) === 0.5 && Math.abs(parseFloat(theme.blur.replace('blur(', '')) - theme.rem * 0.75) < 0.1, JSON.stringify(theme))
@@ -901,10 +1107,14 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       ['/builder?comp=stress-test'],
       ['/builder?comp=stress-test', null, HEX],
       ['/builder?comp=stress-test', null, "document.querySelector('.prio__more').click()"],
-      ['/builder?comp=stress-test', null, "document.querySelector('.board__actions .icon-btn').click()"],
-      ['/tier-list?tab=bis', null, "document.querySelector('.tl-bis__tile:not([data-empty])').click()"],
+      ['/builder?comp=stress-test', null, "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()"],
+      ['/builder?comp=half-board-test', null, HEX + "; setTimeout(() => document.querySelectorAll('.hex-unit .hex-cell__art')[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 300)"],
+      ['/tier-list?tab=bis', null, "document.querySelector('.tl-bis__tile').click()"],
+      ['/tier-list', 'grid', "document.querySelectorAll('.tl-toolbar .select__btn')[1].click()"],
       ['/comp-overview/jazz-zeri-test'],
       ['/comp-overview/stress-test'],
+      ['/comp-overview/traits-1-test'],
+      ['/comp-overview/traits-16-test', null, "document.querySelector('.hero__more').click()"],
       ['/live-game'],
       ['/help'],
       ['/settings']
@@ -921,7 +1131,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
           await wait(500)
         }
         const problems = [...(await js(OVERFLOW_JS)), ...(await js(LAYOUT_JS))]
-        const what = `${page}${view ? ` (${view})` : ''}${run ? (run === HEX ? ' (board view)' : ' (dialog / popover)') : ''}`
+        const what = `${page}${view ? ` (${view})` : ''}${run ? (run === HEX ? ' (board view)' : run.startsWith(HEX) ? ' (board view, hovered unit)' : ' (dialog / popover / dropdown)') : ''}`
         check(`Layout + overflow: ${what} at ${size}`, problems.length === 0, problems.slice(0, 3).join('; '))
         if (run && run !== HEX) await key('Escape')
       }
@@ -947,6 +1157,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check(`Run stopped: ${err.message}`, false)
   }
 
+  // Put back best-in-slot.json (the Best in slot check writes a test entry into it).
+  if (readFileSync(bisPath, 'utf-8') !== bisBefore) writeFileSync(bisPath, bisBefore)
   // Clean up the tier list ranking check (dev saves to data/tier-lists/).
   if (!hadTierLists) rmSync(resolve('data/tier-lists'), { recursive: true, force: true })
   else if (tierListBefore !== null) writeFileSync(tierListFile, tierListBefore)

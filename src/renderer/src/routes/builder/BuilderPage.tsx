@@ -455,7 +455,7 @@ function Builder() {
       if (isGameCode(text)) {
         const g = decodeGameCode(text, lk, gameSuffix)
         if (!g.championIds.length) return 'That team code has no champions this set knows.'
-        units = g.championIds.map((championId, slot) => ({ championId, carry: false, core: false, star: 1, itemIds: [], slot, hex: { row: -1, col: -1 } }))
+        units = g.championIds.map((championId, slot) => ({ championId, carry: false, star: 1, itemIds: [], slot, hex: { row: -1, col: -1 } }))
         name = 'Imported team'
         extra.push(...g.warnings)
       } else {
@@ -498,6 +498,7 @@ function Builder() {
     toast
   }
   const actions: BoardActions = {
+    onNew: () => void newComp(),
     onOpenComps: () => {
       refreshComps()
       setDialog('comps')

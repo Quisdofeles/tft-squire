@@ -1,5 +1,28 @@
 # Redesign plan
 
+## Round 4 (2026-12-06)
+
+References: `docs/reference/round-4/` (1-2 builder, 3 the dropdown shading bug, 4 Best in slot
+scrolling, 5 Comp overview).
+
+- Comp stats: Playstyle (TFT Academy's six, two rows of three, one control), Trend and Play rate
+  are segmented controls; every segmented control has a sliding paper pill (`SegPill`).
+- Builder header: "+" new comp beside My comps (New comp stays in the My comps dialog too).
+- "Core" removed (comp format 7, which also maps the old playstyles: Fast 8 -> 4-Cost Fast 8,
+  Standard -> not set).
+- Board view: rows interlock more tightly; stars only for 3-stars or while hovered; new empty
+  hexes (faint black glass, paper hairline, paper corner ticks; glow on hover / drop).
+- Items menu: no Components.
+- Team compositions: per-tab titles (TEAMS / ITEMS / AUGMENTS ▸ TIER LIST, BEST IN SLOT);
+  playstyle filter = Show All + the six; dropdowns and popovers on `<body>` with a solid fill
+  (the shading bug was the menu's backdrop blur partly redrawn over glass on hover).
+- Best in slot: hand-set `data/sets/set-19/best-in-slot.json`; only the grid scrolls (no
+  scrollbar, soft fade, ends at the sidebar's bottom); portraits no longer dimmed.
+- Comp overview: Characters title; all traits incl. unique in a fixed three-row area with "+N";
+  Stats = the builder's fields; no positioning caption; star rule as the builder.
+- Live game: Patch + "Live for 00:00" chips; new sidebar icon (a hex with a heartbeat). Help /
+  Settings keep the chip row's space so every title sits at the same height.
+
 ## Builder fixes round 3 (2026-12-05)
 
 References: `docs/reference/round-3/` (1-4 = the problems, 5-6 = where content should end).

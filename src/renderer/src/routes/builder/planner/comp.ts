@@ -91,7 +91,6 @@ export function docToComp(
   const board: BoardUnit[] = doc.units.map((u) => ({
     championId: u.championId,
     carry: u.carry,
-    core: u.core,
     star: u.star,
     itemIds: u.itemIds,
     slot: u.slot,
@@ -173,8 +172,7 @@ export function unitsFromBoard(board: BoardUnit[], lk: Lookups, warnings: string
       itemIds: itemIds.slice(0, MAX_ITEMS),
       slot: slotOk ? bu.slot : firstFreeSlot(placed),
       hex: hexOk ? bu.hex : firstFreeHex(placed)!,
-      carry,
-      core: !!bu.core
+      carry
     })
   }
   if (missingChamps.length) warnings.push(`Champions no longer in the set data were skipped: ${missingChamps.join(', ')}.`)

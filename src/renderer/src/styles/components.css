@@ -343,7 +343,10 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
 }
 
 /* Segmented toggle: a pill track with options; the selected one is solid white. */
+/* Segmented control. The selected option is marked by one paper pill that slides between
+   options (components/SegPill.tsx, inside every .seg); the options sit above it. */
 .seg {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0;
@@ -354,7 +357,30 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
   flex: none;
 }
 
+.seg__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.seg__pill[data-on='true'] {
+  opacity: 1;
+}
+
+.seg__pill[data-ready='true'] {
+  transition:
+    transform var(--dur) var(--ease),
+    width var(--dur) var(--ease),
+    height var(--dur) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
 .seg__opt {
+  position: relative;
   height: 1.5rem;
   padding: 0 0.6875rem;
   border-radius: var(--r-pill);
@@ -373,9 +399,19 @@ button.chip:hover:not(:disabled):not([aria-pressed='true']) {
 
 .seg .seg__opt[aria-checked='true'],
 .seg .seg__opt[aria-selected='true'] {
-  background: var(--selected-bg);
   color: var(--c-on-light);
   font-weight: var(--w-bold);
+}
+
+/* Options on a grid (several rows of equal options, one control: Comp stats' Playstyle). */
+.seg.seg--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: var(--r-seg-grid);
+}
+
+.seg--grid .seg__opt {
+  min-width: 0;
 }
 
 .seg--display .seg__opt {
@@ -709,9 +745,8 @@ textarea.field {
   overflow-y: auto;
   padding: var(--sp-3);
   border-radius: var(--r-tip-sm);
-  background: var(--tip-bg);
+  background: var(--float-bg);
   border: var(--line) solid var(--tip-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   animation: fade-in var(--dur-fast) var(--ease) both;
 }
@@ -725,9 +760,8 @@ textarea.field {
   max-width: 21rem;
   padding: var(--sp-4);
   border-radius: var(--r-tip-sm);
-  background: var(--tip-bg);
+  background: var(--float-bg);
   border: var(--line) solid var(--tip-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   color: var(--c-paper);
   font-size: var(--fs-sm);
@@ -864,18 +898,24 @@ textarea.field {
   min-width: 17rem;
   padding: var(--sp-1);
   border-radius: var(--r-tile);
-  background: var(--tip-bg);
+  background: var(--float-bg);
   border: var(--line) solid var(--tip-border);
-  backdrop-filter: var(--tip-filter);
   box-shadow: var(--tip-shadow);
   animation: fade-in var(--dur-fast) var(--ease) both;
 }
 
 .menu--select {
-  left: 0;
-  right: auto;
-  min-width: 100%;
+  min-width: 10rem;
   width: max-content;
+}
+
+/* Anchored layers on <body> (components/Floating.tsx): Floating sets left and top (or bottom). */
+.floating {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  top: auto;
+  right: auto;
+  bottom: auto;
 }
 
 .menu__item {
@@ -941,10 +981,6 @@ textarea.field {
   width: 0.75rem;
   height: 0.75rem;
   color: var(--c-ink);
-}
-
-.select[data-variant='toolbar'] .menu {
-  min-width: 10rem;
 }
 
 /* ---- Dialogs (components/Dialog.tsx) ---- */
