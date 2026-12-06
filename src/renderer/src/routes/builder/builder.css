@@ -750,6 +750,19 @@
   height: 0.75rem;
 }
 
+/* A larger, invisible click area around the crown button (the icon keeps its size), so a click
+   just beside it toggles the carry instead of landing on the card. */
+button.unit-flags__flag[data-flag='carry'] {
+  position: relative;
+}
+
+button.unit-flags__flag[data-flag='carry']::before {
+  content: '';
+  position: absolute;
+  inset: calc(-100% * var(--crown-hit-share));
+  border-radius: inherit;
+}
+
 .unit-card:hover .unit-flags__flag,
 .unit-flags__flag:focus-visible,
 .unit-flags__flag[data-on] {
