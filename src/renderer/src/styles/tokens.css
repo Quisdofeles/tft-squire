@@ -126,7 +126,7 @@ html {
   /* Carry splashes: the face lands at this height (share of the window), in the open space. */
   --splash-face-y: 0.39;
   /* ...and the art may be enlarged up to this much past "cover" to get it there. */
-  --splash-max-zoom: 1.25;
+  --splash-max-zoom: 1.15;
 
   /* ---- Glass panel ---- */
   --glass-opacity: 0.5; /* 50% */
