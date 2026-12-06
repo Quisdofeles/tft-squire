@@ -2,7 +2,7 @@
 //
 // The undoable part (PlannerDoc) is the board (with its one carry) and every structured choice:
 // name, tier, playstyle, play rate, augments, "play when" conditions, and the Comp overview
-// extras (trend, hit tier, level 9 adds, early / flex units, alt builds, augment path). Item
+// extras (trend, level 9 adds, early / flex units, alt builds, augment path). Item
 // priority isn't stored here: it's worked out from the units' items. Every edit goes
 // through `plannerReducer`, which pushes the previous doc onto `past`, so the Undo button and
 // Ctrl+Z can step back (up to HISTORY_LIMIT steps, back to the last load).
@@ -10,7 +10,7 @@
 // Ctrl+Z (see BuilderPage's `details`).
 
 import { emptyPlaystyle } from '../../../lib/comp-format'
-import type { AugmentPathStep, CompCondition, CompTier, CompTrend, HexPosition, HitTier, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
+import type { AugmentPathStep, CompCondition, CompTier, CompTrend, HexPosition, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
 
 export const SLOT_COUNT = 10 // Slots view: two rows of 5
 export const HEX_ROWS = 4 // Board view: row 0 is the front row
@@ -44,7 +44,6 @@ export interface PlannerDoc {
   augments: string[]
   conditions: CompCondition[]
   trend: CompTrend | null
-  hitTier: HitTier | null
   level9: string[]
   earlyUnits: string[]
   flexUnits: string[]
@@ -53,7 +52,7 @@ export interface PlannerDoc {
 }
 
 /** The Comp overview extras, edited in the Overview details dialog (one undo step per change). */
-export type ExtrasKey = 'trend' | 'hitTier' | 'level9' | 'earlyUnits' | 'flexUnits' | 'altBuilds' | 'augmentPath'
+export type ExtrasKey = 'trend' | 'level9' | 'earlyUnits' | 'flexUnits' | 'altBuilds' | 'augmentPath'
 export type ExtrasPatch = Partial<Pick<PlannerDoc, ExtrasKey>>
 
 export interface PlannerState {
@@ -93,7 +92,6 @@ export const emptyDoc = (): PlannerDoc => ({
   augments: [],
   conditions: [],
   trend: null,
-  hitTier: null,
   level9: [],
   earlyUnits: [],
   flexUnits: [],

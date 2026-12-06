@@ -148,7 +148,7 @@ function TierList({
     if (!inverse) return
     const current = inverse.map((p) => {
       const c = comps.find((x) => x.id === p.id)!
-      return { id: c.id, tier: c.tier, hitTier: c.hitTier, order: c.order }
+      return { id: c.id, tier: c.tier, order: c.order }
     })
     if (await save(inverse, current)) toast('Move undone')
   }, [comps, save, toast])

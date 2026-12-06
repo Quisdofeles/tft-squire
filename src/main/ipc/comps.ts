@@ -11,8 +11,7 @@ import {
   type CompList,
   type CompSource,
   type CompTierPatch,
-  COMP_TIERS,
-  HIT_TIERS
+  COMP_TIERS
 } from '../../renderer/src/types/comp'
 import { normalizeComp } from '../../renderer/src/lib/comp-format'
 
@@ -87,7 +86,7 @@ async function writeAtomic(path: string, text: string): Promise<void> {
 }
 
 /**
- * Tier list drag and drop: apply tier / hit tier / order to each comp and save it. Only a comp
+ * Tier list drag and drop: apply tier / order to each comp and save it. Only a comp
  * that changed tier gets a new updatedAt (reordering its neighbours isn't an edit).
  */
 async function setTiers(patches: CompTierPatch[]): Promise<CompEntry[]> {
@@ -98,11 +97,10 @@ async function setTiers(patches: CompTierPatch[]): Promise<CompEntry[]> {
     const entry = entries.find((e) => e.comp.id === p.id)
     if (!entry) throw new Error(`Unknown comp: ${p.id}`)
     const c = entry.comp
-    const hitTier = p.tier === 'X' && p.hitTier && HIT_TIERS.includes(p.hitTier) ? p.hitTier : null
     const order = Number.isInteger(p.order) && (p.order as number) >= 0 ? p.order : null
-    if (c.tier === p.tier && c.hitTier === hitTier && c.order === order) continue
+    if (c.tier === p.tier && c.order === order) continue
     const comp = normalizeComp(
-      { ...c, tier: p.tier, hitTier, order, updatedAt: c.tier !== p.tier ? new Date().toISOString() : c.updatedAt },
+      { ...c, tier: p.tier, order, updatedAt: c.tier !== p.tier ? new Date().toISOString() : c.updatedAt },
       c.id
     )
     // Dev: back to the folder it came from. Installed app: always this PC (shipped is read-only).

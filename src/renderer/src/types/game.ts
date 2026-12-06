@@ -142,7 +142,14 @@ export interface Item {
   /** Item slots it uses on its holder. Absent = 1 (Thief's Gloves uses all 3). */
   slots?: number
   iconPath: string | null
+  /**
+   * What the item is for: tank, damage or utility. From the hand-maintained
+   * data/sets/<set-id>/item-tags.json (added by src/main/ipc/sets.ts); absent = utility.
+   */
+  tag?: ItemTag
 }
+
+export type ItemTag = 'tank' | 'damage' | 'utility'
 
 export type AugmentTier = 'silver' | 'gold' | 'prismatic'
 

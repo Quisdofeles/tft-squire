@@ -1,8 +1,7 @@
 // Team compositions > Comps: every comp (shipped + saved on this PC) by its tier, in two views:
 // - Tiled (default): one block per tier; each comp is its carry's hex portrait (the crowned
 //   unit) with a cost-color ring, its key trait in a hex on the bottom point, and a status badge
-//   top-left: rising / falling / new, or for X (situational) comps the tier it plays at when it
-//   hits.
+//   top-left: rising / falling / new.
 // - Rows (like TFT Academy, docs/reference/round-2/6-tft-academy-rows.png): one full-width row
 //   per comp with a border in its tier color: tier badge, carry hex, name, active trait chips,
 //   then every unit with its items, and "+" the level 9 adds. Grouped by tier, in tier order.
@@ -224,7 +223,7 @@ function useCompFace(comp: Comp) {
   const active = computeTraits(comp.board, lk).find((s) => s.tier !== 'none' && s.tier !== 'unique')?.trait
   const own = carry?.traits.map((id) => lk.traits.get(id)).find((t) => t && t.breakpoints.length > 1)
   const key = active ?? own ?? (carry ? lk.traits.get(carry.traits[0]) : undefined)
-  const badge = comp.tier === 'X' && comp.hitTier ? `plays at ${comp.hitTier} tier when it hits` : comp.trend ? TREND_LABEL[comp.trend] : null
+  const badge = comp.trend ? TREND_LABEL[comp.trend] : null
   const label = [comp.name, carry?.name, key?.name, badge].filter(Boolean).join(' · ')
   return { carry, key, label }
 }
@@ -245,7 +244,6 @@ function useItemHandlers({ comp, begin, suppressClick, onKey }: ItemProps, previ
 }
 
 function Badge({ comp }: { comp: Comp }) {
-  if (comp.tier === 'X' && comp.hitTier) return <StatusHex tier={comp.hitTier} className="tl-carry__badge" />
   if (comp.trend) return <StatusHex trend={comp.trend} className="tl-carry__badge" />
   return null
 }

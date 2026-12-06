@@ -12,11 +12,13 @@
 // Format 5: one carry per comp (the unit with `carry: true`, the crown in the Team builder), and
 // `itemPriority` became a plain list of item ids worked out from the units' items (carry first).
 // Older files: the champion that headed the old item priority rows becomes the carry.
+// Format 6 removed `hitTier` (an X comp's "plays at this tier when it hits" badge); older
+// files simply lose it.
 //
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 5
+export const COMP_FORMAT = 6
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -33,10 +35,6 @@ export interface Playstyle {
 /** Tier list status badge: moving up, moving down, or new this patch. */
 export type CompTrend = 'rising' | 'falling' | 'new'
 export const COMP_TRENDS: readonly CompTrend[] = ['rising', 'falling', 'new']
-
-/** The tier an X (situational) comp plays at when it hits. */
-export type HitTier = Exclude<CompTier, 'X'>
-export const HIT_TIERS: readonly HitTier[] = ['S', 'A', 'B', 'C']
 
 /** Which kinds of augments to take, in order (e.g. Combat › Econ › Emblem). */
 export type AugmentPathStep = 'combat' | 'econ' | 'items' | 'emblem' | 'flex'
@@ -142,8 +140,6 @@ export interface Comp {
   stats: CompStats
   /** Tier list badge, or null for none. */
   trend: CompTrend | null
-  /** X tier only: the tier it plays at when it hits (shown on the Tier list badge). */
-  hitTier: HitTier | null
   /** Champion ids added at level 9, shown after the final board. */
   level9: string[]
   /** Champion ids to play early (stage 2–3). */
@@ -174,7 +170,6 @@ export interface CompEntry {
 export interface CompTierPatch {
   id: string
   tier: CompTier
-  hitTier: HitTier | null
   order: number | null
 }
 

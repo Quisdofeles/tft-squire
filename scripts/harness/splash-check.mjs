@@ -66,7 +66,6 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       notesEditedAt: null,
       stats: { avgPlace: null, top4: null, win: null, playRate: null },
       trend: null,
-      hitTier: null,
       level9: [],
       earlyUnits: [],
       flexUnits: [],

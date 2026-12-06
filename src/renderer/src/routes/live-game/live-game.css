@@ -1,10 +1,14 @@
 /* Live game placeholder. Tokens only. */
 
+/* Full page width, so the content ends where every other page's does. */
 .live__card {
   align-items: flex-start;
   gap: var(--sp-4);
-  max-width: 34rem;
   padding: var(--sp-8);
+}
+
+.live__card .page-state__text {
+  max-width: 34rem;
 }
 
 .live__status {

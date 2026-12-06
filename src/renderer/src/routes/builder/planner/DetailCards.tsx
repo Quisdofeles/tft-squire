@@ -1,46 +1,122 @@
 // The Team builder's detail cards: Item priority (under the board) and Comp stats (under the
-// pool). Both are saved with the comp and shown on the Comp overview and the Tier list.
+// pool). Both have fixed sizes from the layout; their content adapts to them.
 //
 // Strong augments, How to play (conditions + notes) and the Overview details dialog were taken
 // out of the builder in Layout round 2; their data stays in the comp files and on the Comp
 // overview until a new editor for them is added (OverviewDetails.tsx and Pickers.tsx are kept
 // for that, but aren't shown anywhere right now).
 
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ItemIcon, StatusHex } from '../../../components/game'
 import { useTextTip } from '../../../components/tooltip'
-import { deriveItemPriority, PLAY_RATE_LABEL, PLAY_RATES, SPEED_LABEL, SPEEDS, TREND_LABEL } from '../../../lib/comp-format'
-import { COMP_TIERS, COMP_TRENDS, HIT_TIERS } from '../../../types'
+import { deriveItemPriority, pickItemPriority, PLAY_RATE_LABEL, PLAY_RATES, SPEED_LABEL, SPEEDS, TREND_LABEL } from '../../../lib/comp-format'
+import { COMP_TIERS, COMP_TRENDS } from '../../../types'
 import { type Details, parseStat, STAT_FIELDS } from './comp'
 import { usePlanner } from './context'
 
 // ---------- Item priority ----------
 
 /**
- * The items already equipped on the board, as a row of icons with small arrows between them
- * (like TFT Academy): the carry's items in the order they're equipped, then the other units'
- * items in board order, each item once. Nothing to edit here; it follows the board live.
+ * The items already equipped on the board, as one row of icons with small arrows between them
+ * (like TFT Academy). At most 9 (pickItemPriority: the carry's items first, then at least 3 tank
+ * and 3 damage items when the comp has them, then board order); more show as a "+N" button that
+ * opens the full ordered list. Fixed size: the icons scale with the card, never the other way.
+ * Nothing to edit here; it follows the board live.
  */
 export function ItemPriorityCard() {
   const { doc, lk } = usePlanner()
-  const items = deriveItemPriority(doc.units).map((id) => lk.items.get(id)).filter((i) => !!i)
+  const all = deriveItemPriority(doc.units)
+  const shown = pickItemPriority(doc.units, all, (id) => lk.items.get(id)?.tag)
+  const hidden = all.length - shown.length
+  const [open, setOpen] = useState(false)
+  const more = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!hidden) setOpen(false)
+  }, [hidden])
   return (
     <section className="card prio" aria-label="Item priority">
       <h2 className="card__title">Item priority</h2>
-      {items.length === 0 ? (
-        <p className="empty-note prio__empty">Items on your units show here, the carry's first.</p>
+      {shown.length === 0 ? (
+        <p className="empty-note prio__empty truncate">Items on your units show here, the carry's first.</p>
       ) : (
-        <ol className="item-path prio__items scroll-area" aria-label="Items in priority order">
-          {items.map((item, i) => (
-            <li key={item.id} className="item-path__step">
-              {i > 0 && <ItemArrow />}
+        <ol className="item-path prio__items" aria-label="Items in priority order">
+          {shown.map((id, i) => {
+            const item = lk.items.get(id)
+            return (
+              <li key={id} className="item-path__step" data-tag={item?.tag ?? 'utility'}>
+                {i > 0 && <ItemArrow />}
+                <span className="item-path__item">
+                  <ItemIcon item={item} />
+                </span>
+              </li>
+            )
+          })}
+          {hidden > 0 && (
+            <li className="item-path__step prio__more-step">
+              <button
+                ref={more}
+                className="chip prio__more mono"
+                aria-label={`Show all ${all.length} items`}
+                aria-expanded={open}
+                onClick={() => setOpen((o) => !o)}
+              >
+                +{hidden}
+              </button>
+            </li>
+          )}
+        </ol>
+      )}
+      {open && more.current && <PriorityPopover anchor={more.current} ids={all} onClose={() => setOpen(false)} />}
+    </section>
+  )
+}
+
+/** The full ordered list, in a small glass popover above the "+N" button (portal on <body>). */
+function PriorityPopover({ anchor, ids, onClose }: { anchor: HTMLElement; ids: string[]; onClose: () => void }) {
+  const { lk } = usePlanner()
+  const ref = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null)
+  useLayoutEffect(() => {
+    const r = anchor.getBoundingClientRect()
+    const w = ref.current?.offsetWidth ?? 0
+    const gap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.5
+    setPos({ left: Math.max(gap, Math.min(window.innerWidth - w - gap, r.right - w)), bottom: window.innerHeight - r.top + gap })
+  }, [anchor])
+  useEffect(() => {
+    const away = (e: PointerEvent): void => {
+      if (!ref.current?.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose()
+    }
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('pointerdown', away)
+    window.addEventListener('keydown', key)
+    window.addEventListener('resize', onClose)
+    return () => {
+      window.removeEventListener('pointerdown', away)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('resize', onClose)
+    }
+  }, [anchor, onClose])
+  return createPortal(
+    <div ref={ref} className="popover prio-pop" role="dialog" aria-label="All items in priority order" style={pos ? { left: pos.left, bottom: pos.bottom } : { visibility: 'hidden' }}>
+      <ol className="prio-pop__list">
+        {ids.map((id, i) => {
+          const item = lk.items.get(id)
+          return (
+            <li key={id} className="prio-pop__row">
+              <span className="prio-pop__rank mono">{i + 1}</span>
               <span className="item-path__item">
                 <ItemIcon item={item} />
               </span>
+              <span className="prio-pop__name truncate">{item?.name ?? id}</span>
             </li>
-          ))}
-        </ol>
-      )}
-    </section>
+          )
+        })}
+      </ol>
+    </div>,
+    document.body
   )
 }
 
@@ -73,25 +149,6 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
           ))}
         </span>
       </div>
-      {doc.tier === 'X' && (
-        <div className="stats__line">
-          <span className="stats__label">Hits at</span>
-          <span className="stats__tiers" role="radiogroup" aria-label="Tier it plays at when it hits">
-            {HIT_TIERS.map((t) => (
-              <button
-                key={t}
-                className="tier-pick"
-                role="radio"
-                aria-checked={doc.hitTier === t}
-                data-tier-letter={t}
-                onClick={() => dispatch({ type: 'setExtras', patch: { hitTier: doc.hitTier === t ? null : t } })}
-              >
-                {t}
-              </button>
-            ))}
-          </span>
-        </div>
-      )}
       <div className="stats__group">
         <span className="stats__label">Playstyle</span>
         <span className="stats__picks" role="radiogroup" aria-label="Playstyle">
@@ -167,7 +224,6 @@ export function CompStatsCard({ details, setDetails }: { details: Details; setDe
           ))}
         </span>
       </div>
-      <p className="card__foot-note">Starts from MetaTFT numbers. Your edits win.</p>
     </section>
   )
 }

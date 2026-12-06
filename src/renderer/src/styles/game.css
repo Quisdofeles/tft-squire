@@ -309,20 +309,42 @@ button.augment-tile:hover {
   --G: var(--hex-gap);
   --H: calc(var(--W) * 1.1547);
   --cs: calc(var(--W) + var(--G));
-  --rs: calc(var(--H) * 0.75 + var(--G) * 0.87);
+  /* --hex-row-extra: more room between rows (the Team builder's board, for stars and items). */
+  --rs: calc(var(--H) * 0.75 + var(--G) * 0.87 + var(--hex-row-extra, 0px));
   position: relative;
   flex: none;
   width: calc(var(--cols) * var(--cs) - var(--G) + var(--cs) / 2);
   height: calc((var(--rows) - 1) * var(--rs) + var(--H));
 }
 
-.hex-cell {
+/* The cell's rectangle takes no clicks; only its visible hex does (glass + art, both clipped to
+   the hex shape, and clip-path also clips hit testing). */
+.hex-cell,
+.hex-overlay {
   position: absolute;
   left: calc(var(--c) * var(--cs) + var(--odd) * var(--cs) / 2);
   top: calc(var(--r) * var(--rs));
   width: var(--W);
   height: var(--H);
+  pointer-events: none;
+}
+
+.hex-cell {
   transition: filter var(--dur-fast) var(--ease);
+}
+
+.hex-cell__glass,
+.hex-cell__art {
+  pointer-events: auto;
+}
+
+/* Stars, items and badges for a cell: above every cell, only their own controls take clicks. */
+.hex-overlay {
+  z-index: 1;
+}
+
+.hex-overlay button {
+  pointer-events: auto;
 }
 
 /* Outer hex = the edge color; the inner hex is the frosted glass. */

@@ -10,8 +10,8 @@
  * looks like a bigger 1920×1080 one. On wider windows (ultrawide) the extra width becomes more
  * open space on the right, where the splash art shows.
  *
- * Layout round 2: the sidebar plus the page content take --content-share (75%) of the window's
- * width, the splash art the rest; see "Shell" below.
+ * The sidebar plus the page content take --content-share (80%) of the window's width, the
+ * splash art the rest; see "Shell" below.
  */
 
 /* Fonts: bundled from Fontsource (SIL Open Font License), so they work offline and under the CSP. */
@@ -290,9 +290,9 @@ html {
   --page-gap: 1.25rem;
   /* Share of the window width taken by the sidebar + page content, on every page (tune here).
      The page's right edge sits at this share of a 16:9 window's width (120rem = 1920px at
-     1920×1080), so it is exactly 75% at 16:9 and narrower, and keeps its proportions on
+     1920×1080), so it is exactly 80% at 16:9 and narrower, and keeps its proportions on
      ultrawide windows, where the extra width is more splash art. */
-  --content-share: 0.75;
+  --content-share: 0.8;
   --content-right: calc(var(--content-share) * min(100vw, 120rem));
   --pill-h: 1.875rem; /* page chips */
 
@@ -306,17 +306,25 @@ html {
   --tab-h: 2.25rem; /* tier list tabs */
   --toolbar-h: 2.5rem; /* tier list toolbar pills */
 
-  /* ---- Team builder (Layout round 2) ---- */
-  /* Column shares (fr): pool | board + item priority | traits. */
-  --tb-col-pool: 23.5fr;
-  --tb-col-board: 33fr;
-  --tb-col-traits: 13.5fr;
+  /* ---- Team builder (Layout round 2 + 3) ---- */
+  /* Columns: pool and traits are fixed; the board + Item priority column takes the rest. Every
+     card's size comes from here, never from its content. */
+  --tb-col-pool: 23.5rem;
+  --tb-col-traits: 12.5rem;
   --tb-gap: 1rem;
   --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
   --tb-top-h: 33rem; /* top row: pool = board + item priority = traits */
-  --card-w: 5.5rem; /* board champion card */
+  --tb-prio-h: 4rem; /* Item priority card (the board card gets the rest of the top row) */
+  /* Board champion cards scale with the board card (Board.tsx / builder.css .slots); these are
+     the width : height ratio and the size outside the board (drag ghost). */
+  --card-ratio: 0.6;
+  --card-w: 5.5rem;
   --card-h: 9.25rem;
-  --card-art-h: 7.5rem;
+  --card-name-h: 1.375rem;
+  /* Board view: room above the first row for the star pills, below the last for items. */
+  --hex-pill-room: 0.75rem;
+  --hex-items-room: 0.5rem;
+  --hex-star-hit: 1rem; /* each star's click target on the pill */
   --crown-off-opacity: 0.45; /* the carry crown on a unit that isn't the carry */
   --card-gap: 0.625rem;
   --pool-gap: 0.625rem 0.5rem;
@@ -329,6 +337,7 @@ html {
   --prio-item: 2rem; /* Item priority icons */
   --prio-arrow: 0.5rem;
   --prio-hex: 2rem; /* item build rows (.prow) */
+  --prio-more-w: 2.25rem; /* the "+N" button */
 
   /* ---- Hexes ---- */
   /* Hex board: width W, height ≈ 1.155W, column step W + gap, row step 0.75H + 0.87 × gap. */

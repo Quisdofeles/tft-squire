@@ -12,7 +12,7 @@ import { setLastCompId, getLastCompId } from '../../lib/last-comp'
 import { setLeaveGuard } from '../../lib/leave-guard'
 import { useSetData, useSetState } from '../../lib/set-data'
 import type { BoardUnit, Comp, CompEntry, CompList } from '../../types'
-import { type BoardActions, BoardCard, type BoardView, type SaveState } from './planner/Board'
+import { type BoardActions, BoardCard, type BoardView } from './planner/Board'
 import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
 import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
@@ -37,12 +37,15 @@ import './builder.css'
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
 //
-// Saving, so work is never lost:
-// - A comp that has a file (saved before, and writable) autosaves about a second after the last
-//   change. The status next to Save comp says "Saving…" / "Saved". Undo history is unaffected.
-// - A new comp (never saved) doesn't autosave. Leaving the builder with units on it (sidebar,
-//   opening another comp, New comp, pasting a team code, closing the app) asks "Save this
-//   comp?": Save (asks for a name only if it still has the default one), Don't save, Cancel.
+// Saving: everything autosaves, there is no Save button (round 3).
+// - A comp saves itself about a second after the last change. A new comp gets its file as soon
+//   as it has at least one unit; an empty new comp isn't saved. Undo history is unaffected.
+// - A comp that came with the app (read-only in the installed app) is saved as your own copy on
+//   its first change.
+// - Leaving (sidebar, opening another comp, New comp, pasting a code, closing the app) saves
+//   any pending change first; nothing is asked. Only a change that can't be saved (an invalid
+//   stat field) asks "Leave without saving?".
+// - Comps are deleted from My comps (the folder button): trash button + a branded confirm.
 // - While there are unsaved changes, a copy sits in the user data folder (drafts); after a
 //   crash or force-quit, the next launch offers to restore it (App.tsx).
 
@@ -65,7 +68,6 @@ const REJECTION_MS = 2600
 const AUTOSAVE_MS = 1000
 const DRAFT_MS = 600
 const NO_CODE = 'No team code on the clipboard'
-const DEFAULT_NAME = emptyDoc().name
 
 export default function BuilderPage() {
   const s = useSetState()
@@ -95,7 +97,6 @@ function Builder() {
 
   const [current, setCurrent] = useState<Current>({ id: null, base: null, readOnly: false })
   const [saved, setSaved] = useState(() => snapshot(emptyDoc(), emptyDetails()))
-  const [saveState, setSaveState] = useState<SaveState>(null)
   const [comps, setComps] = useState<CompList | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [dialog, setDialog] = useState<'comps' | null>(null)
@@ -114,7 +115,8 @@ function Builder() {
   usePageBackground(carry)
 
   const dirty = snapshot(doc, details) !== saved
-  const autosaves = !!current.id && !current.readOnly
+  // Saved comps always autosave; a new one once it has a unit.
+  const autosaves = !!current.id || doc.units.length > 0
   const statuses = useMemo(() => computeTraits(doc.units, lk), [doc.units, lk])
   const onBoard = useMemo(() => new Set(doc.units.map((u) => u.championId)), [doc.units])
 
@@ -148,25 +150,22 @@ function Builder() {
         const d = name ? { ...d0, name } : d0
         const invalid = statsError(det)
         if (invalid) {
-          setSaveState('invalid')
           if (!silent) toast(invalid, 'danger')
           return false
         }
         const id = cur.id && !cur.readOnly ? cur.id : newCompId(d.name)
         const comp = docToComp(d, det, { setId, patch: set.manifest.patch }, cur.base, id)
-        setSaveState('saving')
         try {
           const entry = await window.squire.comps.save(comp)
           if (name) dispatch({ type: 'setName', name })
           setCurrent({ id, base: entry.comp, readOnly: false })
           setSaved(snapshot(d, det))
-          setSaveState('saved')
           setLastCompId(id)
           await refreshComps()
-          if (!silent) toast(cur.readOnly ? 'Saved as your own copy' : 'Saved')
+          if (cur.readOnly) toast('Saved as your own copy')
+          else if (!silent) toast('Saved')
           return true
         } catch (err) {
-          setSaveState('error')
           failed('Save', err)
           return false
         }
@@ -182,18 +181,12 @@ function Builder() {
     [setId, set.manifest.patch, refreshComps, toast]
   )
 
-  // Autosave: a comp with a writable file saves itself a second after the last change.
+  // Autosave: a second after the last change.
   useEffect(() => {
     if (!autosaves || !dirty) return
     const t = window.setTimeout(() => persist({ silent: true }), AUTOSAVE_MS)
     return () => window.clearTimeout(t)
   }, [doc, details, autosaves, dirty, persist])
-
-  // A finished "Saved" fades back to nothing when the next edit starts.
-  useEffect(() => {
-    if (dirty && (saveState === 'saved' || saveState === 'invalid')) setSaveState(autosaves ? 'pending' : null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doc, details])
 
   // ---- Crash safety: keep a draft on disk while there are unsaved changes. ----
   const hasDraft = useRef(false)
@@ -211,51 +204,28 @@ function Builder() {
     return () => window.clearTimeout(t)
   }, [doc, details, current, dirty])
 
-  // ---- Leaving: autosaved comps flush; new comps with units ask "Save this comp?". ----
+  // ---- Leaving: save what's pending first. Only an unsaveable change asks. ----
   const confirmLeave = useCallback(async (): Promise<boolean> => {
     const { doc: d, current: cur, dirty: isDirty } = latest.current
     if (!isDirty) return true
-    if (cur.id && !cur.readOnly) {
-      if (await persist({ silent: true })) return true
-      const ok = await dialogs.confirm({
-        title: 'Leave without saving?',
-        message: 'The latest changes to this comp could not be saved (check the highlighted field).',
-        confirmLabel: 'Leave anyway',
-        cancelLabel: 'Stay'
-      })
-      if (ok) await window.squire.drafts.clear()
-      return ok
-    }
-    // New (or read-only) comp: only worth asking about when there's a board.
-    if (!d.units.length) return true
-    const choice = await dialogs.choose({
-      title: cur.readOnly ? 'Save a copy of this comp?' : 'Save this comp?',
-      message: cur.readOnly
-        ? `“${d.name}” comes with the app and can't be changed. Save your changes as your own copy?`
-        : `“${d.name}” hasn't been saved yet. Save it before leaving?`,
-      buttons: [
-        { label: "Don't save", value: 'discard', kind: 'ghost' },
-        { label: 'Cancel', value: 'cancel', kind: 'ghost' },
-        { label: 'Save', value: 'save', kind: 'primary' }
-      ]
-    })
-    if (choice === 'discard') {
+    // An empty new comp has nothing worth keeping.
+    if (!cur.id && !d.units.length) {
       hasDraft.current = false
-      await window.squire.drafts.clear()
+      await window.squire.drafts.clear().catch(() => {})
       return true
     }
-    if (choice !== 'save') return false
-    let name: string | undefined
-    if (d.name.trim() === DEFAULT_NAME || !d.name.trim()) {
-      const typed = await dialogs.prompt({ title: 'Name this comp', label: 'Comp name', initial: '', placeholder: 'e.g. Jazz Zeri high cap', confirmLabel: 'Save' })
-      if (!typed) return false
-      name = typed
-    }
-    const ok = await persist({ name })
-    if (ok) {
+    if (await persist({ silent: true })) {
       hasDraft.current = false
-      await window.squire.drafts.clear()
+      await window.squire.drafts.clear().catch(() => {})
+      return true
     }
+    const ok = await dialogs.confirm({
+      title: 'Leave without saving?',
+      message: 'The latest changes to this comp could not be saved (check the highlighted field).',
+      confirmLabel: 'Leave anyway',
+      cancelLabel: 'Stay'
+    })
+    if (ok) await window.squire.drafts.clear()
     return ok
   }, [dialogs, persist])
 
@@ -342,7 +312,6 @@ function Builder() {
     setDetails(nextDetails)
     setCurrent(cur)
     setSaved(savedAs)
-    setSaveState(null)
     setWarnings(warns)
     setSelectedUid(null)
   }
@@ -446,8 +415,10 @@ function Builder() {
     } catch (err) {
       return failed('Delete', err)
     }
-    if (e.comp.id === current.id) setCurrent({ id: null, base: null, readOnly: false })
+    // Deleting the open comp clears the board (else autosave would save it again).
+    if (e.comp.id === current.id) loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, readOnly: false }, [])
     if (getLastCompId() === e.comp.id) setLastCompId(null)
+    toast(`Deleted “${e.comp.name}”`)
     await refreshComps()
   }
 
@@ -532,11 +503,7 @@ function Builder() {
       setDialog('comps')
     },
     onCopy: copyCode,
-    onPaste: pasteCode,
-    onSave: () => persist(),
-    saveLabel: current.readOnly ? 'Save copy' : 'Save comp',
-    saveDisabled: !dirty && !!current.id && !current.readOnly,
-    saveState: autosaves ? (dirty && saveState !== 'saving' && saveState !== 'invalid' && saveState !== 'error' ? 'pending' : saveState) : null
+    onPaste: pasteCode
   }
 
   return (

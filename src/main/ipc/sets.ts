@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { ipcMain } from 'electron'
 import { assetsDir, dataDir } from '../paths'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { SetData, SetManifest } from '../../renderer/src/types/game'
+import type { ItemTag, SetData, SetManifest } from '../../renderer/src/types/game'
 
 // Game data written by the harvest script (scripts/harvest/) into data/sets/<set-id>/.
 const setsDir = join(dataDir, 'sets')
@@ -31,6 +31,20 @@ async function findLogo(setId: string): Promise<string | undefined> {
   }
 }
 
+const ITEM_TAGS: readonly ItemTag[] = ['tank', 'damage', 'utility']
+
+/** data/sets/<set-id>/item-tags.json (hand-maintained): item id -> tank / damage / utility. */
+async function readItemTags(setId: string): Promise<Record<string, ItemTag>> {
+  try {
+    const raw = await readJson<{ tags?: Record<string, unknown> }>(join(setsDir, setId, 'item-tags.json'))
+    const out: Record<string, ItemTag> = {}
+    for (const [id, tag] of Object.entries(raw.tags ?? {})) if (ITEM_TAGS.includes(tag as ItemTag)) out[id] = tag as ItemTag
+    return out
+  } catch {
+    return {}
+  }
+}
+
 async function readManifest(setId: string): Promise<SetManifest> {
   const manifest = await readJson<SetManifest>(join(setsDir, setId, 'manifest.json'))
   const logoPath = await findLogo(setId)
@@ -54,13 +68,15 @@ async function listSets(): Promise<SetManifest[]> {
 async function getSet(setId: string): Promise<SetData> {
   if (!SET_ID.test(setId)) throw new Error(`Invalid set id: ${setId}`)
   const dir = join(setsDir, setId)
-  const [manifest, champions, traits, items, augments] = await Promise.all([
+  const [manifest, champions, traits, rawItems, augments, tags] = await Promise.all([
     readManifest(setId),
     readJson<SetData['champions']>(join(dir, 'champions.json')),
     readJson<SetData['traits']>(join(dir, 'traits.json')),
     readJson<SetData['items']>(join(dir, 'items.json')),
-    readJson<SetData['augments']>(join(dir, 'augments.json'))
+    readJson<SetData['augments']>(join(dir, 'augments.json')),
+    readItemTags(setId)
   ])
+  const items = rawItems.map((i) => (tags[i.id] ? { ...i, tag: tags[i.id] } : i))
   return { manifest, champions, traits, items, augments }
 }
 

@@ -17,8 +17,6 @@ import {
   type BoardUnit,
   COMP_TRENDS,
   type CompTrend,
-  HIT_TIERS,
-  type HitTier,
   type StageNote,
   type Comp,
   COMP_FORMAT,
@@ -227,7 +225,6 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     notesEditedAt: str(r.notesEditedAt),
     stats: normalizeStats(r.stats, format),
     trend: oneOf<CompTrend>(r.trend, COMP_TRENDS),
-    hitTier: oneOf<HitTier>(r.hitTier, HIT_TIERS),
     level9: [...new Set(strings(r.level9))].slice(0, MAX_LEVEL9),
     earlyUnits: [...new Set(strings(r.earlyUnits))].slice(0, MAX_EARLY),
     flexUnits: [...new Set(strings(r.flexUnits))].slice(0, MAX_FLEX),
@@ -275,6 +272,43 @@ export function deriveItemPriority(units: readonly UnitLike[]): string[] {
   const out: string[] = []
   for (const u of carry ? [carry, ...rest] : rest) for (const id of u.itemIds) if (!out.includes(id)) out.push(id)
   return out
+}
+
+/** How many items Item priority shows on one row (the rest are behind "+N"). */
+export const PRIORITY_SHOWN = 9
+/** Of those, at least this many tank and this many damage items, when the comp has them. */
+export const PRIORITY_MIN_PER_ROLE = 3
+
+/**
+ * The items Item priority shows (at most `cap`), in priority order:
+ * 1. the carry's items, as equipped;
+ * 2. enough tank and damage items to have at least 3 of each (when the comp has that many),
+ *    taken in board order;
+ * 3. the rest of the slots in board order.
+ * Shown in the full list's order (carry first, then board order). `all` is deriveItemPriority().
+ */
+export function pickItemPriority(
+  units: readonly UnitLike[],
+  all: readonly string[],
+  tagOf: (id: string) => 'tank' | 'damage' | 'utility' | undefined,
+  cap = PRIORITY_SHOWN
+): string[] {
+  const carry = carryUnit(units)
+  const chosen = new Set<string>()
+  for (const id of carry?.itemIds ?? []) if (chosen.size < cap) chosen.add(id)
+  for (const role of ['tank', 'damage'] as const) {
+    const want = Math.min(PRIORITY_MIN_PER_ROLE, all.filter((id) => tagOf(id) === role).length)
+    let have = [...chosen].filter((id) => tagOf(id) === role).length
+    for (const id of all) {
+      if (have >= want || chosen.size >= cap) break
+      if (!chosen.has(id) && tagOf(id) === role) {
+        chosen.add(id)
+        have++
+      }
+    }
+  }
+  for (const id of all) if (chosen.size < cap) chosen.add(id)
+  return all.filter((id) => chosen.has(id))
 }
 
 /** The comp's icon champion (Tier list token, overview hero, splash background): its carry. */

@@ -197,44 +197,50 @@ npm run harvest -- --force   # re-download data files and images that already ex
 ## Comps: where they're saved
 
 - **Shipped comps** live in `data/comps/` and ship with each release. In dev (`npm run dev`) the
-  Team Builder's Save (and autosave, and Tier list moves) write here, so the owner's comps get
+  Team Builder's autosave (and Tier list moves) write here, so the owner's comps get
   committed. The test harnesses point the main process at a temporary copy
   (`SQUIRE_SHIPPED_COMPS`, dev only) and never touch it.
-- **User comps**: in the installed app, Save writes to `%APPDATA%\TFT Squire\comps\`
+- **User comps**: in the installed app, autosave writes to `%APPDATA%\TFT Squire\comps\`
   (`app.getPath('userData')`), never the install folder (updates replace it). Shipped comps are
-  read-only there ("Save copy" makes a user copy). Uninstalling keeps user comps.
+  read-only there (the first change saves a user copy). Uninstalling keeps user comps.
 - Code: `src/main/ipc/comps.ts`. Never show file paths in the UI.
-- **Saving in the Team builder:** a comp with a file autosaves ~1 s after the last change
-  ("Saving…" / "Saved" beside Save comp; undo history is kept). A never-saved comp doesn't;
-  leaving with units on it (sidebar, opening another comp, New comp, pasting a code, closing
-  the app) asks "Save this comp?" (Save / Don't save / Cancel). While anything is unsaved, a
-  draft sits in `%APPDATA%\TFT Squire\drafts\builder.json`; the next launch offers to restore it.
+- **Saving in the Team builder:** everything autosaves ~1 s after the last change; there is no
+  Save button. A new comp gets its file as soon as it has one unit (an empty one isn't saved).
+  Leaving (sidebar, another comp, New comp, paste, closing the app) saves first and never asks;
+  only an unsaveable change (invalid stat field) asks "Leave without saving?". Comps are deleted
+  in My comps (trash + branded confirm; deleting the open comp clears the board). In dev this
+  means experiments land in `data/comps/`: delete them there before committing. While anything
+  is unsaved, a draft sits in `%APPDATA%\TFT Squire\drafts\builder.json`; the next launch offers
+  to restore it.
   Closing the window: `src/main/window.ts` holds the close and asks the page
   (`lib/leave-guard.ts`).
 - **Tier list moves:** drag a comp to another tier or place (Alt+arrows on the keyboard), saved
   right away through `window.squire.comps.setTiers` (the same `tier` the builder's Comp stats
-  edit, plus `order` inside the tier). Into X keeps the old tier as "hits at"; out of X clears
-  it. Ctrl+Z / the toast's Undo undo it. Installed app: moving a shipped comp saves a copy with
+  edit, plus `order` inside the tier). Ctrl+Z / the toast's Undo undo it. Installed app: moving a shipped comp saves a copy with
   the same id on this PC, which then wins over the shipped one.
-- **Format:** `Comp` in `types/comp.ts` (format 5: format 3 added trend, hit tier, level 9 adds,
-  early / flex units, alt builds, augment path, stage notes; format 4 adds `order`; format 5 has
-  one carry and the derived item priority; older files: the champion heading the old item
-  priority rows becomes the carry). `normalizeComp()` in `lib/comp-format.ts`
+- **Format:** `Comp` in `types/comp.ts` (format 6: format 3 added trend, level 9 adds, early /
+  flex units, alt builds, augment path, stage notes; format 4 adds `order`; format 5 has one
+  carry and the derived item priority (older files: the champion heading the old item priority
+  rows becomes the carry); format 6 drops the X tier "hits at" (`hitTier`)). `normalizeComp()` in `lib/comp-format.ts`
   upgrades older files on read (main process), so pages only see current-format comps.
 - **The Team builder is the comp's edit mode.** Everything the Comp overview and Tier list show
   is edited there; don't add overview-only fields without a way to edit them in the builder.
   Exception for now (Layout round 2, the owner's call): Strong augments, How to play (conditions
   + notes) and the Overview details extras (difficulty, augment path, level 9 add, early / flex
   units, alt builds, stages) aren't editable in the builder until a new editor is added; their
-  data stays in the files and shows on the Comp overview. Comp stats has tier, X "hits at",
-  playstyle (the Team compositions filter), trend, the stats and play rate.
+  data stays in the files and shows on the Comp overview. Comp stats has tier, playstyle (the
+  Team compositions filter), trend, the stats (typed by hand) and play rate.
 - **Carry:** one per comp, the crown on a board card (always shown, dimmed until chosen). It's
   `carry: true` on that unit in the file. It picks the comp's icon (Team compositions), the
   splash on the builder and overview, and leads Item priority. No crown: the first unit with
   items, then the first unit (`carryUnit()` in `lib/comp-format.ts`).
 - **Item priority** isn't edited: it's the items equipped on the board, the carry's first (in
   equipped order), then the other units' in slot order, each once (`deriveItemPriority()`).
-  Saved as `itemPriority: string[]` so the file reads on its own.
+  Saved as `itemPriority: string[]` so the file reads on its own. The builder card shows at
+  most 9 on one row (`pickItemPriority()`: carry first, then at least 3 tank and 3 damage
+  items when the comp has them, then board order) and "+N" opens the full list. Tank / damage /
+  utility come from `data/sets/<set-id>/item-tags.json` (hand-maintained, `_unsure` lists the
+  judgment calls; loaded into `item.tag` by `src/main/ipc/sets.ts`).
 - **Item / augment tier lists** (Team compositions > Items / Augments) are ranked by hand with
   "Edit tiers": dev saves to `data/tier-lists/<set-id>.json`, the installed app to
   `%APPDATA%\TFT Squire\tier-lists\` (wins over the shipped file). Code: `src/main/ipc/tier-lists.ts`.
@@ -271,9 +277,16 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   remembered in localStorage): Team compositions, Team builder, Live game; Help and Settings at
   the bottom. The Comp overview has no link (it opens from a comp; its back button returns). Page header = small glass chips (patch, updated) over the
   uppercase title `FIRST ▸ SECOND` (second half in tan), `components/PageHeader.tsx`.
-- **Open space on the right:** the sidebar + page content take `--content-share` (75%) of the
+- **Open space on the right:** the sidebar + page content take `--content-share` (80%) of the
   window width on every page (one value in tokens.css; `.page` in global.css). At 1920 wide
-  every page ends at x 1440; ultrawide windows keep 16:9 proportions and get more splash.
+  every page ends at x 1536; ultrawide windows keep 16:9 proportions and get more splash.
+- **Fixed card sizes:** cards get their size from the layout, never from their content (Team
+  builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
+  adapts: board cards and hexes scale with the board card (container query units), Item
+  priority icons shrink to fit 9 on one row, lists scroll inside their card.
+- **Board view:** stars sit on a small dark glass pill over each hex's top point; items inside
+  its bottom point; both in an overlay layer above every hex (`HexBoard`'s `overlay`). A hex
+  only takes clicks inside its visible shape.
 - **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): the image always covers
   the window (never an uncovered strip) and is placed by a focus point, not translated. Tier
   list / Live game / Help / Settings: the set-wide splash (fixed: Sky arena, zoom 110%, focus
@@ -310,12 +323,15 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   Never a horizontal scrollbar; long names truncate with an ellipsis; long unbroken text wraps
   (`overflow-wrap: anywhere` on body).
 - **Check it:** `scripts/harness/screenshots.mjs` screenshots every page, tab, view and dialog
-  (with the stress-test comp) at 1280×720, 1600×900, 1920×1080, 2560×1440 and 3440×1440 and
-  prints overflow problems (`overflow.mjs`);
-  `scripts/harness/qa.mjs` runs the Team builder checklist, carry crown and Item priority,
-  autosave / leave dialog / draft restore, Team compositions (both views, drag and drop), Best
-  in slot, the comp migration, Help / Settings / fixed theme, overflow and the branded-UI checks
-  with real mouse/keyboard input (about 12 minutes); `scripts/harness/splash-check.mjs` renders every champion's background (with the real
+  (empty / half / full boards, the stress-test comp) at 1280×720, 1600×900, 1920×1080,
+  2560×1440 and 3440×1440 and prints where each page's content ends and any overflow;
+  `scripts/harness/qa.mjs` runs the Team builder checklist, carry crown, Item priority (9 cap,
+  +N, tank / damage), card sizes with 0-12 items, every star and item on a full board,
+  autosave / draft restore / delete, Team compositions (both views, drag and drop), Best in
+  slot, the comp migration, Help / Settings / fixed theme, the layout check (`overflow.mjs`
+  LAYOUT_JS: nothing outside its card, nothing taller than its box, no overlapping clickables)
+  on every page at five sizes, and the branded-UI checks, with real mouse/keyboard input (about
+  20 minutes). Look at the screenshots yourself too; `scripts/harness/splash-check.mjs` renders every champion's background (with the real
   page on top) and a contact sheet. See the comments at the top of each for how to run them.
 
 ## Adding a new window.squire capability

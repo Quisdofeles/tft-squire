@@ -1,5 +1,26 @@
 # Redesign plan
 
+## Builder fixes round 3 (2026-12-05)
+
+References: `docs/reference/round-3/` (1-4 = the problems, 5-6 = where content should end).
+
+- Content + sidebar take 80% of the window (the owner asked 81%, then 80%). Every page ends at
+  the same x (QA measures it at five sizes).
+- Fixed card sizes in the Team builder; pool 23.5rem, traits 12.5rem (narrower), the board
+  column takes the rest. Board cards and hexes scale with the board card.
+- Item priority: at most 9 on one row (carry first, at least 3 tank + 3 damage, then board
+  order), "+N" popover with the full list. Item tags: `data/sets/set-19/item-tags.json`.
+- Slot cards: stars on one row, items on the next; all three items always fit.
+- Board view: star pill above each hex, items inside its bottom point, both in an overlay layer
+  above every hex; hexes take clicks only inside their shape; extra room between rows; no
+  Front / Back labels.
+- Saving: no Save button; new comps autosave once they have a unit; no "Save this comp?"
+  dialog; delete in My comps (deleting the open comp clears the board).
+- "Hits at" removed everywhere (comp format 6). Comp stats: no MetaTFT note; fits its card.
+- QA: layout check (nothing outside its card, nothing taller than its box, no overlapping
+  clickables) on every page at five sizes with normal + stress comps; card-size, item priority
+  and full-board click checks.
+
 ## Layout round 2, empty Settings, Help page (2026-12-05)
 
 Notes and references: `docs/reference/round-2/` (1-5 = the app before, 6 + 8 = TFT Academy).

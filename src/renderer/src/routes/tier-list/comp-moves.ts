@@ -3,11 +3,9 @@
 // A move puts one comp at a position inside a tier. Every comp in the target tier (and the tier
 // it left) gets a fresh `order`, so the order on screen is exactly what's saved. The tier is the
 // same field the Team builder's Comp stats tier buttons edit, so the two always match.
-// X tier: a comp dropped into X keeps the tier it came from as its "hits at" badge (editable in
-// Comp stats); a comp dragged out of X loses its "hits at".
 
 import { byTierOrder } from '../../lib/use-comps'
-import { COMP_TIERS, type Comp, type CompTier, type CompTierPatch, type HitTier } from '../../types'
+import { COMP_TIERS, type Comp, type CompTier, type CompTierPatch } from '../../types'
 
 export interface MovePlan {
   /** What to save. */
@@ -16,7 +14,7 @@ export interface MovePlan {
   inverse: CompTierPatch[]
 }
 
-const patchOf = (c: Comp): CompTierPatch => ({ id: c.id, tier: c.tier, hitTier: c.hitTier, order: c.order })
+const patchOf = (c: Comp): CompTierPatch => ({ id: c.id, tier: c.tier, order: c.order })
 
 /**
  * Plan moving `id` into `toTier` at `toIndex`. The index counts the comps shown in that tier
@@ -35,19 +33,18 @@ export function planMove(all: Comp[], shown: Comp[], id: string, toTier: CompTie
   const anchor = shownTarget[toIndex]
   const last = shownTarget[shownTarget.length - 1]
   const at = anchor ? target.indexOf(anchor) : last ? target.indexOf(last) + 1 : target.length
-  const hitTier: HitTier | null = toTier === 'X' ? (fromTier === 'X' ? moving.hitTier : (fromTier as HitTier)) : null
-  const placed: Comp = { ...moving, tier: toTier, hitTier }
+  const placed: Comp = { ...moving, tier: toTier }
   const nextTarget = [...target.slice(0, at), placed, ...target.slice(at)]
 
   const next = new Map<string, CompTierPatch>()
-  nextTarget.forEach((c, order) => next.set(c.id, { id: c.id, tier: toTier, hitTier: c.id === id ? hitTier : c.hitTier, order }))
-  if (fromTier !== toTier) inTier(fromTier).forEach((c, order) => next.set(c.id, { id: c.id, tier: fromTier, hitTier: c.hitTier, order }))
+  nextTarget.forEach((c, order) => next.set(c.id, { id: c.id, tier: toTier, order }))
+  if (fromTier !== toTier) inTier(fromTier).forEach((c, order) => next.set(c.id, { id: c.id, tier: fromTier, order }))
 
   const patches: CompTierPatch[] = []
   const inverse: CompTierPatch[] = []
   for (const p of next.values()) {
     const c = all.find((x) => x.id === p.id)!
-    if (c.tier === p.tier && c.hitTier === p.hitTier && c.order === p.order) continue
+    if (c.tier === p.tier && c.order === p.order) continue
     patches.push(p)
     inverse.push(patchOf(c))
   }
@@ -64,7 +61,7 @@ export function applyPatches(all: Comp[], patches: CompTierPatch[]): Comp[] {
   const byId = new Map(patches.map((p) => [p.id, p]))
   return all.map((c) => {
     const p = byId.get(c.id)
-    return p ? { ...c, tier: p.tier, hitTier: p.hitTier, order: p.order } : c
+    return p ? { ...c, tier: p.tier, order: p.order } : c
   })
 }
 

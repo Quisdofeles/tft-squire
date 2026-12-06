@@ -16,7 +16,7 @@
 import { clipboard } from 'electron'
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { OVERFLOW_JS } from './overflow.mjs'
+import { LAYOUT_JS, OVERFLOW_JS } from './overflow.mjs'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -339,7 +339,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
 
     // Hex view shows the crown too.
     await click('.board__foot .seg__opt', 1)
-    check('Board view shows the carry crown', (await count('.hex-unit .unit-flags__flag[data-flag="carry"][data-on]')) === 1)
+    check('Board view shows the carry crown', (await count('.hex-unit__controls .unit-flags__flag[data-flag="carry"][data-on]')) === 1)
     await click('.board__foot .seg__opt', 0)
 
     // Playstyle in Comp stats.
@@ -362,39 +362,166 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('7-cost board card divider is the prismatic gradient', smeechSlot !== null && /linear-gradient/.test(await grad(slotUnit(smeechSlot) + ' .unit-card__name', '::before')))
     await wait(1600) // autosave the edits above
 
-    // ---------------- Autosave ----------------
+    // ---------------- Item priority: 9 on one row, +N, carry first, tank / damage (round 3) ----------------
+    // prio-roles-test: carry (Zeri) has 3 damage items; then 8 more damage items and 2 tank items
+    // last in board order. Plain board order would leave both tank items out.
+    await go('/builder?comp=prio-roles-test')
+    const shownItems = () => js(`[...document.querySelectorAll('.prio__items .item-icon')].map((i) => i.alt)`)
+    const shownTags = () => js(`[...document.querySelectorAll('.prio__items .item-path__step[data-tag]')].map((s) => s.dataset.tag)`)
+    const oneRow = () =>
+      js(`(() => { const l = document.querySelector('.prio__items'); const tops = new Set([...l.querySelectorAll('.item-path__item, .prio__more')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))); const box = document.querySelector('.prio').getBoundingClientRect(); return tops.size === 1 && [...l.querySelectorAll('.item-path__item, .prio__more')].every((e) => e.getBoundingClientRect().right <= box.right + 0.5) && getComputedStyle(l).overflowY !== 'auto' })()`)
+    const sh = await shownItems()
+    check('Item priority shows at most 9 items, then "+N"', sh.length === 9 && (await text('.prio__more')) === '+4', sh.length + ' ' + (await text('.prio__more')))
+    check('…all on one row, inside the card, no scrollbar', await oneRow())
+    check("The carry's items come first, in equipped order", JSON.stringify(sh.slice(0, 3)) === '["Infinity Edge","Last Whisper","Giant Slayer"]')
+    check('Both tank items make the cut (11 damage + 2 tank)', sh.includes('Bramble Vest') && sh.includes("Warmog's Armor") && (await shownTags()).filter((t) => t === 'tank').length === 2)
+    check('At least 3 damage items', (await shownTags()).filter((t) => t === 'damage').length >= 3)
+    check('The rest fill in board order', JSON.stringify(sh) === JSON.stringify(['Infinity Edge', 'Last Whisper', 'Giant Slayer', 'Deathblade', "Rabadon's Deathcap", 'Jeweled Gauntlet', "Guinsoo's Rageblade", 'Bramble Vest', "Warmog's Armor"]), sh.join(', '))
+    const prioRect = () => js(`JSON.stringify(document.querySelector('.prio').getBoundingClientRect())`)
+    const prioBefore = await prioRect()
+    await click('.prio__more')
+    await wait(200)
+    const popRows = await js(`[...document.querySelectorAll('.prio-pop .prio-pop__name')].map((n) => n.textContent)`)
+    check('"+N" opens a branded popover with the full ordered list', (await count('.popover.prio-pop')) === 1 && popRows.length === 13 && popRows[0] === 'Infinity Edge' && popRows.at(-1) === "Warmog's Armor" && popRows[9] === 'Red Buff', popRows.join(', '))
+    check('…and the card does not change size', (await prioRect()) === prioBefore)
+    await key('Escape')
+    check('Escape closes the popover', (await count('.prio-pop')) === 0)
+    await go('/builder?comp=stress-test')
+    const st = await shownTags()
+    check('Stress comp (30 items): 9 shown, "+21", at least 3 tank and 3 damage, one row', st.length === 9 && (await text('.prio__more')) === '+21' && st.filter((t) => t === 'tank').length >= 3 && st.filter((t) => t === 'damage').length >= 3 && (await oneRow()))
+
+    // ---------------- Card sizes never change with content (round 3) ----------------
+    const cardSizes = () =>
+      js(`JSON.stringify(['.pool', '.board', '.prio', '.traits', '.stats'].map((s) => { const r = document.querySelector('.builder ' + s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }))`)
+    await toastsGone()
+    await click('.board__actions .icon-btn', 0)
+    await click('.modal .modal__footer .btn--primary') // New comp
+    await wait(400)
+    const emptySizes = await cardSizes()
+    await click('.pool .seg__opt', 0)
+    for (let i = 0; i < 4; i++) await click('.pool-tile__art', i)
+    check('Card sizes: same with 4 units as with none', (await cardSizes()) === emptySizes)
+    await click('.pool .seg__opt', 1)
+    let given = 0
+    const giveTo = async (u, n) => {
+      mouse('mouseMove', await must(UNIT, u))
+      await wait(100)
+      await click(UNIT + ' .unit-items__slot', await js(`[...document.querySelectorAll('${UNIT} .unit-items__slot')].findIndex((s) => s.closest('.unit-card') === document.querySelectorAll('${UNIT}')[${u}])`))
+      for (let k = 0; k < n; k++) await click('.item-grid .item-tile', given++)
+      await key('Escape')
+    }
+    await giveTo(0, 1)
+    check('Card sizes: same after 1 item', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 1)
+    await giveTo(0, 2)
+    check('Card sizes: same after 3 items', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 3)
+    await giveTo(1, 3)
+    await giveTo(2, 3)
+    check('Card sizes: same after 9 items', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 9 && (await count('.prio__more')) === 0)
+    await giveTo(3, 3)
+    check('Card sizes: same after 12 items ("+3")', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 9 && (await text('.prio__more')) === '+3', await cardSizes())
+    check('Slot cards: all 3 items and the stars fit inside every card', await js(`[...document.querySelectorAll('${UNIT}')].every((c) => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.unit-items__item, .stars__btn, .unit-flags__flag, .unit-card__trait')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5 }) })`))
+    await click('.pool .seg__opt', 0)
+
+    // ---------------- Board view: every star and item clickable on a full board (round 3) ----------------
+    await go('/builder?comp=stress-test')
+    await click('.board__foot .seg__opt', 1)
+    await wait(300)
+    check('No "Front" / "Back" labels', (await count('.board__hex-label')) === 0 && !/\b(Front|Back)\b/.test((await text('.board__hex')) ?? ''))
+    const ctrlCount = await count('.hex-unit__controls')
+    check('Full board: 10 units with star pills', ctrlCount === 10 && (await count('.hex-unit__stars .stars__btn')) === 30)
+    const pointOf = (sel, i) => js(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${i}]; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } })()`)
+    const hitIs = (sel, i, q) => js(`document.elementFromPoint(${q.x}, ${q.y})?.closest('button') === document.querySelectorAll(${JSON.stringify(sel)})[${i}]`)
+    let undoSteps = 0
+    let starsOk = true
+    const starFails = []
+    for (let u = 0; u < ctrlCount; u++) {
+      for (const n of [1, 3, 2]) {
+        const sel = '.hex-unit__controls .stars__btn'
+        const idx = u * 3 + (n - 1)
+        const q = await pointOf(sel, idx)
+        const before = await attr('.hex-unit__controls .stars', 'data-star', u)
+        const topHit = await hitIs(sel, idx, q)
+        await clickAt(q)
+        const after = await attr('.hex-unit__controls .stars', 'data-star', u)
+        if (before !== after) undoSteps++
+        if (!topHit || after !== String(n)) {
+          starsOk = false
+          starFails.push(`unit ${u} star ${n}`)
+        }
+      }
+    }
+    check('Every star on a full board is on top and sets that level', starsOk, starFails.join(', '))
+    let itemsOk = true
+    let removed = 0
+    const itemFails = []
+    for (let u = 0; u < ctrlCount; u++) {
+      const itemSel = `.hex-overlay:nth-of-type(n) .unit-items__item`
+      for (;;) {
+        const left = await js(`document.querySelectorAll('.hex-unit__controls')[${u}].querySelectorAll('.unit-items__item').length`)
+        if (!left) break
+        const q = await js(`(() => { const e = document.querySelectorAll('.hex-unit__controls')[${u}].querySelector('.unit-items__item'); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === e } })()`)
+        await clickAt(q)
+        const now = await js(`document.querySelectorAll('.hex-unit__controls')[${u}].querySelectorAll('.unit-items__item').length`)
+        if (!q.top || now !== left - 1) {
+          itemsOk = false
+          itemFails.push(`unit ${u}`)
+          break
+        }
+        removed++
+        undoSteps++
+      }
+      void itemSel
+    }
+    check('Every item on a full board is on top and clickable (30 items)', itemsOk && removed === 30, `${removed} removed; ${itemFails.join(', ')}`)
+    for (let k = 0; k < undoSteps; k++) await key('Z', ['control'])
+    await wait(1700)
+    check('Undo puts the full board back', (await count('.hex-unit__controls .unit-items__item')) === 30)
+    await click('.board__foot .seg__opt', 0)
+
+    await go('/builder?comp=jazz-zeri-test')
+    await wait(300)
+
+    // ---------------- Autosave (no Save button, round 3) ----------------
     const jazzFile = join(comps, 'jazz-zeri-test.json')
     await wait(1600) // let the edits above autosave
+    check('No Save button and no "Saved" status', (await count('.board__head .btn--primary')) === 0 && (await count('.save-status')) === 0)
     await click('.stats__tiers .tier-pick', 1)
     check('Tier selector updates the board header tile', (await text('.board__head .tier-tile')) === 'A')
-    check('An edit shows "Saving…" next to Save comp', (await text('.save-status')) === 'Saving…')
     await wait(1700)
-    check('About a second later it autosaves: "Saved", and the file on disk changed', (await text('.save-status')) === 'Saved' && readJson(jazzFile).tier === 'A')
+    check('About a second later it autosaves: the file on disk changed', readJson(jazzFile).tier === 'A')
     await key('Z', ['control'])
     await wait(1700)
     check('Undo still works after an autosave (and that autosaves too)', (await text('.board__head .tier-tile')) === 'S' && readJson(jazzFile).tier === 'S')
 
     await click('.stats__field input', 0)
     await key('A', ['control'])
-    wc.insertText('9')
-    await wait(1600)
-    check('An invalid field stops autosave ("Not saved")', (await text('.save-status')) === 'Not saved' && readJson(jazzFile).stats.avgPlace !== 9)
-    await click('.board__head .btn--primary') // Save
-    check('Invalid avg place blocks Save', /Avg place must be/.test(await toastText()) && (await attr('.stats__field input', 'aria-invalid', 0)) === 'true')
-    await toastsGone() // the toast sits over Comp stats at this window size
-    await click('.stats__field input', 0)
-    await key('A', ['control'])
     wc.insertText('3.9')
     await key('Z', ['control'])
     check('Ctrl+Z in a text field undoes typing, not the board', (await text('.board__head .tier-tile')) === 'S')
     await key('A', ['control'])
+    wc.insertText('9')
+    await wait(1700)
+    check('An invalid field stops autosave (and is marked)', readJson(jazzFile).stats.avgPlace !== 9 && (await attr('.stats__field input', 'aria-invalid', 0)) === 'true')
+
+    // ---------------- Draft restore after a crash ----------------
+    // The invalid field keeps the change unsaved, so the draft stays on disk.
+    await wait(300)
+    check('Unsaved work keeps a draft in app data', existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
+    await relaunch() // = the app starting again after a crash
+    check('Next launch offers to restore it', (await count('.dialog')) === 1 && /Restore unsaved comp/.test((await text('.dialog .modal__title')) ?? ''))
+    await click('.dialog [data-value="restore"]')
+    await wait(700)
+    check('Restore reopens it in the Team builder', /#\/builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap' && (await js(`document.querySelector('.stats__field input').value`)) === '9')
+    await toastsGone()
+    await click('.stats__field input', 0)
+    await key('A', ['control'])
     wc.insertText('3.9')
-    await click('.board__head .btn--primary')
-    await wait(500)
-    check('Save comp still saves right away', /Saved/.test(await toastText()) || (await text('.save-status')) === 'Saved')
-    check('Save writes the comp file', readJson(jazzFile).stats.avgPlace === 3.9)
+    await wait(1700)
+    check('Fixing the field autosaves it', readJson(jazzFile).stats.avgPlace === 3.9)
+    await wait(400)
+    check('…and the draft is cleared', !existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
     const saved = readJson(jazzFile)
-    check('Saved file: format 5, one carry, item priority = item ids (carry first)', saved.format === 5 && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
+    check('Saved file: format 6, one carry, item priority = item ids (carry first), no hitTier', saved.format === 6 && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
     check('Saved file: playstyle from Comp stats', saved.playstyle.speed === 'fast8')
     check('Saved file keeps augments, conditions and notes (not editable here now)', saved.augments.length > 0 && saved.conditions.length > 0 && saved.notes.length > 0)
 
@@ -404,107 +531,58 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await click('.comp-list__actions .icon-btn', 1) // duplicate first
     await wait(300)
     check('Duplicate adds a comp', /Duplicated/.test(await toastText()))
-    await click('.comp-list__actions .btn--danger', 0) // delete first (the duplicate sorts next to it)
+    await click('.comp-list__actions .btn--danger', 0)
     await wait(200)
     check('Delete asks in a branded dialog', (await count('.dialog')) === 1 && /Delete comp/.test((await text('.dialog .modal__title')) ?? ''))
     await click('.dialog [data-value="cancel"]')
     check('Cancel keeps the comp', (await count('.dialog')) === 0 && (await count('.comp-list__row')) >= 4)
     await key('Escape')
 
-    // ---------------- Leaving with a new, unsaved comp ----------------
-    // Every way of leaving (sidebar, open another comp, New comp, closing the app) x every
-    // answer (Cancel, Don't save, Save).
+    // ---------------- New comps autosave; leaving never asks ----------------
+    const newFiles = () => readdirSync(shipped).filter((f) => !shippedBefore.has(f))
+    await toastsGone()
+    await click('.board__actions .icon-btn', 0)
+    await click('.modal .modal__footer .btn--primary') // New comp
+    await wait(400)
+    check('New comp opens without asking', (await count('.dialog')) === 0 && (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp')
+    const filesBefore = newFiles().length
+    await wait(1500)
+    check('An empty new comp is not saved', newFiles().length === filesBefore)
+    await click('.pool .seg__opt', 0)
+    await click('.pool-tile__art', 0)
+    await wait(1700)
+    const created = newFiles().filter((f) => readJson(join(shipped, f)).name === 'New comp')
+    check('A new comp autosaves as soon as it has a unit', newFiles().length === filesBefore + 1 && created.length >= 1 && readJson(join(shipped, created.at(-1))).board.length === 1)
+    const newId = created.at(-1).replace(/\.json$/, '')
+    await click('.pool-tile__art', 1)
+    await click('.sidebar__link', 0)
+    await wait(600)
+    check('Leaving by the sidebar never asks, and saves the pending change first', (await count('.dialog')) === 0 && /#\/tier-list/.test(wc.getURL()) && readJson(join(shipped, `${newId}.json`)).board.length === 2)
+    await click('.sidebar__link', 1)
+    await wait(600)
+    check('The builder reopens it', (await count(UNIT)) === 2 && (await text('.board__name')) === 'New comp')
     let closeCalls = 0
     win.on('close', (e) => {
       e.preventDefault()
       closeCalls++
     })
-    const freshComp = async () => {
-      if (!/#\/builder/.test(wc.getURL())) {
-        await click('.sidebar__link', 1)
-        await wait(400)
-      }
-      await toastsGone()
-      await click('.board__actions .icon-btn', 0)
-      await click('.modal .modal__footer .btn--primary') // New comp
-      await wait(250)
-      if (await count('.dialog')) await click('.dialog [data-value="discard"]')
-      await wait(200)
-      await key('Escape')
-      await click('.pool .seg__opt', 0)
-      await click('.pool-tile__art', 0)
-      await click('.pool-tile__art', 1)
-      await wait(150)
-      return (await count(UNIT)) === 2 && (await text('.board__name')) === 'New comp'
-    }
-    const ways = {
-      sidebar: async () => click('.sidebar__link', 0),
-      open: async () => {
-        await click('.board__actions .icon-btn', 0)
-        await click('.comp-list__name', 0)
-      },
-      new: async () => {
-        await toastsGone()
-        await click('.board__actions .icon-btn', 0)
-        await click('.modal .modal__footer .btn--primary')
-      },
-      close: async () => {
-        wc.send('window:close-requested')
-        await wait(150)
-      }
-    }
-    const left = {
-      sidebar: async () => /#\/tier-list/.test(wc.getURL()),
-      open: async () => (await text('.board__name')) !== 'New comp',
-      new: async () => (await count(UNIT)) === 0,
-      close: async () => closeCalls > 0
-    }
-    let savedNames = 0
-    for (const [way, trigger] of Object.entries(ways)) {
-      for (const answer of ['cancel', 'discard', 'save']) {
-        const ready = await freshComp()
-        closeCalls = 0
-        await trigger()
-        await wait(250)
-        const asked = (await count('.dialog')) === 1 && /Save this comp/.test((await text('.dialog .modal__title')) ?? '')
-        await click(`.dialog [data-value="${answer}"]`)
-        await wait(250)
-        let ok
-        if (answer === 'cancel') {
-          ok = (await count('.dialog')) === 0 && (await count(UNIT)) === 2 && (await text('.board__name')) === 'New comp' && closeCalls === 0
-        } else if (answer === 'discard') {
-          ok = await left[way]()
-        } else {
-          const name = `QA ${way} save ${++savedNames}`
-          const prompted = (await count('.dialog input')) === 1
-          wc.insertText(name)
-          await key('Return')
-          await wait(600)
-          const file = readdirSync(shipped).find((f) => !shippedBefore.has(f) && readJson(join(shipped, f)).name === name)
-          ok = prompted && !!file && (await left[way]())
-        }
-        check(`Leave by ${way} → ${answer === 'discard' ? "Don't save" : answer === 'save' ? 'Save (asks for a name)' : 'Cancel'}`, ready && asked && ok)
-        if ((await count('.modal')) > 0) await key('Escape')
-      }
-    }
-    win.removeAllListeners('close')
-
-    // ---------------- Draft restore after a crash ----------------
-    await freshComp()
-    await wait(900) // the draft is written ~0.6 s after the last change
-    check('Unsaved work keeps a draft in app data', existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
-    await relaunch() // = the app starting again after a crash
-    check('Next launch offers to restore it', (await count('.dialog')) === 1 && /Restore unsaved comp/.test((await text('.dialog .modal__title')) ?? ''))
-    await click('.dialog [data-value="restore"]')
+    await click('.pool-tile__art', 2)
+    wc.send('window:close-requested')
     await wait(700)
-    check('Restore reopens it in the Team builder', /#\/builder/.test(wc.getURL()) && (await count(UNIT)) === 2 && (await text('.board__name')) === 'New comp')
+    check('Closing the window never asks, and saves first', (await count('.dialog')) === 0 && closeCalls > 0 && readJson(join(shipped, `${newId}.json`)).board.length === 3)
+    win.removeAllListeners('close')
+    // Delete the open comp from My comps: branded confirm, the board clears, it isn't re-saved.
     await toastsGone()
     await click('.board__actions .icon-btn', 0)
-    await click('.modal .modal__footer .btn--primary')
-    await wait(250)
-    await click('.dialog [data-value="discard"]')
-    await wait(900)
-    check("Don't save clears the draft", !existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
+    const currentRow = await js(`[...document.querySelectorAll('.comp-list__row')].findIndex((r) => r.hasAttribute('data-current'))`)
+    await click('.comp-list__row .btn--danger', currentRow)
+    await wait(200)
+    await click('.dialog [data-value="ok"]')
+    await wait(500)
+    check('Deleting the open comp removes its file and clears the board', !existsSync(join(shipped, `${newId}.json`)) && (await count(UNIT)) === 0 && /Deleted/.test(await toastText()))
+    await key('Escape')
+    await wait(1600)
+    check('…and it is not saved again', !existsSync(join(shipped, `${newId}.json`)))
 
     // ---------------- Overview + tier list ----------------
     await js("localStorage.removeItem('squire.tierListView')")
@@ -655,7 +733,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // ---- Migration: the stress comp (format 4, old item priority row headed by Sona) ----
     await go('/builder?comp=stress-test')
     check('Migration: the old first item priority champion becomes the carry', JSON.stringify(await crowned()) === '["Sona"]')
-    check('Migration: Item priority = carry items first, then board order', (await count('.prio__items .item-path__item')) === 30 && (await js(`document.querySelector('.prio__items .item-icon').alt`)) === 'Blue Buff')
+    check('Migration: Item priority = carry items first (9 shown + "+21")', (await count('.prio__items .item-path__item')) === 9 && (await text('.prio__more')) === '+21' && (await js(`document.querySelector('.prio__items .item-icon').alt`)) === 'Blue Buff')
     await go('/builder?comp=old-format-test')
     check('Migration: format 1 carry kept', JSON.stringify(await crowned()) === '["Kobuko"]' && (await count('.prio__items .item-path__item')) === 1)
 
@@ -708,10 +786,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const ahri = 'tl-da-19-ahri-test'
     await dragTo(await compAt(ahri), await rowEnd('X'))
     await wait(500)
-    check('Dropping into X keeps the old tier as "hits at"', (await inRow('X')).includes(ahri) && fileOf(ahri).tier === 'X' && fileOf(ahri).hitTier === 'S' && (await count(`[data-comp-id="${ahri}"] .tl-carry__badge`)) === 1)
+    check('Dropping into X: no "hits at" badge, nothing extra saved', (await inRow('X')).includes(ahri) && fileOf(ahri).tier === 'X' && !('hitTier' in fileOf(ahri)) && (await count(`[data-comp-id="${ahri}"] .tl-carry__badge[data-tier-letter]`)) === 0)
+    check('X comps never show a tier letter badge', (await count('.tl-row[data-tier-letter="X"] .tl-carry__badge[data-tier-letter]')) === 0)
     await dragTo(await compAt(ahri), await rowEnd('B'))
     await wait(500)
-    check('Dragging out of X clears "hits at"', fileOf(ahri).tier === 'B' && fileOf(ahri).hitTier === null)
+    check('Dragging out of X works', fileOf(ahri).tier === 'B')
 
     const vi = 'tl-da-vi19-test'
     const beforeEsc = JSON.stringify(fileOf(vi))
@@ -809,30 +888,49 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       return ok
     })())
 
-    // ---------------- Overflow (stress data, every page, several sizes) ----------------
-    for (const [w, h] of [[1280, 720], [1920, 1080], [2560, 1440]]) {
+    // ---------------- Overflow + layout check (stress + normal comps, every page, 5 sizes) ----------------
+    // "Maximized" = a 1920×1080 screen minus the taskbar (the harness window is offscreen).
+    const HEX = "document.querySelectorAll('.board__foot .seg__opt')[1].click()"
+    const layoutPages = [
+      ['/tier-list', 'grid'],
+      ['/tier-list', 'list'],
+      ['/tier-list?tab=bis'],
+      ['/tier-list?tab=items'],
+      ['/builder?comp=jazz-zeri-test'],
+      ['/builder?comp=jazz-zeri-test', null, HEX],
+      ['/builder?comp=stress-test'],
+      ['/builder?comp=stress-test', null, HEX],
+      ['/builder?comp=stress-test', null, "document.querySelector('.prio__more').click()"],
+      ['/builder?comp=stress-test', null, "document.querySelector('.board__actions .icon-btn').click()"],
+      ['/tier-list?tab=bis', null, "document.querySelector('.tl-bis__tile:not([data-empty])').click()"],
+      ['/comp-overview/jazz-zeri-test'],
+      ['/comp-overview/stress-test'],
+      ['/live-game'],
+      ['/help'],
+      ['/settings']
+    ]
+    for (const [w, h, label] of [[1280, 720], [1600, 900], [1920, 1080], [2560, 1440], [1920, 1032, 'maximized']]) {
       win.setContentSize(w, h)
-      for (const page of ['/tier-list', '/tier-list?tab=bis', '/tier-list?tab=items', '/builder?comp=stress-test', '/comp-overview/stress-test', '/live-game', '/help', '/settings']) {
-        for (const view of page === '/tier-list' ? ['grid', 'list'] : [null]) {
-          if (view) await js(`localStorage.setItem('squire.tierListView', '${view}')`)
-          await go('/live-game')
-          await go(page)
-          const problems = await js(OVERFLOW_JS)
-          check(`No overflow: ${page}${view ? ` (${view})` : ''} at ${w}×${h}`, problems.length === 0, problems.slice(0, 3).join('; '))
+      const size = label ? `${w}×${h} (${label})` : `${w}×${h}`
+      for (const [page, view, run] of layoutPages) {
+        if (view) await js(`localStorage.setItem('squire.tierListView', '${view}')`)
+        await go('/help')
+        await go(page)
+        if (run) {
+          await js(run)
+          await wait(500)
         }
+        const problems = [...(await js(OVERFLOW_JS)), ...(await js(LAYOUT_JS))]
+        const what = `${page}${view ? ` (${view})` : ''}${run ? (run === HEX ? ' (board view)' : ' (dialog / popover)') : ''}`
+        check(`Layout + overflow: ${what} at ${size}`, problems.length === 0, problems.slice(0, 3).join('; '))
+        if (run && run !== HEX) await key('Escape')
       }
-      await go('/builder?comp=stress-test')
-      await click('.board__actions .icon-btn', 0)
-      await wait(300)
-      const dlg = await js(OVERFLOW_JS)
-      check(`No overflow: My comps dialog at ${w}×${h}`, dlg.length === 0, dlg.slice(0, 3).join('; '))
-      await key('Escape')
-      await go('/tier-list?tab=bis')
-      await click('.tl-bis__tile:not([data-empty])', 0)
-      await wait(300)
-      const bis = await js(OVERFLOW_JS)
-      check(`No overflow: Best in slot detail at ${w}×${h}`, bis.length === 0, bis.slice(0, 3).join('; '))
-      await key('Escape')
+      const ends = []
+      for (const page of ['/tier-list', '/builder?comp=jazz-zeri-test', '/comp-overview/jazz-zeri-test', '/live-game', '/help', '/settings']) {
+        await go(page)
+        ends.push(await js(`document.querySelector('.app__page > .page').getBoundingClientRect().right`))
+      }
+      check(`Every page's content ends at the same x (80% of the width) at ${size}`, ends.every((e) => e === ends[0]) && Math.abs(ends[0] - (await js(`Math.min(innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) * 120) * 0.8`))) < 1, ends.join(', '))
     }
     win.setContentSize(1600, 1000)
 

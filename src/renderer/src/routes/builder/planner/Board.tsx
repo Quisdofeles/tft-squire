@@ -1,5 +1,7 @@
-// Board card (right of the Team builder's first row): comp name, tier, My comps / Copy / Paste /
-// Save, the board (Slots or Board view), and the footer strip.
+// Board card (middle of the Team builder's first row): comp name, tier, My comps / Copy / Paste,
+// the board (Slots or Board view), and the footer strip. No Save button: everything autosaves.
+// Fixed size: the cards and hexes scale to the space the card has (container query units on
+// .board__body), never the other way round.
 //
 // Unit controls (both views):
 //   left-click = remove · right-click = cycle stars 1 → 2 → 3 → 1 · click a star = set that level
@@ -23,27 +25,11 @@ import { HEX_COLS, HEX_ROWS, MAX_TEAM_SLOTS, type PlannerUnit, SLOT_COUNT, type 
 
 export type BoardView = 'slots' | 'hex'
 
-/** Autosave status next to Save comp: pending (saves in a moment), saving, saved, or not saved. */
-export type SaveState = 'pending' | 'saving' | 'saved' | 'error' | 'invalid' | null
-
-const SAVE_LABEL: Record<Exclude<SaveState, null>, string> = {
-  pending: 'Saving…',
-  saving: 'Saving…',
-  saved: 'Saved',
-  error: 'Not saved',
-  invalid: 'Not saved'
-}
-
 export interface BoardActions {
   onOpenComps: () => void
   onCopy: (kind: 'game' | 'squire') => void
   /** Resolves to an error message when there was nothing valid to paste, else null. */
   onPaste: () => Promise<string | null>
-  onSave: () => void
-  saveLabel: string
-  saveDisabled: boolean
-  /** Only for comps that autosave. */
-  saveState: SaveState
 }
 
 export function BoardCard({
@@ -75,14 +61,6 @@ export function BoardCard({
           </button>
           <CopyButton onCopy={actions.onCopy} />
           <PasteButton onPaste={actions.onPaste} />
-          {actions.saveState && (
-            <span className="save-status" data-state={actions.saveState} role="status" aria-live="polite">
-              {SAVE_LABEL[actions.saveState]}
-            </span>
-          )}
-          <button className="btn btn--primary" onClick={actions.onSave} disabled={actions.saveDisabled}>
-            {actions.saveLabel}
-          </button>
         </div>
       </header>
 
@@ -505,7 +483,6 @@ function HexView({ units }: { units: PlannerUnit[] }) {
   const { hoverKey } = useDnd()
   return (
     <div className="board__hex">
-      <span className="board__hex-label">Front</span>
       <HexBoard
         rows={HEX_ROWS}
         cols={HEX_COLS}
@@ -526,12 +503,16 @@ function HexView({ units }: { units: PlannerUnit[] }) {
             }
           }
         }}
+        overlay={(hex) => {
+          const unit = unitAtHex(units, hex)
+          return unit ? <HexUnitControls key={unit.uid} unit={unit} /> : null
+        }}
       />
-      <span className="board__hex-label">Back</span>
     </div>
   )
 }
 
+/** The unit's portrait in its hex: drag it, click to remove, right-click for stars. */
 function HexUnit({ unit }: { unit: PlannerUnit }) {
   const { lk } = usePlanner()
   const champion = lk.champions.get(unit.championId) as Champion
@@ -551,6 +532,18 @@ function HexUnit({ unit }: { unit: PlannerUnit }) {
       <span className="hex-cell__art" role="img" aria-label={`${champion.name}, ${unit.star}-star`} {...handlers}>
         <ChampionArt champion={champion} variant="portrait" />
       </span>
+    </div>
+  )
+}
+
+/**
+ * Above the hex (overlay layer): the stars on a small dark glass pill over the top point, the
+ * carry crown, and the items under the bottom point. Always on top and clickable.
+ */
+function HexUnitControls({ unit }: { unit: PlannerUnit }) {
+  const { dim } = useUnitState(unit)
+  return (
+    <div className="hex-unit__controls" data-dim={dim || undefined}>
       <span className="hex-unit__stars">
         <Stars unit={unit} />
       </span>

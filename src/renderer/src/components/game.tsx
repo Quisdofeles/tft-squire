@@ -199,11 +199,17 @@ export function TierTile({ tier, className }: { tier: CompTier; className?: stri
  * Geometry (all from --hex-w and --hex-gap, see game.css): hex width W, height ≈ 1.155W,
  * column step W + gap, row step 0.75H + 0.87 × gap, odd rows shifted half a column step.
  * Row 0 (the front row) is drawn at the top.
+ *
+ * Clicks: a cell only takes the pointer inside its visible hex (the clipped glass and art), never
+ * its rectangle, so a neighbor's corner can't sit over another unit's items. `overlay` content
+ * (stars, items, badges) is drawn in a layer above every cell, positioned like its cell, so it is
+ * always on top and clickable.
  */
 export function HexBoard({
   rows,
   cols,
   cell,
+  overlay,
   className,
   style
 }: {
@@ -211,6 +217,8 @@ export function HexBoard({
   cols: number
   /** Content and attributes for one cell. */
   cell: (pos: HexPosition) => { content?: ReactNode; edge?: 'empty' | 'unit'; cost?: number; carry?: boolean; props?: Record<string, unknown> }
+  /** Controls drawn above every cell for this position (or null). */
+  overlay?: (pos: HexPosition) => ReactNode
   className?: string
   style?: CSSProperties
 }) {
@@ -235,6 +243,17 @@ export function HexBoard({
           )
         })
       )}
+      {overlay &&
+        Array.from({ length: rows }, (_, row) =>
+          Array.from({ length: cols }, (_, col) => {
+            const o = overlay({ row, col })
+            return o ? (
+              <div key={`o-${row}-${col}`} className="hex-overlay" style={{ ['--r' as string]: row, ['--c' as string]: col, ['--odd' as string]: row % 2 }}>
+                {o}
+              </div>
+            ) : null
+          })
+        )}
     </div>
   )
 }

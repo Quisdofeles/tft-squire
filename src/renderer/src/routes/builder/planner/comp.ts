@@ -117,8 +117,6 @@ export function docToComp(
     notesEditedAt: details.notesEditedAt,
     stats: { avgPlace: stat('avgPlace'), top4: stat('top4'), win: stat('win'), playRate: doc.playRate },
     trend: doc.trend,
-    // Only X comps have a "plays at when it hits" tier.
-    hitTier: doc.tier === 'X' ? doc.hitTier : null,
     level9: doc.level9,
     earlyUnits: doc.earlyUnits,
     flexUnits: doc.flexUnits,
@@ -231,7 +229,6 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       augments: augmentIds,
       conditions,
       trend: comp.trend,
-      hitTier: comp.hitTier,
       level9,
       earlyUnits,
       flexUnits,

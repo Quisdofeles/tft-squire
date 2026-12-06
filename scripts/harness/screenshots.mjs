@@ -22,6 +22,8 @@ import { OVERFLOW_JS } from './overflow.mjs'
 const DEFAULT_SIZES = '1280x720,1600x900,1920x1080,2560x1440,3440x1440'
 
 /** name, route, optional localStorage to set first, optional script to run after loading (opens a dialog...). */
+const NEW_COMP = "document.querySelector('.board__actions .icon-btn').click(); setTimeout(() => document.querySelector('.modal .modal__footer .btn--primary').click(), 300)"
+const HEX = "document.querySelectorAll('.board__foot .seg__opt')[1].click()"
 const SHOTS = [
   { name: 'tier-list', route: '/tier-list', view: 'grid' },
   { name: 'tier-list-rows', route: '/tier-list', view: 'list' },
@@ -30,12 +32,16 @@ const SHOTS = [
   { name: 'tier-list-augments', route: '/tier-list?tab=augments', view: 'grid' },
   { name: 'tier-list-bis', route: '/tier-list?tab=bis' },
   { name: 'tier-list-bis-detail', route: '/tier-list?tab=bis', run: "document.querySelector('.tl-bis__tile:not([data-empty])').click()" },
+  { name: 'builder-empty', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP },
+  { name: 'builder-empty-board', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP + '; setTimeout(() => ' + 'document.querySelectorAll(".board__foot .seg__opt")[1].click()' + ', 600)' },
+  { name: 'builder-half', route: '/builder?comp=half-board-test' },
+  { name: 'builder-half-board', route: '/builder?comp=half-board-test', run: HEX },
+  { name: 'builder-full', route: '/builder?comp=stress-test' },
+  { name: 'builder-full-board', route: '/builder?comp=stress-test', run: HEX },
+  { name: 'builder-full-more', route: '/builder?comp=stress-test', run: "document.querySelector('.prio__more').click()" },
   { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
-  { name: 'builder-hex', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.board__foot .seg__opt')[1].click()" },
   { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
-  { name: 'builder-stress', route: '/builder?comp=stress-test' },
   { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions .icon-btn').click()" },
-  { name: 'builder-new', route: '/builder?comp=jazz-zeri-test', run: "document.querySelector('.board__actions .icon-btn').click(); setTimeout(() => document.querySelector('.modal .modal__footer .btn--primary').click(), 300)" },
   { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },
   { name: 'comp-overview-stress', route: '/comp-overview/stress-test' },
   { name: 'live-game', route: '/live-game' },
@@ -49,7 +55,12 @@ const settle = `(async () => {
   await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r }))))
   await new Promise((r) => setTimeout(r, 400))
   const de = document.documentElement
-  return { w: innerWidth, h: innerHeight, scrollH: de.scrollHeight, scrollW: de.scrollWidth, rem: parseFloat(getComputedStyle(de).fontSize) }
+  // Where the content ends: the page box, and the right edge of its furthest card / row.
+  const page = document.querySelector('.app__page > .page')
+  const pageRight = page ? page.getBoundingClientRect().right : null
+  const boxes = page ? [...page.querySelectorAll('.card, .tl-row__items, .tl-crow, .tl-bis__grid, .page-head__row')] : []
+  const contentRight = boxes.length ? Math.max(...boxes.map((b) => b.getBoundingClientRect().right)) : null
+  return { w: innerWidth, h: innerHeight, scrollH: de.scrollHeight, scrollW: de.scrollWidth, rem: parseFloat(getComputedStyle(de).fontSize), pageRight, contentRight }
 })()`
 
 export default async function run({ app, BrowserWindow, windowOptions, loadApp }) {
@@ -105,7 +116,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       if (info.scrollW > info.w) notes.push(`HORIZONTAL OVERFLOW ${info.scrollW} > ${info.w}`)
       if (info.overflowing.length) notes.push(`overflow: ${info.overflowing.join('; ')}`)
       problemCount += info.overflowing.length
-      console.log(`${name}: rem ${info.rem.toFixed(1)}px, page ${info.scrollH}px tall${notes.length ? ' | ' + notes.join(' | ') : ''}`)
+      console.log(`${name}: rem ${info.rem.toFixed(1)}px, page ends x ${info.pageRight}, content ends x ${info.contentRight}, page ${info.scrollH}px tall${notes.length ? ' | ' + notes.join(' | ') : ''}`)
       // Pages taller than the window also get a full-length shot. The root font size follows
       // the window height, so pin it first or the taller window would scale everything up.
       if (info.scrollH > h + 2) {
