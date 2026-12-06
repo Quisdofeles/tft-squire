@@ -2,8 +2,8 @@ import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/pro
 import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import { log } from '../log'
-import { metaCompFiles, metaCompsDir } from '../meta'
-import { devMode } from '../mode'
+import { isUnlocked } from '../dev-access'
+import { draftCompsDir, metaCompFiles } from '../meta'
 import { IpcChannels } from '../../renderer/src/types/api'
 import {
   type Comp,
@@ -17,22 +17,22 @@ import {
 import { normalizeComp } from '../../renderer/src/lib/comp-format'
 
 // Comps come in two kinds (Comp.origin):
-// - meta: the dev's comps. Dev mode reads and writes data/comps/ in the repo; the installed app
-//   reads them from the meta data (src/main/meta.ts) and can never change them.
+// - meta: the dev's comps, from the published meta data (src/main/meta.ts). Read-only, except in
+//   dev mode (unlocked), which reads and writes them in the dev's draft until it's published.
 // - user: made on this PC, in <userData>/comps/ (%APPDATA%\TFT Squire\comps), in both modes.
 //   Never in the repo, never inside the install folder (updates replace that folder). User comps
 //   are personal: never used for training or comp suggestions.
 // The kind is decided by where a comp is read from, never by the file's own contents.
 
 const userDir = (): string => join(app.getPath('userData'), 'comps')
-const dirFor = (origin: CompOrigin): string => (origin === 'meta' ? metaCompsDir() : userDir())
+const dirFor = (origin: CompOrigin): string => (origin === 'meta' ? draftCompsDir() : userDir())
 
 // Comp ids become file names, so only allow a safe pattern (no paths, no dots).
 const COMP_ID = /^[a-z0-9][a-z0-9-]{0,80}$/
 
-/** Meta comps can only be written in dev mode. */
+/** Meta comps can only be written in dev mode (into the draft). */
 function assertWritable(origin: CompOrigin): void {
-  if (origin === 'meta' && !devMode) throw new Error('Meta comps are read-only')
+  if (origin === 'meta' && !isUnlocked()) throw new Error('Meta comps are read-only')
   if (origin !== 'meta' && origin !== 'user') throw new Error('Unknown comp origin')
 }
 
@@ -82,7 +82,7 @@ async function listComps(): Promise<CompList> {
   const byName = (a: Comp, b: Comp): number => a.name.localeCompare(b.name)
   return {
     entries: [
-      ...meta.sort(byName).map((comp) => ({ comp, editable: devMode })),
+      ...meta.sort(byName).map((comp) => ({ comp, editable: isUnlocked() })),
       ...user.sort(byName).map((comp) => ({ comp, editable: true }))
     ]
   }

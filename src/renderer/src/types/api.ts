@@ -1,5 +1,6 @@
 import type { Comp, CompDraft, CompEntry, CompList, CompOrigin, CompTierPatch } from './comp'
-import type { SetData, SetManifest } from './game'
+import type { AugmentCategory, SetData, SetManifest } from './game'
+import type { DevAccessStatus, DevResult, DraftStatus, PublishResult } from './meta'
 import type { OrderPart, TierLists, UserOrdering } from './tier-list'
 
 // The contract between the renderer (React) and the main process.
@@ -7,8 +8,9 @@ import type { OrderPart, TierLists, UserOrdering } from './tier-list'
 // Adding a capability = add a method here, an ipcMain handler in src/main/ipc/, and the bridge in src/preload/.
 
 /**
- * 'dev' = running from the repo (`npm run dev`, or the dev-only test harness): meta data can be
- * edited and is saved into the repo. 'user' = the installed app: meta data is read-only.
+ * 'user' = the default, always (every launch): meta data is read-only. 'dev' = dev mode unlocked
+ * with the dev password (Ctrl+Shift+D) until Lock or the app closes: meta data edits go to the
+ * dev's draft, published from the Dev mode page.
  */
 export type AppMode = 'dev' | 'user'
 
@@ -16,7 +18,7 @@ export interface SquireApi {
   app: {
     /** App version from package.json. */
     getVersion: () => Promise<string>
-    /** Dev or user mode (never 'dev' in the installed app). */
+    /** Dev mode (unlocked) or user mode. */
     getMode: () => Promise<AppMode>
   }
   clipboard: {
@@ -29,7 +31,7 @@ export interface SquireApi {
     list: () => Promise<CompList>
     /**
      * Save (create or overwrite by id), by the comp's origin: user comps go to the user data
-     * folder; meta comps go to data/comps/ and only in dev mode (refused otherwise).
+     * folder; meta comps go to the dev's draft, only in dev mode (refused otherwise).
      */
     save: (comp: Comp) => Promise<CompEntry>
     /** Delete a user comp (or, in dev mode, a meta comp). */
@@ -90,15 +92,39 @@ export interface SquireApi {
     restartAndInstall: () => Promise<void>
   }
   /**
-   * Meta data editing, saved into the repo's data/ files. Dev builds only: the installed app's
-   * preload doesn't have it at all (and the main process has no handlers for it).
+   * Unlocking dev mode (Ctrl+Shift+D). The main process keeps the password hash and the GitHub
+   * token, encrypted, on this PC only; the page never gets them back.
    */
-  dev?: {
+  devAccess: {
+    status: () => Promise<DevAccessStatus>
+    /**
+     * First time on a PC (and "Forgot password"): checks that the token can push to the
+     * tft-squire repo, then stores the password and token and unlocks.
+     */
+    setup: (password: string, token: string) => Promise<DevResult>
+    unlock: (password: string) => Promise<DevResult>
+    lock: () => Promise<void>
+    /** Swap in a new token (checked the same way), keeping the password. Dev mode only. */
+    replaceToken: (token: string) => Promise<DevResult>
+  }
+  /**
+   * Meta data editing, into the dev's draft (users never see it until it's published). Every call
+   * is refused unless dev mode is unlocked.
+   */
+  dev: {
     saveTierLists: (lists: TierLists) => Promise<TierLists>
     /** One champion's Best in slot builds (each 3 item ids, at most 8). */
     saveBestInSlot: (setId: string, championId: string, builds: string[][]) => Promise<void>
     /** The champions one item is good on. */
     saveItemChampions: (setId: string, itemId: string, championIds: string[]) => Promise<void>
+    /** One augment's categories (any combination; none = no category). */
+    saveAugmentCategories: (setId: string, augmentId: string, categories: AugmentCategory[]) => Promise<void>
+    /** The draft's changes and problems, for the Dev mode page. */
+    draftStatus: () => Promise<DraftStatus>
+    /** Checks the draft and publishes it to every user (the `meta` branch on GitHub). */
+    publish: () => Promise<PublishResult>
+    /** Throws the draft away: back to the published meta data. */
+    discardDraft: () => Promise<void>
   }
 }
 
@@ -134,6 +160,15 @@ export const IpcChannels = {
   devSaveTierLists: 'dev:save-tier-lists',
   devSaveBestInSlot: 'dev:save-best-in-slot',
   devSaveItemChampions: 'dev:save-item-champions',
+  devSaveAugmentCategories: 'dev:save-augment-categories',
+  devDraftStatus: 'dev:draft-status',
+  devPublish: 'dev:publish',
+  devDiscardDraft: 'dev:discard-draft',
+  devAccessStatus: 'dev-access:status',
+  devAccessSetup: 'dev-access:setup',
+  devAccessUnlock: 'dev-access:unlock',
+  devAccessLock: 'dev-access:lock',
+  devAccessReplaceToken: 'dev-access:replace-token',
   updatesGetDownloaded: 'updates:get-downloaded',
   updatesRestartAndInstall: 'updates:restart-and-install',
   /** Main -> renderer push event. */

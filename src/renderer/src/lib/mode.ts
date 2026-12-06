@@ -1,22 +1,39 @@
-// Dev mode vs user mode, for the page (the main process decides: src/main/mode.ts).
+// Dev mode vs user mode, for the page. The main process decides (src/main/dev-access.ts) and
+// refuses every meta edit unless dev mode is unlocked; this only decides what the page shows.
 //
-// isDev() is true only when running from the repo with `npm run dev` (or the dev-only test
-// harness). Always write the check as `__SQUIRE_DEV__ && isDev()` (the build flag first, at the
-// place it's used, also for props such as `__SQUIRE_DEV__ && dev`): in the release build
-// __SQUIRE_DEV__ is the constant false, so the minifier drops those branches and the components
-// only they use. (A bare isDev() call can't be dropped: the minifier doesn't look inside it.) The
-// installed app has no dev mode to unlock, its code isn't there.
+// Every launch starts in user mode. Ctrl+Shift+D unlocks dev mode with the dev password
+// (components/DevAccess.tsx); Lock (Dev mode page) or closing the app ends it. When the mode
+// changes, App remounts the current page (keyed by the mode), so code can read isDev() while
+// rendering and always get the current mode.
 
-let dev = false
+import { useSyncExternalStore } from 'react'
+import type { AppMode } from '../types'
+
+let mode: AppMode = 'user'
+const listeners = new Set<() => void>()
 
 /** Asks the main process once, before the app renders (main.tsx). */
 export async function loadMode(): Promise<void> {
-  if (!__SQUIRE_DEV__) return
   try {
-    dev = (await window.squire.app.getMode()) === 'dev'
+    mode = await window.squire.app.getMode()
   } catch {
-    dev = false
+    mode = 'user'
   }
 }
 
-export const isDev = (): boolean => __SQUIRE_DEV__ && dev
+/** After unlocking / locking (the main process has already changed). */
+export function setMode(next: AppMode): void {
+  if (next === mode) return
+  mode = next
+  for (const l of listeners) l()
+}
+
+export const isDev = (): boolean => mode === 'dev'
+
+const subscribe = (l: () => void): (() => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+/** The current mode, re-rendering when it changes. */
+export const useMode = (): AppMode => useSyncExternalStore(subscribe, () => mode)

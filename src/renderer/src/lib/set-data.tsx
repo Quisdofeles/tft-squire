@@ -5,6 +5,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { Augment, SetData, SetManifest } from '../types'
 import { type Lookups, makeLookups } from './game/traits'
+import { useMode } from './mode'
 
 export interface SetContextValue {
   set: SetData
@@ -23,7 +24,7 @@ interface Choice {
 
 const SetContext = createContext<State>({ status: 'loading' })
 const ChoiceContext = createContext<Choice>({ sets: [], setId: null, choose: () => {} })
-/** Dev mode: change the loaded set data after a meta edit was saved (Best in slot, item champions). */
+/** Dev mode: change the loaded set data after a meta edit was saved (Best in slot, item champions, augment categories). */
 const PatchContext = createContext<(fn: (set: SetData) => SetData) => void>(() => {})
 
 export function SetDataProvider({ children }: { children: ReactNode }) {
@@ -31,6 +32,9 @@ export function SetDataProvider({ children }: { children: ReactNode }) {
   const [setId, setSetId] = useState<string | null>(null)
   const [set, setSet] = useState<SetData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Its meta parts (Best in slot, item champions, augment categories) come from the dev's draft
+  // in dev mode: load again when the mode changes.
+  const mode = useMode()
 
   useEffect(() => {
     window.squire.sets
@@ -53,7 +57,7 @@ export function SetDataProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false
     }
-  }, [setId])
+  }, [setId, mode])
 
   const state = useMemo<State>(() => {
     if (error) return { status: 'error', message: error }

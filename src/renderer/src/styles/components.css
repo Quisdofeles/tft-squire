@@ -1067,3 +1067,23 @@ textarea.field {
 .menu__item:disabled {
   opacity: 0.4;
 }
+
+/* ---- Dev mode access (components/DevAccess.tsx): password prompt, dev setup, new token ---- */
+
+.dev-access__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dev-access__error {
+  margin: 0;
+  color: var(--c-alert);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+/* "Forgot password?" sits on the left, apart from Cancel / Unlock. */
+.dev-access .modal__footer .dev-access__forgot {
+  margin-right: auto;
+}

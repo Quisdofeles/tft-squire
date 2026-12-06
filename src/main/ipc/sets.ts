@@ -4,7 +4,7 @@ import { ipcMain } from 'electron'
 import { metaSetPart } from '../meta'
 import { assetsDir, dataDir } from '../paths'
 import { IpcChannels } from '../../renderer/src/types/api'
-import { BIS_BUILD_SIZE, type ChampionBis, type ItemChampions, type ItemTag, MAX_BIS_BUILDS, type SetData, type SetManifest } from '../../renderer/src/types/game'
+import { AUGMENT_CATEGORIES, type AugmentCategory, BIS_BUILD_SIZE, type ChampionBis, type ItemChampions, type ItemTag, MAX_BIS_BUILDS, type SetData, type SetManifest } from '../../renderer/src/types/game'
 
 // Game data written by the harvest script (scripts/harvest/) into data/sets/<set-id>/.
 const setsDir = join(dataDir, 'sets')
@@ -49,7 +49,7 @@ async function readItemTags(setId: string): Promise<Record<string, ItemTag>> {
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
 /**
- * Best in slot (meta data: best-in-slot.json in dev, the meta bundle in the installed app): per
+ * Best in slot (meta data: the published copy, or the dev's draft in dev mode): per
  * champion id, ranked 3-item builds. Missing file or champion = none; bad entries are dropped.
  * (Older files also had "top" and single "items" lists; they're no longer used.)
  */
@@ -63,6 +63,18 @@ async function readBestInSlot(setId: string): Promise<Record<string, ChampionBis
       .filter((b) => b.length === BIS_BUILD_SIZE)
       .slice(0, MAX_BIS_BUILDS)
     out[id] = { builds }
+  }
+  return out
+}
+
+/** Augment categories (meta data, augment-categories.json): augment id -> categories. */
+async function readAugmentCategories(setId: string): Promise<Record<string, AugmentCategory[]>> {
+  const raw = (await metaSetPart(setId, 'augmentCategories')) as { augments?: Record<string, unknown> } | null
+  const out: Record<string, AugmentCategory[]> = {}
+  for (const [id, v] of Object.entries(raw?.augments ?? {})) {
+    const list = ids(typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as { categories?: unknown }).categories : v)
+    const cats = AUGMENT_CATEGORIES.filter((c) => list.includes(c))
+    if (cats.length) out[id] = cats
   }
   return out
 }
@@ -101,7 +113,7 @@ async function listSets(): Promise<SetManifest[]> {
 async function getSet(setId: string): Promise<SetData> {
   if (!SET_ID.test(setId)) throw new Error(`Invalid set id: ${setId}`)
   const dir = join(setsDir, setId)
-  const [manifest, champions, traits, rawItems, augments, tags, bestInSlot, itemChampions] = await Promise.all([
+  const [manifest, champions, traits, rawItems, augments, tags, bestInSlot, itemChampions, augmentCategories] = await Promise.all([
     readManifest(setId),
     readJson<SetData['champions']>(join(dir, 'champions.json')),
     readJson<SetData['traits']>(join(dir, 'traits.json')),
@@ -109,10 +121,11 @@ async function getSet(setId: string): Promise<SetData> {
     readJson<SetData['augments']>(join(dir, 'augments.json')),
     readItemTags(setId),
     readBestInSlot(setId),
-    readItemChampions(setId)
+    readItemChampions(setId),
+    readAugmentCategories(setId)
   ])
   const items = rawItems.map((i) => (tags[i.id] ? { ...i, tag: tags[i.id] } : i))
-  return { manifest, champions, traits, items, augments, bestInSlot, itemChampions }
+  return { manifest, champions, traits, items, augments, bestInSlot, itemChampions, augmentCategories }
 }
 
 export function registerSetsIpc(): void {

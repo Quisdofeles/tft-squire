@@ -15,19 +15,20 @@ npm install
 npm run dev
 ```
 
-`npm run dev` is **dev mode**: meta data (meta comps, item / augment tiers, Best in slot, item
-champions) can be edited and is saved into `data/`. The installed app is always user mode, where
-meta data is read-only.
+Every launch starts in user mode, where the meta data (meta comps, item / augment tiers, augment
+categories, Best in slot, item champions) is read-only.
 
-## Publish meta data
+## Dev mode and publishing meta data
 
-```
-npm run publish-meta
-```
+Press **Ctrl+Shift+D** anywhere in the app (installed or `npm run dev`) for the dev password
+prompt. The first time on a PC it asks for a new password and a GitHub token that can push to
+this repository: a fine-grained token, only for `tft-squire`, with **Contents: Read and write**.
+Both are stored only on that PC, encrypted.
 
-Checks the meta data, shows what changes for users and asks before publishing it to the `meta`
-branch, which every installed copy reads on launch. Pushing code to main never changes what users
-see. `npm run publish-meta -- --dry-run` only checks and shows.
+While unlocked, meta data edits go to a local draft that users never see. The **Dev mode** page in
+the sidebar lists the changes; **Publish** sends them to every user (the `meta` branch, which
+every copy of the app reads on launch), **Discard draft** throws them away, **Lock** ends dev mode
+(so does closing the app). Pushing code to main never changes what users see.
 
 ## Build the installer
 
@@ -35,8 +36,8 @@ see. `npm run publish-meta -- --dry-run` only checks and shows.
 npm run package
 ```
 
-The installer is written to `dist/tft-squire-setup-<version>.exe`. It's a release build (no dev
-mode) with the validated meta data bundled (test or scratch comps are left out).
+The installer is written to `dist/tft-squire-setup-<version>.exe`. It bundles a fresh copy of
+the published meta data, for a first launch without internet.
 
 ## Release an update
 

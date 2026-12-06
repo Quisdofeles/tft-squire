@@ -34,6 +34,24 @@ const api: SquireApi = {
     save: (draft) => ipcRenderer.invoke(IpcChannels.draftsSave, draft),
     clear: () => ipcRenderer.invoke(IpcChannels.draftsClear)
   },
+  // Dev mode. The main process refuses every edit unless dev mode is unlocked; the password and
+  // token never come back to the page.
+  devAccess: {
+    status: () => ipcRenderer.invoke(IpcChannels.devAccessStatus),
+    setup: (password, token) => ipcRenderer.invoke(IpcChannels.devAccessSetup, password, token),
+    unlock: (password) => ipcRenderer.invoke(IpcChannels.devAccessUnlock, password),
+    lock: () => ipcRenderer.invoke(IpcChannels.devAccessLock),
+    replaceToken: (token) => ipcRenderer.invoke(IpcChannels.devAccessReplaceToken, token)
+  },
+  dev: {
+    saveTierLists: (lists) => ipcRenderer.invoke(IpcChannels.devSaveTierLists, lists),
+    saveBestInSlot: (setId, championId, builds) => ipcRenderer.invoke(IpcChannels.devSaveBestInSlot, setId, championId, builds),
+    saveItemChampions: (setId, itemId, championIds) => ipcRenderer.invoke(IpcChannels.devSaveItemChampions, setId, itemId, championIds),
+    saveAugmentCategories: (setId, augmentId, categories) => ipcRenderer.invoke(IpcChannels.devSaveAugmentCategories, setId, augmentId, categories),
+    draftStatus: () => ipcRenderer.invoke(IpcChannels.devDraftStatus),
+    publish: () => ipcRenderer.invoke(IpcChannels.devPublish),
+    discardDraft: () => ipcRenderer.invoke(IpcChannels.devDiscardDraft)
+  },
   ordering: {
     get: (setId) => ipcRenderer.invoke(IpcChannels.orderingGet, setId),
     save: (setId, part, tiers) => ipcRenderer.invoke(IpcChannels.orderingSave, setId, part, tiers),
@@ -64,15 +82,5 @@ const api: SquireApi = {
   }
 }
 
-// Meta data editing exists only in dev builds (the release build drops this block; the main
-// process has no handlers for it there either). The main process still refuses these calls
-// unless it's running in dev mode.
-if (__SQUIRE_DEV__) {
-  api.dev = {
-    saveTierLists: (lists) => ipcRenderer.invoke(IpcChannels.devSaveTierLists, lists),
-    saveBestInSlot: (setId, championId, builds) => ipcRenderer.invoke(IpcChannels.devSaveBestInSlot, setId, championId, builds),
-    saveItemChampions: (setId, itemId, championIds) => ipcRenderer.invoke(IpcChannels.devSaveItemChampions, setId, itemId, championIds)
-  }
-}
 
 contextBridge.exposeInMainWorld('squire', api)

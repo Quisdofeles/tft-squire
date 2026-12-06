@@ -1,8 +1,8 @@
 // Items tab: the popup an item opens, the champions it's good on (best first). Meta data from
-// data/sets/<set-id>/item-champions.json (set.itemChampions). Separate from Best in slot and
+// item-champions.json in the meta data (set.itemChampions). Separate from Best in slot and
 // from item-tags.json: editing this list never changes them.
 // Users: view only. Dev mode: remove a champion (×) or add one from the search list; each change
-// is saved into the repo file right away (published to users with `npm run publish-meta`).
+// is saved to the dev's draft right away (published to users from the Dev mode page).
 
 import { useState } from 'react'
 import { ItemIcon, UnitHex } from '../../components/game'
@@ -19,7 +19,7 @@ export function ItemChampionsModal({ itemId, onClose }: { itemId: string; onClos
   const item = lk.items.get(itemId)
   const ids = set.itemChampions[itemId] ?? []
   const champions = ids.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
-  const dev = __SQUIRE_DEV__ && isDev()
+  const dev = isDev()
   return (
     <Modal title={item?.name ?? itemId} onClose={onClose} size="md" className="item-champs">
       <div className="item-champs__body scroll-area">

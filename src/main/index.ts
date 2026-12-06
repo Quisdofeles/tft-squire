@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, type BrowserWindowConstructorOptions, nativeTheme, shell } from 'electron'
 import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { registerIpc } from './ipc'
+import { harnessUnlock } from './dev-access'
 import { initMeta, resetMeta } from './meta'
 import { initAutoUpdates } from './updater'
 import { loadWindowState, registerWindowIpc, setupWindow } from './window'
@@ -83,8 +84,8 @@ app.whenReady().then(async () => {
   app.setAppUserModelId('com.quisdofeles.tftsquire')
   registerIpc()
   registerWindowIpc()
-  // User mode: start fetching the published meta data now, while the window opens. (The test
-  // harness sets up its own meta sources first; it loads on the first request instead.)
+  // Start fetching the published meta data now, while the window opens. (The test harness sets
+  // up its own meta sources first; it loads on the first request instead.)
   if (!harness) initMeta()
   handleAssetProtocol()
 
@@ -93,7 +94,7 @@ app.whenReady().then(async () => {
       default: (ctx: unknown) => Promise<void>
     }
     try {
-      await mod.default({ app, BrowserWindow, windowOptions, loadApp, resetMeta })
+      await mod.default({ app, BrowserWindow, windowOptions, loadApp, resetMeta, harnessUnlock })
     } catch (err) {
       console.error('Harness failed:', err)
       process.exitCode = 1

@@ -9,7 +9,8 @@
 //   SQUIRE_ROUTES  e.g. "builder,comp-overview-stress" (default: every shot in SHOTS)
 //
 // Uses an offscreen window, so sizes bigger than the screen work. Test comps from
-// fixtures/comps/ are copied into the temporary user data folder; nothing touches data/comps/.
+// fixtures/comps/ are copied into the temporary user data folder (as the user's own comps); the
+// meta data is an empty test copy. Nothing touches the repo or anything published.
 // The shots cover every page, every Team compositions tab and view, the dialogs, and the
 // stress-test comp (fixtures/comps/stress-test.json: long names, unbroken text, every list
 // full). Also prints the layout problems overflow.mjs can see (sideways scrolling, content wider
@@ -78,11 +79,13 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   const comps = join(app.getPath('userData'), 'comps')
   rmSync(comps, { recursive: true, force: true })
   cpSync(resolve('scripts/harness/fixtures/comps'), comps, { recursive: true })
-  // Shipped comps from a temporary copy, so nothing can change data/comps/.
-  const shipped = join(app.getPath('userData'), 'shipped-comps')
-  rmSync(shipped, { recursive: true, force: true })
-  cpSync(resolve('data/comps'), shipped, { recursive: true })
-  process.env.SQUIRE_SHIPPED_COMPS = shipped
+  // Meta data: an empty test copy (no fetch, no leftover build bundle), so the screenshots show
+  // only the test comps and never depend on what's published.
+  const bundle = join(app.getPath('userData'), 'meta-bundle.json')
+  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: [], sets: {} }))
+  rmSync(join(app.getPath('userData'), 'meta'), { recursive: true, force: true })
+  process.env.SQUIRE_META_BUNDLE = bundle
+  delete process.env.SQUIRE_META_URL
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
   const only = process.env.SQUIRE_ROUTES?.split(',')

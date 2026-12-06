@@ -13,10 +13,9 @@
     "typecheck": "tsc --noEmit --incremental false --composite false -p tsconfig.node.json && tsc --noEmit --incremental false --composite false -p tsconfig.web.json",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
-    "package": "npm run typecheck && electron-vite build --mode release && node scripts/meta/build-meta.mjs && electron-builder --win",
-    "release": "npm run typecheck && electron-vite build --mode release && node scripts/meta/build-meta.mjs && electron-builder --win --publish always",
-    "postinstall": "electron-builder install-app-deps",
-    "publish-meta": "node scripts/meta/publish-meta.mjs"
+    "package": "npm run typecheck && electron-vite build --mode release && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/meta/build-meta.mjs && electron-builder --win",
+    "release": "npm run typecheck && electron-vite build --mode release && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/meta/build-meta.mjs && electron-builder --win --publish always",
+    "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

@@ -1,4 +1,4 @@
 {
-  "_about": "Which champions each item is good on: meta data, edited in the app in dev mode (Team compositions > Items, click an item) and published with npm run publish-meta. Separate from best-in-slot.json and item-tags.json. One entry per item id: champions = champion ids, best first. name is only there to make the file readable.",
+  "_about": "Which champions each item is good on: meta data, edited in the app in dev mode (Team compositions > Items, click an item) and published from the Dev mode page. Separate from Best in slot and item-tags.json. One entry per item id: champions = champion ids, best first. name is only there to make the file readable.",
   "items": {}
 }

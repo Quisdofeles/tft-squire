@@ -156,6 +156,15 @@ export interface Augment {
   iconPath: string | null
 }
 
+/**
+ * What an augment is for: META data (augment categories, set by the dev in dev mode on the
+ * Augments tab). An augment can be in more than one category; one with none shows only under
+ * "Show All". The order here is the order shown.
+ */
+export const AUGMENT_CATEGORIES = ['combat', 'econ', 'item'] as const
+export type AugmentCategory = (typeof AUGMENT_CATEGORIES)[number]
+export const AUGMENT_CATEGORY_LABEL: Record<AugmentCategory, string> = { combat: 'Combat', econ: 'Econ', item: 'Item' }
+
 /** data/sets/<set-id>/manifest.json: what was harvested, from where, and when. */
 export interface SetManifest {
   /** Folder name and the id comps use in `setId`, e.g. "set-19". */
@@ -192,8 +201,8 @@ export interface SetManifest {
 }
 
 /**
- * One champion's Best in slot: META data in data/sets/<set-id>/best-in-slot.json, edited in dev
- * mode only (Team compositions > Best in slot) and published with `npm run publish-meta`.
+ * One champion's Best in slot: META data (best-in-slot.json in the published meta data), edited in
+ * dev mode only (Team compositions > Best in slot) and published from the Dev mode page.
  */
 export interface ChampionBis {
   /** Full 3-item builds (item ids), best first; at most MAX_BIS_BUILDS. The grid shows the first. */
@@ -204,7 +213,7 @@ export const MAX_BIS_BUILDS = 8
 export const BIS_BUILD_SIZE = 3
 
 /**
- * Which champions an item is good on: META data in data/sets/<set-id>/item-champions.json, item
+ * Which champions an item is good on: META data (item-champions.json in the published meta data), item
  * id -> champion ids (best first). Shown by the Items tab's item popup, edited in dev mode only.
  * Separate from Best in slot and from item-tags.json: editing one never changes the others.
  */
@@ -221,4 +230,6 @@ export interface SetData {
   bestInSlot: Record<string, ChampionBis>
   /** Champions each item is good on (item-champions.json); items without an entry have none. */
   itemChampions: ItemChampions
+  /** Categories per augment id (augment-categories.json); augments without an entry have none. */
+  augmentCategories: Record<string, AugmentCategory[]>
 }

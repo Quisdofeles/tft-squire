@@ -15,7 +15,7 @@
 //   SQUIRE_REVIEW  also write 3×3 review sheets (larger tiles) into this folder
 //
 // Screenshots are saved at half size as JPEG (<champion id>.jpg) to keep the folder small; the
-// contact sheet is contact-sheet.jpg. Nothing touches data/comps/.
+// contact sheet is contact-sheet.jpg. Nothing touches the repo's data/.
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -42,11 +42,12 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   rmSync(comps, { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'drafts'), { recursive: true, force: true })
   mkdirSync(comps, { recursive: true })
-  // No shipped comps (an empty temporary folder), so nothing can change data/comps/.
-  const shipped = join(app.getPath('userData'), 'shipped-comps')
-  rmSync(shipped, { recursive: true, force: true })
-  mkdirSync(shipped, { recursive: true })
-  process.env.SQUIRE_SHIPPED_COMPS = shipped
+  // No meta comps (an empty test copy of the meta data: no fetch, no leftover build bundle).
+  const bundle = join(app.getPath('userData'), 'meta-bundle.json')
+  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: [], sets: {} }))
+  rmSync(join(app.getPath('userData'), 'meta'), { recursive: true, force: true })
+  process.env.SQUIRE_META_BUNDLE = bundle
+  delete process.env.SQUIRE_META_URL
   const compId = (c) => `splash-${c.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
   for (const c of champions) {
     const comp = {

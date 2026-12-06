@@ -8,44 +8,57 @@
 // from every way of leaving, draft restore, the carry crown and Item priority, 7-cost styling,
 // Team compositions (tiled + row views, drag and drop in both, per-tab "Updated" chips, set logo),
 // Best in slot, the comp file migration, Help / Settings and the fixed theme, overflow on every
-// page with stress data (overflow.mjs) and the branded UI (title bar, tooltips, dialogs, menus). Uses the test comps in fixtures/comps/
-// (copied into a temporary meta comps folder, SQUIRE_SHIPPED_COMPS, together with a copy of
-// data/comps/; autosave and tier moves write them there), so nothing here ever changes the real
-// data/comps/. This runs in DEV mode (meta comps are editable); qa-user.mjs checks user mode.
+// page with stress data (overflow.mjs) and the branded UI (title bar, tooltips, dialogs, menus).
+// Runs in DEV mode: the published meta data is a test copy (SQUIRE_META_BUNDLE, in the temp user
+// data folder) holding the test comps in fixtures/comps/, and dev mode is unlocked through the
+// harness-only hook (no password, no GitHub). Dev edits land in the temp folder's draft
+// (dev/draft/), so nothing here ever changes the repo or anything published.
+// qa-user.mjs checks user mode; qa-dev-access.mjs checks unlocking and publishing.
 
 import { clipboard } from 'electron'
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { LAYOUT_JS, OVERFLOW_JS } from './overflow.mjs'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export default async function run({ app, BrowserWindow, windowOptions, loadApp }) {
+export default async function run({ app, BrowserWindow, windowOptions, loadApp, harnessUnlock }) {
   const comps = join(app.getPath('userData'), 'comps')
   rmSync(comps, { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'ordering.json'), { force: true })
   rmSync(join(app.getPath('userData'), 'drafts'), { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'window-state.json'), { force: true })
-  // Meta comps (dev mode edits them): a temporary copy of data/comps/ plus the test comps.
-  const shipped = join(app.getPath('userData'), 'shipped-comps')
-  rmSync(shipped, { recursive: true, force: true })
-  cpSync(resolve('data/comps'), shipped, { recursive: true })
-  cpSync(resolve('scripts/harness/fixtures/comps'), shipped, { recursive: true })
-  process.env.SQUIRE_SHIPPED_COMPS = shipped
+  // The "published" meta data: the test comps, nothing ranked, no Best in slot builds or item
+  // champions yet. Dev mode starts its draft as a copy of it.
+  const ud = app.getPath('userData')
+  rmSync(join(ud, 'meta'), { recursive: true, force: true })
+  rmSync(join(ud, 'dev'), { recursive: true, force: true })
+  const fixtureDir = resolve('scripts/harness/fixtures/comps')
+  const seed = {
+    metaFormat: 1,
+    publishedAt: '2026-01-01T00:00:00.000Z',
+    comps: readdirSync(fixtureDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(fixtureDir, f), 'utf-8'))),
+    sets: {
+      'set-19': {
+        tierLists: { format: 2, setId: 'set-19', items: { S: [], A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] }, updatedAt: null, itemsUpdatedAt: null, augmentsUpdatedAt: null },
+        bestInSlot: { champions: {} },
+        itemChampions: { items: {} },
+        augmentCategories: null
+      }
+    }
+  }
+  mkdirSync(ud, { recursive: true })
+  writeFileSync(join(ud, 'meta-bundle.json'), JSON.stringify(seed))
+  process.env.SQUIRE_META_BUNDLE = join(ud, 'meta-bundle.json')
+  delete process.env.SQUIRE_META_URL
+  await harnessUnlock()
+  // Dev edits go to the draft, which has the repo's layout.
+  const draft = join(ud, 'dev', 'draft')
+  const shipped = join(draft, 'comps')
   const shippedBefore = new Set(readdirSync(shipped))
-  // Dev saves item / augment rankings to data/tier-lists/; the ranking check below puts back
-  // whatever was there.
-  const tierListFile = resolve('data/tier-lists/set-19.json')
-  const hadTierLists = existsSync(resolve('data/tier-lists'))
-  const tierListBefore = existsSync(tierListFile) ? readFileSync(tierListFile, 'utf-8') : null
-  // Start from nothing ranked (put back at the end).
-  mkdirSync(resolve('data/tier-lists'), { recursive: true })
-  writeFileSync(tierListFile, JSON.stringify({ format: 2, setId: 'set-19', items: { S: [], A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] }, updatedAt: null, itemsUpdatedAt: null, augmentsUpdatedAt: null }))
-  // Item champions: dev edits write data/sets/set-19/item-champions.json (put back at the end).
-  const icPath = resolve('data/sets/set-19/item-champions.json')
-  const icBefore = existsSync(icPath) ? readFileSync(icPath, 'utf-8') : null
-  // The Best in slot check writes a test entry into the real best-in-slot.json and puts it back.
-  const bisPath = resolve('data/sets/set-19/best-in-slot.json')
+  const tierListFile = join(draft, 'tier-lists', 'set-19.json')
+  const icPath = join(draft, 'sets', 'set-19', 'item-champions.json')
+  const bisPath = join(draft, 'sets', 'set-19', 'best-in-slot.json')
   const bisBefore = readFileSync(bisPath, 'utf-8')
 
 
@@ -836,7 +849,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('…and the Items chip now says "Updated"', /^Updated /.test((await chip()) ?? ''))
     await click('.tl-tabs__tab', 2)
     await wait(200)
-    check('Augments tab: Silver / Gold / Prismatic', (await count('.tl-subtabs .chip')) === 3)
+    check('Augments tab: Rarity and Category filters (Show All), no rarity tabs', (await count('.tl-subtabs .chip')) === 0 && (await count('.tl-toolbar .select__btn')) === 3 && (await js(`[...document.querySelectorAll('.tl-toolbar .select__btn')].slice(1).every((b) => /Show All/.test(b.textContent))`)))
     check('Augments tab title: "AUGMENTS ▸ TIER LIST"', (await text('.page-title')) === 'AugmentsTier list')
     check('Augments tab keeps its own chip', (await chip()) === 'Not ranked yet', await chip())
     await click('.tl-tabs__tab', 3)
@@ -957,7 +970,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const rowEnd = (t) =>
       js(`(() => { const r = document.querySelector('${row(t)} .tl-row__items').getBoundingClientRect(); return { x: Math.round(r.right - 30), y: Math.round(r.top + r.height / 2) } })()`)
     const compAt = (id) => must(`[data-comp-id="${id}"]`)
-    // Test comps and the comps from data/comps/ are all meta comps in the temporary folder.
+    // The test comps are all meta comps, in the draft folder.
     const fileOf = (id) => readJson(join(shipped, `${id}.json`))
     // A drag that stays down so the in-between state can be checked, then finishes.
     const dragHold = async (from, to) => {
@@ -1157,7 +1170,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Dev mode: a "Dev mode" link above Help in the sidebar', (await count('.sidebar__dev')) === 1 && (await js(`document.querySelector('.sidebar__dev').nextElementSibling?.classList.contains('sidebar__help')`)) === true)
     await click('.sidebar__dev')
     await wait(300)
-    check('Dev mode page: only its title, "DEV MODE" (one color, no arrow)', /#\/dev/.test(wc.getURL()) && (await text('.page-title')) === 'Dev mode' && (await count('.page-title__second')) === 0 && (await count('.page--dev .card')) === 0)
+    check('Dev mode page: title "DEV MODE" (one color, no arrow), the draft changes, Publish / Discard / Lock', /#\/dev/.test(wc.getURL()) && (await text('.page-title')) === 'Dev mode' && (await count('.page-title__second')) === 0 && (await count('.dev-card')) >= 1 && (await count('.dev-actions__publish')) === 1 && (await count('.dev-actions__lock')) === 1)
+    check('Dev mode page: the test comps are listed as problems (they could never be published)', /test comp/.test((await text('.dev-card--problems')) ?? '') && (await js(`document.querySelector('.dev-actions__publish').disabled`)) === true)
     // Item popup: champions an item is good on (separate from Best in slot), editable in dev mode.
     await go('/tier-list?tab=items')
     const sIds = () => js(`[...document.querySelectorAll('.tl-row[data-tier-letter="S"] .tl-entry')].map((e) => e.dataset.entryId)`)
@@ -1293,16 +1307,6 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   } catch (err) {
     check(`Run stopped: ${err.message}`, false)
   }
-
-  // Put back best-in-slot.json (the Best in slot check writes a test entry into it).
-  if (readFileSync(bisPath, 'utf-8') !== bisBefore) writeFileSync(bisPath, bisBefore)
-  // Put back item-champions.json (the item popup check edits it).
-  if (icBefore === null) rmSync(icPath, { force: true })
-  else if (readFileSync(icPath, 'utf-8') !== icBefore) writeFileSync(icPath, icBefore)
-  // Clean up the tier list ranking check (dev saves to data/tier-lists/).
-  if (!hadTierLists) rmSync(resolve('data/tier-lists'), { recursive: true, force: true })
-  else if (tierListBefore !== null) writeFileSync(tierListFile, tierListBefore)
-  else rmSync(tierListFile, { force: true })
 
   const failed = results.filter((r) => !r.ok).length
   console.log(`\n${results.length - failed} passed, ${failed} failed`)

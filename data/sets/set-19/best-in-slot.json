@@ -1,4 +1,4 @@
 {
-  "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published with npm run publish-meta. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
+  "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
   "champions": {}
 }

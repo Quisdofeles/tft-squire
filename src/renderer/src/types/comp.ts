@@ -1,4 +1,4 @@
-// Team comp model. One comp = one JSON file in data/comps/ (meta comps, dev only) or
+// Team comp model. One comp = one JSON file: a meta comp in the published meta data (the dev's draft while editing) or
 // %APPDATA%\TFT Squire\comps (user comps, made on this PC). All references (championId, itemIds, augment ids...) point at ids from the
 // set's game data.
 //
@@ -118,8 +118,8 @@ export interface PersonalResult {
 }
 
 /**
- * Who made a comp. 'meta' = the dev's comps (data/comps/ in the repo, published with
- * `npm run publish-meta`; read-only for users). 'user' = made by the user on this PC
+ * Who made a comp. 'meta' = the dev's comps (edited in dev mode, published from the Dev mode
+ * page; read-only for users). 'user' = made by the user on this PC
  * (%APPDATA%\TFT Squire\comps). User comps are personal: NEVER use them for training or for
  * comp suggestions.
  */

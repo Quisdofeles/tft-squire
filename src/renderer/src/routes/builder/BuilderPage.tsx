@@ -45,7 +45,7 @@ import './builder.css'
 //   %APPDATA%\TFT Squire\comps); meta comps can't be opened here (the Comp overview's "Copy to
 //   my comps" makes an editable copy). Comp stats (and any later comp-info card) is meta-only:
 //   it shows only for a meta comp, which only dev mode can open. In dev mode, + New comp and
-//   pasting a code ask whether the comp is a meta comp (data/comps/) or a personal one (user data).
+//   pasting a code ask whether the comp is a meta comp (the dev's draft) or a personal one (user data).
 // - Leaving (sidebar, opening another comp, New comp, pasting a code, closing the app) saves
 //   any pending change first; nothing is asked. Only a change that can't be saved (an invalid
 //   stat field) asks "Leave without saving?".
@@ -103,7 +103,7 @@ function Builder() {
   const [details, setDetails] = useState<Details>(emptyDetails)
 
   const [current, setCurrent] = useState<Current>(NEW_USER)
-  const dev = __SQUIRE_DEV__ && isDev()
+  const dev = isDev()
   const [saved, setSaved] = useState(() => snapshot(emptyDoc(), emptyDetails()))
   const [comps, setComps] = useState<CompList | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
@@ -389,7 +389,7 @@ function Builder() {
     if (!dev) return 'user'
     const answer = await dialogs.choose({
       title: 'Meta comp or personal comp?',
-      message: 'Meta comps are saved into data/comps/ and reach users with npm run publish-meta. Personal comps stay on this PC (user data).',
+      message: 'Meta comps go into your draft and reach users when you publish it (Dev mode page). Personal comps stay on this PC (user data).',
       buttons: [
         { label: 'Personal comp', value: 'user', kind: 'ghost' },
         { label: 'Meta comp', value: 'meta', kind: 'primary' }

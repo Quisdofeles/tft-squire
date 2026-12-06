@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
-import { isDev } from '../lib/mode'
+import { useMode } from '../lib/mode'
 import { useSetState } from '../lib/set-data'
 import { LiveDot } from './LiveDot'
 import { useTextTip } from './tooltip'
@@ -54,6 +54,7 @@ export function useSidebarCollapsed(): [boolean, (v: boolean) => void] {
 }
 
 export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const dev = useMode() === 'dev'
   const [version, setVersion] = useState<string | null>(null)
   const set = useSetState()
   useEffect(() => {
@@ -82,7 +83,7 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
           </NavLink>
         ))}
       </nav>
-      {__SQUIRE_DEV__ && isDev() && (
+      {dev && (
         <NavLink to="/dev" className="sidebar__link sidebar__dev" aria-label={collapsed ? 'Dev mode' : undefined} {...(collapsed ? textTip('Dev mode') : {})}>
           <svg {...icon} aria-hidden>
             {/* Code brackets: editing the app's meta data. */}

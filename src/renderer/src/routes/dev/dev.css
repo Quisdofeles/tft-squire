@@ -1,0 +1,47 @@
+/* Dev mode page (routes/dev/DevModePage.tsx): actions, then the draft's problems and changes. */
+
+.dev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dev-actions__gap {
+  flex: 1;
+}
+
+.dev-card {
+  gap: var(--sp-3);
+  min-height: 0;
+}
+
+.page--dev .dev-card:last-of-type {
+  flex: 1 1 auto;
+}
+
+.dev-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-left: var(--sp-5);
+  color: var(--c-ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.dev-list--changes,
+.dev-list--problems {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dev-list--problems {
+  color: var(--c-alert);
+}
+
+.dev-list--notes {
+  color: var(--c-ink-3);
+  font-size: var(--fs-sm);
+}

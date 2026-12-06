@@ -4,7 +4,7 @@
 //   default = meta comps (by their meta `order`), then the user's own comps on the tier list;
 //   user mode: the user's saved order inside the tier on top of that (lib/ordering.ts).
 // Who may move what (canMove):
-//   dev mode: anything, anywhere (meta tier + order are saved into data/comps/).
+//   dev mode: anything, anywhere (meta tier + order are saved to the dev's draft).
 //   user mode: meta comps only inside their tier (the user's own ordering); their own comps
 //   anywhere (the new tier is saved in their comp file, the place in the ordering).
 

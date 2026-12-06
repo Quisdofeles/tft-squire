@@ -1,10 +1,9 @@
-// Scripted checks of USER mode (the installed app's behavior), from a dev build, hidden.
+// Scripted checks of USER mode (how every launch starts, and all users ever see), hidden.
 //
 //   npx electron-vite build
-//   SQUIRE_MODE=user SQUIRE_HARNESS=scripts/harness/qa-user.mjs SQUIRE_USERDATA=<temp folder> npx electron .
+//   SQUIRE_HARNESS=scripts/harness/qa-user.mjs SQUIRE_USERDATA=<temp folder> npx electron .
 //
-// SQUIRE_MODE=user makes a dev build behave like the installed app (meta data read-only, no Dev
-// mode). The meta data comes from test bundles this script writes: a "bundled" one
+// Dev mode stays locked the whole run. The meta data comes from test bundles this script writes: a "bundled" one
 // (SQUIRE_META_BUNDLE) and "published" ones served by a small local web server (SQUIRE_META_URL),
 // so the fetch / cache / bundle fallbacks and the meta format check can be tried without the
 // internet. Nothing here touches data/ in the repo. The window is offscreen (never shown).
@@ -14,7 +13,8 @@
 // own order, kept across a meta refresh, cleared on a new app version, "Reset to default
 // order"); items reorder inside a tier; the item popup is view only; Best in slot is view only;
 // the Team builder shows only user comps, has no Comp stats and can't open meta comps; the Comp
-// overview's "Copy to my comps"; user comps on the tier list (badge, any tier).
+// overview's "Copy to my comps"; user comps on the tier list (badge, any tier); the Augments
+// tab's Rarity and Category filters (combined; an augment in two categories shows under each).
 
 import { createServer } from 'node:http'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -36,10 +36,14 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   const baseComps = META_IDS.map(fixture)
   const items = JSON.parse(readFileSync(resolve('data/sets/set-19/items.json'), 'utf-8')).filter((i) => i.kind === 'completed').sort((a, b) => a.name.localeCompare(b.name))
   const S_ITEMS = items.slice(0, 3).map((i) => i.id)
+  // Augments: one of each rarity plus one with no rarity in the game data; categories set on
+  // three of them (one in two categories).
+  const AUG = { silver: 'DA_ThreeFourTime', gold: 'DA_AdvancedLoan', gold2: 'DA_AdvancedLoanPlus', prismatic: 'DA_19_ArcanistCirclet', none: 'DA_JeweledLotus_I' }
   const set19 = {
-    tierLists: { format: 2, setId: 'set-19', items: { S: S_ITEMS, A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] }, updatedAt: null, itemsUpdatedAt: '2026-12-01T00:00:00.000Z', augmentsUpdatedAt: null },
+    tierLists: { format: 2, setId: 'set-19', items: { S: S_ITEMS, A: [], B: [], C: [] }, augments: { S: [AUG.silver, AUG.gold], A: [AUG.prismatic, AUG.gold2], B: [AUG.none], C: [] }, updatedAt: null, itemsUpdatedAt: '2026-12-01T00:00:00.000Z', augmentsUpdatedAt: '2026-12-01T00:00:00.000Z' },
     bestInSlot: { champions: { DA_Zeri19: { name: 'Zeri', builds: [['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer']] } } },
-    itemChampions: { items: { [S_ITEMS[0]]: { name: items[0].name, champions: ['DA_Zeri19', 'DA_Jinx19'] } } }
+    itemChampions: { items: { [S_ITEMS[0]]: { name: items[0].name, champions: ['DA_Zeri19', 'DA_Jinx19'] } } },
+    augmentCategories: { augments: { [AUG.gold]: { categories: ['econ'] }, [AUG.silver]: { categories: ['combat', 'item'] }, [AUG.prismatic]: { categories: ['econ', 'item'] } } }
   }
   const bundle = (publishedAt, compList, extra = {}) => ({ metaFormat, publishedAt, comps: compList, sets: { 'set-19': set19 }, ...extra })
   const bundled = bundle('2026-12-01T00:00:00.000Z', baseComps)
@@ -147,14 +151,28 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('No "Dev mode" link in the sidebar', (await count('.sidebar__dev')) === 0 && !/Dev mode/.test((await text('.sidebar')) ?? ''))
     await go('/dev')
     check('#/dev does not exist (goes to Team compositions)', /#\/tier-list/.test(wc.getURL()))
+    check('Ctrl+Shift+D (no dev setup on this PC): the dev setup prompt, nothing unlocked', await (async () => {
+      await key('D', ['control', 'shift'])
+      await wait(300)
+      const ok = (await count('.dev-access')) === 1 && /Set up dev mode/.test((await text('.modal__title')) ?? '') && (await js('window.squire.app.getMode()')) === 'user'
+      await key('Escape')
+      await wait(200)
+      return ok && (await count('.dev-access')) === 0
+    })())
     const refusals = await js(`Promise.all([
+      window.squire.dev.saveAugmentCategories('set-19', 'DA_AdvancedLoan', ['combat']).then(() => 'saved', () => 'refused'),
+      window.squire.dev.saveItemChampions('set-19', 'DA_InfinityEdge', []).then(() => 'saved', () => 'refused'),
+      window.squire.dev.draftStatus().then(() => 'saved', () => 'refused'),
+      window.squire.dev.discardDraft().then(() => 'saved', () => 'refused'),
+      window.squire.dev.publish().then((r) => (r.ok ? 'saved' : 'refused'), () => 'refused'),
+      window.squire.devAccess.replaceToken('x').then((r) => (r.ok ? 'saved' : 'refused'), () => 'refused'),
       window.squire.dev?.saveTierLists?.({ format: 2, setId: 'set-19', items: { S: [], A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] } }).then(() => 'saved', () => 'refused') ?? 'absent',
       window.squire.dev?.saveBestInSlot?.('set-19', 'DA_Zeri19', []).then(() => 'saved', () => 'refused') ?? 'absent',
       window.squire.comps.list().then((l) => window.squire.comps.save(l.entries.find((e) => e.comp.origin === 'meta').comp)).then(() => 'saved', () => 'refused'),
       window.squire.comps.setTiers([{ id: 'jazz-zeri-test', origin: 'meta', tier: 'C', order: 0 }]).then(() => 'saved', () => 'refused'),
       window.squire.comps.delete('jazz-zeri-test', 'meta').then(() => 'saved', () => 'refused')
     ])`)
-    check('The main process refuses every meta edit (tier lists, Best in slot, comps, tiers, delete)', refusals.every((r) => r !== 'saved'), refusals.join(', '))
+    check('The main process refuses every meta edit while locked (categories, item champions, draft, publish, token, tier lists, Best in slot, comps, tiers, delete)', refusals.every((r) => r === 'refused'), refusals.join(', '))
 
     // ---------------- Meta data: fetch, cache, bundle, format ----------------
     check('On launch the published meta data is fetched and used', hits >= 1 && (await count('.tl-carry[aria-label^="Open Published only"]')) === 1)
@@ -244,6 +262,42 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Items: Reset to default order', JSON.stringify(await sItems()) === JSON.stringify(S_ITEMS))
     await go('/tier-list?tab=augments')
     check('Augments: no Edit tiers', (await count('.tl-edit')) === 0)
+    const augShown = () => js(`[...document.querySelectorAll('.tl-row .tl-entry')].map((e) => e.dataset.entryId).sort()`)
+    const pick = async (n, label) => {
+      await click('.tl-toolbar .select__btn', n)
+      const i = await js(`[...document.querySelectorAll('.menu--select [role="option"]')].findIndex((o) => o.textContent === ${JSON.stringify(label)})`)
+      if (i < 0) throw new Error(`No option ${label}`)
+      await click('.menu--select [role="option"]', i)
+      await wait(250)
+    }
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify([...b].sort())
+    const btns = await js(`[...document.querySelectorAll('.tl-toolbar .select__btn')].map((b) => b.textContent)`)
+    check('Augments: Rarity and Category filters, both "Show All" (no Silver / Gold / Prismatic tabs)', (await count('.tl-toolbar .select__btn')) === 3 && /Show All/.test(btns[1]) && /Show All/.test(btns[2]) && (await count('.tl-subtabs .chip')) === 0, btns.join(' | '))
+    await click('.tl-toolbar .select__btn', 1)
+    const rarityOpts = await js(`[...document.querySelectorAll('.menu--select [role="option"]')].map((o) => o.textContent)`)
+    await key('Escape')
+    await click('.tl-toolbar .select__btn', 2)
+    const catOpts = await js(`[...document.querySelectorAll('.menu--select [role="option"]')].map((o) => o.textContent)`)
+    await key('Escape')
+    check('Rarity: Show All, Silver, Gold, Prismatic; Category: Show All, Combat, Econ, Item', JSON.stringify(rarityOpts) === '["Show All","Silver","Gold","Prismatic"]' && JSON.stringify(catOpts) === '["Show All","Combat","Econ","Item"]', rarityOpts.join(', ') + ' / ' + catOpts.join(', '))
+    check('Show All / Show All: every ranked augment (also one with no rarity)', same(await augShown(), Object.values(AUG)))
+    await pick(1, 'Gold')
+    check('Rarity Gold: only gold augments', same(await augShown(), [AUG.gold, AUG.gold2]))
+    await pick(2, 'Econ')
+    check('Gold + Econ combine: gold augments in Econ only', same(await augShown(), [AUG.gold]))
+    await pick(1, 'Show All')
+    check('Econ (any rarity): every augment in Econ', same(await augShown(), [AUG.gold, AUG.prismatic]))
+    await pick(2, 'Item')
+    check('An augment in two categories shows under each (Item: the silver and prismatic ones)', same(await augShown(), [AUG.silver, AUG.prismatic]))
+    await pick(2, 'Combat')
+    check('…and under Combat too', same(await augShown(), [AUG.silver]))
+    await pick(2, 'Show All')
+    await pick(1, 'Silver')
+    check('An augment with no rarity shows only under Show All', !(await augShown()).includes(AUG.none) && (await augShown()).includes(AUG.silver))
+    await pick(1, 'Show All')
+    await click(`.tl-entry[data-entry-id="${AUG.gold}"]`)
+    await wait(300)
+    check('Users: clicking an augment opens nothing (no category editor)', (await count('.modal, .aug-cats')) === 0)
 
     // ---------------- Best in slot: view only ----------------
     await go('/tier-list?tab=bis')

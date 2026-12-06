@@ -1169,3 +1169,34 @@ html[data-dragging] * {
   background: var(--chip-hover);
   color: var(--c-ink);
 }
+
+/* ---- Augment categories (dev mode: click an augment on the Augments tab) ---- */
+
+.aug-cats .modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.aug-cats__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.aug-cats__head .augment-tile {
+  flex: none;
+}
+
+.aug-cats__desc {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.aug-cats__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}

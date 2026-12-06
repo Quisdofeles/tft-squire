@@ -2,9 +2,9 @@
 // with its best build (3 items) under the portrait, filtered by the toolbar's search and the cost
 // chips here. Click a champion for its detail view: its ranked builds (3 items each, at most 8).
 //
-// Meta data: data/sets/<set-id>/best-in-slot.json (set.bestInSlot), nothing worked out from the
+// Meta data: best-in-slot.json in the meta data (set.bestInSlot), nothing worked out from the
 // comps. Users only view it. Dev mode: the detail view adds, edits, reorders and removes builds,
-// saved into the repo file right away (published with `npm run publish-meta`).
+// saved to the dev's draft right away (published from the Dev mode page).
 // Champions without builds show "No builds yet" (dim text; the portrait stays full color).
 //
 // Only the champion grid scrolls: the page header, tabs, search and cost chips stay put, and the
@@ -177,7 +177,7 @@ function BisDetail({ champion, bis, onClose }: { champion: Champion; bis: Champi
   const patchSet = usePatchSet()
   const toast = useToast()
   const textTip = useTextTip()
-  const dev = __SQUIRE_DEV__ && isDev()
+  const dev = isDev()
   /** Dev: the build being edited (its index; builds.length = a new one), or null. */
   const [editing, setEditing] = useState<number | null>(null)
   const builds = bis.builds.filter((b) => b.every((id) => lk.items.has(id)))

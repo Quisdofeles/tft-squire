@@ -3,9 +3,8 @@ import { metaSetPart } from '../meta'
 import { IpcChannels } from '../../renderer/src/types/api'
 import { emptyTierLists, normalizeTierLists, type TierLists } from '../../renderer/src/types/tier-list'
 
-// Item and augment tier lists: meta data, one per set (data/tier-lists/<set-id>.json in the
-// repo; the meta bundle in the installed app, see src/main/meta.ts). Read here; the dev saves
-// them through dev.ts. A user's own order inside tiers is user data (ordering.ts).
+// Item and augment tier lists: meta data, one per set (the published copy, or the dev's draft in
+// dev mode; see src/main/meta.ts). Read here; the dev saves them through dev.ts. A user's own order inside tiers is user data (ordering.ts).
 
 // Set ids are used in file names: only a safe pattern (e.g. "set-19").
 export const SET_ID = /^set-\d+$/

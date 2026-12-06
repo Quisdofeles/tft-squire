@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { Fragment, useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 import { BackgroundProvider } from './components/Background'
 import { ContextMenuLayer } from './components/ContextMenu'
+import { DevAccessShortcut } from './components/DevAccess'
 import { DialogProvider, useDialogs } from './components/Dialog'
 import Sidebar, { useSidebarCollapsed } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
@@ -11,6 +12,7 @@ import UpdateNotice from './components/UpdateNotice'
 import { OLD_APPEARANCE_KEY } from './lib/backgrounds'
 import { setPendingDraft } from './lib/draft'
 import { canLeave } from './lib/leave-guard'
+import { useMode } from './lib/mode'
 import { SetDataProvider, useSetState } from './lib/set-data'
 import { timeAgo } from './lib/time'
 
@@ -18,7 +20,8 @@ import { timeAgo } from './lib/time'
 // left, the current page (routes in main.tsx), and the toast stack (with the auto-update
 // notice) in the bottom-right. Pages keep open space on their right, where the splash art shows.
 // The outer TooltipProvider only shows short text tooltips; pages add their own provider for
-// trait / augment tooltips.
+// trait / augment tooltips. Unlocking or locking dev mode (Ctrl+Shift+D, DevAccess.tsx) remounts
+// the page (keyed by the mode), so it reloads its data and shows the right controls.
 // Settings > Appearance is gone (Layout round 2): its saved values would do nothing, so they're
 // cleared once, on launch.
 try {
@@ -29,6 +32,7 @@ try {
 
 export default function App() {
   const [collapsed, setCollapsed] = useSidebarCollapsed()
+  const mode = useMode()
   return (
     <SetDataProvider>
       <ToastProvider persistent={<UpdateNotice />}>
@@ -39,11 +43,14 @@ export default function App() {
               <div className="app" data-sidebar={collapsed ? 'rail' : 'open'}>
                 <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
                 <main className="app__page">
-                  <Outlet />
+                  <Fragment key={mode}>
+                    <Outlet />
+                  </Fragment>
                 </main>
               </div>
               <ContextMenuLayer />
               <CloseHandler />
+              <DevAccessShortcut />
               <DraftRestore />
               <BootDone />
             </BackgroundProvider>

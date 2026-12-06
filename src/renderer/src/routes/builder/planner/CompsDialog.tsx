@@ -1,6 +1,6 @@
 // "My comps": the saved comps list (open, rename, duplicate, delete, new), as a glass modal.
 // User mode: only the user's own comps (meta comps can't be opened in the Team builder). Dev mode:
-// two sections, Meta comps (data/comps/, published with npm run publish-meta) and My comps
+// two sections, Meta comps (the dev's draft, published from the Dev mode page) and My comps
 // (personal, user data). The user's own comps have a "Show on tier list" toggle: on, the comp
 // joins their own tier list on Team compositions (where they can drag it to any tier).
 
@@ -52,11 +52,10 @@ export function CompsDialog({
       }
     >
       <div className="comp-list scroll-area">
-        {/* __SQUIRE_DEV__ first: the release build drops this section entirely. */}
-        {__SQUIRE_DEV__ && dev && (
+        {dev && (
           <section className="comp-list__section" aria-label="Meta comps">
             <h3 className="comp-list__heading">Meta comps</h3>
-            <p className="empty-note">Dev mode: saved into data/comps/. Users get them with npm run publish-meta.</p>
+            <p className="empty-note">Dev mode: saved to your draft. Users get them when you publish (Dev mode page).</p>
             <ul className="comp-list__rows">
               {meta.length === 0 && <li className="empty-note">No meta comps yet.</li>}
               {meta.map((e) => (
@@ -66,7 +65,7 @@ export function CompsDialog({
           </section>
         )}
         <section className="comp-list__section" aria-label="My comps">
-          {__SQUIRE_DEV__ && dev && <h3 className="comp-list__heading">My comps</h3>}
+          {dev && <h3 className="comp-list__heading">My comps</h3>}
           <p className="empty-note">Your own comps, saved on this PC. “Show on tier list” adds one to your tier list on Team compositions.</p>
           <ul className="comp-list__rows">
             {mine.length === 0 && <li className="empty-note">No saved comps yet.</li>}

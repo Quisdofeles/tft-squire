@@ -1,6 +1,6 @@
 // Item and augment tier lists (the Tier list page's Items and Augments tabs), one file per set:
-// data/tier-lists/<set-id>.json. They are META data: ranked by the dev ("Edit tiers", dev mode
-// only) and published to users with `npm run publish-meta`. Users see them read-only and can only
+// tier-lists/<set-id>.json in the meta data. They are META data: ranked by the dev ("Edit tiers",
+// dev mode only) and published to users from the Dev mode page. Users see them read-only and can only
 // reorder entries inside a tier, which is saved separately as their own ordering (UserOrdering).
 // Comps are ranked by their own `tier` field instead (edited in the Team builder).
 //

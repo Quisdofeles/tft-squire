@@ -33,7 +33,9 @@ export function RankedTab({
   noun,
   onRank,
   onReorder,
-  onOpen
+  onOpen,
+  openLabel = 'open it',
+  filtered = false
 }: {
   /** Each tier's entries in the order shown. */
   tiers: Record<RankTier, RankedEntry[]>
@@ -48,8 +50,12 @@ export function RankedTab({
   onRank: (id: string, tier: RankTier | null, beforeId?: string) => void
   /** Reorder inside one tier: the tier's shown ids in their new order. */
   onReorder: (tier: RankTier, ids: string[]) => void
-  /** Items: open the item's popup. */
+  /** Items: open the item's popup. Dev mode's augments: open the category editor. */
   onOpen?: (id: string) => void
+  /** What a click does, for screen readers ("champions it's good on"). */
+  openLabel?: string
+  /** A filter hides some entries (the empty note says so). */
+  filtered?: boolean
 }) {
   const [held, setHeld] = useState<string | null>(null)
   const dragging = useRef<{ id: string; tier: RankTier | null } | null>(null)
@@ -114,6 +120,7 @@ export function RankedTab({
       side={over?.id === e.id ? over.side : null}
       onPick={() => setHeld((h) => (h === e.id ? null : e.id))}
       onOpen={onOpen && !editing ? () => onOpen(e.id) : undefined}
+      openLabel={openLabel}
       onDragStart={() => (dragging.current = { id: e.id, tier })}
       onDragEnd={() => {
         dragging.current = null
@@ -145,7 +152,7 @@ export function RankedTab({
       }}
     />
   )
-  const emptyNote = editing ? (held ? 'Click to move it here.' : `Drag ${noun} here, or pick one up and click this row.`) : `No ${noun} ranked here yet.`
+  const emptyNote = editing ? (held ? 'Click to move it here.' : `Drag ${noun} here, or pick one up and click this row.`) : filtered ? `No ${noun} match here.` : `No ${noun} ranked here yet.`
 
   return (
     <div className="tl-rows" data-editing={editing || undefined}>
@@ -189,6 +196,7 @@ function Entry({
   side,
   onPick,
   onOpen,
+  openLabel,
   onDragStart,
   onDragEnd,
   onDragOver,
@@ -203,6 +211,7 @@ function Entry({
   side: Side | null
   onPick: () => void
   onOpen?: () => void
+  openLabel?: string
   onDragStart: () => void
   onDragEnd: () => void
   onDragOver: (e: React.DragEvent) => void
@@ -249,7 +258,7 @@ function Entry({
   }
   if (onOpen) {
     return (
-      <button className="tl-entry tl-entry--open" aria-label={`${entry.name}: champions it's good on. Alt+Left / Alt+Right reorder it.`} onClick={onOpen} {...common}>
+      <button className="tl-entry tl-entry--open" aria-label={`${entry.name}: ${openLabel}. Alt+Left / Alt+Right reorder it.`} onClick={onOpen} {...common}>
         {body}
       </button>
     )

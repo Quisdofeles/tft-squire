@@ -9,13 +9,16 @@
 //                 Alt+arrows) moves a comp; Ctrl+Z undoes. A plain click opens the Comp overview.
 //   Items:        Craftables / Radiants / Artifacts / Emblems. Click an item: the champions it's
 //                 good on (ItemChampionsModal).
-//   Augments:     Silver / Gold / Prismatic.
+//   Augments:     Rarity (Silver / Gold / Prismatic) and Category (Combat / Econ / Item) filters,
+//                 combined; an augment in several categories shows under each. Dev mode: click an
+//                 augment to set its categories (AugmentCategoriesModal).
 //   Best in slot: not a tier list: every champion with its best build (BisTab.tsx). Search + cost
 //                 filter.
 //
 // Dev mode vs user mode (CLAUDE.md, "Dev mode and user mode"):
-//   dev:  edits the meta data. Comps move between and inside tiers (saved into data/comps/),
-//         "Edit tiers" sets item / augment tiers, Best in slot and item champions are editable.
+//   dev:  edits the meta data (saved to the dev's draft, published from the Dev mode page). Comps
+//         move between and inside tiers, "Edit tiers" sets item / augment tiers, Best in slot,
+//         item champions and augment categories are editable.
 //   user: meta data is read-only. Meta comps, items and augments can be reordered only inside
 //         their tier, as the user's own order (user data, "Reset to default order" clears it);
 //         the user's own comps move freely.
@@ -38,6 +41,9 @@ import { useSetChoice, useSetData, useSetState } from '../../lib/set-data'
 import { timeAgo } from '../../lib/time'
 import { useComps } from '../../lib/use-comps'
 import {
+  AUGMENT_CATEGORIES,
+  AUGMENT_CATEGORY_LABEL,
+  type AugmentCategory,
   type AugmentTier,
   type Comp,
   type CompEntry,
@@ -55,6 +61,7 @@ import {
   type UserOrdering
 } from '../../types'
 import { applyPatches, canMove, devPatches, displayOrder, planMove } from './comp-moves'
+import { AugmentCategoriesModal } from './AugmentCategoriesModal'
 import { ItemChampionsModal } from './ItemChampionsModal'
 import { BisTab } from './BisTab'
 import { CompsTab } from './CompsTab'
@@ -149,7 +156,7 @@ function TierList({
   const { set, lk, augments } = useSetData()
   const toast = useToast()
   const dialogs = useDialogs()
-  const dev = __SQUIRE_DEV__ && isDev()
+  const dev = isDev()
   const setId = set.manifest.setId
   // Meta comps, plus the user's own comps they put on their tier list (My comps toggle).
   const comps = useMemo(() => entries.map((e) => e.comp).filter((c) => (!c.setId || c.setId === setId) && c.onTierList), [entries, setId])
@@ -299,8 +306,10 @@ function TierList({
   const [lists, setLists] = useState<TierLists | null>(null)
   const [editing, setEditing] = useState(false)
   const [itemCat, setItemCat] = useState<ItemKind>('completed')
-  const [augTier, setAugTier] = useState<AugmentTier>('silver')
+  const [augRarity, setAugRarity] = useState<AugmentTier | null>(null)
+  const [augCat, setAugCat] = useState<AugmentCategory | null>(null)
   const [openItem, setOpenItem] = useState<string | null>(null)
+  const [openAugment, setOpenAugment] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     setLists(null)
@@ -356,7 +365,9 @@ function TierList({
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((i) => ({ id: i.id, name: i.name, icon: <ItemSquare item={i} /> }))
   const augmentEntries: RankedEntry[] = [...augments.values()]
-    .filter((a) => (a.tier ?? 'silver') === augTier)
+    // Augments with no rarity in the game data show only under "Show All".
+    .filter((a) => !augRarity || a.tier === augRarity)
+    .filter((a) => !augCat || (set.augmentCategories[a.id] ?? []).includes(augCat))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
   const rankedView = (kind: 'items' | 'augments', all: RankedEntry[]) => {
@@ -429,6 +440,30 @@ function TierList({
             </label>
           </div>
         )}
+        {tab === 'augments' && (
+          <div className="tl-toolbar__end">
+            <Select
+              variant="toolbar"
+              label="Rarity"
+              placeholder="Show All"
+              align="end"
+              clearable={false}
+              value={augRarity ?? 'all'}
+              options={[{ value: 'all' as const, label: 'Show All' }, ...AUGMENT_TIERS.map((t) => ({ value: t.key, label: t.label }))]}
+              onChange={(v) => setAugRarity(v === 'all' ? null : v)}
+            />
+            <Select
+              variant="toolbar"
+              label="Category"
+              placeholder="Show All"
+              align="end"
+              clearable={false}
+              value={augCat ?? 'all'}
+              options={[{ value: 'all' as const, label: 'Show All' }, ...AUGMENT_CATEGORIES.map((c) => ({ value: c, label: AUGMENT_CATEGORY_LABEL[c] }))]}
+              onChange={(v) => setAugCat(v === 'all' ? null : v)}
+            />
+          </div>
+        )}
         {tab === 'comps' && (
           <div className="tl-toolbar__end">
             <label className="search tl-search">
@@ -477,23 +512,17 @@ function TierList({
 
       {(tab === 'items' || tab === 'augments') && (
         <div className="tl-subbar">
-          <div className="tl-subtabs" role="tablist" aria-label={tab === 'items' ? 'Item type' : 'Augment tier'}>
-            {(tab === 'items' ? ITEM_CATEGORIES : AUGMENT_TIERS).map((c) => {
-              const on = tab === 'items' ? itemCat === c.key : augTier === c.key
-              return (
-                <button
-                  key={c.key}
-                  className="chip"
-                  role="tab"
-                  aria-selected={on}
-                  aria-pressed={on}
-                  onClick={() => (tab === 'items' ? setItemCat(c.key as ItemKind) : setAugTier(c.key as AugmentTier))}
-                >
+          {tab === 'items' ? (
+            <div className="tl-subtabs" role="tablist" aria-label="Item type">
+              {ITEM_CATEGORIES.map((c) => (
+                <button key={c.key} className="chip" role="tab" aria-selected={itemCat === c.key} aria-pressed={itemCat === c.key} onClick={() => setItemCat(c.key)}>
                   {c.label}
                 </button>
-              )
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <span className="tl-subtabs" />
+          )}
           {/* Dev mode only: setting the meta tiers. Users can only reorder inside a tier. */}
           {dev ? (
             <button className={`btn btn--sm${editing ? ' btn--primary' : ''} tl-edit`} onClick={() => setEditing((e) => !e)} disabled={!lists}>
@@ -533,16 +562,29 @@ function TierList({
           editing={editing}
           view={view}
           noun="items"
+          openLabel="champions it's good on"
           onRank={rank('items')}
           onReorder={reorder('items')}
           onOpen={setOpenItem}
         />
       )}
       {tab === 'augments' && (
-        <RankedTab {...rankedView('augments', augmentEntries)} editing={editing} view={view} noun="augments" onRank={rank('augments')} onReorder={reorder('augments')} />
+        <RankedTab
+          {...rankedView('augments', augmentEntries)}
+          editing={editing}
+          view={view}
+          noun="augments"
+          filtered={!!(augRarity || augCat)}
+          onRank={rank('augments')}
+          onReorder={reorder('augments')}
+          // Dev mode: click an augment to set its categories. Users get no augment popup.
+          onOpen={dev ? setOpenAugment : undefined}
+          openLabel="set its categories"
+        />
       )}
       {tab === 'bis' && <BisTab search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
       {openItem && <ItemChampionsModal itemId={openItem} onClose={() => setOpenItem(null)} />}
+      {dev && openAugment && <AugmentCategoriesModal augmentId={openAugment} onClose={() => setOpenAugment(null)} />}
     </TooltipProvider>
   )
 }
