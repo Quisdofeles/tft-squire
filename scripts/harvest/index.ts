@@ -119,8 +119,6 @@ function buildJobs(draft: DraftSet, setId: string): ImageJob[] {
   }
   for (const c of draft.champions) {
     add(c.src.icon, `${setId}/champions/icons/${c.id}.png`, 'png', `champion ${c.id} icon`)
-    add(c.src.tile, `${setId}/champions/tiles/${c.id}.webp`, 'webp', `champion ${c.id} tile`)
-    add(c.src.splash, `${setId}/champions/splash/${c.id}.webp`, 'webp', `champion ${c.id} splash`)
     add(c.src.splashFull, `${setId}/champions/splash-full/${c.id}.webp`, 'webp', `champion ${c.id} splash-full`, c.src.splashFullFallback)
     add(c.src.portrait, `${setId}/champions/planner-portraits/${c.id}.webp`, 'webp', `champion ${c.id} portrait`)
     add(c.src.planner, `${setId}/champions/planner-cards/${c.id}.webp`, 'webp', `champion ${c.id} planner`)
@@ -203,7 +201,7 @@ async function main(): Promise<void> {
   }
   // The set's own art, wide, from the League Wiki (the League splash above becomes its fallback).
   try {
-    await fillWikiSplash(draft, setId)
+    await fillWikiSplash(draft)
   } catch (e) {
     draft.notes.push(`League Wiki set art lookup failed: ${e instanceof Error ? e.message : e}`)
   }
@@ -240,8 +238,6 @@ async function main(): Promise<void> {
   }
   for (const c of draft.champions) {
     c.iconPath = pathFor.get(`champion ${c.id} icon`) ?? null
-    c.tilePath = pathFor.get(`champion ${c.id} tile`) ?? null
-    c.splashPath = pathFor.get(`champion ${c.id} splash`) ?? null
     c.splashFullPath = pathFor.get(`champion ${c.id} splash-full`) ?? null
     c.plannerPortraitPath = pathFor.get(`champion ${c.id} portrait`) ?? null
     c.plannerSplashPath = pathFor.get(`champion ${c.id} planner`) ?? null
@@ -285,7 +281,6 @@ async function main(): Promise<void> {
   log(`Images: ${result.downloaded} downloaded, ${result.skipped} already present, ${result.failed.length} failed`)
   const gaps = [
     ['champions without traits', draft.champions.filter((c) => c.traits.length === 0).length],
-    ['champions without splash', draft.champions.filter((c) => !c.splashPath).length],
     ['champions without full splash', draft.champions.filter((c) => !c.splashFullPath).length],
     ['champions without Team Planner art', draft.champions.filter((c) => !c.plannerPortraitPath || !c.plannerSplashPath).length],
     ['champions without Team Planner code', draft.champions.filter((c) => c.teamPlannerCode === undefined).length],

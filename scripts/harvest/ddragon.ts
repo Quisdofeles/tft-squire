@@ -116,11 +116,8 @@ export function convertDDragon(dd: DDragon): DraftSet {
       stats: null,
       ability: null,
       iconPath: null,
-      tilePath: null,
-      splashPath: null,
       src: {
-        icon: img(dd, c.image.group, c.image.icon ?? c.image.full),
-        tile: img(dd, c.image.group, c.image.full)
+        icon: img(dd, c.image.group, c.image.icon ?? c.image.full)
       }
     }
   })
@@ -170,7 +167,7 @@ export function convertDDragon(dd: DDragon): DraftSet {
         name: 'Data Dragon',
         url: `${BASE}/cdn/${dd.version}/data/en_US/`,
         version: dd.version,
-        used: 'champion names, costs, icons and tile art; trait, item and augment lists and icons; augment text'
+        used: 'champion names, costs and icons; trait, item and augment lists and icons; augment text'
       }
     ],
     champions,

@@ -20,7 +20,7 @@ export function ChampionArt({ champion, variant, className }: { champion: Champi
     variant === 'portrait'
       ? (champion.plannerPortraitPath ?? champion.iconPath)
       : variant === 'card'
-        ? (champion.plannerSplashPath ?? champion.splashPath ?? champion.iconPath)
+        ? (champion.plannerSplashPath ?? champion.iconPath)
         : champion.iconPath
   const cls = `art art--${variant}${className ? ` ${className}` : ''}`
   return path ? <img className={cls} src={assetUrl(path)} alt="" draggable={false} /> : <span className={`${cls} art--empty`} />

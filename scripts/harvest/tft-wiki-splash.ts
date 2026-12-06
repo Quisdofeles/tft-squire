@@ -22,7 +22,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import type { DraftSet } from './model.ts'
-import { cacheDir, exists, fetchBuffer, fetchJson, log, repoRoot, writeFileSafe } from './util.ts'
+import { cacheDir, exists, fetchBuffer, fetchJson, log, writeFileSafe } from './util.ts'
 
 const WIKI = 'https://wiki.leagueoflegends.com/en-us'
 const CATEGORY = 'Category:TFT_champion_skins'
@@ -127,9 +127,10 @@ async function thumbnail(file: WikiFile): Promise<Buffer> {
 /**
  * Set each champion's `src.splashFull` to its set art on the wiki (the League splash from
  * lol-splash.ts becomes the fallback) and `splashFocus` to where its face is. Needs the set's
- * 512 art (`src.splash`). Returns the champions without a wiki match.
+ * 512 art (`src.splash`, downloaded for the comparison only, not saved
+ * to assets/). Returns the champions without a wiki match.
  */
-export async function fillWikiSplash(draft: DraftSet, setId: string): Promise<string[]> {
+export async function fillWikiSplash(draft: DraftSet): Promise<string[]> {
   const files = (await listFiles()).filter((f) => f.width >= 900)
   log(`  League Wiki: ${files.length} wide TFT skin files`)
   const raw = (c: DraftSet['champions'][number]): { splashWiki?: string; splashFocus?: unknown } =>
@@ -138,8 +139,7 @@ export async function fillWikiSplash(draft: DraftSet, setId: string): Promise<st
   // The set's 512 art per champion, as a normalized 24x24 grayscale template.
   const templates = new Map<string, { crop: Float32Array; norm: number }>()
   for (const c of draft.champions) {
-    const local = join(repoRoot, 'assets', setId, 'champions', 'splash', `${c.id}.webp`)
-    const buf = (await exists(local)) ? await readFile(local) : c.src.splash ? await fetchBuffer(c.src.splash) : null
+    const buf = c.src.splash ? await fetchBuffer(c.src.splash) : null
     if (!buf) continue
     const crop = await gray(buf, T, T)
     const mean = crop.reduce((a, b) => a + b, 0) / crop.length
@@ -206,7 +206,7 @@ export async function fillWikiSplash(draft: DraftSet, setId: string): Promise<st
     url: `${WIKI}/${CATEGORY}`,
     used: `full-size backgrounds: the set's own champion art, ~1006x596 (${draft.champions.length - missing.length} champions)`
   })
-  if (missing.length) draft.notes.push(`No set art on the League Wiki (background uses the League splash or 512 set art): ${missing.join(', ')}.`)
+  if (missing.length) draft.notes.push(`No set art on the League Wiki (background uses the League splash, else the set-wide splash): ${missing.join(', ')}.`)
   if (unsure.length) draft.notes.push(`Wiki set art matched with low confidence (check the face position): ${unsure.join('; ')}.`)
   log(`  League Wiki set art: ${draft.champions.length - missing.length}/${draft.champions.length} champions`)
   return missing

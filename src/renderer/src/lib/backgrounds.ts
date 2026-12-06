@@ -4,7 +4,7 @@
 // - Team builder and Comp overview: the comp's carry champion (the crowned unit, else the first
 //   unit with items, else the first unit; carryUnit() in lib/comp-format.ts).
 //   Its full-size splash (assets/<set>/champions/splash-full/: the set's own art, ~1006 wide,
-//   from the harvest) is preferred; then the set's 512 art (champions/splash/); then the set-wide splash.
+//   from the harvest); if it's missing or fails to load, the set-wide splash.
 //
 // Framing (components/Background.tsx) never shows an uncovered edge: the image is always at
 // least "cover" size, and placed by a focus point (x / y in % of the image), never translated
@@ -31,8 +31,6 @@ export const OLD_APPEARANCE_KEY = 'squire.appearance'
 
 /** Where the face is in a champion splash when overrides.json doesn't say. */
 export const DEFAULT_FACE = { x: 50, y: 30 }
-/** The set's 512 art is a square crop centered on the champion; its face sits about here. */
-export const SET_ART_FACE = { x: 50, y: 40 }
 
 /** What a page asks for. */
 export type PageSplash = { kind: 'set' } | { kind: 'champion'; champion: Champion }

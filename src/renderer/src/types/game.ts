@@ -48,19 +48,13 @@ export interface Champion {
   ability: ChampionAbility | null
   /** Small square icon (PNG). */
   iconPath: string | null
-  /** Shop tile art (WebP). */
-  tilePath: string | null
-  /** The set's own splash art, a 512px square crop (WebP). */
-  splashPath: string | null
   /**
-   * Full-size splash for backgrounds (WebP, 1215x717): the League of Legends skin splash
-   * (scripts/harvest/lol-splash.ts). Absent for TFT-only units; backgrounds fall back to splashPath.
+   * Full-size splash for backgrounds (WebP, ~1006x596): the set's own art from the League Wiki
+   * (scripts/harvest/tft-wiki-splash.ts), else the League of Legends splash (lol-splash.ts).
+   * Absent: backgrounds use the set-wide splash.
    */
   splashFullPath?: string | null
-  /**
-   * Where the face is in splashFullPath, in % of the image (absent = x 50, y 30). For a champion
-   * without a full splash, where the face is in the set art (splashPath).
-   */
+  /** Where the face is in splashFullPath, in % of the image (absent = x 50, y 30). */
   splashFocus?: { x: number; y: number }
   /** Show splashFullPath mirrored (its face is far left in the art). */
   splashFlip?: boolean

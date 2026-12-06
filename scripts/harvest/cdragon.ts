@@ -237,11 +237,8 @@ export function convertCDragonSet(cd: CDragon, n: number): DraftSet {
           }
         : null,
       iconPath: null,
-      tilePath: null,
-      splashPath: null,
       src: {
         icon: imageUrl(cd.channel, c.tileIcon),
-        tile: imageUrl(cd.channel, c.squareIcon),
         splash: imageUrl(cd.channel, c.icon)
       }
     }

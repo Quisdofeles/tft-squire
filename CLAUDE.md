@@ -162,8 +162,7 @@ npm run harvest -- --force   # re-download data files and images that already ex
 ```
 
 - Output: `data/sets/set-XX/` (`champions.json`, `traits.json`, `items.json`, `augments.json`,
-  `manifest.json`) and `assets/set-XX/` (`champions/icons` PNG, `champions/tiles` +
-  `champions/splash` WebP (the set's own art, 512px crops), `champions/splash-full` WebP (full
+  `manifest.json`) and `assets/set-XX/` (`champions/icons` PNG, `champions/splash-full` WebP (full
   backgrounds: the set's own art, ~1006×596), `champions/planner-portraits` + `champions/planner-cards` WebP (the
   in-game Team Planner's own art), `traits`, `items`, `augments` PNG). Files are named by id.
   Image paths in the JSON are relative to `assets/`. Never edit the generated JSON by hand.

@@ -8,7 +8,7 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { assetUrl } from '../lib/assets'
-import { DEFAULT_FACE, frameSplash, type PageSplash, SET_ART_FACE, type Splash, THEME_SPLASH } from '../lib/backgrounds'
+import { DEFAULT_FACE, frameSplash, type PageSplash, type Splash, THEME_SPLASH } from '../lib/backgrounds'
 import type { Champion } from '../types'
 
 const BackgroundContext = createContext<(s: PageSplash | null) => void>(() => {})
@@ -27,17 +27,14 @@ export function BackgroundProvider({ children }: { children: ReactNode }) {
   const splash = useMemo<Splash>(() => {
     if (request?.kind !== 'champion') return setSplash
     const c = request.champion
-    const full = c.splashFullPath ?? null
-    const paths = [full, c.splashPath].filter((p): p is string => !!p)
-    if (!paths.length) return setSplash
+    if (!c.splashFullPath) return setSplash
     return {
       kind: 'champion',
-      paths,
-      // splashFocus describes the full splash; a champion without one has it for the set art.
-      focus: full ? (c.splashFocus ?? DEFAULT_FACE) : c.splashFullPath ? SET_ART_FACE : (c.splashFocus ?? SET_ART_FACE),
+      paths: [c.splashFullPath],
+      focus: c.splashFocus ?? DEFAULT_FACE,
       zoom: 1,
       dim: THEME_SPLASH.championDim,
-      flip: !!(full && c.splashFlip)
+      flip: !!c.splashFlip
     }
   }, [request, setSplash])
   return (
@@ -116,8 +113,7 @@ function Backdrop({ splash, fallback }: { splash: Splash; fallback: Splash }) {
   const path = splash.paths.find((p) => !failed.has(p))
   const shown = path ? splash : fallback
   const src = path ?? fallback.paths[0]
-  // Mirroring only applies to the full splash (the first path), not a fallback.
-  const flip = !!shown.flip && src === shown.paths[0]
+  const flip = !!shown.flip
   const [natural, setNatural] = useState<{ src: string; w: number; h: number } | null>(null)
   const win = useWindowSize()
   const contentRight = useContentRight()
@@ -135,14 +131,8 @@ function Backdrop({ splash, fallback }: { splash: Splash; fallback: Splash }) {
           winW: win.w,
           winH: win.h,
           kind: shown.kind,
-          // A champion whose full splash failed shows the set art, with the set art's face spot.
           // Mirrored art: the face is mirrored too.
-          focus:
-            shown.kind === 'champion' && path !== splash.paths[0]
-              ? SET_ART_FACE
-              : flip
-                ? { x: 100 - shown.focus.x, y: shown.focus.y }
-                : shown.focus,
+          focus: flip ? { x: 100 - shown.focus.x, y: shown.focus.y } : shown.focus,
           zoom: shown.zoom,
           contentRight,
           faceY: tokens.faceY,

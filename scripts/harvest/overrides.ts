@@ -16,8 +16,7 @@
 //                            image; the harvest computes it, set it only to correct one.
 //                            Backgrounds place it in the open space.
 //                            splashFlip = show the full splash mirrored. splashFocus stays in
-//                            the original image. Champions without a full splash: splashFocus
-//                            is for the set art.
+//                            the original image.
 //                            splashSkin = League skin (0 = base) for the fallback League splash.
 //   "traits":    { "<id>": { "name"?, "description"?, "type"?: "origin" | "class", "countBy"?: "stars",
 //                            "breakpoints"?: [{ "count": 2, "style": "bronze", "effect"?: "..." }] } },
