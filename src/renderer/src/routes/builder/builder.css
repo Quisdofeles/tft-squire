@@ -1433,10 +1433,38 @@ button.unit-flags__flag[data-flag='carry']::before {
 .comp-list {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-4);
   margin: 0;
   padding: 0 var(--sp-1) 0 0;
+}
+
+.comp-list__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.comp-list__heading {
+  margin: 0;
+  color: var(--c-ink-strong);
+  font-family: var(--font-display);
+  font-size: var(--fs-title-xs);
+  font-weight: var(--w-heavy);
+}
+
+.comp-list__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
   list-style: none;
+}
+
+/* "Show on tier list" (the user's own comps). */
+.comp-list__tl {
+  padding-block: 0;
+  font-size: var(--fs-xs);
 }
 
 .comp-list__row {

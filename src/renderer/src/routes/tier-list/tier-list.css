@@ -296,6 +296,42 @@
   top: -0.25rem;
 }
 
+/* The user's own comp (not meta): a paper hex with a person, top-right (status badges sit
+   top-left). Same black edge and size as the status badges. */
+.tl-carry__mine {
+  --size: var(--badge-hex);
+  position: absolute;
+  right: -0.125rem;
+  top: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: calc(var(--size) * 1.115);
+  clip-path: var(--hex-shape);
+  background: var(--badge-edge);
+}
+
+.tl-carry__mine::before {
+  content: '';
+  position: absolute;
+  inset: var(--line-2);
+  clip-path: var(--hex-shape);
+  background: var(--c-paper);
+}
+
+.tl-carry__mine svg {
+  position: relative;
+  width: 55%;
+  height: 55%;
+  color: var(--c-on-light);
+  stroke-width: 2.4;
+}
+
+.tl-crow__carry .tl-carry__mine {
+  --size: 1.25rem;
+  right: -0.375rem;
+}
+
 /* ---- Comp pill (the drag ghost of a row) ---- */
 
 .tl-line {
@@ -394,6 +430,44 @@
 
 .tl-entry--edit:hover {
   transform: translateY(var(--lift));
+}
+
+/* Outside Edit tiers, entries can still be dragged to reorder them inside their tier, and items
+   open their popup on click. */
+.tl-entry[draggable='true'] {
+  cursor: grab;
+}
+
+.tl-entry--open {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.tl-entry--open:hover {
+  transform: translateY(var(--lift));
+}
+
+/* Where a dragged entry would land: a paper bar on that side of the entry under the pointer. */
+.tl-entry[data-drop-side] {
+  position: relative;
+}
+
+.tl-entry[data-drop-side]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--line-2);
+  border-radius: var(--r-pill);
+  background: var(--c-paper);
+  pointer-events: none;
+}
+
+.tl-entry[data-drop-side='before']::after {
+  left: calc(var(--sp-1) * -1);
+}
+
+.tl-entry[data-drop-side='after']::after {
+  right: calc(var(--sp-1) * -1);
 }
 
 .tl-entry[data-held] {
@@ -791,8 +865,7 @@
   gap: var(--sp-3);
 }
 
-.bis-detail__builds,
-.bis-detail__singles {
+.bis-detail__builds {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
@@ -846,32 +919,101 @@
 
 
 
-.bis-detail__singles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+/* Dev mode: each build gets move / edit / remove buttons, and an editor for a new or changed build. */
+.bis-detail__build[data-dev] {
+  grid-template-columns: 1.25rem auto minmax(0, 1fr) auto;
+  grid-template-areas: 'rank items names actions';
 }
 
-.bis-detail__single {
-  display: grid;
-  grid-template-columns: 1.25rem auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2);
+.bis-detail__actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.bis-detail__add {
+  align-self: flex-start;
+}
+
+.bis-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: var(--line) solid var(--glass-border);
   border-radius: var(--r-tile);
   background: var(--inset-bg);
 }
 
-.bis-detail__single-text {
+.bis-editor__slots {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
-.bis-detail__single-name {
+.bis-editor__slot {
+  display: grid;
+  place-items: center;
+  width: var(--bis-detail-item);
+  height: var(--bis-detail-item);
+  flex: none;
+  border-radius: var(--r-item);
+  overflow: hidden;
+  background: var(--chip-bg);
+  box-shadow: inset 0 0 0 var(--line) var(--glass-border);
+}
+
+.bis-editor__slot[aria-pressed='true'] {
+  box-shadow: 0 0 0 var(--line-2) var(--c-paper);
+}
+
+.bis-editor__empty {
+  color: var(--c-mute);
   font-size: var(--fs-sm);
-  font-weight: var(--w-bold);
 }
 
+.bis-editor__buttons {
+  display: flex;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.bis-editor__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.bis-editor__search {
+  margin-left: auto;
+}
+
+.bis-editor__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--sp-1);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.bis-editor__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-nav);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.bis-editor__option:hover,
+.bis-editor__option:focus-visible {
+  background: var(--chip-hover);
+  color: var(--c-ink);
+}
 
 /* ---- Comps drag and drop (CompsTab.tsx) ---- */
 
@@ -925,4 +1067,105 @@ html[data-dragging] * {
 
 .tl-line--ghost {
   background: var(--tip-bg);
+}
+
+/* ---- User mode: "Your comp" legend mark and Reset to default order ---- */
+
+.tl-legend__mine {
+  display: grid;
+  place-items: center;
+  width: var(--legend-hex);
+  height: calc(var(--legend-hex) * 1.115);
+  clip-path: var(--hex-shape);
+  background: var(--c-paper);
+  color: var(--c-on-light);
+}
+
+.tl-legend__mine svg {
+  width: 60%;
+  height: 60%;
+  stroke-width: 2.4;
+}
+
+.tl-reset {
+  margin-left: auto;
+}
+
+/* ---- Item popup: champions an item is good on (ItemChampionsModal.tsx) ---- */
+
+.item-champs__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-height: 0;
+  margin-right: calc(var(--sp-3) * -1);
+  padding-right: var(--sp-3);
+}
+
+.item-champs__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.item-champs__icon {
+  width: var(--bis-detail-item);
+  height: var(--bis-detail-item);
+  flex: none;
+  border-radius: var(--r-item);
+  overflow: hidden;
+}
+
+.item-champs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-champs__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border-radius: var(--r-tile);
+  background: var(--inset-bg);
+}
+
+.item-champs__name {
+  font-size: var(--fs-body);
+  font-weight: var(--w-bold);
+}
+
+.item-champs__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.item-champs__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--sp-1);
+}
+
+.item-champs__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-nav);
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.item-champs__option:hover,
+.item-champs__option:focus-visible {
+  background: var(--chip-hover);
+  color: var(--c-ink);
 }

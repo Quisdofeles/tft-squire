@@ -16,13 +16,15 @@ export interface TierRowProps {
   /** Edit mode (Items / Augments): the row takes a click or a drop to move the selected entry. */
   onPlace?: () => void
   onDropId?: (id: string) => void
+  /** Whether a drag now over the row may drop here (default: any). */
+  acceptDrop?: () => boolean
   /** Rows with no tier letter (Unranked) use a muted block. */
   label?: string
   /** Comps tab: a dragged comp is over this row (lights up in the tier color). */
   dropTarget?: boolean
 }
 
-export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, label, dropTarget }: TierRowProps) {
+export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, acceptDrop, label, dropTarget }: TierRowProps) {
   const hasItems = Array.isArray(children) ? children.some(Boolean) : !!children
   return (
     <section
@@ -43,7 +45,7 @@ export function TierRow({ tier, name, children, empty, view, onPlace, onDropId, 
         data-view={view}
         data-placing={onPlace ? true : undefined}
         onClick={onPlace ? (e) => e.target === e.currentTarget && onPlace() : undefined}
-        onDragOver={onDropId ? (e) => e.preventDefault() : undefined}
+        onDragOver={onDropId ? (e) => (!acceptDrop || acceptDrop()) && e.preventDefault() : undefined}
         onDrop={
           onDropId
             ? (e) => {

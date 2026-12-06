@@ -21,6 +21,7 @@ import {
   type CompTrend,
   type StageNote,
   type Comp,
+  type CompOrigin,
   COMP_FORMAT,
   COMP_TIERS,
   type CompCondition,
@@ -194,8 +195,12 @@ function normalizeStages(raw: unknown): StageNote[] {
   return STAGE_TITLES.map((_, i) => ({ levels: str(list[i]?.levels) ?? '', text: str(list[i]?.text) ?? '' }))
 }
 
-/** Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name. */
-export function normalizeComp(raw: unknown, fallbackId: string): Comp {
+/**
+ * Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name.
+ * `origin` is where it was read from (the folder decides, never the file: a file in the user
+ * folder that claims to be meta is still a user comp).
+ */
+export function normalizeComp(raw: unknown, fallbackId: string, origin: CompOrigin): Comp {
   const r = isObj(raw) ? raw : {}
   const format = num(r.format) ?? 1
   const boardRaw = Array.isArray(r.board) ? r.board : Array.isArray(r.finalBoard) ? r.finalBoard : []
@@ -214,6 +219,9 @@ export function normalizeComp(raw: unknown, fallbackId: string): Comp {
     format: COMP_FORMAT,
     id: str(r.id) ?? fallbackId,
     name: str(r.name)?.trim() || 'Untitled comp',
+    origin,
+    // Meta comps are always on the tier list; user comps from before format 8 were too.
+    onTierList: origin === 'meta' || typeof r.onTierList !== 'boolean' || r.onTierList,
     setId: str(r.setId) ?? '',
     patch: str(r.patch),
     tier: oneOf<CompTier>(r.tier, COMP_TIERS) ?? 'X',

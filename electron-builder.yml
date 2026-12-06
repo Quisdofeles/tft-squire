@@ -7,18 +7,31 @@ directories:
   output: dist
 
 # Only ship the compiled app. Source, docs, scripts and the engine stay out of the installer.
+# (out/meta/ is copied next to the app instead, below.)
 files:
   - out/**
   - package.json
   - '!**/*.map'
+  - '!out/meta/**'
 
 # Game data and assets are copied next to the app as plain files (resources/data, resources/assets)
 # instead of inside app.asar, so the main process can read them like normal folders.
+# Clean data: the meta files (comps, tier lists, Best in slot, item champions) never ship as they
+# are in the repo. scripts/meta/build-meta.mjs (run by npm run package) validates them, leaves out
+# test / scratch comps and writes out/meta/meta.json, which ships as resources/meta/meta.json.
 extraResources:
   - from: data
     to: data
     # overrides.json is only an input to the harvest script; the app reads the generated files.
-    filter: ['**/*.json', '!**/overrides.json']
+    filter:
+      - '**/*.json'
+      - '!**/overrides.json'
+      - '!comps/**'
+      - '!tier-lists/**'
+      - '!**/best-in-slot.json'
+      - '!**/item-champions.json'
+  - from: out/meta
+    to: meta
   - from: assets
     to: assets
     filter: ['**/*', '!README.md']

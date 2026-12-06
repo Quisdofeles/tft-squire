@@ -3,31 +3,59 @@
 // Tabs like TFT Academy's tier lists: Comps, Items, Augments, Best in slot. The tiled / row view
 // toggle, the Set dropdown and the set's logo sit beside them. #/tier-list?tab=items opens a tab
 // directly. Every tab shows its own "Updated" chip ("Not ranked yet" until first edited).
-//   Comps:        every comp by its tier (set in the Team builder, or by dragging it here), with a
-//                 Rising/Falling/New legend. Tiled (carry hexes in tier blocks) or rows (one
-//                 full-width row per comp, like TFT Academy). Drag (or Alt+arrows) moves a comp;
-//                 Ctrl+Z undoes. A plain click opens the Comp overview.
-//   Items:        Craftables / Radiants / Artifacts / Emblems, ranked by hand ("Edit tiers").
-//   Augments:     Silver / Gold / Prismatic, ranked by hand.
-//   Best in slot: not a tier list: every champion with its best three items, from the items on
-//                 units in the comps and their alt builds (BisTab.tsx). Search + cost filter.
+//   Comps:        every meta comp by its tier, plus the user's own comps they put on the tier list
+//                 (person badge), with a Rising/Falling/New legend. Tiled (carry hexes in tier
+//                 blocks) or rows (one full-width row per comp, like TFT Academy). Drag (or
+//                 Alt+arrows) moves a comp; Ctrl+Z undoes. A plain click opens the Comp overview.
+//   Items:        Craftables / Radiants / Artifacts / Emblems. Click an item: the champions it's
+//                 good on (ItemChampionsModal).
+//   Augments:     Silver / Gold / Prismatic.
+//   Best in slot: not a tier list: every champion with its best build (BisTab.tsx). Search + cost
+//                 filter.
+//
+// Dev mode vs user mode (CLAUDE.md, "Dev mode and user mode"):
+//   dev:  edits the meta data. Comps move between and inside tiers (saved into data/comps/),
+//         "Edit tiers" sets item / augment tiers, Best in slot and item champions are editable.
+//   user: meta data is read-only. Meta comps, items and augments can be reordered only inside
+//         their tier, as the user's own order (user data, "Reset to default order" clears it);
+//         the user's own comps move freely.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDialogs } from '../../components/Dialog'
 import { assetUrl } from '../../lib/assets'
 import { Link, useSearchParams } from 'react-router'
 import { AugmentTile, StatusHex } from '../../components/game'
-import { Check, Grid, Pencil, Rows, Search } from '../../components/icons'
+import { Check, Grid, Pencil, Reset, Rows, Search, User } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { Select } from '../../components/Select'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc } from '../../components/tooltip'
 import { AugmentTip } from '../../components/tips'
 import { SPEED_LABEL, SPEEDS } from '../../lib/comp-format'
+import { isDev } from '../../lib/mode'
+import { mergeOrder, reorderSubset } from '../../lib/ordering'
 import { useSetChoice, useSetData, useSetState } from '../../lib/set-data'
 import { timeAgo } from '../../lib/time'
-import { byTierOrder, useComps } from '../../lib/use-comps'
-import { type AugmentTier, type CompEntry, type CompTier, type CompTierPatch, type ItemKind, type PlaystyleSpeed, type RankTier, type TierLists } from '../../types'
-import { applyPatches, planMove } from './comp-moves'
+import { useComps } from '../../lib/use-comps'
+import {
+  type AugmentTier,
+  type Comp,
+  type CompEntry,
+  COMP_TIERS,
+  type CompTier,
+  type CompTierPatch,
+  emptyUserOrdering,
+  type ItemKind,
+  type OrderPart,
+  placeIn,
+  type PlaystyleSpeed,
+  RANK_TIERS,
+  type RankTier,
+  type TierLists,
+  type UserOrdering
+} from '../../types'
+import { applyPatches, canMove, devPatches, displayOrder, planMove } from './comp-moves'
+import { ItemChampionsModal } from './ItemChampionsModal'
 import { BisTab } from './BisTab'
 import { CompsTab } from './CompsTab'
 import { ItemSquare, type RankedEntry, RankedTab } from './RankedTab'
@@ -120,22 +148,78 @@ function TierList({
 }) {
   const { set, lk, augments } = useSetData()
   const toast = useToast()
+  const dialogs = useDialogs()
+  const dev = __SQUIRE_DEV__ && isDev()
   const setId = set.manifest.setId
-  const comps = useMemo(() => entries.map((e) => e.comp).filter((c) => !c.setId || c.setId === setId), [entries, setId])
+  // Meta comps, plus the user's own comps they put on their tier list (My comps toggle).
+  const comps = useMemo(() => entries.map((e) => e.comp).filter((c) => (!c.setId || c.setId === setId) && c.onTierList), [entries, setId])
+
+  // ---- The user's own order inside tiers (user mode only; dev mode edits the meta order). ----
+  const [ordering, setOrdering] = useState<UserOrdering>(emptyUserOrdering)
+  useEffect(() => {
+    if (dev) return
+    let live = true
+    window.squire.ordering
+      .get(setId)
+      .then((o) => live && setOrdering(o))
+      .catch((err: unknown) => console.error('Loading your tier order failed', err))
+    return () => {
+      live = false
+    }
+  }, [dev, setId])
+  const saveOrdering = useCallback(
+    async (part: OrderPart, tiers: UserOrdering[OrderPart]): Promise<void> => {
+      setOrdering((o) => ({ ...o, [part]: { ...o[part], ...tiers } }))
+      await window.squire.ordering.save(setId, part, tiers)
+    },
+    [setId]
+  )
+  const resetOrder = async (part: OrderPart): Promise<void> => {
+    const ok = await dialogs.confirm({
+      title: 'Reset to default order?',
+      message: 'Your own order inside each tier goes back to the default order.',
+      confirmLabel: 'Reset'
+    })
+    if (!ok) return
+    try {
+      await window.squire.ordering.reset(setId, part)
+      setOrdering((o) => ({ ...o, [part]: {} }))
+      if (part === 'comps') undoStack.current = []
+      toast('Back to the default order')
+    } catch (err) {
+      console.error('Resetting the order failed', err)
+      toast('Resetting the order failed. Please try again.', 'danger')
+    }
+  }
+  const hasOrder = (part: OrderPart): boolean => Object.values(ordering[part]).some((l) => l && l.length > 0)
+
+  // ---- Comps filters (search + playstyle). ----
+  const [q, setQ] = useState('')
+  const [speed, setSpeed] = useState<PlaystyleSpeed | null>(null)
+  const query = q.trim().toLowerCase()
+  const display = useMemo(() => displayOrder(comps, dev ? null : ordering.comps), [comps, dev, ordering.comps])
+  const shown = COMP_TIERS.flatMap((t) => display[t])
+    .filter((c) => !speed || c.playstyle.speed === speed)
+    .filter((c) => !query || c.name.toLowerCase().includes(query) || c.board.some((u) => lk.champions.get(u.championId)?.name.toLowerCase().includes(query)))
 
   // ---- Moving comps between / inside tiers (drag and drop, Alt+arrows). Saved right away. ----
-  const undoStack = useRef<CompTierPatch[][]>([])
+  // Each undo entry puts one move back (and returns whether that worked).
+  const undoStack = useRef<(() => Promise<boolean>)[]>([])
   const [focusId, setFocusId] = useState<string | null>(null)
   const applyLocal = useCallback(
     (patches: CompTierPatch[]) =>
       setEntries((list) => {
         if (!list) return list
-        const next = applyPatches(list.map((e) => e.comp), patches)
+        const next = applyPatches(
+          list.map((e) => e.comp),
+          patches
+        )
         return list.map((e, i) => ({ ...e, comp: next[i] }))
       }),
     [setEntries]
   )
-  const save = useCallback(
+  /** Dev mode: write tier / order into the comp files. */
+  const savePatches = useCallback(
     async (patches: CompTierPatch[], revert: CompTierPatch[]): Promise<boolean> => {
       applyLocal(patches)
       try {
@@ -150,22 +234,53 @@ function TierList({
     },
     [applyLocal, toast]
   )
+  /** User mode: the user's order for some tiers, plus their own comps' new tiers. */
+  const saveUserMove = useCallback(
+    async (order: UserOrdering['comps'], patches: CompTierPatch[], revertOrder: UserOrdering['comps'], revertPatches: CompTierPatch[]): Promise<boolean> => {
+      applyLocal(patches)
+      try {
+        if (patches.length) await window.squire.comps.setTiers(patches)
+        await saveOrdering('comps', order)
+        return true
+      } catch (err) {
+        console.error('Saving the tier move failed', err)
+        applyLocal(revertPatches)
+        setOrdering((o) => ({ ...o, comps: { ...o.comps, ...revertOrder } }))
+        toast('Saving the move failed. Please try again.', 'danger')
+        return false
+      }
+    },
+    [applyLocal, saveOrdering, toast]
+  )
   const undoMove = useCallback(async () => {
-    const inverse = undoStack.current.pop()
-    if (!inverse) return
-    const current = inverse.map((p) => {
-      const c = comps.find((x) => x.id === p.id)!
-      return { id: c.id, tier: c.tier, order: c.order }
-    })
-    if (await save(inverse, current)) toast('Move undone')
-  }, [comps, save, toast])
+    const undo = undoStack.current.pop()
+    if (undo && (await undo())) toast('Move undone')
+  }, [toast])
   const moveComp = async (id: string, tier: CompTier, index: number, keyboard = false): Promise<void> => {
-    const plan = planMove(comps, shown, id, tier, index)
+    const comp = comps.find((c) => c.id === id)
+    if (!comp || !canMove(comp, tier, dev)) return
+    const plan = planMove(display, shown, id, tier, index)
     if (!plan) return
     if (keyboard) setFocusId(id)
-    if (!(await save(plan.patches, plan.inverse))) return
-    undoStack.current.push(plan.inverse)
-    toast(`Moved to ${tier}`, 'default', { action: { label: 'Undo', onClick: undoMove }, duration: 5000 })
+    let undo: () => Promise<boolean>
+    if (dev) {
+      const { patches, inverse } = devPatches(comps, plan.next)
+      if (!(await savePatches(patches, inverse))) return
+      undo = () => savePatches(inverse, patches)
+    } else {
+      const ids = (m: Partial<Record<CompTier, Comp[]>>): UserOrdering['comps'] =>
+        Object.fromEntries(Object.entries(m).map(([t, list]) => [t, list!.map((c) => c.id)]))
+      const nextOrder = ids(plan.next)
+      const prevOrder = ids(Object.fromEntries(Object.keys(plan.next).map((t) => [t, display[t as CompTier]])))
+      const moved = plan.fromTier !== plan.toTier
+      const forward: CompTierPatch[] = moved ? [{ id, origin: 'user', tier: plan.toTier, order: null }] : []
+      const back: CompTierPatch[] = moved ? [{ id, origin: 'user', tier: plan.fromTier, order: comp.order }] : []
+      if (!(await saveUserMove(nextOrder, forward, prevOrder, back))) return
+      undo = () => saveUserMove(prevOrder, back, nextOrder, forward)
+    }
+    undoStack.current.push(undo)
+    const message = plan.fromTier === plan.toTier ? 'Moved' : `Moved to ${tier}`
+    toast(message, 'default', { action: { label: 'Undo', onClick: undoMove }, duration: 5000 })
   }
   useEffect(() => {
     if (tab !== 'comps') return
@@ -180,21 +295,12 @@ function TierList({
     return () => window.removeEventListener('keydown', key)
   }, [tab, undoMove])
 
-  // ---- Comps filters (search + playstyle), kept from the earlier tier list. ----
-  const [q, setQ] = useState('')
-  const [speed, setSpeed] = useState<PlaystyleSpeed | null>(null)
-  const query = q.trim().toLowerCase()
-  const shown = comps
-    .filter((c) => !speed || c.playstyle.speed === speed)
-    .filter((c) => !query || c.name.toLowerCase().includes(query) || c.board.some((u) => lk.champions.get(u.championId)?.name.toLowerCase().includes(query)))
-    // Inside a tier: the order set by dragging, then best average placement, then name.
-    .sort(byTierOrder)
-
-  // ---- Item / augment rankings. ----
+  // ---- Item / augment rankings (meta). ----
   const [lists, setLists] = useState<TierLists | null>(null)
   const [editing, setEditing] = useState(false)
   const [itemCat, setItemCat] = useState<ItemKind>('completed')
   const [augTier, setAugTier] = useState<AugmentTier>('silver')
+  const [openItem, setOpenItem] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     setLists(null)
@@ -211,18 +317,37 @@ function TierList({
   }, [setId, toast])
   useEffect(() => setEditing(false), [tab])
 
-  const rank = (kind: 'items' | 'augments') => async (id: string, tier: RankTier | null) => {
-    if (!lists) return
-    const next = { ...lists[kind] }
-    if (tier) next[id] = tier
-    else delete next[id]
-    const updated = { ...lists, [kind]: next }
+  /** Dev mode: save the meta tier lists. */
+  const saveLists = async (updated: TierLists): Promise<void> => {
     setLists(updated)
     try {
-      setLists(await window.squire.tierLists.save(updated))
+      setLists(await window.squire.dev!.saveTierLists(updated))
     } catch (err) {
       console.error('Saving tier list failed', err)
       toast('Saving the tier list failed. Please try again.', 'danger')
+    }
+  }
+  /** Edit tiers (dev): move an entry to a tier, before another entry or at the end. */
+  const rank = (kind: 'items' | 'augments') => (id: string, tier: RankTier | null, beforeId?: string) => {
+    if (!lists || !dev) return
+    const order = lists[kind]
+    const list = tier ? order[tier].filter((x) => x !== id) : []
+    const at = beforeId ? list.indexOf(beforeId) : -1
+    saveLists({ ...lists, [kind]: placeIn(order, id, tier, at < 0 ? undefined : at) })
+  }
+  /** The full order of one tier as shown (user mode: with the user's own order). */
+  const tierIds = (kind: 'items' | 'augments', tier: RankTier): string[] =>
+    !lists ? [] : dev ? lists[kind][tier] : mergeOrder(lists[kind][tier], ordering[kind][tier])
+  /** Reorder inside a tier: `ids` = the tier's shown entries (one category) in their new order. */
+  const reorder = (kind: 'items' | 'augments') => async (tier: RankTier, ids: string[]) => {
+    if (!lists) return
+    const full = reorderSubset(tierIds(kind, tier), ids)
+    if (dev) return saveLists({ ...lists, [kind]: { ...lists[kind], [tier]: full } })
+    try {
+      await saveOrdering(kind, { [tier]: full })
+    } catch (err) {
+      console.error('Saving your order failed', err)
+      toast('Saving your order failed. Please try again.', 'danger')
     }
   }
 
@@ -234,11 +359,22 @@ function TierList({
     .filter((a) => (a.tier ?? 'silver') === augTier)
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
+  const rankedView = (kind: 'items' | 'augments', all: RankedEntry[]) => {
+    const byId = new Map(all.map((e) => [e.id, e]))
+    const tiers = Object.fromEntries(RANK_TIERS.map((t) => [t, tierIds(kind, t).flatMap((id) => byId.get(id) ?? [])])) as Record<RankTier, RankedEntry[]>
+    const ranked = new Set(RANK_TIERS.flatMap((t) => tiers[t].map((e) => e.id)))
+    return { tiers, unranked: all.filter((e) => !ranked.has(e.id)) }
+  }
 
-  // ---- Header chips: each tab's own last edit (Comps: the newest comp). Best in slot is a file
-  // set by hand, so it has no Updated chip. ----
+  // ---- Header chips: each tab's own last edit (Comps: the newest meta comp). Best in slot has
+  // no Updated chip. ----
   const latest = (list: (string | null)[]): string | null => list.filter((x): x is string => !!x).sort().pop() ?? null
-  const editedAt = tab === 'items' ? (lists?.itemsUpdatedAt ?? null) : tab === 'augments' ? (lists?.augmentsUpdatedAt ?? null) : latest(comps.map((c) => c.updatedAt))
+  const editedAt =
+    tab === 'items'
+      ? (lists?.itemsUpdatedAt ?? null)
+      : tab === 'augments'
+        ? (lists?.augmentsUpdatedAt ?? null)
+        : latest(comps.filter((c) => c.origin === 'meta').map((c) => c.updatedAt))
   const updated = timeAgo(editedAt)
   const updatedChip = tab === 'bis' || (tab !== 'comps' && !lists) ? null : updated ? `Updated ${updated}` : 'Not ranked yet'
 
@@ -251,6 +387,15 @@ function TierList({
     const a = augments.get(desc.id)
     return a ? <AugmentTip augment={a} /> : null
   }
+
+  /** User mode: back to the dev's order for this tab's list. */
+  const resetButton = (part: OrderPart) =>
+    !dev && (
+      <button className="btn btn--sm tl-reset" onClick={() => resetOrder(part)} disabled={!hasOrder(part)}>
+        <Reset />
+        Reset to default order
+      </button>
+    )
 
   return (
     <TooltipProvider render={render}>
@@ -318,6 +463,15 @@ function TierList({
             <StatusHex trend="new" bare />
             New
           </span>
+          {comps.some((c) => c.origin === 'user') && (
+            <span className="tl-legend__item">
+              <span className="tl-legend__mine" aria-hidden>
+                <User />
+              </span>
+              Your comp
+            </span>
+          )}
+          {resetButton('comps')}
         </div>
       )}
 
@@ -340,10 +494,15 @@ function TierList({
               )
             })}
           </div>
-          <button className={`btn btn--sm${editing ? ' btn--primary' : ''} tl-edit`} onClick={() => setEditing((e) => !e)} disabled={!lists}>
-            {editing ? <Check /> : <Pencil />}
-            {editing ? 'Done' : 'Edit tiers'}
-          </button>
+          {/* Dev mode only: setting the meta tiers. Users can only reorder inside a tier. */}
+          {dev ? (
+            <button className={`btn btn--sm${editing ? ' btn--primary' : ''} tl-edit`} onClick={() => setEditing((e) => !e)} disabled={!lists}>
+              {editing ? <Check /> : <Pencil />}
+              {editing ? 'Done' : 'Edit tiers'}
+            </button>
+          ) : (
+            resetButton(tab)
+          )}
         </div>
       )}
 
@@ -351,7 +510,9 @@ function TierList({
         (comps.length === 0 ? (
           <div className="card page-state">
             <h2 className="page-state__title">No comps yet</h2>
-            <p className="page-state__text">Build a comp in the Team builder and save it; it shows up here by tier.</p>
+            <p className="page-state__text">
+              {dev ? 'Build a meta comp in the Team builder; it shows up here by tier.' : 'Comps show up here by tier. Your own comps join them when you turn on “Show on tier list” in My comps.'}
+            </p>
             <Link className="btn btn--primary" to="/builder">
               Open the Team builder
             </Link>
@@ -362,14 +523,26 @@ function TierList({
             view={view}
             filtered={!!(query || speed)}
             focusId={focusId}
+            canMoveTo={(c, t) => canMove(c, t, dev)}
             onMove={(id, tier, index) => moveComp(id, tier, index, document.activeElement?.getAttribute('data-comp-id') === id)}
           />
         ))}
-      {tab === 'items' && <RankedTab entries={itemEntries} ranks={lists?.items ?? {}} editing={editing} view={view} noun="items" onRank={rank('items')} />}
+      {tab === 'items' && (
+        <RankedTab
+          {...rankedView('items', itemEntries)}
+          editing={editing}
+          view={view}
+          noun="items"
+          onRank={rank('items')}
+          onReorder={reorder('items')}
+          onOpen={setOpenItem}
+        />
+      )}
       {tab === 'augments' && (
-        <RankedTab entries={augmentEntries} ranks={lists?.augments ?? {}} editing={editing} view={view} noun="augments" onRank={rank('augments')} />
+        <RankedTab {...rankedView('augments', augmentEntries)} editing={editing} view={view} noun="augments" onRank={rank('augments')} onReorder={reorder('augments')} />
       )}
       {tab === 'bis' && <BisTab search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
+      {openItem && <ItemChampionsModal itemId={openItem} onClose={() => setOpenItem(null)} />}
     </TooltipProvider>
   )
 }

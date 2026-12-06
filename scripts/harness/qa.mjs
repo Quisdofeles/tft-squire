@@ -9,12 +9,12 @@
 // Team compositions (tiled + row views, drag and drop in both, per-tab "Updated" chips, set logo),
 // Best in slot, the comp file migration, Help / Settings and the fixed theme, overflow on every
 // page with stress data (overflow.mjs) and the branded UI (title bar, tooltips, dialogs, menus). Uses the test comps in fixtures/comps/
-// (copied into the temporary user data folder; autosave and tier moves write them there). The
-// shipped comps folder is a temporary copy of data/comps/ (SQUIRE_SHIPPED_COMPS), so nothing
-// here ever changes the real data/comps/.
+// (copied into a temporary meta comps folder, SQUIRE_SHIPPED_COMPS, together with a copy of
+// data/comps/; autosave and tier moves write them there), so nothing here ever changes the real
+// data/comps/. This runs in DEV mode (meta comps are editable); qa-user.mjs checks user mode.
 
 import { clipboard } from 'electron'
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { LAYOUT_JS, OVERFLOW_JS } from './overflow.mjs'
 
@@ -23,13 +23,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 export default async function run({ app, BrowserWindow, windowOptions, loadApp }) {
   const comps = join(app.getPath('userData'), 'comps')
   rmSync(comps, { recursive: true, force: true })
+  rmSync(join(app.getPath('userData'), 'ordering.json'), { force: true })
   rmSync(join(app.getPath('userData'), 'drafts'), { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'window-state.json'), { force: true })
-  cpSync(resolve('scripts/harness/fixtures/comps'), comps, { recursive: true })
-  // Shipped comps: a temporary copy of data/comps/ (dev builds save there).
+  // Meta comps (dev mode edits them): a temporary copy of data/comps/ plus the test comps.
   const shipped = join(app.getPath('userData'), 'shipped-comps')
   rmSync(shipped, { recursive: true, force: true })
   cpSync(resolve('data/comps'), shipped, { recursive: true })
+  cpSync(resolve('scripts/harness/fixtures/comps'), shipped, { recursive: true })
   process.env.SQUIRE_SHIPPED_COMPS = shipped
   const shippedBefore = new Set(readdirSync(shipped))
   // Dev saves item / augment rankings to data/tier-lists/; the ranking check below puts back
@@ -37,6 +38,12 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   const tierListFile = resolve('data/tier-lists/set-19.json')
   const hadTierLists = existsSync(resolve('data/tier-lists'))
   const tierListBefore = existsSync(tierListFile) ? readFileSync(tierListFile, 'utf-8') : null
+  // Start from nothing ranked (put back at the end).
+  mkdirSync(resolve('data/tier-lists'), { recursive: true })
+  writeFileSync(tierListFile, JSON.stringify({ format: 2, setId: 'set-19', items: { S: [], A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] }, updatedAt: null, itemsUpdatedAt: null, augmentsUpdatedAt: null }))
+  // Item champions: dev edits write data/sets/set-19/item-champions.json (put back at the end).
+  const icPath = resolve('data/sets/set-19/item-champions.json')
+  const icBefore = existsSync(icPath) ? readFileSync(icPath, 'utf-8') : null
   // The Best in slot check writes a test entry into the real best-in-slot.json and puts it back.
   const bisPath = resolve('data/sets/set-19/best-in-slot.json')
   const bisBefore = readFileSync(bisPath, 'utf-8')
@@ -98,6 +105,14 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   /** Toasts sit above dialogs in the bottom-right; wait for them before clicking there. */
   const toastsGone = async () => {
     for (let i = 0; i < 40 && (await count('.toast')); i++) await wait(100)
+  }
+  /** Dev mode asks whether a new / pasted comp is a meta comp or a personal one: answer Meta. */
+  const pickMeta = async () => {
+    for (let i = 0; i < 10 && !(await count('.dialog [data-value="meta"]')); i++) await wait(50)
+    if (await count('.dialog [data-value="meta"]')) {
+      await click('.dialog [data-value="meta"]')
+      await wait(300)
+    }
   }
   const toastText = () => js(`[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ')`)
   const readJson = (path) => JSON.parse(readFileSync(path, 'utf-8'))
@@ -261,7 +276,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     clipboard.writeText(gameCode)
     await click('.paste-btn .icon-btn')
     await wait(300)
-    check('Pasting a game code imports it (the saved comp autosaves, no prompt)', (await count(UNIT)) === 9 && (await count('.dialog')) === 0 && (await text('.board__name')) === 'Imported team')
+    check('Dev mode: pasting asks Meta comp or Personal comp', (await count('.dialog [data-value="meta"]')) === 1 && (await count('.dialog [data-value="user"]')) === 1)
+    await pickMeta()
+    check('Pasting a game code imports it (the saved comp autosaves, no other prompt)', (await count(UNIT)) === 9 && (await count('.dialog')) === 0 && (await text('.board__name')) === 'Imported team')
     await click('.copy-btn .icon-btn')
     check('Game code round-trips', (await clipboard.readText()) === gameCode)
     // TFT Squire code via the menu
@@ -276,6 +293,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     clipboard.writeText(squire)
     await click('.paste-btn .icon-btn')
     await wait(200)
+    await pickMeta()
     check('TFT Squire code keeps stars', (await count(UNIT)) === 9 && (await attr(slotUnit(0) + ' .stars', 'data-star')) === '2')
 
     // ---------------- Carry crown + Item priority (Layout round 2) ----------------
@@ -432,6 +450,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       js(`JSON.stringify(['.pool', '.board', '.prio', '.traits', '.stats'].map((s) => { const r = document.querySelector('.builder ' + s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }))`)
     await toastsGone()
     await click(NEW_BTN) // the + button
+    await wait(200)
+    await pickMeta()
     await wait(400)
     const emptySizes = await cardSizes()
     await click('.pool .seg__opt', 0)
@@ -554,7 +574,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await wait(300)
 
     // ---------------- Autosave (no Save button, round 3) ----------------
-    const jazzFile = join(comps, 'jazz-zeri-test.json')
+    const jazzFile = join(shipped, 'jazz-zeri-test.json')
     await wait(1600) // let the edits above autosave
     check('No Save button and no "Saved" status', (await count('.board__head .btn--primary')) === 0 && (await count('.save-status')) === 0)
     await click('.stats__tiers .tier-pick', 1)
@@ -593,7 +613,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await wait(400)
     check('…and the draft is cleared', !existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
     const saved = readJson(jazzFile)
-    check('Saved file: format 7, one carry, no core, item priority = item ids (carry first), no hitTier', saved.format === 7 && saved.board.every((u) => !('core' in u)) && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
+    check('Saved file: format 8 (meta comp), one carry, no core, item priority = item ids (carry first), no hitTier', saved.format === 8 && saved.origin === 'meta' && saved.onTierList === true && saved.board.every((u) => !('core' in u)) && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
     check('Saved file: playstyle from Comp stats', saved.playstyle.speed === 'fast8')
     check('Saved file keeps augments, conditions and notes (not editable here now)', saved.augments.length > 0 && saved.conditions.length > 0 && saved.notes.length > 0)
 
@@ -616,7 +636,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await click(MY_COMPS)
     await click('.modal .modal__footer .btn--primary') // New comp, from the folder menu
     await wait(400)
-    check('New comp opens without asking', (await count('.dialog')) === 0 && (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp')
+    check('Dev mode: New comp asks Meta comp or Personal comp', (await count('.dialog [data-value="meta"]')) === 1)
+    await pickMeta()
+    check('New comp opens (no other question)', (await count('.dialog')) === 0 && (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp')
     const filesBefore = newFiles().length
     // Earlier checks also made "New comp" files (random names): only the file this step creates counts.
     const namesBefore = new Set(newFiles())
@@ -708,7 +730,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Show names', (await count('.hex-cell__name')) === 9)
     check('Overview background is the carry\'s full-size splash', /splash-full.DA_Zeri19/.test((await js(`document.querySelector('.backdrop__img').src`)) ?? ''))
     check('Overview background covers the whole window', await covers())
-    await click('.ov-head__edit')
+    await click('.ov-head__edit:not(.ov-head__mine)')
     await wait(500)
     check('Edit in team builder opens the builder with the comp', /builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap')
     check('Builder background is the carry\'s full-size splash', /splash-full.DA_Zeri19/.test((await js(`document.querySelector('.backdrop__img').src`)) ?? ''))
@@ -766,7 +788,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await wait(150)
     mouse('mouseUp', zoneA)
     await wait(600)
-    const bardFile = () => readJson(join(comps, 'tl-da-bard19-test.json'))
+    const bardFile = () => readJson(join(shipped, 'tl-da-bard19-test.json'))
     check('Row view: drag a comp to another tier', bardFile().tier === 'A' && (await count('.tl-group[data-tier-letter="A"] ' + bardRow)) === 1)
     await js('document.activeElement?.blur()')
     await key('Z', ['control'])
@@ -825,7 +847,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Best in slot: a grid of every champion', (await count('.tl-bis__tile')) === champCount, String(champCount))
     check('Best in slot: no "Updated" chip, no tier rows, no note under the search, nothing to edit', (await chip()) === null && (await count('.tl-row')) === 0 && (await count('.tl-view')) === 0 && (await count('.tl-bis__note')) === 0 && (await count('.page--tier-list .tl-edit')) === 0)
     const bisFile = JSON.parse(readFileSync(bisPath, 'utf-8'))
-    check('best-in-slot.json has an entry (empty lists) for every Set 19 champion', Object.keys(bisFile.champions).length === champCount && Object.values(bisFile.champions).every((c) => Array.isArray(c.top) && Array.isArray(c.builds) && Array.isArray(c.items)))
+    check('best-in-slot.json holds builds only (3 items each, at most 8)', Object.values(bisFile.champions ?? {}).every((c) => Array.isArray(c.builds) && !('top' in c) && !('items' in c) && c.builds.length <= 8 && c.builds.every((b) => b.length === 3)))
     check('Champions without data: "No builds yet", portraits at full color (no dimming)', (await count('.tl-bis__tile[data-empty] .tl-bis__none')) > 0 && (await js(`[...document.querySelectorAll('.tl-bis__tile[data-empty]')].every((t) => { for (let e = t.querySelector('.unit-hex'); e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (parseFloat(c.opacity) < 1 || c.filter !== 'none') return false } return true })`)))
     // Fixed header, scrolling grid, bottom edge level with the sidebar's.
     const bisGeom = () => js(`(() => { const s = document.querySelector('.tl-bis__scroll'), r = s.getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect(); return { bottom: r.bottom, side: side.bottom, top: document.querySelector('.page-title').getBoundingClientRect().top, chips: document.querySelector('.tl-bis .tl-subtabs').getBoundingClientRect().top, search: document.querySelector('.tl-search').getBoundingClientRect().top, st: s.scrollTop, sh: s.scrollHeight, ch: s.clientHeight, page: document.documentElement.scrollHeight, win: innerHeight, bar: s.offsetWidth - s.clientWidth, sbw: getComputedStyle(s).scrollbarWidth } })()`)
@@ -852,8 +874,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const g3 = await bisGeom()
     check('Dragging scrolls the grid, and the drag does not open a champion', g3.st > 200 && (await count('.bis-detail')) === 0, `scrollTop ${g3.st}`)
     // Hand-set data: a temporary entry for Zeri (the file is put back afterwards).
-    const zeri = bisFile.champions.DA_Zeri19
-    writeFileSync(bisPath, JSON.stringify({ ...bisFile, champions: { ...bisFile.champions, DA_Zeri19: { ...zeri, top: ['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer'], builds: [['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer'], ['DA_GuinsoosRageblade', 'DA_InfinityEdge', 'DA_LastWhisper']], items: ['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer', 'DA_GuinsoosRageblade'] } } }, null, 2))
+    const IE = 'DA_InfinityEdge', LW = 'DA_LastWhisper', GS = 'DA_GiantSlayer', GR = 'DA_GuinsoosRageblade'
+    writeFileSync(bisPath, JSON.stringify({ ...bisFile, champions: { ...bisFile.champions, DA_Zeri19: { name: 'Zeri', builds: [[IE, LW, GS], [GR, IE, LW]] } } }, null, 2))
     // A real reload (like a new launch): changing routes only changes the hash, and the set data
     // is loaded once per launch.
     await go('/tier-list?tab=bis')
@@ -861,7 +883,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await answerDiscard()
     const zeriTile = '.tl-bis__tile[aria-label^="Zeri:"]'
     const zeriBis = await js(`[...document.querySelectorAll('${zeriTile} .item-icon')].map((i) => i.alt)`)
-    check('Zeri shows the three items from best-in-slot.json, in order', JSON.stringify(zeriBis) === JSON.stringify(['Infinity Edge', 'Last Whisper', 'Giant Slayer']), zeriBis.join(', '))
+    check('Zeri shows the first build from best-in-slot.json, in order', JSON.stringify(zeriBis) === JSON.stringify(['Infinity Edge', 'Last Whisper', 'Giant Slayer']), zeriBis.join(', '))
     await click('.tl-bis .chip[data-cost="5"]')
     check('Cost filter', (await count('.tl-bis__tile')) > 0 && (await count('.tl-bis__group')) === 1)
     await click('.tl-bis .chip', 0)
@@ -871,14 +893,47 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     check('Search', (await count('.tl-bis__tile')) === 1)
     await click(zeriTile)
     await wait(300)
-    check('Detail: the ranked builds and single items from the file, nothing to edit', (await count('.bis-detail__build')) === 2 && (await count('.bis-detail__build .bis-detail__item')) === 6 && (await count('.bis-detail__single')) === 4 && (await count('.bis-detail input, .bis-detail .btn--primary')) === 0)
+    check('Detail: the ranked builds from the file, no single items', (await count('.bis-detail__build')) === 2 && (await count('.bis-detail__build .bis-detail__item')) === 6 && (await count('.bis-detail__single')) === 0)
+    // Dev mode: the build editor.
+    check('Dev mode: each build has move / edit / remove buttons, plus "Add build"', (await count('.bis-detail__actions')) === 2 && (await count('.bis-detail__add')) === 1)
+    await click('.bis-detail__add')
+    await wait(200)
+    check('Add build: an editor with 3 empty slots; cannot save until all 3 are filled', (await count('.bis-editor__slot')) === 3 && (await js(`document.querySelector('.bis-editor .btn--primary').disabled`)) === true)
+    for (const i of [0, 1, 2]) await click('.bis-editor__option', i)
+    await click('.bis-editor .btn--primary')
+    await wait(500)
+    const zeriFile = () => readJson(bisPath).champions.DA_Zeri19?.builds ?? []
+    check('Dev mode: the new build is saved into best-in-slot.json and shown', zeriFile().length === 3 && zeriFile()[2].length === 3 && (await count('.bis-detail__build')) === 3, JSON.stringify(zeriFile()))
+    await click('.bis-detail__actions [aria-label="Move down"]', 0)
+    await wait(400)
+    check('Dev mode: Move down reorders the builds (saved)', JSON.stringify(zeriFile()[1]) === JSON.stringify([IE, LW, GS]) && JSON.stringify(zeriFile()[0]) === JSON.stringify([GR, IE, LW]))
+    await click('.bis-detail__actions [aria-label="Edit build"]', 0)
+    await wait(200)
+    await click('.bis-editor__slot', 0)
+    await click('.bis-editor__option', 5)
+    await click('.bis-editor .btn--primary')
+    await wait(400)
+    check('Dev mode: editing a build replaces it', zeriFile()[0][0] !== GR && zeriFile().length === 3, JSON.stringify(zeriFile()[0]))
+    await click('.bis-detail__actions .btn--danger', 2)
+    await wait(400)
+    check('Dev mode: remove deletes a build', zeriFile().length === 2 && (await count('.bis-detail__build')) === 2)
+    await key('Escape')
+    // At most 8 builds.
+    writeFileSync(bisPath, JSON.stringify({ ...bisFile, champions: { ...bisFile.champions, DA_Zeri19: { name: 'Zeri', builds: Array.from({ length: 8 }, () => [IE, LW, GS]) } } }, null, 2))
+    await relaunch()
+    await answerDiscard()
+    await click(zeriTile)
+    await wait(300)
+    check('Dev mode: a champion with 8 builds cannot get another', (await count('.bis-detail__build')) === 8 && (await js(`document.querySelector('.bis-detail__add').disabled`)) === true)
+    const refused = await js(`window.squire.dev.saveBestInSlot('set-19', 'DA_Zeri19', Array.from({ length: 9 }, () => ['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer'])).then(() => 'saved', () => 'refused')`)
+    check('…and the main process refuses a 9th (and builds that are not 3 items)', refused === 'refused' && (await js(`window.squire.dev.saveBestInSlot('set-19', 'DA_Zeri19', [['DA_InfinityEdge']]).then(() => 'saved', () => 'refused')`)) === 'refused')
     await key('Escape')
     writeFileSync(bisPath, bisBefore)
     await relaunch()
     await answerDiscard()
     await click('.tl-bis__tile[data-empty]', 0)
     await wait(300)
-    check('Detail for a champion with no data: an empty state, no items', (await count('.bis-detail__empty')) === 1 && (await count('.bis-detail__item')) === 0)
+    check('Detail for a champion with no data: an empty state, no items', (await count('.bis-detail__empty')) === 1 && (await count('.bis-detail__build .bis-detail__item')) === 0)
     await key('Escape')
 
     // ---- Migration: the stress comp (format 4, old item priority row headed by Sona) ----
@@ -890,7 +945,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // Format 7 (round 4): "core" dropped, "standard" playstyle becomes not set, the others keep their ids.
     const migrated = await js(`window.squire.comps.list().then((l) => JSON.stringify(Object.fromEntries(l.entries.filter((e) => ['migrate-7-test', 'half-board-test', 'jazz-zeri-test'].includes(e.comp.id)).map((e) => [e.comp.id, { format: e.comp.format, speed: e.comp.playstyle.speed, core: e.comp.board.some((u) => 'core' in u), carry: e.comp.board.filter((u) => u.carry).map((u) => u.championId) }]))))`)
     const mg = JSON.parse(migrated)
-    check('Migration (format 7): "core" removed from every unit, the carry kept', mg['migrate-7-test'].format === 7 && !mg['migrate-7-test'].core && !mg['half-board-test'].core && JSON.stringify(mg['migrate-7-test'].carry) === '["DA_Zeri19"]', migrated)
+    check('Migration (format 7): "core" removed from every unit, the carry kept', mg['migrate-7-test'].format === 8 && !mg['migrate-7-test'].core && !mg['half-board-test'].core && JSON.stringify(mg['migrate-7-test'].carry) === '["DA_Zeri19"]', migrated)
     check('Migration (format 7): Standard becomes not set; Fast 9 keeps its id', mg['migrate-7-test'].speed === null && mg['half-board-test'].speed === 'fast9', migrated)
     await go('/builder?comp=migrate-7-test')
     check('Migration: the builder shows no playstyle for an old Standard comp', (await count('.stats [aria-label="Playstyle"] .seg__opt[aria-checked="true"]')) === 0)
@@ -902,8 +957,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     const rowEnd = (t) =>
       js(`(() => { const r = document.querySelector('${row(t)} .tl-row__items').getBoundingClientRect(); return { x: Math.round(r.right - 30), y: Math.round(r.top + r.height / 2) } })()`)
     const compAt = (id) => must(`[data-comp-id="${id}"]`)
-    // Test comps are in the user folder; comps from data/comps/ are in its temporary copy.
-    const fileOf = (id) => readJson(existsSync(join(comps, `${id}.json`)) ? join(comps, `${id}.json`) : join(shipped, `${id}.json`))
+    // Test comps and the comps from data/comps/ are all meta comps in the temporary folder.
+    const fileOf = (id) => readJson(join(shipped, `${id}.json`))
     // A drag that stays down so the in-between state can be checked, then finishes.
     const dragHold = async (from, to) => {
       mouse('mouseMove', from)
@@ -1033,7 +1088,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     // ---------------- Round 4: title heights, Live game chips + icon, + New comp, overview traits ----------------
     const titleAt = () => js(`(() => { const t = document.querySelector('.page-title').getBoundingClientRect(); return Math.round(t.top * 10) / 10 + '/' + Math.round(t.height * 10) / 10 })()`)
     const titles = {}
-    for (const [name, hash] of [['Comps', '/tier-list'], ['Items', '/tier-list?tab=items'], ['Augments', '/tier-list?tab=augments'], ['Best in slot', '/tier-list?tab=bis'], ['Team builder', '/builder?comp=jazz-zeri-test'], ['Comp overview', '/comp-overview/jazz-zeri-test'], ['Live game', '/live-game'], ['Help', '/help'], ['Settings', '/settings']]) {
+    for (const [name, hash] of [['Comps', '/tier-list'], ['Items', '/tier-list?tab=items'], ['Augments', '/tier-list?tab=augments'], ['Best in slot', '/tier-list?tab=bis'], ['Team builder', '/builder?comp=jazz-zeri-test'], ['Comp overview', '/comp-overview/jazz-zeri-test'], ['Live game', '/live-game'], ['Help', '/help'], ['Settings', '/settings'], ['Dev mode', '/dev']]) {
       await go(hash)
       titles[name] = await titleAt()
     }
@@ -1050,7 +1105,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
     await toastsGone()
     await click(NEW_BTN)
     await wait(400)
-    check('+ starts a new empty comp without asking', (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp' && (await count('.dialog, .modal')) === 0)
+    await pickMeta()
+    check('+ starts a new empty comp (after the Meta / Personal question)', (await count(UNIT)) === 0 && (await text('.board__name')) === 'New comp' && (await count('.dialog, .modal')) === 0)
     check('…and the jazz comp was kept (opens again)', (await js(`window.squire.comps.list().then((l) => l.entries.some((e) => e.comp.id === 'jazz-zeri-test'))`)))
     await click(MY_COMPS)
     check('"New comp" is still in the folder menu', /New comp/.test((await text('.modal .modal__footer')) ?? ''))
@@ -1095,6 +1151,85 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
       await click('.sidebar__collapse')
       return ok
     })())
+
+    // ---------------- Dev mode: meta editing (meta / user split) ----------------
+    await go('/tier-list')
+    check('Dev mode: a "Dev mode" link above Help in the sidebar', (await count('.sidebar__dev')) === 1 && (await js(`document.querySelector('.sidebar__dev').nextElementSibling?.classList.contains('sidebar__help')`)) === true)
+    await click('.sidebar__dev')
+    await wait(300)
+    check('Dev mode page: only its title, "DEV ▸ MODE"', /#\/dev/.test(wc.getURL()) && (await text('.page-title')) === 'DevMode' && (await count('.page--dev .card')) === 0)
+    // Item popup: champions an item is good on (separate from Best in slot), editable in dev mode.
+    await go('/tier-list?tab=items')
+    const sIds = () => js(`[...document.querySelectorAll('.tl-row[data-tier-letter="S"] .tl-entry')].map((e) => e.dataset.entryId)`)
+    const sBefore = await sIds()
+    await click('.tl-edit')
+    await click('.tl-row[data-muted] .tl-entry', 0)
+    await click('.tl-row[data-tier-letter="S"] .tl-row__items')
+    await wait(400)
+    await click('.tl-edit')
+    const s0 = await sIds()
+    check('Edit tiers: a newly ranked item goes to the end of S (tiers are saved as ordered lists)', s0.length === sBefore.length + 1 && s0.length >= 2 && JSON.stringify(readJson(tierListFile).items.S) === JSON.stringify(s0), JSON.stringify(readJson(tierListFile).items))
+    const n = s0.length
+    await js(`document.querySelectorAll('.tl-row[data-tier-letter="S"] .tl-entry')[${n - 1}].focus()`)
+    await key('Left', ['alt'])
+    await wait(400)
+    const swapped = [...s0.slice(0, n - 2), s0[n - 1], s0[n - 2]]
+    check('Dev mode: Alt+Left reorders inside the tier and saves the meta order', JSON.stringify(readJson(tierListFile).items.S) === JSON.stringify(swapped) && JSON.stringify(await sIds()) === JSON.stringify(swapped))
+    check('Dev mode: the user ordering file is not used', !existsSync(join(app.getPath('userData'), 'ordering.json')))
+    await click('.tl-row[data-tier-letter="S"] .tl-entry', 0)
+    await wait(300)
+    check('Click an item: a popup of champions it\'s good on ("Good on")', (await count('.item-champs')) === 1 && /Good on/.test((await text('.item-champs')) ?? ''))
+    const itemId = (await sIds())[0]
+    await click('.item-champs__option', 0)
+    await wait(300)
+    await click('.item-champs__option', 0)
+    await wait(300)
+    const icFile = () => readJson(icPath).items?.[itemId]?.champions ?? []
+    check('Dev mode: adding champions saves them into item-champions.json (not best-in-slot.json)', icFile().length === 2 && (await count('.item-champs__row')) === 2 && readFileSync(bisPath, 'utf-8') === bisBefore)
+    await click('.item-champs__row .icon-btn', 0)
+    await wait(300)
+    check('Dev mode: removing a champion saves too', icFile().length === 1 && (await count('.item-champs__row')) === 1)
+    await key('Escape')
+    // My comps: Meta comps and My comps sections; a personal comp goes to user data.
+    await go('/builder?comp=jazz-zeri-test')
+    await toastsGone()
+    await click(MY_COMPS)
+    check('Dev mode: My comps has "Meta comps" and "My comps" sections', JSON.stringify(await js(`[...document.querySelectorAll('.comp-list__heading')].map((h) => h.textContent)`)) === '["Meta comps","My comps"]')
+    await key('Escape')
+    await click(NEW_BTN)
+    await wait(300)
+    await click('.dialog [data-value="user"]')
+    await wait(300)
+    check('Dev mode: a personal comp has no Comp stats card', (await count('.stats')) === 0)
+    await click('.pool .seg__opt', 0)
+    await click('.pool-tile__art', 0)
+    await wait(1700)
+    const userFiles = () => (existsSync(comps) ? readdirSync(comps).filter((f) => f.endsWith('.json')) : [])
+    check('Dev mode: a personal comp saves to user data, not to the meta folder', userFiles().length === 1 && readJson(join(comps, userFiles()[0])).origin === 'user' && readJson(join(comps, userFiles()[0])).onTierList === false)
+    await go('/builder?comp=jazz-zeri-test')
+    check('Dev mode: a meta comp has the Comp stats card', (await count('.stats')) === 1)
+    // Overview: Copy to my comps (meta comps), Edit in team builder (dev mode can edit meta).
+    await go('/comp-overview/jazz-zeri-test')
+    check('Dev mode overview of a meta comp: "Copy to my comps" and "Edit in team builder"', /Copy to my comps/.test((await text('.page')) ?? '') && /Edit in team builder/.test((await text('.page')) ?? ''))
+    const metaBefore = readFileSync(jazzFile, 'utf-8')
+    await click('.ov-head__mine')
+    await wait(500)
+    const copies = userFiles().map((f) => readJson(join(comps, f))).filter((c) => c.name === 'Jazz Zeri high cap (copy)')
+    check('Copy to my comps: a user comp copy, the meta comp unchanged', copies.length === 1 && copies[0].origin === 'user' && copies[0].board.length === 9 && readFileSync(jazzFile, 'utf-8') === metaBefore && /Copied to My comps/.test(await toastText()))
+    await go(`/comp-overview/${copies[0].id}`)
+    check('Overview of a user comp: hero, Characters and Positioning only', (await count('.hero')) === 1 && (await count('.ov-strip')) === 1 && (await count('.ov-pos')) === 1 && (await count('.ov-stats')) === 0 && (await count('.overview .card')) === 3, String(await count('.overview .card')))
+    check('…with "Edit in team builder" and no "Copy to my comps"', /Edit in team builder/.test((await text('.page')) ?? '') && !/Copy to my comps/.test((await text('.page')) ?? ''))
+    // The user comp joins the tier list with the My comps toggle; it gets the person badge.
+    await go(`/builder?comp=${copies[0].id}`)
+    await toastsGone()
+    await click(MY_COMPS)
+    await click('.comp-list__tl', 0)
+    await wait(400)
+    check('My comps: "Show on tier list" saves onTierList on the user comp', readJson(join(comps, `${copies[0].id}.json`)).onTierList === true)
+    await key('Escape')
+    await go('/tier-list')
+    check('Tier list: the user comp shows with a person badge, meta comps without', (await count(`[data-comp-id="${copies[0].id}"] .tl-carry__mine`)) === 1 && (await count('.tl-carry__mine')) === 1 && /Your comp/.test((await text('.tl-legend')) ?? ''))
+    check('Dev mode: no "Reset to default order" (that\'s for users)', (await count('.tl-reset')) === 0)
 
     // ---------------- Overflow + layout check (stress + normal comps, every page, 5 sizes) ----------------
     // "Maximized" = a 1920×1080 screen minus the taskbar (the harness window is offscreen).
@@ -1161,6 +1296,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
 
   // Put back best-in-slot.json (the Best in slot check writes a test entry into it).
   if (readFileSync(bisPath, 'utf-8') !== bisBefore) writeFileSync(bisPath, bisBefore)
+  // Put back item-champions.json (the item popup check edits it).
+  if (icBefore === null) rmSync(icPath, { force: true })
+  else if (readFileSync(icPath, 'utf-8') !== icBefore) writeFileSync(icPath, icBefore)
   // Clean up the tier list ranking check (dev saves to data/tier-lists/).
   if (!hadTierLists) rmSync(resolve('data/tier-lists'), { recursive: true, force: true })
   else if (tierListBefore !== null) writeFileSync(tierListFile, tierListBefore)

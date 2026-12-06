@@ -10,18 +10,27 @@ import react from '@vitejs/plugin-react'
 // the renderer bundles everything like any web app.
 // electron-vite disables minification by default; we turn it on for the renderer (the big bundle).
 // Main and preload stay unminified so error stack traces in the log stay readable.
-export default defineConfig({
-  main: {},
-  preload: {},
-  renderer: {
-    build: {
-      minify: true
-    },
-    resolve: {
-      alias: {
-        '@renderer': resolve('src/renderer/src')
-      }
-    },
-    plugins: [react()]
+//
+// __SQUIRE_DEV__ (types/build-flags.d.ts): false only for `electron-vite build --mode release`,
+// which `npm run package` / `npm run release` use. Every dev-mode feature is behind it, so the
+// installed app's bundles don't contain dev mode at all. `npm run dev` and the test harness's
+// plain `electron-vite build` keep it true.
+export default defineConfig(({ mode }) => {
+  const define = { __SQUIRE_DEV__: JSON.stringify(mode !== 'release') }
+  return {
+    main: { define },
+    preload: { define },
+    renderer: {
+      define,
+      build: {
+        minify: true
+      },
+      resolve: {
+        alias: {
+          '@renderer': resolve('src/renderer/src')
+        }
+      },
+      plugins: [react()]
+    }
   }
 })

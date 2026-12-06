@@ -23,6 +23,8 @@ interface Choice {
 
 const SetContext = createContext<State>({ status: 'loading' })
 const ChoiceContext = createContext<Choice>({ sets: [], setId: null, choose: () => {} })
+/** Dev mode: change the loaded set data after a meta edit was saved (Best in slot, item champions). */
+const PatchContext = createContext<(fn: (set: SetData) => SetData) => void>(() => {})
 
 export function SetDataProvider({ children }: { children: ReactNode }) {
   const [sets, setSets] = useState<SetManifest[]>([])
@@ -60,11 +62,14 @@ export function SetDataProvider({ children }: { children: ReactNode }) {
   }, [set, error])
 
   const choose = useCallback((id: string) => setSetId(id), [])
+  const patch = useCallback((fn: (s: SetData) => SetData) => setSet((s) => (s ? fn(s) : s)), [])
   const choice = useMemo<Choice>(() => ({ sets, setId, choose }), [sets, setId, choose])
 
   return (
     <ChoiceContext.Provider value={choice}>
-      <SetContext.Provider value={state}>{children}</SetContext.Provider>
+      <PatchContext.Provider value={patch}>
+        <SetContext.Provider value={state}>{children}</SetContext.Provider>
+      </PatchContext.Provider>
     </ChoiceContext.Provider>
   )
 }
@@ -74,6 +79,9 @@ export const useSetState = (): State => useContext(SetContext)
 
 /** Harvested sets and the one in use, with a way to switch. */
 export const useSetChoice = (): Choice => useContext(ChoiceContext)
+
+/** Dev mode: update the loaded set data after saving a meta edit (keeps the page in step). */
+export const usePatchSet = (): ((fn: (set: SetData) => SetData) => void) => useContext(PatchContext)
 
 /** The loaded set. Only call below a <SetGate> (or after checking useSetState). */
 export function useSetData(): SetContextValue {

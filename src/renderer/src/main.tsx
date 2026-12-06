@@ -4,6 +4,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, Navigate, RouterProvider } from 'react-router'
 import App from './App'
+import { isDev, loadMode } from './lib/mode'
+import DevModePage from './routes/dev/DevModePage'
 import BuilderPage from './routes/builder/BuilderPage'
 import CompOverviewPage from './routes/comp-overview/CompOverviewPage'
 import HelpPage from './routes/help/HelpPage'
@@ -23,6 +25,11 @@ import TierListPage from './routes/tier-list/TierListPage'
 //   #/live-game                 placeholder
 //   #/help                      Help (title only for now)
 //   #/settings                  Settings (title only for now)
+//   #/dev                       Dev mode (title only for now; dev mode only, absent from the installed app)
+// Dev or user mode is known before the first render (lib/mode.ts), so routes and the sidebar
+// never show a dev-only page to a user, not even for a moment.
+await loadMode()
+
 const router = createHashRouter([
   {
     path: '/',
@@ -36,6 +43,7 @@ const router = createHashRouter([
       { path: 'live-game', element: <LiveGamePage /> },
       { path: 'help', element: <HelpPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      ...(__SQUIRE_DEV__ && isDev() ? [{ path: 'dev', element: <DevModePage /> }] : []),
       { path: '*', element: <Navigate to="/tier-list" replace /> }
     ]
   }

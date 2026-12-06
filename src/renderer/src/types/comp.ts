@@ -1,5 +1,5 @@
-// Team comp model. One comp = one JSON file in data/comps/ (shipped) or %APPDATA%\TFT Squire\comps
-// (saved on this PC). All references (championId, itemIds, augment ids...) point at ids from the
+// Team comp model. One comp = one JSON file in data/comps/ (meta comps, dev only) or
+// %APPDATA%\TFT Squire\comps (user comps, made on this PC). All references (championId, itemIds, augment ids...) point at ids from the
 // set's game data.
 //
 // The Team builder edits every field here, and the Comp overview and Tier list only show what's
@@ -18,10 +18,15 @@
 // to TFT Academy's six: "standard" becomes not set; the others keep their ids (fast8 is now shown
 // as "4-Cost Fast 8") and "loseStreak" is new.
 //
+// Format 8 added `origin` (meta = made by the dev, published to every user; user = made on this
+// PC, never shared, never used for training or comp suggestions) and `onTierList` (a user comp
+// shows on that user's own tier list; meta comps always do). Older files: origin comes from the
+// folder they're read from, onTierList is true (every comp used to show on the tier list).
+//
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 7
+export const COMP_FORMAT = 8
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -112,10 +117,22 @@ export interface PersonalResult {
   notes?: string
 }
 
+/**
+ * Who made a comp. 'meta' = the dev's comps (data/comps/ in the repo, published with
+ * `npm run publish-meta`; read-only for users). 'user' = made by the user on this PC
+ * (%APPDATA%\TFT Squire\comps). User comps are personal: NEVER use them for training or for
+ * comp suggestions.
+ */
+export type CompOrigin = 'meta' | 'user'
+
 export interface Comp {
   format: typeof COMP_FORMAT
   id: string
   name: string
+  /** Set from the folder the file is read from (a user folder can never hold a meta comp). */
+  origin: CompOrigin
+  /** User comps: shown on the user's own tier list (toggle in My comps). Meta comps: always true. */
+  onTierList: boolean
   /** Which set this comp belongs to, matches a folder in data/sets/. */
   setId: string
   /** Patch the comp was last saved on, e.g. "19.1". */
@@ -157,26 +174,23 @@ export interface Comp {
   updatedAt: string | null
 }
 
-/** Where a comp file lives. 'shipped' = data/comps/ (ships with the app); 'user' = saved on this PC. */
-export type CompSource = 'shipped' | 'user'
-
 export interface CompEntry {
   comp: Comp
-  source: CompSource
-  /** Shipped comps can't be changed in the installed app (updates replace them). */
-  readOnly: boolean
+  /** Whether this PC may change it: user comps always, meta comps only in dev mode. */
+  editable: boolean
 }
 
 /** One comp's tier list placement (Tier list drag and drop). */
 export interface CompTierPatch {
   id: string
+  origin: CompOrigin
   tier: CompTier
   order: number | null
 }
 
 /**
  * The Team builder's open comp, kept on disk while it has unsaved changes so a crash or
- * force-quit doesn't lose it (%APPDATA%TFT Squiredraftsuilder.json). `state` is the
+ * force-quit doesn't lose it (%APPDATA%\TFT Squire\drafts\builder.json). `state` is the
  * builder's own data (board + details), restored as-is.
  */
 export interface CompDraft {
@@ -188,7 +202,6 @@ export interface CompDraft {
 }
 
 export interface CompList {
+  /** Meta comps, then this PC's user comps, each sorted by name. */
   entries: CompEntry[]
-  /** Where Save writes in this build: 'shipped' in dev (the repo), 'user' in the installed app. */
-  saveTo: CompSource
 }

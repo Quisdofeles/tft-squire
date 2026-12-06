@@ -1,81 +1,102 @@
 import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
-import { dataDir } from '../paths'
 import { log } from '../log'
+import { metaCompFiles, metaCompsDir } from '../meta'
+import { devMode } from '../mode'
 import { IpcChannels } from '../../renderer/src/types/api'
 import {
   type Comp,
   type CompDraft,
   type CompEntry,
   type CompList,
-  type CompSource,
+  type CompOrigin,
   type CompTierPatch,
   COMP_TIERS
 } from '../../renderer/src/types/comp'
 import { normalizeComp } from '../../renderer/src/lib/comp-format'
 
-// Comps live in two places:
-// - shipped: data/comps/ (in the repo in dev, resources/data/comps in the installed app).
-//   The owner curates these; they ship with each release.
-// - user: <userData>/comps/ (%APPDATA%\TFT Squire\comps). Comps saved in the installed app.
-//   Never inside the install folder, because updates replace that folder.
-// In dev, Save writes to the repo (shipped) so the comp gets committed. In the installed app,
-// Save writes to the user folder and shipped comps are read-only.
+// Comps come in two kinds (Comp.origin):
+// - meta: the dev's comps. Dev mode reads and writes data/comps/ in the repo; the installed app
+//   reads them from the meta data (src/main/meta.ts) and can never change them.
+// - user: made on this PC, in <userData>/comps/ (%APPDATA%\TFT Squire\comps), in both modes.
+//   Never in the repo, never inside the install folder (updates replace that folder). User comps
+//   are personal: never used for training or comp suggestions.
+// The kind is decided by where a comp is read from, never by the file's own contents.
 
-// Dev test harnesses (scripts/harness/) point this at a temporary copy, so scripted moves and
-// saves never touch the real data/comps/. Ignored in the installed app.
-const shippedDir = (): string => (!app.isPackaged && process.env['SQUIRE_SHIPPED_COMPS']) || join(dataDir, 'comps')
 const userDir = (): string => join(app.getPath('userData'), 'comps')
-const saveTo = (): CompSource => (app.isPackaged ? 'user' : 'shipped')
-const dirFor = (source: CompSource): string => (source === 'shipped' ? shippedDir() : userDir())
+const dirFor = (origin: CompOrigin): string => (origin === 'meta' ? metaCompsDir() : userDir())
 
 // Comp ids become file names, so only allow a safe pattern (no paths, no dots).
 const COMP_ID = /^[a-z0-9][a-z0-9-]{0,80}$/
 
-async function readDir(source: CompSource): Promise<CompEntry[]> {
+/** Meta comps can only be written in dev mode. */
+function assertWritable(origin: CompOrigin): void {
+  if (origin === 'meta' && !devMode) throw new Error('Meta comps are read-only')
+  if (origin !== 'meta' && origin !== 'user') throw new Error('Unknown comp origin')
+}
+
+async function readMeta(): Promise<Comp[]> {
+  const out: Comp[] = []
+  for (const { id, raw } of await metaCompFiles()) {
+    try {
+      out.push(normalizeComp(raw, id, 'meta'))
+    } catch (err) {
+      log.warn(`Skipping unreadable meta comp ${id}:`, err)
+    }
+  }
+  return out
+}
+
+async function readUser(): Promise<Comp[]> {
   let files: string[]
   try {
-    files = (await readdir(dirFor(source))).filter((f) => f.endsWith('.json'))
+    files = (await readdir(userDir())).filter((f) => f.endsWith('.json'))
   } catch {
     return [] // folder doesn't exist yet
   }
-  const entries: CompEntry[] = []
+  const out: Comp[] = []
   for (const file of files) {
     try {
       // normalizeComp upgrades older formats and fills defaults; ids are checked against the set
       // data by the pages that show the comp.
-      const raw: unknown = JSON.parse(await readFile(join(dirFor(source), file), 'utf-8'))
-      const comp = normalizeComp(raw, file.replace(/\.json$/, ''))
-      entries.push({ comp, source, readOnly: source === 'shipped' && app.isPackaged })
+      const raw: unknown = JSON.parse(await readFile(join(userDir(), file), 'utf-8'))
+      out.push(normalizeComp(raw, file.replace(/\.json$/, ''), 'user'))
     } catch (err) {
       log.warn(`Skipping unreadable comp file ${file}:`, err)
     }
   }
-  return entries
+  return out
 }
 
 async function listComps(): Promise<CompList> {
-  // A comp saved on this PC with the same id as a shipped one (installed app: a tier list move
-  // of a shipped comp) replaces the shipped one.
-  const user = await readDir('user')
-  const userIds = new Set(user.map((e) => e.comp.id))
-  const entries = [...(await readDir('shipped')).filter((e) => !userIds.has(e.comp.id)), ...user]
-  entries.sort((a, b) => a.comp.name.localeCompare(b.comp.name))
-  return { entries, saveTo: saveTo() }
+  const meta = await readMeta()
+  const metaIds = new Set(meta.map((c) => c.id))
+  // Older installed versions saved a tier move of a shipped comp as a user file with the same
+  // id. Meta comps can't be overridden any more: those copies are left on disk, unused.
+  const user = (await readUser()).filter((c) => {
+    if (!metaIds.has(c.id)) return true
+    log.info(`Ignoring user comp ${c.id}: a meta comp has the same id.`)
+    return false
+  })
+  const byName = (a: Comp, b: Comp): number => a.name.localeCompare(b.name)
+  return {
+    entries: [
+      ...meta.sort(byName).map((comp) => ({ comp, editable: devMode })),
+      ...user.sort(byName).map((comp) => ({ comp, editable: true }))
+    ]
+  }
 }
 
-async function saveComp(comp: Comp): Promise<CompEntry> {
-  if (!COMP_ID.test(comp.id)) throw new Error(`Invalid comp id: ${comp.id}`)
-  comp = normalizeComp(comp, comp.id)
-  // Dev: a comp that lives in the user folder (test fixtures) is saved back there, so it never
-  // ends up in two places. Everything else follows saveTo().
-  const inUser = !app.isPackaged && (await readFile(join(userDir(), `${comp.id}.json`)).then(() => true, () => false))
-  const source: CompSource = inUser ? 'user' : saveTo()
-  const dir = dirFor(source)
-  await mkdir(dir, { recursive: true })
-  await writeAtomic(join(dir, `${comp.id}.json`), JSON.stringify(comp, null, 2) + '\n')
-  return { comp, source, readOnly: false }
+async function saveComp(input: Comp): Promise<CompEntry> {
+  if (!COMP_ID.test(input.id)) throw new Error(`Invalid comp id: ${input.id}`)
+  const origin = input.origin
+  assertWritable(origin)
+  if (origin === 'user' && (await readMeta()).some((c) => c.id === input.id)) throw new Error(`Comp id taken by a meta comp: ${input.id}`)
+  const comp = normalizeComp(input, input.id, origin)
+  await mkdir(dirFor(origin), { recursive: true })
+  await writeAtomic(join(dirFor(origin), `${comp.id}.json`), JSON.stringify(comp, null, 2) + '\n')
+  return { comp, editable: true }
 }
 
 /** Write to a temp file, then rename: a crash mid-write never leaves a half-written file. */
@@ -86,28 +107,23 @@ async function writeAtomic(path: string, text: string): Promise<void> {
 }
 
 /**
- * Tier list drag and drop: apply tier / order to each comp and save it. Only a comp
- * that changed tier gets a new updatedAt (reordering its neighbours isn't an edit).
+ * Tier list moves: apply tier / order to each comp and save it. Only a comp that changed tier
+ * gets a new updatedAt (reordering its neighbours isn't an edit). Meta comps: dev mode only.
  */
 async function setTiers(patches: CompTierPatch[]): Promise<CompEntry[]> {
   const { entries } = await listComps()
   const saved: CompEntry[] = []
   for (const p of patches) {
     if (!COMP_ID.test(p.id) || !COMP_TIERS.includes(p.tier)) throw new Error(`Invalid tier patch for ${p.id}`)
-    const entry = entries.find((e) => e.comp.id === p.id)
-    if (!entry) throw new Error(`Unknown comp: ${p.id}`)
-    const c = entry.comp
+    assertWritable(p.origin)
+    const c = entries.find((e) => e.comp.id === p.id && e.comp.origin === p.origin)?.comp
+    if (!c) throw new Error(`Unknown comp: ${p.id}`)
     const order = Number.isInteger(p.order) && (p.order as number) >= 0 ? p.order : null
     if (c.tier === p.tier && c.order === order) continue
-    const comp = normalizeComp(
-      { ...c, tier: p.tier, order, updatedAt: c.tier !== p.tier ? new Date().toISOString() : c.updatedAt },
-      c.id
-    )
-    // Dev: back to the folder it came from. Installed app: always this PC (shipped is read-only).
-    const source: CompSource = app.isPackaged ? 'user' : entry.source
-    await mkdir(dirFor(source), { recursive: true })
-    await writeAtomic(join(dirFor(source), `${comp.id}.json`), JSON.stringify(comp, null, 2) + '\n')
-    saved.push({ comp, source, readOnly: false })
+    const comp = normalizeComp({ ...c, tier: p.tier, order, updatedAt: c.tier !== p.tier ? new Date().toISOString() : c.updatedAt }, c.id, c.origin)
+    await mkdir(dirFor(c.origin), { recursive: true })
+    await writeAtomic(join(dirFor(c.origin), `${comp.id}.json`), JSON.stringify(comp, null, 2) + '\n')
+    saved.push({ comp, editable: true })
   }
   return saved
 }
@@ -134,17 +150,16 @@ async function clearDraft(): Promise<void> {
   await unlink(draftFile()).catch(() => {})
 }
 
-async function deleteComp(id: string): Promise<void> {
+async function deleteComp(id: string, origin: CompOrigin): Promise<void> {
   if (!COMP_ID.test(id)) throw new Error(`Invalid comp id: ${id}`)
-  // Only the folder this build saves to is writable (dev: also the user folder, like saveComp).
-  if (!app.isPackaged && (await unlink(join(userDir(), `${id}.json`)).then(() => true, () => false))) return
-  await unlink(join(dirFor(saveTo()), `${id}.json`))
+  assertWritable(origin)
+  await unlink(join(dirFor(origin), `${id}.json`))
 }
 
 export function registerCompsIpc(): void {
   ipcMain.handle(IpcChannels.compsList, () => listComps())
   ipcMain.handle(IpcChannels.compsSave, (_event, comp: Comp) => saveComp(comp))
-  ipcMain.handle(IpcChannels.compsDelete, (_event, id: string) => deleteComp(id))
+  ipcMain.handle(IpcChannels.compsDelete, (_event, id: string, origin: CompOrigin) => deleteComp(id, origin))
   ipcMain.handle(IpcChannels.compsSetTiers, (_event, patches: CompTierPatch[]) => setTiers(patches))
   ipcMain.handle(IpcChannels.draftsGet, () => getDraft())
   ipcMain.handle(IpcChannels.draftsSave, (_event, draft: CompDraft) => saveDraft(draft))

@@ -11,6 +11,11 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
+The app has two modes (dev mode for the owner editing meta data, user mode for everyone, the
+installed app) and two kinds of data (meta data made by the dev, user data made by each user).
+Read "Dev mode and user mode" and "Meta data and user data" before touching comps, tier lists,
+Best in slot or anything saved.
+
 ## Stack and why
 
 | Piece                                   | Why                                                                                                                                    |
@@ -43,12 +48,17 @@ tsconfig.node.json          types for main + preload (Node side)
 tsconfig.web.json           types for renderer (browser side)
 docs/                       project-overview.md (the plan)
 src/main/                   Electron main process
-  index.ts                  creates the window, registers IPC, starts updater
+  index.ts                  creates the window, registers IPC, starts updater and the meta fetch
+  mode.ts                   devMode: dev mode or user mode (see "Dev mode and user mode")
+  meta.ts                   meta data source: repo files (dev) or fetched / cached / bundled
+                            meta.json (user mode)
   window.ts                 frameless window: title bar controls, remembered size/position,
                             the close handshake with the page (unsaved Team builder work)
   paths.ts                  where data/ and assets/ are on disk (dev vs installed)
   log.ts                    file logger -> %APPDATA%\TFT Squire\logs\main.log
   ipc/                      IPC handlers, one file per area; ipc/index.ts registers them all
+                            (comps, ordering = the user's own order in tiers, sets, tier-lists,
+                            dev = meta data saves, dev mode only, app, updates)
   asset-protocol.ts         serves assets/ to the page as squire-asset:// URLs
   updater.ts                electron-updater setup
 src/preload/index.ts        exposes window.squire (implements SquireApi)
@@ -57,11 +67,13 @@ src/renderer/src/
   main.tsx, App.tsx         React entry + routes; App = title bar, splash background, sidebar,
                             page, toasts, dialogs, draft restore on launch, close handling
   routes/<page>/            one folder per page (+ its own CSS): tier-list (shown as "Team
-                            compositions"), builder, comp-overview, live-game, help, settings
-                            (help and settings are title-only for now)
+                            compositions"), builder, comp-overview, live-game, help, settings,
+                            dev (Dev mode, dev mode only; help, settings and dev are title-only
+                            for now)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
-                            (items + augments), BisTab (champion grid + detail); TierRows;
-                            comp-moves (what a move changes)
+                            (items + augments), BisTab (champion grid + detail + dev build
+                            editor), ItemChampionsModal (item popup); TierRows; comp-moves
+                            (what a move changes, who may move what)
     builder/planner/        Team builder pieces: state (doc + undo), comp (save format),
                             share (team codes), dnd (drag and drop), the cards (Pool,
                             TraitList, Board, DetailCards: Item priority + Comp stats),
@@ -76,18 +88,23 @@ src/renderer/src/
   lib/                      helpers: assets (assetUrl), backgrounds (THEME_SPLASH + framing),
                             set-data (loaded set, shared), comp-format (normalizeComp, labels,
                             carryUnit, deriveItemPriority), game/ (trait math, item rules),
-                            use-comps, last-comp, leave-guard, draft, time
+                            use-comps, last-comp, leave-guard, draft, time, mode (isDev),
+                            ordering (merging the user's order with the meta order)
   styles/tokens.css         ALL colors, type, spacing, radii, glass recipes, sizes
   styles/global.css         base, background sweep, app shell (imports the two below)
   styles/components.css     cards, buttons, chips, fields, modals, toasts, tooltips
   styles/game.css           hexes, trait badges/chips, augment tiles, hex board, tooltip bodies
-  types/                    shared TS types: game.ts, comp.ts, tier-list.ts, api.ts (SquireApi +
-                            IPC channel names)
+  types/                    shared TS types: game.ts, comp.ts, tier-list.ts (+ UserOrdering),
+                            meta.ts (MetaBundle, META_FORMAT), api.ts (SquireApi + IPC channel
+                            names), build-flags.d.ts (__SQUIRE_DEV__)
 src/renderer/public/        favicon.svg (the helmet)
 data/sets/<set-id>/         game data per TFT set (generated by the harvest + overrides.json;
-                            item-tags.json and best-in-slot.json are hand-maintained)
-data/comps/                 shipped comps, one JSON file per comp, matches the Comp type
-data/tier-lists/            shipped item / augment rankings, one <set-id>.json per set
+                            item-tags.json is hand-maintained; best-in-slot.json and
+                            item-champions.json are meta data, edited in dev mode)
+data/comps/                 META comps, one JSON file per comp, matches the Comp type
+data/tier-lists/            META item / augment tiers, one <set-id>.json per set
+scripts/meta/               meta-lib (validation), build-meta (clean-data step of package),
+                            publish-meta (npm run publish-meta)
 docs/reference/round-4/     Round 4 screenshots (1-2 builder, 3 dropdown shading bug, 4 Best in
                             slot scrolling, 5 Comp overview)
 docs/reference/round-2/     Layout round 2 notes: screenshots of the app before it (1-5) and the
@@ -99,7 +116,8 @@ docs/reference/redesign/    THE visual reference (medieval redesign): 1-tier-lis
                             reported problems; splash-check/ = every champion's background
 docs/reference/             older references (tft-team-planner-*.png: the in-game Team Planner)
 docs/redesign-plan.md       the redesign plan, decisions and the Team builder feature checklist
-scripts/harness/            dev-only test harness: screenshots.mjs, qa.mjs, splash-check.mjs,
+scripts/harness/            dev-only test harness (hidden windows only): screenshots.mjs, qa.mjs
+                            (dev mode), qa-user.mjs (user mode), splash-check.mjs,
                             overflow.mjs (finds text past its box), fixtures/comps (incl.
                             stress-test.json: long names, unbroken text, every list full)
 assets/<set-id>/            harvested images per set; logo/ = the set's logo (hand-placed,
@@ -120,10 +138,14 @@ Types live in `src/renderer/src/types/` but main and preload import them too (ty
 ```
 npm install          install dependencies (Electron's binary downloads on first run)
 npm run dev          run the app with hot reload
-npm run typecheck    type-check node + web sides
+npm run typecheck    type-check node + web sides (always a full check: an incremental cache
+                     once hid real errors, so the script turns it off)
 npm run build        typecheck + compile to out/
-npm run package      build + make the installer -> dist/tft-squire-setup-<version>.exe
+npm run package      release build (no dev mode) + clean meta data + installer
+                     -> dist/tft-squire-setup-<version>.exe
 npm run release      build + publish installer to GitHub Releases (needs GH_TOKEN env var)
+npm run publish-meta publish the meta data to users (validates, shows what changed, asks first;
+                     -- --dry-run to only check and show)
 ```
 
 ## Releases and auto-updates
@@ -168,31 +190,115 @@ sources, overrides format) is the "Harvest pipeline" section of CLAUDE.md in tha
 The app reads sets via `window.squire.sets` and shows images through the `squire-asset://`
 scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/assets.ts`).
 
+## Dev mode and user mode
+
+- **Dev mode** exists only when running from the repo: `npm run dev` (and the dev-only test
+  harness). **User mode** is the installed app, the only mode users ever get, and the mode the
+  owner uses day to day so meta data can't be changed by accident.
+- Dev mode must not exist in the installed app at all: no unlock, no key combo, no leftover code.
+  How: `npm run package` / `release` build with `electron-vite build --mode release`, which sets
+  the build flag `__SQUIRE_DEV__` to `false` (`electron.vite.config.ts`,
+  `types/build-flags.d.ts`), and every dev-only piece sits behind it so the bundler drops it.
+  Main: `devMode` in `src/main/mode.ts` (`__SQUIRE_DEV__ && !app.isPackaged`); dev-only IPC
+  (`ipc/dev.ts`) is only registered in dev mode. Preload: `window.squire.dev` only exists in a
+  dev build. Page: always write `__SQUIRE_DEV__ && isDev()` (`lib/mode.ts`), the flag first and
+  at the place it's used (also for props: `__SQUIRE_DEV__ && dev`); a bare `isDev()` can't be
+  dropped by the minifier. After a release build, `out/renderer` must not contain dev-only text
+  such as "Edit tiers" or "Dev mode".
+- `SQUIRE_MODE=user` runs a dev build in user mode (the user-mode QA harness uses it; it's
+  ignored by the installed app).
+- **What users can do:** Team builder: the champion / item menu, the board (slots and board
+  view), Traits, Item priority, as normal, on their own comps only (My comps lists only those;
+  meta comps can't be opened there; no Comp stats card, nor any later comp-info card). Comp
+  overview: meta comps show every card plus "Copy to my comps" (an editable user copy; the meta
+  comp never changes); user comps show only the hero card, Characters and Positioning (every
+  card added later is meta-only). Team compositions: meta comps open the overview and reorder
+  only inside their tier; the user's own comps join with "Show on tier list" in My comps, carry
+  a person badge (paper hex, top-right; "Your comp" in the legend) and move to any tier. Items /
+  Augments: the dev's tiers, reorder inside a tier only, no Edit tiers; clicking an item opens
+  its popup (champions it's good on, view only); augments have no popup. Best in slot: view only.
+  "Reset to default order" (Comps, Items, Augments) drops their own order. Live game, Help and
+  Settings: the same in both modes.
+- **What dev mode adds:** a Dev mode page in the sidebar (above Help; title only for now),
+  editing all meta data: meta comps in the Team builder (create, edit, delete, Comp stats);
+  moving meta comps between tiers; Edit tiers on Items / Augments; Best in slot builds (add,
+  edit, reorder, remove; 3 items each, at most 8 per champion); the item popup's champion list.
+  + New comp and pasting a code ask "Meta comp or personal comp?": personal comps go to user
+  data, like a user's. In dev mode the tier list shows meta comps first in each tier, then the
+  dev's own; there is no "own order" in dev mode (reordering edits the meta order).
+
+## Meta data and user data
+
+- **Meta data** = made by the dev, the same for every user, read-only for them: meta comps
+  (`data/comps/`, with their tier, order and stats), item / augment tiers
+  (`data/tier-lists/<set-id>.json`, format 2: an ordered id list per tier), Best in slot
+  (`data/sets/<set-id>/best-in-slot.json`) and item champions
+  (`data/sets/<set-id>/item-champions.json`). Dev mode edits these files directly. They reach
+  users only through `npm run publish-meta`: pushing code to main never changes what users see.
+- **User data** = made by a user, saved only on their PC in `app.getPath('userData')`
+  (`%APPDATA%\TFT Squire\`), never in the repo: their own comps (`comps\`, `origin: "user"`),
+  their order inside tiers (`ordering.json`), the Team builder draft (`drafts\`) and the meta
+  cache (`meta\meta.json`). Dev mode uses the same folder for the dev's personal comps.
+  **User data must never be used for training or for comp suggestions** (the Live Feed included):
+  only meta data may feed those.
+- **Which is which:** `Comp.origin` (`types/comp.ts`, format 8) is set from the folder a comp is
+  read from, never from the file, so a user file can't pose as meta. A user comp with a meta
+  comp's id is ignored. The main process refuses every meta write outside dev mode.
+- **How users get meta data** (`src/main/meta.ts`): one file, `meta.json` (`MetaBundle` in
+  `types/meta.ts`). On launch the app fetches
+  `https://raw.githubusercontent.com/Quisdofeles/tft-squire/meta/meta.json` (waits up to 3.5 s; a
+  slower answer is cached for the next launch) and caches it; offline or failing, it uses the
+  cache; with no cache, the copy bundled in the installer (`resources/meta/meta.json`). Between
+  cache and bundle the newer `publishedAt` wins. Errors are only logged, never shown.
+- **Meta format version:** `META_FORMAT` in `types/meta.ts` (scripts read it from there). The app
+  only accepts meta.json with exactly its own format; anything else is ignored quietly and the
+  cache / bundle stays in use. Bump it when the layout changes in a way older apps can't read.
+- **publish-meta** (`scripts/meta/publish-meta.mjs`): validates (schema, unknown ids, and no test
+  or scratch comps: test ids, default or "(copy)" names, empty boards, `origin` other than meta;
+  any problem = nothing published), fetches the `meta` branch, prints what changes for users
+  (comps added / removed / changed, tier moves, item / augment tiers, Best in slot, item
+  champions), asks y/N, then commits `meta.json` + a README to the `meta` branch and pushes it.
+  The `meta` branch is an orphan branch (no shared history with main), written with git plumbing
+  so the working folder and current branch are never touched. `--dry-run` checks and shows only.
+  It pushes, so like any push: only when the owner runs it or says yes.
+- **Clean data in the build:** `npm run package` runs `scripts/meta/build-meta.mjs` after the
+  release build: same validation, test / scratch comps left out (listed), errors stop the build;
+  it writes `out/meta/meta.json`, which electron-builder ships as `resources/meta/meta.json`. The
+  installer never contains `data/comps/`, `data/tier-lists/`, `best-in-slot.json` or
+  `item-champions.json` themselves (`electron-builder.yml`).
+- **The user's order inside tiers** (`src/main/ipc/ordering.ts`, `lib/ordering.ts`): per set and
+  per list (comps, items, augments), tier -> ids. Shown order = the saved order for ids still in
+  that tier, with every other id at its default spot (`mergeOrder`); a comp that moved tier in a
+  meta refresh shows in its new tier at its default spot; removed ids are ignored. The file keeps
+  the app version it was saved with: a new app version (a new release) clears it. "Reset to
+  default order" clears one list.
+
 ## Comps: where they're saved
 
-- **Shipped comps** live in `data/comps/` and ship with each release. In dev (`npm run dev`) the
-  Team Builder's autosave (and Tier list moves) write here, so the owner's comps get
-  committed. The test harnesses point the main process at a temporary copy
-  (`SQUIRE_SHIPPED_COMPS`, dev only) and never touch it.
-- **User comps**: in the installed app, autosave writes to `%APPDATA%\TFT Squire\comps\`
-  (`app.getPath('userData')`), never the install folder (updates replace it). Shipped comps are
-  read-only there (the first change saves a user copy). Uninstalling keeps user comps.
+- **Meta comps** live in `data/comps/` (dev mode reads and writes them there; users get them via
+  meta.json). The test harnesses point the main process at a temporary copy
+  (`SQUIRE_SHIPPED_COMPS`, dev builds only) and never touch it.
+- **User comps** (both modes): `%APPDATA%\TFT Squire\comps\`, never the install folder (updates
+  replace it). Uninstalling keeps them.
 - Code: `src/main/ipc/comps.ts`. Never show file paths in the UI.
 - **Saving in the Team builder:** everything autosaves ~1 s after the last change; there is no
   Save button. A new comp gets its file as soon as it has one unit (an empty one isn't saved).
   Leaving (sidebar, another comp, New comp, paste, closing the app) saves first and never asks;
   only an unsaveable change (invalid stat field) asks "Leave without saving?". Comps are deleted
-  in My comps (trash + branded confirm; deleting the open comp clears the board). In dev this
-  means experiments land in `data/comps/`: delete them there before committing. While anything
-  is unsaved, a draft sits in `%APPDATA%\TFT Squire\drafts\builder.json`; the next launch offers
-  to restore it.
+  in My comps (trash + branded confirm; deleting the open comp clears the board). In dev mode,
+  meta experiments land in `data/comps/`: delete them there before committing (publish-meta and
+  the build refuse / leave out test-looking comps, but a realistic-looking experiment would pass:
+  check the publish summary). While anything is unsaved, a draft sits in
+  `%APPDATA%\TFT Squire\drafts\builder.json`; the next launch offers to restore it.
   Closing the window: `src/main/window.ts` holds the close and asks the page
   (`lib/leave-guard.ts`).
-- **Tier list moves:** drag a comp to another tier or place (Alt+arrows on the keyboard), saved
-  right away through `window.squire.comps.setTiers` (the same `tier` the builder's Comp stats
-  edit, plus `order` inside the tier). Ctrl+Z / the toast's Undo undo it. Installed app: moving a shipped comp saves a copy with
-  the same id on this PC, which then wins over the shipped one.
-- **Format:** `Comp` in `types/comp.ts` (format 7: format 3 added trend, level 9 adds, early /
+- **Tier list moves** (`routes/tier-list/comp-moves.ts`): drag a comp (Alt+arrows on the
+  keyboard); Ctrl+Z / the toast's Undo undo it. Dev mode: tier + `order` are written into the comp
+  files (`window.squire.comps.setTiers`). User mode: meta comps only reorder inside their tier
+  (saved as the user's order); the user's own comps can go to any tier (tier saved in their comp
+  file, place in the user's order).
+- **Format:** `Comp` in `types/comp.ts` (format 8 adds `origin` (meta / user, from the folder)
+  and `onTierList` (user comps on their own tier list; older files: true); format 3 added trend, level 9 adds, early /
   flex units, alt builds, augment path, stage notes; format 4 adds `order`; format 5 has one
   carry and the derived item priority (older files: the champion heading the old item priority
   rows becomes the carry); format 6 drops the X tier "hits at" (`hitTier`); format 7 drops `core` (only the carry is
@@ -202,6 +308,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   upgrades older files on read (main process), so pages only see current-format comps.
 - **The Team builder is the comp's edit mode.** Everything the Comp overview and Tier list show
   is edited there; don't add overview-only fields without a way to edit them in the builder.
+  Comp-info cards (Comp stats and any later one) are meta-only: shown in the builder only for a
+  meta comp (so only in dev mode), never for user comps.
   Exception for now (Layout round 2, the owner's call): Strong augments, How to play (conditions
   + notes) and the Overview details extras (difficulty, augment path, level 9 add, early / flex
   units, alt builds, stages) aren't editable in the builder until a new editor is added; their
@@ -221,18 +329,24 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   items when the comp has them, then board order) and "+N" opens the full list. Tank / damage /
   utility come from `data/sets/<set-id>/item-tags.json` (hand-maintained, `_unsure` lists the
   judgment calls; loaded into `item.tag` by `src/main/ipc/sets.ts`).
-- **Item / augment tier lists** (Team compositions > Items / Augments) are ranked by hand with
-  "Edit tiers": dev saves to `data/tier-lists/<set-id>.json`, the installed app to
-  `%APPDATA%\TFT Squire\tier-lists\` (wins over the shipped file). Code: `src/main/ipc/tier-lists.ts`.
-  Each tab has its own last-edited time (`itemsUpdatedAt` / `augmentsUpdatedAt`, the "Updated"
-  chip; "Not ranked yet" before the first edit).
-- **Best in slot** is set by hand, per set, in `data/sets/<set-id>/best-in-slot.json` (the app
-  only reads it; the main process loads it into `set.bestInSlot`, `src/main/ipc/sets.ts`):
-  `{ "champions": { "<championId>": { "name": "…", "top": [3 item ids], "builds": [[3 item ids], …],
-  "items": [item ids] } } }`: `top` = the three items the grid shows (in order), `builds` = full
-  3-item builds best first, `items` = single items best first. `name` is only for reading the
-  file; unknown ids are skipped; a champion with empty lists shows "No builds yet". Only the grid
-  scrolls (no visible scrollbar; wheel, keyboard and drag), ending level with the sidebar's bottom.
+- **Item / augment tier lists** (Team compositions > Items / Augments) are meta data, ranked in
+  dev mode with "Edit tiers" (move between tiers; Alt+Left / Alt+Right or drag to reorder inside
+  a tier), saved to `data/tier-lists/<set-id>.json` (`window.squire.dev.saveTierLists`). Format 2:
+  `items` / `augments` = `{ "S": [ids, best first], "A": […], "B": […], "C": […] }` (format 1
+  maps are upgraded on read). Each tab has its own last-edited time (`itemsUpdatedAt` /
+  `augmentsUpdatedAt`, the "Updated" chip; "Not ranked yet" before the first edit).
+- **Item champions** (the item popup on the Items tab): meta data in
+  `data/sets/<set-id>/item-champions.json`, `{ "items": { "<itemId>": { "name": "…", "champions":
+  [champion ids, best first] } } }`, loaded into `set.itemChampions`. Separate from Best in slot
+  and from item-tags.json: editing one never changes the others. Dev mode adds / removes
+  champions in the popup.
+- **Best in slot** is meta data, per set, in `data/sets/<set-id>/best-in-slot.json` (loaded into
+  `set.bestInSlot` by `src/main/ipc/sets.ts`): `{ "champions": { "<championId>": { "name": "…",
+  "builds": [[3 item ids], …] } } }`, builds best first, at most 8; the grid shows the first
+  build. `name` is only for reading the file; unknown ids are skipped; a champion with no builds
+  shows "No builds yet". Dev mode edits builds in the champion's detail (add, edit, move,
+  remove). Only the grid scrolls (no visible scrollbar; wheel, keyboard and drag), ending level
+  with the sidebar's bottom.
 - **Team codes** (`src/renderer/src/routes/builder/planner/share.ts`): Copy puts the in-game
   Team Planner code on the clipboard (`02` + ten 3-hex-digit champion codes, `000` = empty, +
   the set suffix such as `TFTSet19`; champions only). Right-click Copy (or its small arrow) for
@@ -331,7 +445,12 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   heights on every page, the comp migration, Help / Settings / fixed theme, the layout check (`overflow.mjs`
   LAYOUT_JS: nothing outside its card, nothing taller than its box, no overlapping clickables)
   on every page at five sizes, and the branded-UI checks, with real mouse/keyboard input (about
-  20 minutes). Look at the screenshots yourself too; `scripts/harness/splash-check.mjs` renders every champion's background (with the real
+  20 minutes; dev mode, plus the Dev mode page, the BIS editor, the item popup, meta / personal
+  comps and Copy to my comps). `scripts/harness/qa-user.mjs` runs user mode
+  (`SQUIRE_MODE=user`): no dev mode anywhere, refused meta writes, fetch / cache / bundle / meta
+  format, the user's order (kept on refresh, cleared on a new version, reset), read-only item
+  popup and Best in slot, the builder and overview restrictions, user comps on the tier list.
+  Look at the screenshots yourself too; `scripts/harness/splash-check.mjs` renders every champion's background (with the real
   page on top) and a contact sheet. See the comments at the top of each for how to run them.
 
 ## Adding a new window.squire capability
@@ -349,6 +468,14 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 - **All colors, spacing and type come from `tokens.css`.** No hard-coded colors or sizes in
   components or other CSS; add a token instead.
 - **Game data lives in `data/`, assets in `assets/`, both organized by set.**
+- **Meta data vs user data** (see "Meta data and user data"): users can never change meta data;
+  user data never goes in the repo, never into meta.json, and is **never used for training or
+  comp suggestions**. Test data never ships as meta data.
+- **Dev mode stays out of the installed app** (see "Dev mode and user mode"): behind
+  `__SQUIRE_DEV__`, checked after every change that adds dev-only UI.
+- **Never open visible test windows or capture the real screen.** QA and screenshots run hidden
+  (offscreen windows, `show: false`, `capturePage` of our own window only). If a bug truly needs a
+  visible window, ask the owner first.
 - **Keep changes scoped to what the prompt asks.** Ask before adding new dependencies.
 - **After each task, explain what changed in plain language.** The owner knows front-end well but
   is new to Electron internals and to Python/ML, so explain those parts clearly.

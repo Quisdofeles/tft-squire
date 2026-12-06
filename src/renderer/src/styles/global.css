@@ -384,6 +384,15 @@ textarea {
   margin-top: auto;
 }
 
+/* Dev mode (dev only) sits above Help and takes over the push to the bottom. */
+.sidebar__dev {
+  margin-top: auto;
+}
+
+.sidebar__dev + .sidebar__help {
+  margin-top: calc(var(--sp-1) - var(--sidebar-gap));
+}
+
 .sidebar__help + .sidebar__settings {
   margin-top: calc(var(--sp-1) - var(--sidebar-gap));
 }

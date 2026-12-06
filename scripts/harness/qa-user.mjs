@@ -1,0 +1,311 @@
+// Scripted checks of USER mode (the installed app's behavior), from a dev build, hidden.
+//
+//   npx electron-vite build
+//   SQUIRE_MODE=user SQUIRE_HARNESS=scripts/harness/qa-user.mjs SQUIRE_USERDATA=<temp folder> npx electron .
+//
+// SQUIRE_MODE=user makes a dev build behave like the installed app (meta data read-only, no Dev
+// mode). The meta data comes from test bundles this script writes: a "bundled" one
+// (SQUIRE_META_BUNDLE) and "published" ones served by a small local web server (SQUIRE_META_URL),
+// so the fetch / cache / bundle fallbacks and the meta format check can be tried without the
+// internet. Nothing here touches data/ in the repo. The window is offscreen (never shown).
+//
+// Checks: no Dev mode anywhere; the main process refuses meta edits; fetch -> cache -> bundle;
+// a newer meta format is ignored quietly; meta comps only reorder inside their tier (the user's
+// own order, kept across a meta refresh, cleared on a new app version, "Reset to default
+// order"); items reorder inside a tier; the item popup is view only; Best in slot is view only;
+// the Team builder shows only user comps, has no Comp stats and can't open meta comps; the Comp
+// overview's "Copy to my comps"; user comps on the tier list (badge, any tier).
+
+import { createServer } from 'node:http'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export default async function run({ app, BrowserWindow, windowOptions, loadApp, resetMeta }) {
+  const ud = app.getPath('userData')
+  const comps = join(ud, 'comps')
+  const orderingFile = join(ud, 'ordering.json')
+  const cacheFile = join(ud, 'meta', 'meta.json')
+  for (const p of [comps, join(ud, 'drafts'), join(ud, 'meta'), orderingFile, join(ud, 'window-state.json')]) rmSync(p, { recursive: true, force: true })
+
+  // ---- test meta data ----
+  const metaFormat = Number(/export const META_FORMAT = (\d+)/.exec(readFileSync(resolve('src/renderer/src/types/meta.ts'), 'utf-8'))[1])
+  const fixture = (id) => JSON.parse(readFileSync(resolve(`scripts/harness/fixtures/comps/${id}.json`), 'utf-8'))
+  const META_IDS = ['jazz-zeri-test', 'smeech-test', 'tl-da-bard19-test', 'tl-da-vi19-test', 'tl-da-draven19-test', 'tl-da-lucian19-test', 'tl-da-jinx19-test']
+  const baseComps = META_IDS.map(fixture)
+  const items = JSON.parse(readFileSync(resolve('data/sets/set-19/items.json'), 'utf-8')).filter((i) => i.kind === 'completed').sort((a, b) => a.name.localeCompare(b.name))
+  const S_ITEMS = items.slice(0, 3).map((i) => i.id)
+  const set19 = {
+    tierLists: { format: 2, setId: 'set-19', items: { S: S_ITEMS, A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] }, updatedAt: null, itemsUpdatedAt: '2026-12-01T00:00:00.000Z', augmentsUpdatedAt: null },
+    bestInSlot: { champions: { DA_Zeri19: { name: 'Zeri', builds: [['DA_InfinityEdge', 'DA_LastWhisper', 'DA_GiantSlayer']] } } },
+    itemChampions: { items: { [S_ITEMS[0]]: { name: items[0].name, champions: ['DA_Zeri19', 'DA_Jinx19'] } } }
+  }
+  const bundle = (publishedAt, compList, extra = {}) => ({ metaFormat, publishedAt, comps: compList, sets: { 'set-19': set19 }, ...extra })
+  const bundled = bundle('2026-12-01T00:00:00.000Z', baseComps)
+  const published = bundle('2026-12-02T00:00:00.000Z', [...baseComps, { ...fixture('tl-da-kaisa19-test'), name: 'Published only' }])
+  const bundleFile = join(ud, 'test-bundle.json')
+  writeFileSync(bundleFile, JSON.stringify(bundled))
+  process.env.SQUIRE_META_BUNDLE = bundleFile
+
+  // ---- a local stand-in for GitHub ----
+  let serve = { status: 200, body: JSON.stringify(published) }
+  let hits = 0
+  const server = createServer((req, res) => {
+    hits++
+    res.writeHead(serve.status, { 'content-type': 'application/json' })
+    res.end(serve.status === 200 ? serve.body : 'nope')
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  process.env.SQUIRE_META_URL = `http://127.0.0.1:${server.address().port}/meta.json`
+
+  const win = new BrowserWindow(windowOptions({ width: 1600, height: 1000, minWidth: 0, minHeight: 0, useContentSize: true, webPreferences: { offscreen: true } }))
+  win.webContents.setFrameRate(60)
+  const wc = win.webContents
+  const js = (code) => wc.executeJavaScript(code)
+  const results = []
+  const check = (name, ok, detail = '') => {
+    results.push({ name, ok })
+    console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`)
+  }
+
+  // ---- input helpers (same as qa.mjs) ----
+  const center = (sel, i = 0) =>
+    js(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${i}]; if (!e) return null;
+      e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect();
+      return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) } })()`)
+  const must = async (sel, i = 0) => {
+    const p = await center(sel, i)
+    if (!p) throw new Error(`Element not found: ${sel} [${i}]`)
+    return p
+  }
+  const mouse = (type, { x, y }) => wc.sendInputEvent({ type, x, y, button: 'left', clickCount: 1 })
+  const clickAt = async (p) => {
+    mouse('mouseMove', p)
+    await wait(30)
+    mouse('mouseDown', p)
+    await wait(30)
+    mouse('mouseUp', p)
+    await wait(200)
+  }
+  const click = async (sel, i = 0) => clickAt(await must(sel, i))
+  const dragTo = async (from, to) => {
+    mouse('mouseMove', from)
+    await wait(30)
+    mouse('mouseDown', from)
+    for (let s = 1; s <= 8; s++) {
+      mouse('mouseMove', { x: Math.round(from.x + ((to.x - from.x) * s) / 8), y: Math.round(from.y + ((to.y - from.y) * s) / 8) })
+      await wait(25)
+    }
+    await wait(60)
+    mouse('mouseUp', to)
+    await wait(500)
+  }
+  const key = async (keyCode, modifiers = []) => {
+    wc.sendInputEvent({ type: 'keyDown', keyCode, modifiers })
+    wc.sendInputEvent({ type: 'keyUp', keyCode, modifiers })
+    await wait(200)
+  }
+  const count = (sel) => js(`document.querySelectorAll(${JSON.stringify(sel)}).length`)
+  const text = (sel) => js(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`)
+  const toastText = () => js(`[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ')`)
+  const toastsGone = async () => {
+    for (let i = 0; i < 60 && (await count('.toast')); i++) await wait(100)
+  }
+  const readJson = (path) => JSON.parse(readFileSync(path, 'utf-8'))
+  const go = async (hash) => {
+    try {
+      await loadApp(win, hash)
+    } catch {
+      await loadApp(win, hash)
+    }
+    await js('document.fonts.ready')
+    await wait(700)
+  }
+  /** A new launch: meta data loads again (fetch, cache, bundle) and the page starts over. */
+  const launch = async (hash = '/tier-list') => {
+    resetMeta()
+    await go(hash)
+    // Same page, other hash = no reload; a real reload starts the page from scratch.
+    await new Promise((r) => {
+      wc.once('did-finish-load', r)
+      wc.reload()
+    })
+    await js('document.fonts.ready')
+    await wait(900)
+  }
+  const row = (t) => `.tl-row[data-tier-letter="${t}"]`
+  const inRow = (t) => js(`[...document.querySelectorAll('${row(t)} [data-comp-id]')].map((e) => e.dataset.compId)`)
+  const rowEnd = (t) => js(`(() => { const r = document.querySelector('${row(t)} .tl-row__items').getBoundingClientRect(); return { x: Math.round(r.right - 30), y: Math.round(r.top + r.height / 2) } })()`)
+  const compAt = (id) => must(`[data-comp-id="${id}"]`)
+  const ordering = () => (existsSync(orderingFile) ? readJson(orderingFile) : null)
+
+  try {
+    // ---------------- No dev mode ----------------
+    await launch('/tier-list')
+    check('User mode: the app reports "user"', (await js('window.squire.app.getMode()')) === 'user')
+    check('No "Dev mode" link in the sidebar', (await count('.sidebar__dev')) === 0 && !/Dev mode/.test((await text('.sidebar')) ?? ''))
+    await go('/dev')
+    check('#/dev does not exist (goes to Team compositions)', /#\/tier-list/.test(wc.getURL()))
+    const refusals = await js(`Promise.all([
+      window.squire.dev?.saveTierLists?.({ format: 2, setId: 'set-19', items: { S: [], A: [], B: [], C: [] }, augments: { S: [], A: [], B: [], C: [] } }).then(() => 'saved', () => 'refused') ?? 'absent',
+      window.squire.dev?.saveBestInSlot?.('set-19', 'DA_Zeri19', []).then(() => 'saved', () => 'refused') ?? 'absent',
+      window.squire.comps.list().then((l) => window.squire.comps.save(l.entries.find((e) => e.comp.origin === 'meta').comp)).then(() => 'saved', () => 'refused'),
+      window.squire.comps.setTiers([{ id: 'jazz-zeri-test', origin: 'meta', tier: 'C', order: 0 }]).then(() => 'saved', () => 'refused'),
+      window.squire.comps.delete('jazz-zeri-test', 'meta').then(() => 'saved', () => 'refused')
+    ])`)
+    check('The main process refuses every meta edit (tier lists, Best in slot, comps, tiers, delete)', refusals.every((r) => r !== 'saved'), refusals.join(', '))
+
+    // ---------------- Meta data: fetch, cache, bundle, format ----------------
+    check('On launch the published meta data is fetched and used', hits >= 1 && (await count('.tl-carry[aria-label^="Open Published only"]')) === 1)
+    check('…and cached in the user data folder', existsSync(cacheFile) && readJson(cacheFile).publishedAt === published.publishedAt)
+    serve = { status: 500 }
+    await launch()
+    check('Offline / fetch fails: the cached copy is used, no error shown', (await count('.tl-carry[aria-label^="Open Published only"]')) === 1 && (await count('.toast, .dialog')) === 0)
+    serve = { status: 200, body: JSON.stringify({ ...bundle('2026-12-09T00:00:00.000Z', [{ ...fixture('tl-da-vayne19-test'), name: 'From the future' }]), metaFormat: metaFormat + 1 }) }
+    await launch()
+    check('A newer meta format is ignored quietly: the cache stays in use and stays as it was', (await count('.tl-carry[aria-label^="Open From the future"]')) === 0 && (await count('.tl-carry[aria-label^="Open Published only"]')) === 1 && readJson(cacheFile).publishedAt === published.publishedAt && (await count('.toast, .dialog')) === 0)
+    rmSync(join(ud, 'meta'), { recursive: true, force: true })
+    serve = { status: 500 }
+    await launch()
+    check('No cache and no connection: the meta data bundled with the app is used', (await count('.tl-carry[aria-label^="Open Published only"]')) === 0 && (await count('.tl-carry[aria-label^="Open Jazz Zeri"]')) === 1)
+    serve = { status: 200, body: JSON.stringify(published) }
+    await launch()
+
+    // ---------------- Comps tab: reorder inside a tier only ----------------
+    const bard = 'tl-da-bard19-test'
+    const cBefore = await inRow('C')
+    check('No "Edit tiers" anywhere, a "Reset to default order" button (nothing to reset yet)', (await count('.tl-edit')) === 0 && (await count('.tl-reset')) === 1 && (await js(`document.querySelector('.tl-reset').disabled`)) === true)
+    await dragTo(await compAt(bard), await rowEnd('A'))
+    check('A meta comp can\'t be dragged to another tier', JSON.stringify(await inRow('C')) === JSON.stringify(cBefore) && !(await inRow('A')).includes(bard))
+    await js(`document.querySelector('[data-comp-id="${bard}"]').focus()`)
+    await key('Up', ['alt'])
+    check('…nor moved with Alt+Up', (await inRow('C')).includes(bard))
+    check('C tier has at least 3 comps to reorder', cBefore.length >= 3, cBefore.join(', '))
+    const firstC = cBefore[0]
+    const lastC = cBefore.at(-1)
+    const firstPos = await compAt(firstC)
+    await dragTo(await compAt(lastC), { x: firstPos.x - 20, y: firstPos.y })
+    const cAfter = await inRow('C')
+    check('Dragging inside its tier reorders it: saved as the user\'s own order', cAfter[0] === lastC && JSON.stringify(ordering()?.sets?.['set-19']?.comps?.C) === JSON.stringify(cAfter), JSON.stringify(ordering()))
+    check('…the meta data is unchanged', readJson(cacheFile).comps.find((c) => c.id === lastC).order === published.comps.find((c) => c.id === lastC).order)
+    await key('Z', ['control'])
+    await wait(400)
+    check('Ctrl+Z undoes it', JSON.stringify(await inRow('C')) === JSON.stringify(cBefore))
+    await key('Z', ['control']) // nothing left: no harm
+    await dragTo(await compAt(lastC), { x: (await compAt(firstC)).x - 20, y: (await compAt(firstC)).y })
+    await launch()
+    check('The user\'s order survives a new launch', (await inRow('C'))[0] === lastC)
+
+    // Meta refresh in the same app version: a comp moves tier, a new one appears, one is removed.
+    const moved = cBefore.find((id) => id !== lastC && id !== firstC) ?? firstC
+    const refreshed = bundle('2026-12-03T00:00:00.000Z', [
+      ...published.comps.filter((c) => c.id !== 'smeech-test').map((c) => (c.id === moved ? { ...c, tier: 'A' } : c)),
+      { ...fixture('tl-da-sona19-test'), tier: 'C', name: 'Brand new' }
+    ])
+    serve = { status: 200, body: JSON.stringify(refreshed) }
+    await launch()
+    const cNow = await inRow('C')
+    check('Meta refresh: the user\'s order is kept', cNow[0] === lastC, cNow.join(', '))
+    check('…a comp that changed tier shows in its new tier and leaves the old one', (await inRow('A')).includes(moved) && !cNow.includes(moved))
+    check('…a new comp shows at its default spot, a removed one is gone', cNow.includes('tl-da-sona19-test') && (await count('[data-comp-id="smeech-test"]')) === 0)
+    await click('.tl-reset')
+    await wait(200)
+    check('Reset to default order asks first (branded dialog)', (await count('.dialog')) === 1)
+    await click('.dialog [data-value="ok"]')
+    await wait(400)
+    const defaults = await inRow('C')
+    check('…then goes back to the default order', defaults[0] !== lastC && Object.keys(ordering()?.sets?.['set-19']?.comps ?? {}).length === 0 && (await js(`document.querySelector('.tl-reset').disabled`)) === true, defaults.join(', '))
+
+    // New app version: every saved order is cleared.
+    await dragTo(await compAt(defaults.at(-1)), { x: (await compAt(defaults[0])).x - 20, y: (await compAt(defaults[0])).y })
+    const saved = ordering()
+    writeFileSync(orderingFile, JSON.stringify({ ...saved, appVersion: '0.0.1-older' }))
+    await launch()
+    check('A new app version clears the user\'s order (dev order shown, file removed)', JSON.stringify(await inRow('C')) === JSON.stringify(defaults) && !existsSync(orderingFile))
+
+    // ---------------- Items / Augments ----------------
+    await go('/tier-list?tab=items')
+    const sItems = () => js(`[...document.querySelectorAll('${row('S')} .tl-entry')].map((e) => e.dataset.entryId)`)
+    check('Items: the dev\'s tiers and order on first launch, no Edit tiers', JSON.stringify(await sItems()) === JSON.stringify(S_ITEMS) && (await count('.tl-edit')) === 0 && (await count('.tl-reset')) === 1)
+    await js(`document.querySelectorAll('${row('S')} .tl-entry')[2].focus()`)
+    await key('Left', ['alt'])
+    await wait(300)
+    const swapped = [S_ITEMS[0], S_ITEMS[2], S_ITEMS[1]]
+    check('Items: Alt+Left reorders inside the tier (saved as the user\'s order)', JSON.stringify(await sItems()) === JSON.stringify(swapped) && JSON.stringify(ordering()?.sets?.['set-19']?.items?.S) === JSON.stringify(swapped))
+    await click(`${row('S')} .tl-entry`, 0)
+    await wait(300)
+    check('Click an item: its popup lists the champions it\'s good on', (await count('.item-champs')) === 1 && (await count('.item-champs__row')) === 2)
+    check('…view only: no add or remove controls', (await count('.item-champs__add, .item-champs__row .icon-btn, .item-champs input')) === 0)
+    await key('Escape')
+    await click('.tl-reset')
+    await click('.dialog [data-value="ok"]')
+    await wait(400)
+    check('Items: Reset to default order', JSON.stringify(await sItems()) === JSON.stringify(S_ITEMS))
+    await go('/tier-list?tab=augments')
+    check('Augments: no Edit tiers', (await count('.tl-edit')) === 0)
+
+    // ---------------- Best in slot: view only ----------------
+    await go('/tier-list?tab=bis')
+    await click('.tl-bis__tile[aria-label^="Zeri:"]')
+    await wait(300)
+    check('Best in slot: builds show, nothing can be changed', (await count('.bis-detail__build')) === 1 && (await count('.bis-detail__actions, .bis-detail__add, .bis-editor')) === 0)
+    await key('Escape')
+
+    // ---------------- Team builder ----------------
+    await go('/builder')
+    await click('.board__actions [aria-label="My comps"]')
+    check('My comps: only the user\'s own comps (none yet), no Meta comps section', (await count('.comp-list__row')) === 0 && (await count('.comp-list__heading')) === 0)
+    await key('Escape')
+    await click('.board__actions .board__new')
+    await wait(300)
+    check('New comp: no Meta / Personal question', (await count('.dialog')) === 0)
+    check('No Comp stats card for user comps', (await count('.stats')) === 0)
+    await go('/builder?comp=jazz-zeri-test')
+    await wait(300)
+    check('A meta comp can\'t be opened in the Team builder', (await text('.board__name')) !== 'Jazz Zeri high cap' && /can.t be changed/.test(await toastText()))
+
+    // ---------------- Comp overview ----------------
+    await toastsGone()
+    await go('/comp-overview/jazz-zeri-test')
+    check('Meta comp overview: every card, "Copy to my comps", no "Edit in team builder"', (await count('.ov-stats')) === 1 && /Copy to my comps/.test((await text('.page')) ?? '') && !/Edit in team builder/.test((await text('.page')) ?? ''))
+    await click('.ov-head__mine')
+    await wait(500)
+    const files = () => (existsSync(comps) ? readdirSync(comps).filter((f) => f.endsWith('.json')) : [])
+    const copy = files().map((f) => readJson(join(comps, f))).find((c) => c.name === 'Jazz Zeri high cap (copy)')
+    check('Copy to my comps: a user comp in the user data folder, off the tier list', !!copy && copy.origin === 'user' && copy.onTierList === false && copy.board.length === 9)
+    await click('.toast__action')
+    await wait(600)
+    check('"Open in Team builder" opens the copy, editable', /#\/builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap (copy)' && (await count('.stats')) === 0)
+    await click('.board__actions [aria-label="My comps"]')
+    check('My comps now lists the copy', (await count('.comp-list__row')) === 1)
+    await click('.comp-list__tl')
+    await wait(400)
+    check('"Show on tier list" puts it on (saved in the comp file)', readJson(join(comps, `${copy.id}.json`)).onTierList === true)
+    await key('Escape')
+
+    // ---------------- The user's own comp on the tier list ----------------
+    await go('/tier-list')
+    check('The user comp shows with a person badge ("Your comp" in the legend)', (await count(`[data-comp-id="${copy.id}"] .tl-carry__mine`)) === 1 && /Your comp/.test((await text('.tl-legend')) ?? ''))
+    const fromTier = copy.tier
+    const toTier = fromTier === 'B' ? 'C' : 'B'
+    await dragTo(await compAt(copy.id), await rowEnd(toTier))
+    check('The user can move their own comp to any tier (saved in their comp file)', (await inRow(toTier)).includes(copy.id) && readJson(join(comps, `${copy.id}.json`)).tier === toTier)
+    await go(`/comp-overview/${copy.id}`)
+    check('User comp overview: hero, Characters, Positioning only', (await count('.overview .card')) === 3 && (await count('.ov-stats')) === 0)
+
+    // ---------------- Same for users and devs ----------------
+    for (const page of ['/live-game', '/help', '/settings']) {
+      await go(page)
+      check(`${page} works as before`, (await count('.page-title')) === 1 && new RegExp(page).test(wc.getURL()))
+    }
+  } catch (err) {
+    check(`Run stopped: ${err.message}`, false)
+  }
+
+  server.close()
+  const failed = results.filter((r) => !r.ok).length
+  console.log(`\n${results.length - failed} passed, ${failed} failed`)
+  win.destroy()
+  if (failed) process.exitCode = 1
+}

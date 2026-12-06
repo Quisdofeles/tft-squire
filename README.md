@@ -15,13 +15,28 @@ npm install
 npm run dev
 ```
 
+`npm run dev` is **dev mode**: meta data (meta comps, item / augment tiers, Best in slot, item
+champions) can be edited and is saved into `data/`. The installed app is always user mode, where
+meta data is read-only.
+
+## Publish meta data
+
+```
+npm run publish-meta
+```
+
+Checks the meta data, shows what changes for users and asks before publishing it to the `meta`
+branch, which every installed copy reads on launch. Pushing code to main never changes what users
+see. `npm run publish-meta -- --dry-run` only checks and shows.
+
 ## Build the installer
 
 ```
 npm run package
 ```
 
-The installer is written to `dist/tft-squire-setup-<version>.exe`.
+The installer is written to `dist/tft-squire-setup-<version>.exe`. It's a release build (no dev
+mode) with the validated meta data bundled (test or scratch comps are left out).
 
 ## Release an update
 

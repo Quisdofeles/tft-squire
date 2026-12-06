@@ -4,7 +4,7 @@
 import { deriveItemPriority, emptyStages, MAX_ALT_ITEMS } from '../../../lib/comp-format'
 import { MAX_ITEMS } from '../../../lib/game/items'
 import type { Lookups } from '../../../lib/game/traits'
-import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompCondition, type StageNote } from '../../../types'
+import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompCondition, type CompOrigin, type StageNote } from '../../../types'
 import {
   emptyDoc,
   firstFreeHex,
@@ -86,7 +86,8 @@ export function docToComp(
   details: Details,
   meta: { setId: string; patch: string },
   base: Comp | null,
-  id: string
+  id: string,
+  origin: CompOrigin
 ): Comp {
   const board: BoardUnit[] = doc.units.map((u) => ({
     championId: u.championId,
@@ -102,6 +103,9 @@ export function docToComp(
     format: COMP_FORMAT,
     id,
     name: doc.name.trim() || 'Untitled comp',
+    origin,
+    // User comps: set from My comps (new ones start off the tier list). Meta comps: always on it.
+    onTierList: origin === 'meta' || (base?.onTierList ?? false),
     setId: meta.setId,
     patch: meta.patch,
     tier: doc.tier,

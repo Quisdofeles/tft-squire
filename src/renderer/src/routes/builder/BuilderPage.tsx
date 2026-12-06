@@ -10,8 +10,9 @@ import { itemRefusal } from '../../lib/game/items'
 import { computeTraits } from '../../lib/game/traits'
 import { setLastCompId, getLastCompId } from '../../lib/last-comp'
 import { setLeaveGuard } from '../../lib/leave-guard'
+import { isDev } from '../../lib/mode'
 import { useSetData, useSetState } from '../../lib/set-data'
-import type { BoardUnit, Comp, CompEntry, CompList } from '../../types'
+import type { BoardUnit, Comp, CompEntry, CompList, CompOrigin } from '../../types'
 import { type BoardActions, BoardCard, type BoardView } from './planner/Board'
 import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
 import { CompsDialog } from './planner/CompsDialog'
@@ -40,8 +41,11 @@ import './builder.css'
 // Saving: everything autosaves, there is no Save button (round 3).
 // - A comp saves itself about a second after the last change. A new comp gets its file as soon
 //   as it has at least one unit; an empty new comp isn't saved. Undo history is unaffected.
-// - A comp that came with the app (read-only in the installed app) is saved as your own copy on
-//   its first change.
+// - Dev mode vs user mode (CLAUDE.md): users open, make and save only their own comps (user data,
+//   %APPDATA%\TFT Squire\comps); meta comps can't be opened here (the Comp overview's "Copy to
+//   my comps" makes an editable copy). Comp stats (and any later comp-info card) is meta-only:
+//   it shows only for a meta comp, which only dev mode can open. In dev mode, + New comp and
+//   pasting a code ask whether the comp is a meta comp (data/comps/) or a personal one (user data).
 // - Leaving (sidebar, opening another comp, New comp, pasting a code, closing the app) saves
 //   any pending change first; nothing is asked. Only a change that can't be saved (an invalid
 //   stat field) asks "Leave without saving?".
@@ -53,8 +57,11 @@ interface Current {
   /** Id of the comp file this board was loaded from or saved to; null = never saved. */
   id: string | null
   base: Comp | null
-  readOnly: boolean
+  /** Meta comp (dev mode only) or the user's own comp. */
+  origin: CompOrigin
 }
+
+const NEW_USER: Current = { id: null, base: null, origin: 'user' }
 
 /** What the draft file keeps (CompDraft.state). */
 interface DraftState {
@@ -95,7 +102,8 @@ function Builder() {
   const doc = state.present
   const [details, setDetails] = useState<Details>(emptyDetails)
 
-  const [current, setCurrent] = useState<Current>({ id: null, base: null, readOnly: false })
+  const [current, setCurrent] = useState<Current>(NEW_USER)
+  const dev = __SQUIRE_DEV__ && isDev()
   const [saved, setSaved] = useState(() => snapshot(emptyDoc(), emptyDetails()))
   const [comps, setComps] = useState<CompList | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
@@ -139,7 +147,6 @@ function Builder() {
   const saving = useRef<Promise<boolean> | null>(null)
   /**
    * Saves the current board. `name` renames it first (leave dialog). Returns true when saved.
-   * Read-only comps (shipped, installed app) are saved as a new copy.
    */
   const persist = useCallback(
     async ({ silent = false, name }: { silent?: boolean; name?: string } = {}): Promise<boolean> => {
@@ -153,17 +160,16 @@ function Builder() {
           if (!silent) toast(invalid, 'danger')
           return false
         }
-        const id = cur.id && !cur.readOnly ? cur.id : newCompId(d.name)
-        const comp = docToComp(d, det, { setId, patch: set.manifest.patch }, cur.base, id)
+        const id = cur.id ?? newCompId(d.name)
+        const comp = docToComp(d, det, { setId, patch: set.manifest.patch }, cur.base, id, cur.origin)
         try {
           const entry = await window.squire.comps.save(comp)
           if (name) dispatch({ type: 'setName', name })
-          setCurrent({ id, base: entry.comp, readOnly: false })
+          setCurrent({ id, base: entry.comp, origin: cur.origin })
           setSaved(snapshot(d, det))
           setLastCompId(id)
           await refreshComps()
-          if (cur.readOnly) toast('Saved as your own copy')
-          else if (!silent) toast('Saved')
+          if (!silent) toast('Saved')
           return true
         } catch (err) {
           failed('Save', err)
@@ -317,9 +323,11 @@ function Builder() {
   }
 
   const openEntry = async (e: CompEntry, ask = true): Promise<void> => {
+    // User mode: meta comps are read-only (copy one to My comps from its Comp overview).
+    if (!e.editable) return toast('This comp can’t be changed. Open it on Team compositions and use “Copy to my comps”.')
     if (ask && e.comp.id !== latest.current.current.id && !(await confirmLeave())) return
     const loaded = compToDoc(e.comp, setId, lk, augments)
-    loadDoc(loaded.doc, loaded.details, { id: e.comp.id, base: e.comp, readOnly: e.readOnly }, loaded.warnings)
+    loadDoc(loaded.doc, loaded.details, { id: e.comp.id, base: e.comp, origin: e.comp.origin }, loaded.warnings)
     setLastCompId(e.comp.id)
     setDialog(null)
   }
@@ -329,6 +337,11 @@ function Builder() {
     const draft = takePendingDraft()
     const st = draft?.state as DraftState | undefined
     if (!st?.doc || !st.details || !st.current) return false
+    // Drafts from before meta / user comps: a read-only (shipped) comp's draft becomes a new copy.
+    const old = st.current as Current & { readOnly?: boolean }
+    if (!old.origin) st.current = old.readOnly ? { id: null, base: null, origin: 'user' } : { id: old.id, base: old.base, origin: dev ? 'meta' : 'user' }
+    // A meta comp's draft from dev mode can't be saved in user mode: keep it as a new own comp.
+    if (st.current.origin === 'meta' && !dev) st.current = { id: null, base: null, origin: 'user' }
     // "Saved" = the comp file as it is on disk (or empty for a new comp), so it shows unsaved.
     const base = st.current.base
     const baseSnap = base ? (() => {
@@ -365,14 +378,30 @@ function Builder() {
     if (opened.current) return
     opened.current = true
     const last = getLastCompId()
-    const entry = last ? comps.entries.find((e) => e.comp.id === last) : undefined
+    // Only comps this PC can edit reopen (the overview also remembers meta comps it showed).
+    const entry = last ? comps.entries.find((e) => e.comp.id === last && e.editable) : undefined
     if (entry) openEntry(entry, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comps, wanted, wantsDraft])
 
+  /** Dev mode: a new comp is a meta comp or a personal one (asked). User mode: always their own. */
+  const pickOrigin = async (): Promise<CompOrigin | null> => {
+    if (!dev) return 'user'
+    const answer = await dialogs.choose({
+      title: 'Meta comp or personal comp?',
+      message: 'Meta comps are saved into data/comps/ and reach users with npm run publish-meta. Personal comps stay on this PC (user data).',
+      buttons: [
+        { label: 'Personal comp', value: 'user', kind: 'ghost' },
+        { label: 'Meta comp', value: 'meta', kind: 'primary' }
+      ]
+    })
+    return answer === 'meta' || answer === 'user' ? answer : null
+  }
+
   const newComp = async (): Promise<void> => {
-    if (!(await confirmLeave())) return
-    loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, readOnly: false }, [])
+    const origin = await pickOrigin()
+    if (!origin || !(await confirmLeave())) return
+    loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, origin }, [])
     setDialog(null)
   }
 
@@ -382,7 +411,7 @@ function Builder() {
     } catch (err) {
       return failed('Rename', err)
     }
-    if (e.comp.id === current.id) {
+    if (e.comp.id === current.id && e.comp.origin === current.origin) {
       // Renaming the open comp renames the board too, without making it "unsaved".
       const renamed = { ...doc, name }
       dispatch({ type: 'setName', name })
@@ -395,7 +424,7 @@ function Builder() {
   const duplicateEntry = async (e: CompEntry): Promise<void> => {
     const name = `${e.comp.name} (copy)`
     try {
-      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name, order: null, updatedAt: new Date().toISOString() })
+      await window.squire.comps.save({ ...e.comp, id: newCompId(name), name, order: null, onTierList: e.comp.origin === 'meta', updatedAt: new Date().toISOString() })
     } catch (err) {
       return failed('Duplicate', err)
     }
@@ -411,14 +440,27 @@ function Builder() {
     })
     if (!ok) return
     try {
-      await window.squire.comps.delete(e.comp.id)
+      await window.squire.comps.delete(e.comp.id, e.comp.origin)
     } catch (err) {
       return failed('Delete', err)
     }
     // Deleting the open comp clears the board (else autosave would save it again).
-    if (e.comp.id === current.id) loadDoc(emptyDoc(), emptyDetails(), { id: null, base: null, readOnly: false }, [])
+    if (e.comp.id === current.id && e.comp.origin === current.origin) loadDoc(emptyDoc(), emptyDetails(), NEW_USER, [])
     if (getLastCompId() === e.comp.id) setLastCompId(null)
     toast(`Deleted “${e.comp.name}”`)
+    await refreshComps()
+  }
+
+  /** My comps: put one of the user's own comps on (or off) their tier list. */
+  const toggleTierList = async (e: CompEntry): Promise<void> => {
+    const onTierList = !e.comp.onTierList
+    try {
+      const saved = await window.squire.comps.save({ ...e.comp, onTierList })
+      if (e.comp.id === current.id && e.comp.origin === current.origin) setCurrent((c) => ({ ...c, base: saved.comp }))
+    } catch (err) {
+      return failed('Saving', err)
+    }
+    toast(onTierList ? `“${e.comp.name}” is on your tier list` : `“${e.comp.name}” is off your tier list`)
     await refreshComps()
   }
 
@@ -468,12 +510,13 @@ function Builder() {
       return err instanceof Error ? err.message : String(err)
     }
     // Importing replaces the board: same as leaving this comp.
-    if (!(await confirmLeave())) return null
+    const origin = await pickOrigin()
+    if (!origin || !(await confirmLeave())) return null
     const warns = [...extra]
     const placed = unitsFromBoard(units, lk, warns)
     const next = { ...emptyDoc(), name, units: placed }
     // An import is new, unsaved work.
-    loadDoc(next, emptyDetails(), { id: null, base: null, readOnly: false }, warns, snapshot(emptyDoc(), emptyDetails()))
+    loadDoc(next, emptyDetails(), { id: null, base: null, origin }, warns, snapshot(emptyDoc(), emptyDetails()))
     toast(`Imported “${name}”`)
     return null
   }
@@ -539,20 +582,22 @@ function Builder() {
                 <ItemPriorityCard />
               </div>
               <TraitList statuses={statuses} />
-              <CompStatsCard details={details} setDetails={setDetails} />
+              {/* Meta-only (and so dev-only): user comps have no Comp stats. */}
+              {current.origin === 'meta' && <CompStatsCard details={details} setDetails={setDetails} />}
             </div>
           </BuilderShell>
 
           {dialog === 'comps' && comps && (
             <CompsDialog
-              entries={comps.entries}
-              currentId={current.id}
-              saveTo={comps.saveTo}
+              entries={dev ? comps.entries : comps.entries.filter((e) => e.comp.origin === 'user')}
+              current={current}
+              dev={dev}
               onOpen={(e) => openEntry(e)}
               onNew={newComp}
               onRename={renameEntry}
               onDuplicate={duplicateEntry}
               onDelete={deleteEntry}
+              onToggleTierList={toggleTierList}
               onClose={() => setDialog(null)}
             />
           )}

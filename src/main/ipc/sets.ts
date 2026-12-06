@@ -1,9 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ipcMain } from 'electron'
+import { metaSetPart } from '../meta'
 import { assetsDir, dataDir } from '../paths'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { ChampionBis, ItemTag, SetData, SetManifest } from '../../renderer/src/types/game'
+import { BIS_BUILD_SIZE, type ChampionBis, type ItemChampions, type ItemTag, MAX_BIS_BUILDS, type SetData, type SetManifest } from '../../renderer/src/types/game'
 
 // Game data written by the harvest script (scripts/harvest/) into data/sets/<set-id>/.
 const setsDir = join(dataDir, 'sets')
@@ -48,27 +49,33 @@ async function readItemTags(setId: string): Promise<Record<string, ItemTag>> {
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
 /**
- * data/sets/<set-id>/best-in-slot.json (hand-maintained, read-only in the app): per champion id,
- * its top 3 items in order, ranked full 3-item builds and ranked single items. Missing file or
- * champion = empty lists; bad entries are dropped.
+ * Best in slot (meta data: best-in-slot.json in dev, the meta bundle in the installed app): per
+ * champion id, ranked 3-item builds. Missing file or champion = none; bad entries are dropped.
+ * (Older files also had "top" and single "items" lists; they're no longer used.)
  */
 async function readBestInSlot(setId: string): Promise<Record<string, ChampionBis>> {
-  try {
-    const raw = await readJson<{ champions?: Record<string, unknown> }>(join(setsDir, setId, 'best-in-slot.json'))
-    const out: Record<string, ChampionBis> = {}
-    for (const [id, v] of Object.entries(raw.champions ?? {})) {
-      if (typeof v !== 'object' || v === null) continue
-      const c = v as Record<string, unknown>
-      out[id] = {
-        top: ids(c.top).slice(0, 3),
-        builds: (Array.isArray(c.builds) ? c.builds : []).map(ids).filter((b) => b.length > 0),
-        items: ids(c.items)
-      }
-    }
-    return out
-  } catch {
-    return {}
+  const raw = (await metaSetPart(setId, 'bestInSlot')) as { champions?: Record<string, unknown> } | null
+  const out: Record<string, ChampionBis> = {}
+  for (const [id, v] of Object.entries(raw?.champions ?? {})) {
+    if (typeof v !== 'object' || v === null) continue
+    const builds = (Array.isArray((v as { builds?: unknown }).builds) ? (v as { builds: unknown[] }).builds : [])
+      .map(ids)
+      .filter((b) => b.length === BIS_BUILD_SIZE)
+      .slice(0, MAX_BIS_BUILDS)
+    out[id] = { builds }
   }
+  return out
+}
+
+/** Item champions (meta data, item-champions.json): item id -> champion ids, best first. */
+async function readItemChampions(setId: string): Promise<ItemChampions> {
+  const raw = (await metaSetPart(setId, 'itemChampions')) as { items?: Record<string, unknown> } | null
+  const out: ItemChampions = {}
+  for (const [id, v] of Object.entries(raw?.items ?? {})) {
+    const list = ids(typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as { champions?: unknown }).champions : v)
+    if (list.length) out[id] = [...new Set(list)]
+  }
+  return out
 }
 
 async function readManifest(setId: string): Promise<SetManifest> {
@@ -94,17 +101,18 @@ async function listSets(): Promise<SetManifest[]> {
 async function getSet(setId: string): Promise<SetData> {
   if (!SET_ID.test(setId)) throw new Error(`Invalid set id: ${setId}`)
   const dir = join(setsDir, setId)
-  const [manifest, champions, traits, rawItems, augments, tags, bestInSlot] = await Promise.all([
+  const [manifest, champions, traits, rawItems, augments, tags, bestInSlot, itemChampions] = await Promise.all([
     readManifest(setId),
     readJson<SetData['champions']>(join(dir, 'champions.json')),
     readJson<SetData['traits']>(join(dir, 'traits.json')),
     readJson<SetData['items']>(join(dir, 'items.json')),
     readJson<SetData['augments']>(join(dir, 'augments.json')),
     readItemTags(setId),
-    readBestInSlot(setId)
+    readBestInSlot(setId),
+    readItemChampions(setId)
   ])
   const items = rawItems.map((i) => (tags[i.id] ? { ...i, tag: tags[i.id] } : i))
-  return { manifest, champions, traits, items, augments, bestInSlot }
+  return { manifest, champions, traits, items, augments, bestInSlot, itemChampions }
 }
 
 export function registerSetsIpc(): void {

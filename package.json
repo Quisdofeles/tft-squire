@@ -10,12 +10,13 @@
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "tsc --noEmit --incremental false --composite false -p tsconfig.node.json && tsc --noEmit --incremental false --composite false -p tsconfig.web.json",
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
-    "package": "npm run build && electron-builder --win",
-    "release": "npm run build && electron-builder --win --publish always",
-    "postinstall": "electron-builder install-app-deps"
+    "package": "npm run typecheck && electron-vite build --mode release && node scripts/meta/build-meta.mjs && electron-builder --win",
+    "release": "npm run typecheck && electron-vite build --mode release && node scripts/meta/build-meta.mjs && electron-builder --win --publish always",
+    "postinstall": "electron-builder install-app-deps",
+    "publish-meta": "node scripts/meta/publish-meta.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

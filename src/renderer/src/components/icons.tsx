@@ -34,6 +34,10 @@ export const Grid = wrap(L.LayoutGrid)
 export const ExternalLink = wrap(L.ExternalLink)
 export const ArrowLeft = wrap(L.ArrowLeft)
 export const Check = wrap(L.Check)
+export const User = wrap(L.User)
+export const Reset = wrap(L.RotateCcw)
+export const ArrowUp = wrap(L.ArrowUp)
+export const ArrowDown = wrap(L.ArrowDown)
 
 /** Star, outline or filled (filled stars use currentColor as the fill). */
 export function Star({ filled, ...props }: LucideProps & { filled?: boolean }) {

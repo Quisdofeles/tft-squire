@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
+import { isDev } from '../lib/mode'
 import { useSetState } from '../lib/set-data'
 import { LiveDot } from './LiveDot'
 import { useTextTip } from './tooltip'
@@ -9,7 +10,7 @@ import { useTextTip } from './tooltip'
 // Help and Settings at the bottom above the set / patch and a collapse button. Collapsed, it's an
 // icon-only rail (labels show as branded tooltips); the choice is remembered (localStorage).
 // Icons are the mockup's own line icons. The Comp overview has no link: it opens from a comp on
-// the Team compositions page.
+// the Team compositions page. Dev mode (above Help) shows only in dev mode (lib/mode.ts).
 
 const COLLAPSED_KEY = 'squire.sidebarCollapsed'
 
@@ -81,6 +82,15 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
           </NavLink>
         ))}
       </nav>
+      {__SQUIRE_DEV__ && isDev() && (
+        <NavLink to="/dev" className="sidebar__link sidebar__dev" aria-label={collapsed ? 'Dev mode' : undefined} {...(collapsed ? textTip('Dev mode') : {})}>
+          <svg {...icon} aria-hidden>
+            {/* Code brackets: editing the app's meta data. */}
+            <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15" />
+          </svg>
+          {!collapsed && <span className="truncate">Dev mode</span>}
+        </NavLink>
+      )}
       <NavLink to="/help" className="sidebar__link sidebar__help" aria-label={collapsed ? 'Help' : undefined} {...(collapsed ? textTip('Help') : {})}>
         <svg {...icon} aria-hidden>
           <circle cx="12" cy="12" r="9" />

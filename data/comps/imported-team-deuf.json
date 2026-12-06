@@ -1,0 +1,138 @@
+{
+  "format": 8,
+  "id": "imported-team-deuf",
+  "name": "Arhi Alune AP",
+  "origin": "meta",
+  "onTierList": true,
+  "setId": "set-19",
+  "patch": "19.1",
+  "tier": "S",
+  "order": null,
+  "playstyle": {
+    "speed": "fast8",
+    "difficulty": null
+  },
+  "board": [
+    {
+      "championId": "DA_KSante19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 0,
+      "hex": {
+        "row": 0,
+        "col": 3
+      }
+    },
+    {
+      "championId": "DA_Malzahar19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 1,
+      "hex": {
+        "row": 3,
+        "col": 0
+      }
+    },
+    {
+      "championId": "DA_Viego19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 2,
+      "hex": {
+        "row": 1,
+        "col": 5
+      }
+    },
+    {
+      "championId": "DA_Garen19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 3,
+      "hex": {
+        "row": 0,
+        "col": 2
+      }
+    },
+    {
+      "championId": "DA_Leona19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 6,
+      "hex": {
+        "row": 0,
+        "col": 5
+      }
+    },
+    {
+      "championId": "DA_19_Ahri",
+      "carry": true,
+      "star": 2,
+      "itemIds": [],
+      "slot": 7,
+      "hex": {
+        "row": 3,
+        "col": 6
+      }
+    },
+    {
+      "championId": "DA_Yone19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 4,
+      "hex": {
+        "row": 1,
+        "col": 4
+      }
+    },
+    {
+      "championId": "DA_Alune19",
+      "carry": false,
+      "star": 2,
+      "itemIds": [],
+      "slot": 5,
+      "hex": {
+        "row": 3,
+        "col": 4
+      }
+    }
+  ],
+  "itemPriority": [],
+  "augments": [],
+  "conditions": [],
+  "notes": "",
+  "notesEditedAt": null,
+  "stats": {
+    "avgPlace": 3.96,
+    "top4": 24.8,
+    "win": 12.4,
+    "playRate": "average"
+  },
+  "trend": "falling",
+  "level9": [],
+  "earlyUnits": [],
+  "flexUnits": [],
+  "altBuilds": [],
+  "augmentPath": [],
+  "stages": [
+    {
+      "levels": "",
+      "text": ""
+    },
+    {
+      "levels": "",
+      "text": ""
+    },
+    {
+      "levels": "",
+      "text": ""
+    }
+  ],
+  "personalResults": [],
+  "updatedAt": "2026-12-06T07:50:38.589Z"
+}

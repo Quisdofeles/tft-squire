@@ -16,7 +16,8 @@ function on<T extends unknown[]>(channel: string, callback: (...args: T) => void
 
 const api: SquireApi = {
   app: {
-    getVersion: () => ipcRenderer.invoke(IpcChannels.appGetVersion)
+    getVersion: () => ipcRenderer.invoke(IpcChannels.appGetVersion),
+    getMode: () => ipcRenderer.invoke(IpcChannels.appGetMode)
   },
   clipboard: {
     read: () => ipcRenderer.invoke(IpcChannels.clipboardRead),
@@ -25,13 +26,18 @@ const api: SquireApi = {
   comps: {
     list: () => ipcRenderer.invoke(IpcChannels.compsList),
     save: (comp) => ipcRenderer.invoke(IpcChannels.compsSave, comp),
-    delete: (id) => ipcRenderer.invoke(IpcChannels.compsDelete, id),
+    delete: (id, origin) => ipcRenderer.invoke(IpcChannels.compsDelete, id, origin),
     setTiers: (patches) => ipcRenderer.invoke(IpcChannels.compsSetTiers, patches)
   },
   drafts: {
     get: () => ipcRenderer.invoke(IpcChannels.draftsGet),
     save: (draft) => ipcRenderer.invoke(IpcChannels.draftsSave, draft),
     clear: () => ipcRenderer.invoke(IpcChannels.draftsClear)
+  },
+  ordering: {
+    get: (setId) => ipcRenderer.invoke(IpcChannels.orderingGet, setId),
+    save: (setId, part, tiers) => ipcRenderer.invoke(IpcChannels.orderingSave, setId, part, tiers),
+    reset: (setId, part) => ipcRenderer.invoke(IpcChannels.orderingReset, setId, part)
   },
   window: {
     minimize: () => ipcRenderer.invoke(IpcChannels.windowMinimize),
@@ -49,13 +55,23 @@ const api: SquireApi = {
     get: (setId) => ipcRenderer.invoke(IpcChannels.setsGet, setId)
   },
   tierLists: {
-    get: (setId) => ipcRenderer.invoke(IpcChannels.tierListsGet, setId),
-    save: (lists) => ipcRenderer.invoke(IpcChannels.tierListsSave, lists)
+    get: (setId) => ipcRenderer.invoke(IpcChannels.tierListsGet, setId)
   },
   updates: {
     getDownloadedVersion: () => ipcRenderer.invoke(IpcChannels.updatesGetDownloaded),
     onDownloaded: (callback) => on<[string]>(IpcChannels.updatesDownloaded, callback),
     restartAndInstall: () => ipcRenderer.invoke(IpcChannels.updatesRestartAndInstall)
+  }
+}
+
+// Meta data editing exists only in dev builds (the release build drops this block; the main
+// process has no handlers for it there either). The main process still refuses these calls
+// unless it's running in dev mode.
+if (__SQUIRE_DEV__) {
+  api.dev = {
+    saveTierLists: (lists) => ipcRenderer.invoke(IpcChannels.devSaveTierLists, lists),
+    saveBestInSlot: (setId, championId, builds) => ipcRenderer.invoke(IpcChannels.devSaveBestInSlot, setId, championId, builds),
+    saveItemChampions: (setId, itemId, championIds) => ipcRenderer.invoke(IpcChannels.devSaveItemChampions, setId, itemId, championIds)
   }
 }
 

@@ -192,17 +192,23 @@ export interface SetManifest {
 }
 
 /**
- * One champion's Best in slot, set by hand in data/sets/<set-id>/best-in-slot.json (Team
- * compositions > Best in slot shows it; nobody edits it in the app). Item ids, best first.
+ * One champion's Best in slot: META data in data/sets/<set-id>/best-in-slot.json, edited in dev
+ * mode only (Team compositions > Best in slot) and published with `npm run publish-meta`.
  */
 export interface ChampionBis {
-  /** The three items the grid shows, in order. */
-  top: string[]
-  /** Full 3-item builds, ranked. */
+  /** Full 3-item builds (item ids), best first; at most MAX_BIS_BUILDS. The grid shows the first. */
   builds: string[][]
-  /** Single items, ranked. */
-  items: string[]
 }
+
+export const MAX_BIS_BUILDS = 8
+export const BIS_BUILD_SIZE = 3
+
+/**
+ * Which champions an item is good on: META data in data/sets/<set-id>/item-champions.json, item
+ * id -> champion ids (best first). Shown by the Items tab's item popup, edited in dev mode only.
+ * Separate from Best in slot and from item-tags.json: editing one never changes the others.
+ */
+export type ItemChampions = Record<string, string[]>
 
 /** Everything the app knows about one set, as returned by window.squire.sets.get(). */
 export interface SetData {
@@ -213,4 +219,6 @@ export interface SetData {
   augments: Augment[]
   /** Best in slot per champion id (best-in-slot.json); champions without an entry have none. */
   bestInSlot: Record<string, ChampionBis>
+  /** Champions each item is good on (item-champions.json); items without an entry have none. */
+  itemChampions: ItemChampions
 }

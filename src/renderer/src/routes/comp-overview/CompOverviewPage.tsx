@@ -6,7 +6,11 @@
 //   right: Characters (the final board) with the level 9 add; early units, item priority, flex units;
 //          positioning with alt builds beside it; how to play with the three stages.
 // Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
-// to show are left out. Only traits and augments have hover tooltips.
+// to show are left out.
+// Meta comps show every card. The user's own comps show only the hero card, Characters and
+// Positioning: every other card, including any added later, is meta-only. Meta comps get "Copy to
+// my comps" (an editable user comp; the meta comp never changes). "Edit in team builder" shows
+// only for comps this PC can change (the user's own; meta comps in dev mode). Only traits and augments have hover tooltips.
 // #/comp-overview/<id> shows that comp; #/comp-overview shows the last opened one. Not in the
 // sidebar: it opens from a comp on the Team compositions page (or a Best in slot comp link); the
 // back button beside the title returns there.
@@ -17,7 +21,7 @@ import { usePageBackground } from '../../components/Background'
 import { ConditionChip } from '../../components/ConditionChip'
 import { AugmentTile, ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
 import { Floating } from '../../components/Floating'
-import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus } from '../../components/icons'
+import { ArrowLeft, ChevronRight, Duplicate, Link as LinkIcon, Plus } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
@@ -31,6 +35,7 @@ import { useComps } from '../../lib/use-comps'
 import type { Champion, Comp } from '../../types'
 import { HEX_COLS, HEX_ROWS } from '../builder/planner/state'
 import { ItemArrow } from '../builder/planner/DetailCards'
+import { newCompId } from '../builder/planner/comp'
 import { encodeGameCode } from '../builder/planner/share'
 import './overview.css'
 
@@ -62,8 +67,14 @@ function BackButton() {
 }
 
 export default function CompOverviewPage() {
-  const s = useSetState()
   const { compId } = useParams()
+  // Keyed by the comp: opening another comp's overview (only the URL changes) reloads the comp
+  // list, so a comp saved since this page opened (e.g. Copy to my comps) is found.
+  return <CompOverviewFor key={compId ?? ''} compId={compId} />
+}
+
+function CompOverviewFor({ compId }: { compId: string | undefined }) {
+  const s = useSetState()
   const { entries, error } = useComps()
   if (s.status === 'error') return <Shell><div className="card page-state text-danger">Failed to load set data: {s.message}</div></Shell>
   if (error) return <Shell><div className="card page-state text-danger">{error}</div></Shell>
@@ -89,10 +100,11 @@ export default function CompOverviewPage() {
       </Shell>
     )
   }
-  return <Overview comp={entry.comp} />
+  return <Overview comp={entry.comp} editable={entry.editable} />
 }
 
-function Overview({ comp }: { comp: Comp }) {
+function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
+  const meta = comp.origin === 'meta'
   const { lk, augments, set } = useSetData()
   const statuses = computeTraits(comp.board, lk)
   const iconId = compIconChampion(comp)
@@ -118,21 +130,22 @@ function Overview({ comp }: { comp: Comp }) {
   const updated = timeAgo(comp.updatedAt)
   return (
     <TooltipProvider render={render}>
-      <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} />}>
-        <div className="overview">
+      <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} editable={editable} />}>
+        <div className="overview" data-origin={comp.origin}>
           <div className="overview__side">
             <Hero comp={comp} carry={carry} statuses={statuses} />
-            <Augments comp={comp} />
-            <Stats comp={comp} />
+            {/* Meta-only cards: user comps don't get these (nor any card added later). */}
+            {meta && <Augments comp={comp} />}
+            {meta && <Stats comp={comp} />}
           </div>
           <div className="overview__main">
             <BoardStrip comp={comp} />
-            <Trio comp={comp} />
+            {meta && <Trio comp={comp} />}
             <div className="overview__pair">
               <Positioning comp={comp} />
-              <AltBuilds comp={comp} />
+              {meta && <AltBuilds comp={comp} />}
             </div>
-            <HowToPlay comp={comp} />
+            {meta && <HowToPlay comp={comp} />}
           </div>
         </div>
       </Shell>
@@ -140,7 +153,7 @@ function Overview({ comp }: { comp: Comp }) {
   )
 }
 
-function HeaderActions({ comp }: { comp: Comp }) {
+function HeaderActions({ comp, editable }: { comp: Comp; editable: boolean }) {
   const { lk, set } = useSetData()
   const toast = useToast()
   const navigate = useNavigate()
@@ -155,14 +168,37 @@ function HeaderActions({ comp }: { comp: Comp }) {
       toast('Copy failed. Please try again.', 'danger')
     }
   }
+  /** Meta comps: save an editable copy as the user's own comp (the meta comp never changes). */
+  const copyToMine = async (): Promise<void> => {
+    const name = `${comp.name} (copy)`
+    const id = newCompId(name)
+    try {
+      await window.squire.comps.save({ ...comp, id, name, origin: 'user', onTierList: false, order: null, updatedAt: new Date().toISOString() })
+    } catch (err) {
+      console.error('Copy to my comps failed', err)
+      return toast('Copying failed. Please try again.', 'danger')
+    }
+    toast(`Copied to My comps as “${name}”`, 'default', {
+      action: { label: 'Open in Team builder', onClick: () => navigate(`/builder?comp=${encodeURIComponent(id)}`) },
+      duration: 6000
+    })
+  }
   return (
     <>
       <button className="icon-btn icon-btn--glass ov-head__copy" aria-label="Copy team code" {...textTip('Copy team code')} onClick={copy}>
         <LinkIcon />
       </button>
-      <button className="btn btn--primary ov-head__edit" onClick={() => navigate(`/builder?comp=${encodeURIComponent(comp.id)}`)}>
-        Edit in team builder
-      </button>
+      {comp.origin === 'meta' && (
+        <button className={`btn ${editable ? '' : 'btn--primary '}ov-head__edit ov-head__mine`} onClick={copyToMine}>
+          <Duplicate />
+          Copy to my comps
+        </button>
+      )}
+      {editable && (
+        <button className="btn btn--primary ov-head__edit" onClick={() => navigate(`/builder?comp=${encodeURIComponent(comp.id)}`)}>
+          Edit in team builder
+        </button>
+      )}
     </>
   )
 }

@@ -1,4 +1,5 @@
-// Team compositions > Comps: every comp (shipped + saved on this PC) by its tier, in two views:
+// Team compositions > Comps: every meta comp, plus the user's own comps they put on the tier list
+// (marked with a person badge), by tier, in two views:
 // - Tiled (default): one block per tier; each comp is its carry's hex portrait (the crowned
 //   unit) with a cost-color ring, its key trait in a hex on the bottom point, and a status badge
 //   top-left: rising / falling / new.
@@ -14,12 +15,14 @@
 // see TierListPage's moveComp); Escape cancels. A press without moving is a click.
 // Keyboard: with a comp focused, Alt+Up / Alt+Down move it a tier up / down, Alt+Left /
 // Alt+Right move it one place left / right in its row.
+// Who may move what comes from the page (canMoveTo, comp-moves.ts): in user mode a meta comp only
+// moves inside its own tier (other tiers don't light up), the user's own comps go anywhere.
 
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { ChampionArt, StatusHex, TraitChip, TraitIcon, UnitHex } from '../../components/game'
-import { Plus, Star } from '../../components/icons'
+import { Plus, Star, User } from '../../components/icons'
 import { compIconChampion, inBoardOrder, playstyleLabel, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { useSetData } from '../../lib/set-data'
@@ -45,6 +48,7 @@ export function CompsTab({
   view,
   filtered,
   onMove,
+  canMoveTo,
   focusId
 }: {
   /** Shown comps, already sorted (byTierOrder). */
@@ -53,6 +57,8 @@ export function CompsTab({
   filtered: boolean
   /** Move a comp to `tier` at `index` (counted among the shown comps of that tier, without it). */
   onMove: (id: string, tier: CompTier, index: number) => void
+  /** Whether a comp may be dropped in a tier. */
+  canMoveTo: (comp: Comp, tier: CompTier) => boolean
   /** Comp to keep keyboard focus on after a keyboard move (it may have changed rows). */
   focusId: string | null
 }) {
@@ -62,6 +68,8 @@ export function CompsTab({
   onMoveRef.current = onMove
   const viewRef = useRef(view)
   viewRef.current = view
+  const canRef = useRef(canMoveTo)
+  canRef.current = canMoveTo
 
   useLayoutEffect(() => {
     if (focusId) document.querySelector<HTMLElement>(`[data-comp-id="${CSS.escape(focusId)}"]`)?.focus()
@@ -93,7 +101,8 @@ export function CompsTab({
       if (!started && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return
       if (!started) document.documentElement.setAttribute('data-dragging', '')
       started = true
-      const { tier, index } = readTarget(ev.clientX, ev.clientY, comp.id, viewRef.current)
+      const target = readTarget(ev.clientX, ev.clientY, comp.id, viewRef.current)
+      const { tier, index } = target.tier && canRef.current(comp, target.tier) ? target : { tier: null, index: 0 }
       last = { id: comp.id, x: ev.clientX, y: ev.clientY, tier, index, preview }
       setDrag(last)
     }
@@ -127,7 +136,7 @@ export function CompsTab({
     else if (e.key === 'ArrowRight') index = at + 1
     else return
     e.preventDefault()
-    if (!tier || index < 0 || (tier === comp.tier && index > row.length - 1)) return
+    if (!tier || !canMoveTo(comp, tier) || index < 0 || (tier === comp.tier && index > row.length - 1)) return
     onMove(comp.id, tier, index)
   }
 
@@ -223,7 +232,7 @@ function useCompFace(comp: Comp) {
   const own = carry?.traits.map((id) => lk.traits.get(id)).find((t) => t && t.breakpoints.length > 1)
   const key = active ?? own ?? (carry ? lk.traits.get(carry.traits[0]) : undefined)
   const badge = comp.trend ? TREND_LABEL[comp.trend] : null
-  const label = [comp.name, carry?.name, key?.name, badge].filter(Boolean).join(' · ')
+  const label = [comp.name, carry?.name, key?.name, badge, comp.origin === 'user' ? 'your comp' : null].filter(Boolean).join(' · ')
   return { carry, key, label }
 }
 
@@ -243,8 +252,17 @@ function useItemHandlers({ comp, begin, suppressClick, onKey }: ItemProps, previ
 }
 
 function Badge({ comp }: { comp: Comp }) {
-  if (comp.trend) return <StatusHex trend={comp.trend} className="tl-carry__badge" />
-  return null
+  return (
+    <>
+      {comp.trend && <StatusHex trend={comp.trend} className="tl-carry__badge" />}
+      {/* The user's own comp (user data, not meta): a person badge top-right. */}
+      {comp.origin === 'user' && (
+        <span className="tl-carry__mine" aria-hidden>
+          <User />
+        </span>
+      )}
+    </>
+  )
 }
 
 function CarryFace({ comp }: { comp: Comp }) {
