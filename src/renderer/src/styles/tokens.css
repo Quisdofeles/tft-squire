@@ -349,7 +349,7 @@ html {
   --hero-chip-gap: 0.375rem; /* overview hero: gap between trait chips */
   --hex-row-extra-share: 0.18; /* builder board: extra room between hex rows, in hex widths */
   --crown-off-opacity: 0.45; /* the carry crown on a unit that isn't the carry */
-  --crown-hit-share: 0.1; /* board cards: the crown's click area reaches this share of its size past each edge (20% larger) */
+  --crown-hit-share: 0.25; /* board cards: the crown's click area reaches this share of its size past each edge (50% larger; the card clips it at its top / right edge) */
   --card-gap: 0.625rem;
   --pool-gap: 0.625rem 0.5rem;
   --item-tile: 2.6rem;
