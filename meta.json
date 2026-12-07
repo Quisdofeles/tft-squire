@@ -1,0 +1,202 @@
+{
+  "metaFormat": 1,
+  "publishedAt": "2026-12-07T03:11:00.227Z",
+  "comps": [
+    {
+      "format": 8,
+      "id": "imported-team-deuf",
+      "name": "Choreographer Arhi",
+      "origin": "meta",
+      "onTierList": true,
+      "setId": "set-19",
+      "patch": "19.1",
+      "tier": "S",
+      "order": null,
+      "playstyle": {
+        "speed": "fast8",
+        "difficulty": null
+      },
+      "board": [
+        {
+          "championId": "DA_KSante19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 0,
+          "hex": {
+            "row": 0,
+            "col": 2
+          }
+        },
+        {
+          "championId": "DA_Malzahar19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 1,
+          "hex": {
+            "row": 3,
+            "col": 5
+          }
+        },
+        {
+          "championId": "DA_Viego19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 2,
+          "hex": {
+            "row": 3,
+            "col": 2
+          }
+        },
+        {
+          "championId": "DA_Garen19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [
+            "DA_SteraksGage",
+            "DA_SteraksGage",
+            "DA_GargoyleStoneplate"
+          ],
+          "slot": 3,
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "championId": "DA_Leona19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [
+            "DA_Crownguard",
+            "DA_WarmogsArmor",
+            "DA_GargoyleStoneplate"
+          ],
+          "slot": 6,
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "championId": "DA_19_Ahri",
+          "carry": true,
+          "star": 2,
+          "itemIds": [
+            "DA_JeweledGauntlet",
+            "DA_SpearOfShojin",
+            "DA_StrikersFlail"
+          ],
+          "slot": 7,
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "championId": "DA_Yone19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 4,
+          "hex": {
+            "row": 3,
+            "col": 3
+          }
+        },
+        {
+          "championId": "DA_Alune19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [
+            "DA_Morellonomicon",
+            "DA_SpearOfShojin",
+            "DA_VoidStaff"
+          ],
+          "slot": 5,
+          "hex": {
+            "row": 3,
+            "col": 4
+          }
+        }
+      ],
+      "itemPriority": [
+        "DA_JeweledGauntlet",
+        "DA_SpearOfShojin",
+        "DA_StrikersFlail",
+        "DA_SteraksGage",
+        "DA_GargoyleStoneplate",
+        "DA_Morellonomicon",
+        "DA_VoidStaff",
+        "DA_Crownguard",
+        "DA_WarmogsArmor"
+      ],
+      "augments": [],
+      "conditions": [],
+      "notes": "",
+      "notesEditedAt": null,
+      "stats": {
+        "avgPlace": 4.08,
+        "top4": 58.6,
+        "win": 14.6,
+        "playRate": "average"
+      },
+      "trend": "falling",
+      "level9": [],
+      "earlyUnits": [],
+      "flexUnits": [],
+      "altBuilds": [],
+      "augmentPath": [],
+      "stages": [
+        {
+          "levels": "",
+          "text": ""
+        },
+        {
+          "levels": "",
+          "text": ""
+        },
+        {
+          "levels": "",
+          "text": ""
+        }
+      ],
+      "personalResults": [],
+      "updatedAt": "2026-12-07T03:09:17.060Z"
+    }
+  ],
+  "sets": {
+    "set-19": {
+      "tierLists": {
+        "format": 2,
+        "setId": "set-19",
+        "items": {
+          "S": [],
+          "A": [],
+          "B": [],
+          "C": []
+        },
+        "augments": {
+          "S": [],
+          "A": [],
+          "B": [],
+          "C": []
+        },
+        "updatedAt": null,
+        "itemsUpdatedAt": null,
+        "augmentsUpdatedAt": null
+      },
+      "bestInSlot": {
+        "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
+        "champions": {}
+      },
+      "itemChampions": {
+        "_about": "Which champions each item is good on: meta data, edited in the app in dev mode (Team compositions > Items, click an item) and published from the Dev mode page. Separate from Best in slot and item-tags.json. One entry per item id: champions = champion ids, best first. name is only there to make the file readable.",
+        "items": {}
+      },
+      "augmentCategories": null
+    }
+  }
+}
