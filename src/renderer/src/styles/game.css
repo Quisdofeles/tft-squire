@@ -135,8 +135,15 @@
   --ring: var(--ring-hex-lg);
 }
 
-.unit-hex[data-carry] {
-  filter: var(--carry-drop);
+/* The carry: a crisp paper rim just outside the cost ring (a slightly bigger hex behind it).
+   No blurred glow: it used to spread over the items and the neighbouring hexes (round 5). */
+.unit-hex[data-carry]::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--carry-rim) * -1.1547) calc(var(--carry-rim) * -1);
+  clip-path: var(--hex-shape);
+  background: var(--c-paper);
+  pointer-events: none;
 }
 
 .unit-hex__ring {
@@ -369,8 +376,13 @@ button.augment-tile:hover {
   background: var(--cost-fill);
 }
 
-.hex-cell[data-carry] {
-  filter: var(--carry-drop);
+.hex-cell[data-carry]::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--carry-rim) * -1.1547) calc(var(--carry-rim) * -1);
+  clip-path: var(--hex-shape);
+  background: var(--c-paper);
+  pointer-events: none;
 }
 
 .hex-cell[data-hover] .hex-cell__glass {

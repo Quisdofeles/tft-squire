@@ -189,9 +189,8 @@ function HeaderActions({ comp, editable }: { comp: Comp; editable: boolean }) {
         <LinkIcon />
       </button>
       {comp.origin === 'meta' && (
-        <button className={`btn ${editable ? '' : 'btn--primary '}ov-head__edit ov-head__mine`} onClick={copyToMine}>
+        <button className="icon-btn icon-btn--glass ov-head__copy ov-head__mine" aria-label="Copy to my comps" {...textTip('Copy to my comps')} onClick={copyToMine}>
           <Duplicate />
-          Copy to my comps
         </button>
       )}
       {editable && (
@@ -426,7 +425,7 @@ function Trio({ comp }: { comp: Comp }) {
       </section>
     ),
     prio.length > 0 && (
-      <section key="prio" className="card ov-mini" data-long={prio.length > LONG_PRIORITY || undefined} aria-label="Item priority">
+      <section key="prio" className="card ov-mini ov-mini--start" data-long={prio.length > LONG_PRIORITY || undefined} aria-label="Item priority">
         <h2 className="card__title card__title--xs">Item priority</h2>
         <ol className="item-path ov-mini__items" aria-label="Items in priority order">
           {prio.map((item, i) => (

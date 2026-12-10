@@ -40,7 +40,8 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  icon: build/icon.png
+  # Made by scripts/icon/build-icon.mjs: every size Windows asks for (16-256 px).
+  icon: build/icon.ico
 
 nsis:
   oneClick: false

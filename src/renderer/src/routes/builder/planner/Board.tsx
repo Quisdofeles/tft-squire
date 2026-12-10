@@ -1,4 +1,4 @@
-// Board card (middle of the Team builder's first row): comp name, tier, New comp / My comps / Copy / Paste,
+// Board card (middle of the Team builder's first row): comp name, tier, New comp / My comps / Copy / Paste / Delete,
 // the board (Slots or Board view), and the footer strip. No Save button: everything autosaves.
 // Fixed size: the cards and hexes scale to the space the card has (container query units on
 // .board__body), never the other way round.
@@ -15,7 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ChampionArt, HexBoard, ItemIcon, TierTile, TraitIcon, useHoverStars } from '../../../components/game'
-import { ChevronDown, Copy, Crown, Folder, Paste, Plus, Star, Undo } from '../../../components/icons'
+import { ChevronDown, Copy, Crown, Folder, Paste, Plus, Star, Trash, Undo } from '../../../components/icons'
 import { Floating } from '../../../components/Floating'
 import { SegPill } from '../../../components/SegPill'
 import { useTextTip } from '../../../components/tooltip'
@@ -35,6 +35,8 @@ export interface BoardActions {
   onCopy: (kind: 'game' | 'squire') => void
   /** Resolves to an error message when there was nothing valid to paste, else null. */
   onPaste: () => Promise<string | null>
+  /** Delete the open comp (asks first); null while it has never been saved. */
+  onDelete: (() => void) | null
 }
 
 export function BoardCard({
@@ -69,6 +71,10 @@ export function BoardCard({
           </button>
           <CopyButton onCopy={actions.onCopy} />
           <PasteButton onPaste={actions.onPaste} />
+          {/* aria-disabled, not disabled: a disabled button gets no hover, so its tooltip couldn't show. */}
+          <button className="icon-btn" aria-label="Delete comp" {...textTip('Delete comp')} onClick={actions.onDelete ?? undefined} aria-disabled={!actions.onDelete || undefined}>
+            <Trash />
+          </button>
         </div>
       </header>
 
@@ -168,7 +174,7 @@ function CopyButton({ onCopy }: { onCopy: (kind: 'game' | 'squire') => void }) {
       <button
         className="icon-btn"
         aria-label="Copy team code"
-        {...textTip('Copy team code · right-click for more')}
+        {...textTip('Copy team code (right-click for more)')}
         onClick={() => onCopy('game')}
         onContextMenu={(e) => {
           e.preventDefault()
@@ -223,7 +229,7 @@ function PasteButton({ onPaste }: { onPaste: () => Promise<string | null> }) {
         aria-label="Paste team code"
         data-flash={flash ? true : undefined}
         key={flash}
-        {...(message ? {} : textTip('Paste a team code'))}
+        {...(message ? {} : textTip('Paste team code'))}
         onClick={async () => {
           const err = await onPaste()
           if (err) {
@@ -409,7 +415,6 @@ function useUnitState(unit: PlannerUnit) {
   return {
     traits,
     dim: highlightTrait !== null && !traits.includes(highlightTrait),
-    glow: highlightTrait !== null && traits.includes(highlightTrait),
     selected: selectedUid === unit.uid
   }
 }
@@ -417,7 +422,7 @@ function useUnitState(unit: PlannerUnit) {
 function UnitCard({ unit }: { unit: PlannerUnit }) {
   const { lk } = usePlanner()
   const champion = lk.champions.get(unit.championId) as Champion
-  const { traits, dim, glow, selected } = useUnitState(unit)
+  const { traits, dim, selected } = useUnitState(unit)
   const handlers = useUnitHandlers(
     unit,
     <div className="unit-card unit-card--ghost" data-cost={champion.cost}>
@@ -433,7 +438,6 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
       data-cost={champion.cost}
       data-carry={unit.carry || undefined}
       data-dim={dim || undefined}
-      data-glow={glow || undefined}
       data-selected={selected || undefined}
       role="group"
       aria-label={`${champion.name}, ${unit.star}-star${unit.carry ? ', carry' : ''}`}
@@ -463,7 +467,7 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
 // ---------- board (hex) view ----------
 
 function HexView({ units }: { units: PlannerUnit[] }) {
-  const { lk } = usePlanner()
+  const { lk, highlightTrait } = usePlanner()
   const { hoverKey, dragging } = useDnd()
   const hover = useHoverStars()
   return (
@@ -484,7 +488,9 @@ function HexView({ units }: { units: PlannerUnit[] }) {
               'data-drop': 'hex',
               'data-row': hex.row,
               'data-col': hex.col,
-              'data-hover': hoverKey === `hex:${hex.row}:${hex.col}` || undefined
+              'data-hover': hoverKey === `hex:${hex.row}:${hex.col}` || undefined,
+              // Trait hover: the whole cell dims (the cost ring too), not just the portrait.
+              'data-dim': (unit && highlightTrait !== null && !unitTraits(unit, lk).includes(highlightTrait)) || undefined
             }
           }
         }}
@@ -503,7 +509,7 @@ function HexView({ units }: { units: PlannerUnit[] }) {
 function HexUnit({ unit, onEnter, onLeave }: { unit: PlannerUnit; onEnter: () => void; onLeave: () => void }) {
   const { lk } = usePlanner()
   const champion = lk.champions.get(unit.championId) as Champion
-  const { dim, glow, selected } = useUnitState(unit)
+  const { selected } = useUnitState(unit)
   const handlers = useUnitHandlers(
     unit,
     <span className="unit-hex" data-cost={champion.cost} data-size="lg">
@@ -515,7 +521,7 @@ function HexUnit({ unit, onEnter, onLeave }: { unit: PlannerUnit; onEnter: () =>
     </span>
   )
   return (
-    <div className="hex-unit" data-dim={dim || undefined} data-glow={glow || undefined} data-selected={selected || undefined}>
+    <div className="hex-unit" data-selected={selected || undefined}>
       <span className="hex-cell__art" role="img" aria-label={`${champion.name}, ${unit.star}-star`} onPointerEnter={onEnter} onPointerLeave={onLeave} {...handlers}>
         <ChampionArt champion={champion} variant="portrait" />
       </span>

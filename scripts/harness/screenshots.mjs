@@ -46,6 +46,11 @@ const SHOTS = [
   { name: 'builder-half-board-hover', route: '/builder?comp=half-board-test', run: HEX + '; ' + HOVER_UNIT(0) },
   { name: 'builder-full-more', route: '/builder?comp=stress-test', run: "document.querySelector('.prio__more').click()" },
   { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
+  { name: 'builder-traits-panel', route: '/builder?comp=jazz-zeri-test', run: "document.querySelector('.pool__chips [aria-controls=\"pool-trait-filter\"]').click(); setTimeout(() => document.querySelectorAll('.trait-filter .trait-option')[7].click(), 200)" },
+  // A synthetic mouseover reaches React's onMouseEnter (the trait row's board highlight).
+  { name: 'builder-traits-scrolled', route: '/builder?comp=traits-16-test', run: "setTimeout(() => { document.querySelector('.traits__more')?.click(); document.querySelector('.traits__list').scrollTop = 130 }, 300)" },
+  { name: 'builder-trait-hover', route: '/builder?comp=jazz-zeri-test', run: "setTimeout(() => document.querySelectorAll('.traits__list .trait-row')[3].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })), 400)" },
+  { name: 'builder-trait-hover-board', route: '/builder?comp=jazz-zeri-test', run: HEX + "; setTimeout(() => document.querySelectorAll('.traits__list .trait-row')[3].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })), 400)" },
   { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
   { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()" },
   { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },

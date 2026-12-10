@@ -12,7 +12,7 @@ const wrap = (Icon: LucideIcon) => {
 
 export const Link = wrap(L.Link)
 export const Copy = wrap(L.Copy)
-export const Paste = wrap(L.ClipboardPaste)
+export const Paste = wrap(L.Clipboard)
 export const Folder = wrap(L.Folder)
 export const Undo = wrap(L.Undo2)
 export const Plus = wrap(L.Plus)

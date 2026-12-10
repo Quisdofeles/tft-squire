@@ -2,6 +2,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, type BrowserWindowConstructorOptions, nativeTheme, shell } from 'electron'
 import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
+import { assetsDir } from './paths'
 import { registerIpc } from './ipc'
 import { harnessUnlock } from './dev-access'
 import { initMeta, resetMeta } from './meta'
@@ -43,6 +44,8 @@ function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWind
     autoHideMenuBar: true,
     // No Windows title bar: the page draws its own (components/TitleBar.tsx, src/main/window.ts).
     frame: false,
+    // Taskbar / Alt+Tab icon (also in dev; the installed .exe carries the same icon).
+    icon: join(assetsDir, 'brand', 'app-icon.ico'),
     ...extra,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

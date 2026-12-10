@@ -22,8 +22,6 @@ body {
 html {
   background: var(--c-void);
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar) transparent;
 }
 
 body {
@@ -99,7 +97,9 @@ textarea {
   user-select: text;
 }
 
-/* Thin, subtle scrollbars everywhere (page and inner scroll areas). */
+/* Thin, subtle scrollbars everywhere (page and inner scroll areas), with no arrow buttons.
+   Don't set the standard scrollbar-width / scrollbar-color anywhere: Chromium then draws its own
+   scrollbar (with tiny ▴ ▾ arrows) and ignores these rules (round 5). */
 ::-webkit-scrollbar {
   width: 0.375rem;
   height: 0.375rem;
@@ -116,6 +116,9 @@ textarea {
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
 }
 
 .mono {
@@ -517,6 +520,11 @@ textarea {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* The scroll-area edge fades follow the scroll position, not time: keep them working. */
+  .scroll-area {
+    animation-duration: auto !important;
   }
 }
 

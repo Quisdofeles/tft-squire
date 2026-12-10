@@ -65,14 +65,62 @@
   margin: 0;
 }
 
-/* Inner scrolling area (pool, trait list, long lists). */
+/* Inner scrolling area (pool, trait list, long lists).
+   Edge fades (round 5): rows scrolling past an edge fade out instead of showing a hard-cut sliver
+   under the card title. Each fade only appears while there is more content past that edge (a
+   scroll-driven animation of the mask): at rest the first row is crisp, a list that doesn't
+   scroll has no fade. A mask, not an overlay: nothing is drawn on top of the rows. */
+@property --scroll-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-top {
+  from {
+    --scroll-fade-top: 0px;
+  }
+  to {
+    --scroll-fade-top: var(--scroll-fade);
+  }
+}
+
+@keyframes scroll-fade-bottom {
+  from {
+    --scroll-fade-bottom: var(--scroll-fade);
+  }
+  to {
+    --scroll-fade-bottom: 0px;
+  }
+}
+
 .scroll-area {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar) transparent;
   overscroll-behavior: contain;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--mask-solid) var(--scroll-fade-top),
+    var(--mask-solid) calc(100% - var(--scroll-fade-bottom)),
+    transparent 100%
+  );
+  /* Longhands on purpose: the build's CSS minifier folds animation-timeline into the animation
+     shorthand, which Chromium rejects (the whole fade then silently disappears). */
+  animation-name: scroll-fade-top, scroll-fade-bottom;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range:
+    0 var(--scroll-fade),
+    calc(100% - var(--scroll-fade)) 100%;
 }
 
 /* ---- Buttons ---- */
@@ -197,17 +245,22 @@
   backdrop-filter: var(--glass-filter);
 }
 
-.icon-btn:hover:not(:disabled) {
+.icon-btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--chip-hover);
   color: var(--c-ink);
 }
 
-.icon-btn:active:not(:disabled) {
+.icon-btn:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.94);
 }
 
-.icon-btn:disabled {
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'] {
   opacity: 0.35;
+}
+
+.icon-btn[aria-disabled='true'] {
+  cursor: default;
 }
 
 .icon-btn--sm {

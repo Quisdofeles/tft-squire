@@ -1,13 +1,16 @@
 // Champions / Items card (left of the Team builder's first row).
 //
 // Champions: search, cost chips, the trait filter, the Unlockables switch, and the pool grouped
-// by cost. Search, cost and Unlockables narrow the list; trait filters dim the champions that
-// don't have any of the chosen traits (to about a third), like the mockup.
+// by cost. Every filter narrows the list (filtered-out champions are removed, not dimmed), and
+// they combine: a champion shows when it matches the search, one of the chosen costs and one of
+// the chosen traits. A cost group with nothing left hides with its header.
+// The Traits chip opens an inline panel between the chips and the grid (never over the grid);
+// click Traits again or press Escape to close it.
 // Items: search, category chips, and the item grid. Drag items onto a unit, or click an empty
 // item slot on a unit first and then click items. Components (half items) aren't listed: comps
 // are planned with finished items only.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChampionArt, ItemIcon, TraitIcon } from '../../../components/game'
 import { Lock, Search, X } from '../../../components/icons'
 import { SegPill } from '../../../components/SegPill'
@@ -61,12 +64,13 @@ export function PoolCard({
 
 const COSTS: ChampionCost[] = [1, 2, 3, 4, 5, 7]
 
-/** Narrowing filters: search (name or trait name), cost, Unlockables. */
+/** The filters: search (name or trait name), cost, trait (any of the chosen), Unlockables. */
 function listed(c: Champion, f: Filters, traitName: (id: string) => string): boolean {
   const q = f.search.trim().toLowerCase()
   if (q && !c.name.toLowerCase().includes(q) && !c.traits.some((t) => traitName(t).toLowerCase().includes(q))) return false
   if (f.costs.length && !f.costs.includes(c.cost)) return false
   if (f.unlockOnly && !c.unlockable) return false
+  if (f.traitIds.length && !f.traitIds.some((t) => c.traits.includes(t))) return false
   return true
 }
 
@@ -112,7 +116,7 @@ function ChampionsTab({ onAdd }: { onAdd: (id: string) => void }) {
             {cost}
           </button>
         ))}
-        <button className="chip" aria-pressed={traitsOpen} aria-expanded={traitsOpen} onClick={() => setTraitsOpen((o) => !o)}>
+        <button className="chip" aria-pressed={traitsOpen} aria-expanded={traitsOpen} aria-controls="pool-trait-filter" onClick={() => setTraitsOpen((o) => !o)}>
           Traits{filters.traitIds.length > 0 && <span className="mono"> {filters.traitIds.length}</span>}
         </button>
       </div>
@@ -149,7 +153,7 @@ function ChampionsTab({ onAdd }: { onAdd: (id: string) => void }) {
                 </div>
                 <div className="pool__grid">
                   {group.map((c) => (
-                    <PoolTile key={c.id} champion={c} onAdd={onAdd} dim={filters.traitIds.length > 0 && !filters.traitIds.some((t) => c.traits.includes(t))} />
+                    <PoolTile key={c.id} champion={c} onAdd={onAdd} />
                   ))}
                 </div>
               </div>
@@ -164,21 +168,13 @@ function ChampionsTab({ onAdd }: { onAdd: (id: string) => void }) {
 function TraitFilter({ onClose }: { onClose: () => void }) {
   const { filters, toggleTraitFilter } = usePlanner()
   const traits = useFilterTraits()
-  const ref = useRef<HTMLDivElement>(null)
+  // Inline, so clicking elsewhere (the grid, the board) leaves it open; Escape closes it.
   useEffect(() => {
-    const away = (e: PointerEvent): void => {
-      const t = e.target as Element
-      if (!ref.current?.contains(t) && !t.closest?.('[aria-expanded]')) onClose()
-    }
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
     }
-    window.addEventListener('pointerdown', away)
     window.addEventListener('keydown', key)
-    return () => {
-      window.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', key)
-    }
+    return () => window.removeEventListener('keydown', key)
   }, [onClose])
   const groups: { label: string; list: Trait[] }[] = [
     { label: 'Origins', list: traits.filter((t) => t.type === 'origin') },
@@ -186,7 +182,8 @@ function TraitFilter({ onClose }: { onClose: () => void }) {
     { label: 'Other', list: traits.filter((t) => !t.type) }
   ]
   return (
-    <div ref={ref} className="trait-filter scroll-area" role="dialog" aria-label="Filter by trait">
+    <div id="pool-trait-filter" className="trait-filter" role="group" aria-label="Filter by trait">
+      <div className="trait-filter__scroll scroll-area">
       {groups
         .filter((g) => g.list.length)
         .map((g) => (
@@ -204,15 +201,16 @@ function TraitFilter({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         ))}
+      </div>
     </div>
   )
 }
 
-function PoolTile({ champion, onAdd, dim }: { champion: Champion; onAdd: (id: string) => void; dim: boolean }) {
+function PoolTile({ champion, onAdd }: { champion: Champion; onAdd: (id: string) => void }) {
   const { lk, onBoard } = usePlanner()
   const { begin } = useDnd()
   return (
-    <div className="pool-tile" data-cost={champion.cost} data-dim={dim || undefined} data-on-board={onBoard.has(champion.id) || undefined}>
+    <div className="pool-tile" data-cost={champion.cost} data-on-board={onBoard.has(champion.id) || undefined}>
       <button
         className="pool-tile__art"
         aria-label={`Add ${champion.name}`}

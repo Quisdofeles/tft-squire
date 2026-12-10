@@ -665,8 +665,13 @@
   --item-badge: 0.875rem;
 }
 
-.tl-crow__unit[data-carry] .unit-hex {
-  filter: var(--carry-drop);
+.tl-crow__unit[data-carry] .unit-hex::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--carry-rim) * -1.1547) calc(var(--carry-rim) * -1);
+  clip-path: var(--hex-shape);
+  background: var(--c-paper);
+  pointer-events: none;
 }
 
 .tl-crow__stars {

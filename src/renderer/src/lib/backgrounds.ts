@@ -1,6 +1,6 @@
 // Splash backgrounds: which image sits behind each page, and how it's framed.
 //
-// - Tier list, Live game, Help, Settings: the set-wide splash (Band stage, THEME_SPLASH below).
+// - Tier list, Live game, Help, Settings: the set-wide splash (Concert stage, THEME_SPLASH below).
 // - Team builder and Comp overview: the comp's carry champion (the crowned unit, else the first
 //   unit with items, else the first unit; carryUnit() in lib/comp-format.ts).
 //   Its full-size splash (assets/<set>/champions/splash-full/: the set's own art, ~1006 wide,
@@ -20,8 +20,8 @@ import type { Champion } from '../types'
  * values it was set to). The fade and glass values are in tokens.css.
  */
 export const THEME_SPLASH = {
-  /** Set-wide splash (Tier list, Live game, Help, Settings): Band stage, zoom 125%, focus 0 / 50 (left edge aligned: the guitarist's face lands in the open space), no dim. */
-  set: { path: 'backgrounds/band-stage.jpg', zoom: 1.25, focus: { x: 0, y: 50 }, dim: 0 },
+  /** Set-wide splash (Tier list, Live game, Help, Settings): Concert stage (3439×1439), no zoom, focus 100 / 50 (right edge aligned: the notes and treble clef land in the open space), no dim. */
+  set: { path: 'backgrounds/concert-stage.jpg', zoom: 1, focus: { x: 100, y: 50 }, dim: 0 },
   /** Champion splashes (Team builder, Comp overview): the full-size art, dimmed 20%. */
   championDim: 0.2
 } as const

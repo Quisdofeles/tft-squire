@@ -167,10 +167,6 @@
   transition: opacity var(--dur) var(--ease);
 }
 
-.pool-tile[data-dim] {
-  opacity: var(--dim-opacity);
-}
-
 /* The cost border is a background behind the art (so 7-cost gets the prismatic gradient). */
 .pool-tile__art {
   position: relative;
@@ -253,20 +249,20 @@
   font-weight: var(--w-medium);
 }
 
-/* Trait filter: overlays the list. */
+/* Trait filter: an inline panel between the chips and the grid (the grid moves down, never covered). */
 .trait-filter {
-  position: absolute;
-  z-index: 5;
-  top: 9.5rem;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: var(--sp-3);
-  padding: var(--sp-3);
-  border-radius: var(--r-tip);
-  background: var(--float-bg);
-  border: var(--line) solid var(--tip-border);
-  box-shadow: var(--tip-shadow);
-  animation: fade-in var(--dur-fast) var(--ease) both;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--pool-trait-panel-h);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-item);
+  background: var(--card-foot);
+  border: var(--line) solid var(--hairline-color);
+}
+
+.trait-filter__scroll {
+  padding: var(--sp-1) 0;
 }
 
 .trait-filter__group + .trait-filter__group {
@@ -638,7 +634,7 @@
   transition:
     transform var(--dur-fast) var(--ease),
     box-shadow var(--dur-fast) var(--ease),
-    opacity var(--dur) var(--ease);
+    filter var(--dur) var(--ease);
 }
 
 .unit-card:not(.unit-card--empty):hover {
@@ -650,12 +646,9 @@
   box-shadow: var(--carry-ring);
 }
 
-.unit-card[data-glow] {
-  box-shadow: var(--highlight-ring);
-}
-
+/* Trait hover: units outside the trait go grey and dark (the whole card, cost border included). */
 .unit-card[data-dim] {
-  opacity: var(--dim-opacity);
+  filter: var(--dim-filter);
 }
 
 .unit-card[data-selected] {
@@ -937,20 +930,21 @@ button.unit-flags__flag[data-flag='carry']::before {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease);
 }
 
 .hex-unit .hex-cell__art {
   cursor: grab;
 }
 
-.hex-unit[data-dim],
-.hex-unit__controls[data-dim] {
-  opacity: var(--dim-opacity);
+/* Trait hover: the whole hex (portrait and its cost ring) and its items go grey and dark. */
+.hex-board--builder .hex-cell,
+.hex-unit__controls {
+  transition: filter var(--dur) var(--ease);
 }
 
-.hex-unit[data-glow] {
-  filter: drop-shadow(0 0 0.5rem var(--c-ink-a90));
+.hex-board--builder .hex-cell[data-dim],
+.hex-unit__controls[data-dim] {
+  filter: var(--dim-filter);
 }
 
 .hex-unit[data-selected] .hex-cell__art {

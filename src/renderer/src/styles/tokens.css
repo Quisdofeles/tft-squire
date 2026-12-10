@@ -218,13 +218,12 @@ html {
   --art-fade: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.9));
   --card-foot: rgba(0, 0, 0, 0.75);
   --card-edge: inset 0 0 0 1px rgba(237, 228, 214, 0.07);
-  --dim-opacity: 0.32;
+  --dim-filter: grayscale(1) brightness(0.4); /* Team builder: units outside the hovered trait (no glow, no see-through) */
   --inactive-opacity: 0.5;
 
-  /* ---- Carry highlight (paper glow) ---- */
-  --carry-ring: 0 0 0 1.5px rgba(232, 220, 200, 0.9), 0 0.75rem 1.875rem -0.625rem rgba(232, 220, 200, 0.55);
-  --carry-drop: drop-shadow(0 0 0.6rem rgba(232, 220, 200, 0.6));
-  --highlight-ring: 0 0 0 1.5px rgba(237, 228, 214, 0.75), 0 0.625rem 1.625rem -0.75rem rgba(237, 228, 214, 0.5);
+  /* ---- Carry highlight (paper outline, no glow) ---- */
+  --carry-ring: 0 0 0 1.5px rgba(232, 220, 200, 0.9); /* carry card: a crisp outline, no glow under it */
+  --carry-rim: 0.125rem; /* carry hexes: the paper rim outside the cost ring */
   --lift-shadow: 0 1.125rem 2.25rem -1.125rem rgba(0, 0, 0, 0.9);
 
   /* ---- Type ---- */
@@ -352,6 +351,7 @@ html {
   --crown-hit-share: 0.25; /* board cards: the crown's click area reaches this share of its size past each edge (50% larger; the card clips it at its top / right edge) */
   --card-gap: 0.625rem;
   --pool-gap: 0.625rem 0.5rem;
+  --pool-trait-panel-h: 9rem; /* Team builder: the inline Traits filter panel (about 4 rows, scrolls) */
   --item-tile: 2.6rem;
   --trait-hex: 1.75rem; /* 28px */
   --mini-hex: 1.25rem; /* 20px */
@@ -412,6 +412,7 @@ html {
   --z-tooltip: 80;
   /* Mask layers (fades): the opaque part of a mask-image gradient. */
   --mask-solid: #000;
+  --scroll-fade: 1.25rem; /* inner scroll areas: fade at an edge with more content past it */
   --bis-fade: 3rem; /* Best in slot: fade at the bottom of the scrolling grid */
   --bis-fade-top: 1.5rem; /* and at its top, once scrolled */
   --z-titlebar: 90;

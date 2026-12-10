@@ -148,7 +148,9 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
         itemIds: [],
         slot,
         hex,
-        carry: false
+        // The first unit on an empty comp gets the crown (it's already the background). Never
+        // when the comp has units, so a carry the user picked (or removed) is left alone.
+        carry: rest.length === 0
       }
       return { ...doc, units: [...rest, unit] }
     }

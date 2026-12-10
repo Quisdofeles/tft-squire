@@ -373,10 +373,15 @@
   gap: var(--sp-2);
 }
 
-/* Item priority: every equipped item (carry first), wrapping onto more lines when long. */
+/* Item priority: every equipped item (carry first), wrapping onto more lines when long.
+   Left aligned (title and items), like the page's other cards. */
+.ov-mini--start {
+  align-items: flex-start;
+}
+
 .ov-mini__items {
   --item-path-size: var(--bis-detail-item);
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* ---- Positioning + Alt builds ---- */

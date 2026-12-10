@@ -322,7 +322,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     // ---------------- Comp overview ----------------
     await toastsGone()
     await go('/comp-overview/jazz-zeri-test')
-    check('Meta comp overview: every card, "Copy to my comps", no "Edit in team builder"', (await count('.ov-stats')) === 1 && /Copy to my comps/.test((await text('.page')) ?? '') && !/Edit in team builder/.test((await text('.page')) ?? ''))
+    check('Meta comp overview: every card, "Copy to my comps", no "Edit in team builder"', (await count('.ov-stats')) === 1 && (await count('.ov-head__mine[aria-label="Copy to my comps"]')) === 1 && !/Edit in team builder/.test((await text('.page')) ?? ''))
     await click('.ov-head__mine')
     await wait(500)
     const files = () => (existsSync(comps) ? readdirSync(comps).filter((f) => f.endsWith('.json')) : [])

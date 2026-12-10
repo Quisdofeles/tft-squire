@@ -49,7 +49,9 @@ import './builder.css'
 // - Leaving (sidebar, opening another comp, New comp, pasting a code, closing the app) saves
 //   any pending change first; nothing is asked. Only a change that can't be saved (an invalid
 //   stat field) asks "Leave without saving?".
-// - Comps are deleted from My comps (the folder button): trash button + a branded confirm.
+// - Comps are deleted from My comps (trash button) or with the board's Delete comp button (the open
+//   comp), both after a branded confirm. Users only ever have their own comps open here; in dev
+//   mode, deleting a meta comp removes it from the draft like any other meta edit.
 // - While there are unsaved changes, a copy sits in the user data folder (drafts); after a
 //   crash or force-quit, the next launch offers to restore it (App.tsx).
 
@@ -432,24 +434,25 @@ function Builder() {
     toast(`Duplicated as “${name}”`)
   }
 
-  const deleteEntry = async (e: CompEntry): Promise<void> => {
+  const deleteComp = async (c: { id: string; name: string; origin: CompOrigin }): Promise<void> => {
     const ok = await dialogs.confirm({
       title: 'Delete comp?',
-      message: `“${e.comp.name}” will be deleted. This can't be undone.`,
+      message: `“${c.name}” will be deleted. This can't be undone.`,
       confirmLabel: 'Delete'
     })
     if (!ok) return
     try {
-      await window.squire.comps.delete(e.comp.id, e.comp.origin)
+      await window.squire.comps.delete(c.id, c.origin)
     } catch (err) {
       return failed('Delete', err)
     }
     // Deleting the open comp clears the board (else autosave would save it again).
-    if (e.comp.id === current.id && e.comp.origin === current.origin) loadDoc(emptyDoc(), emptyDetails(), NEW_USER, [])
-    if (getLastCompId() === e.comp.id) setLastCompId(null)
-    toast(`Deleted “${e.comp.name}”`)
+    if (c.id === current.id && c.origin === current.origin) loadDoc(emptyDoc(), emptyDetails(), NEW_USER, [])
+    if (getLastCompId() === c.id) setLastCompId(null)
+    toast(`Deleted “${c.name}”`)
     await refreshComps()
   }
+  const deleteEntry = (e: CompEntry): Promise<void> => deleteComp({ id: e.comp.id, name: e.comp.name, origin: e.comp.origin })
 
   /** My comps: put one of the user's own comps on (or off) their tier list. */
   const toggleTierList = async (e: CompEntry): Promise<void> => {
@@ -547,7 +550,9 @@ function Builder() {
       setDialog('comps')
     },
     onCopy: copyCode,
-    onPaste: pasteCode
+    onPaste: pasteCode,
+    // Only a comp that has a file (a new comp gets one with its first unit).
+    onDelete: current.id ? () => void deleteComp({ id: current.id as string, name: doc.name, origin: current.origin }) : null
   }
 
   return (
