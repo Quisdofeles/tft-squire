@@ -286,8 +286,9 @@ textarea {
   height: auto;
 }
 
-.sidebar__helmet {
-  width: 2.5rem;
+/* Collapsed: the full mark (helmet, brush ring, blossoms), as wide as the rail allows. */
+.sidebar__mark {
+  width: var(--sidebar-mark);
   height: auto;
 }
 

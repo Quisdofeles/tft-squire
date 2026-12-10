@@ -20,8 +20,12 @@ import type { Champion } from '../types'
  * values it was set to). The fade and glass values are in tokens.css.
  */
 export const THEME_SPLASH = {
-  /** Set-wide splash (Tier list, Live game, Help, Settings): Concert stage (3439×1439), no zoom, focus 100 / 50 (right edge aligned: the notes and treble clef land in the open space), no dim. */
-  set: { path: 'backgrounds/concert-stage.jpg', zoom: 1, focus: { x: 100, y: 50 }, dim: 0 },
+  /**
+   * Set-wide splash (Tier list, Live game, Help, Settings): Concert stage (3439×1439, the file is
+   * already mirrored left to right), left edge aligned (focus 0 / 50) and zoomed 135%, so the
+   * stage (about the middle of the art) lands in the open space right of the page. No dim.
+   */
+  set: { path: 'backgrounds/concert-stage.jpg', zoom: 1.3, focus: { x: 0, y: 50 }, dim: 0 },
   /** Champion splashes (Team builder, Comp overview): the full-size art, dimmed 20%. */
   championDim: 0.2
 } as const

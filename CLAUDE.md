@@ -110,6 +110,7 @@ data/comps/                 pre-publish META comps (the starting point until the
 data/tier-lists/            removed from main after it: the meta branch is the source of truth)
 scripts/meta/               build-meta (clean-data step of package: bundles the published copy)
 scripts/icon/               build-icon (the app icon: --preview <folder>, then --write)
+scripts/release/            release.mjs (npm run release: build, draft Release, upload, verify, publish)
 docs/reference/round-4/     Round 4 screenshots (1-2 builder, 3 dropdown shading bug, 4 Best in
                             slot scrolling, 5 Comp overview)
 docs/reference/round-2/     Layout round 2 notes: screenshots of the app before it (1-5) and the
@@ -128,12 +129,18 @@ scripts/harness/            dev-only test harness (hidden windows only): screens
                             stress-test.json: long names, unbroken text, every list full)
 assets/<set-id>/            harvested images per set; logo/ = the set's logo (hand-placed,
                             shown on Team compositions; sets.ts adds it as manifest.logoPath)
-assets/brand/               logo files: Sidebar_Lockup.svg (sidebar), Icon.svg (the mark), App_Icon.svg
-                            + app-icon.ico (the app icon on its glass tile; window icon), helmets
-assets/backgrounds/         the set-wide splash (concert-stage.jpg: Tier list / Live game / Help / Settings)
+assets/brand/               logo files: Sidebar_Lockup.svg (sidebar), Icon.svg (the full mark: helmet,
+                            brush ring, blossoms; also the collapsed sidebar), App_Icon.svg
+                            + app-icon.ico (the app icon on its card tile; window icon), helmets
+assets/backgrounds/         the set-wide splash (concert-stage.jpg, stored mirrored: Tier list / Live game /
+                            Help / Settings)
 engine/                     future Python screen-reading engine
 build/                      electron-builder resources (icon.ico + icon.png: the app icon, made by
-                            scripts/icon/build-icon.mjs from assets/brand/Icon.svg on a glass tile)
+                            scripts/icon/build-icon.mjs: the full Icon.svg mark on a tile drawn with
+                            the card glass recipe read from tokens.css (--glass-bg over --c-void,
+                            --glass-border, --r-card), each size rendered on its own so the border
+                            stays 1px; .ico sizes 16-256: PNG at 256, 32-bit bitmaps below, which is
+                            what Windows' taskbar handles best)
 out/                        (generated) compiled app, gitignored
 dist/                       (generated) installer output, gitignored
 ```
@@ -151,23 +158,31 @@ npm run typecheck    type-check node + web sides (always a full check: an increm
 npm run build        typecheck + compile to out/
 npm run package      release build + a fresh copy of the published meta data + installer
                      -> dist/tft-squire-setup-<version>.exe
-npm run release      build + publish installer to GitHub Releases (needs GH_TOKEN env var)
+npm run release      build + publish installer to GitHub Releases (needs GH_TOKEN env var;
+                     scripts/release/release.mjs)
 (meta data is published from the app: Ctrl+Shift+D, Dev mode page > Publish)
 ```
 
 ## Releases and auto-updates
 
 Releases go to GitHub Releases on the public repo `Quisdofeles/tft-squire`
-(`publish` in `electron-builder.yml`, `releaseType: release` so they go live immediately, not as drafts).
+(`publish` in `electron-builder.yml` names the repo; the uploading is done by
+`scripts/release/release.mjs`, not electron-builder: its parallel uploads raced on v0.1.1 and
+latest.yml never arrived).
 
 To ship a release (the owner does this, see Workflow):
 
 1. Bump `version` in `package.json` (e.g. `0.1.0` -> `0.1.1`). The version must be higher than the
    last release or installed copies won't see it.
 2. Commit (and push).
-3. With a GitHub token in the `GH_TOKEN` environment variable, run `npm run release`. It builds the
-   installer and uploads `tft-squire-setup-<version>.exe`, its `.blockmap` and `latest.yml` to a
-   new release tagged `v<version>`. The token is never written to any file.
+3. With a GitHub token in the `GH_TOKEN` environment variable, run `npm run release`. It checks
+   (no uncommitted changes, HEAD pushed, token can push, no Release for this version yet), builds
+   the installer (`--publish never`), creates the Release as a **draft** (invisible to installed
+   apps), uploads `tft-squire-setup-<version>.exe`, its `.blockmap` and `latest.yml` one at a
+   time, checks all three are on it complete, then publishes it as the latest Release tagged
+   `v<version>` and downloads latest.yml back to compare. Any failure stops loudly with a non-zero
+   exit (before publishing it leaves only a draft: delete it on GitHub and rerun). The token is
+   only sent to GitHub's API, never printed or written to any file.
 
 After that, installed copies update themselves: on startup the app reads `latest.yml` from the
 latest release, downloads the new installer in the background, and shows a small notice in the
@@ -185,7 +200,9 @@ shipped) stays for when it's back. Set 19's full splashes (`champions/splash-ful
 hand-enhanced 2× art (~2012 wide), not the harvest's: a re-harvest with `--force` would replace
 them. Their face positions (`splashFocus`, the middle of the face in % of the image) were set by
 hand for all 94 (2026-12-06), in both `champions.json` and `overrides.json` (so a re-harvest
-keeps them). Backgrounds put the face in the middle of the open space at `--splash-face-y` (39%)
+keeps them). Sona's (`DA_Sona19`, 2026-12-09) is cropped to 1480 wide (the right side of the
+art trimmed) so her face, at x 84%, can reach the open space; her icon, Team Planner portrait and
+card are crops of the same Set 19 art. Backgrounds put the face in the middle of the open space at `--splash-face-y` (39%)
 down; faces near the top of their art land a little higher (the image can't move further down
 without zooming in).
 
@@ -417,7 +434,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   native resize, Aero Snap and double-click to maximize; size and position are remembered.
   The window buttons sit on a small glass pill so they read on light splash art.
   Launch screen: black with the lockup (`index.html` #boot) until the set data loads.
-- **Shell:** collapsible glass sidebar (232px, 16px from the window edges; collapsed = icon rail,
+- **Shell:** collapsible glass sidebar (232px, 16px from the window edges; collapsed = icon rail
+  topped by the full mark, `--sidebar-mark`,
   remembered in localStorage): Team compositions, Team builder, Live game; Help and Settings at
   the bottom. The Comp overview has no link (it opens from a comp; its back button returns). Page header = small glass chips (patch, updated) over the
   uppercase title `FIRST ▸ SECOND` (second half in tan), `components/PageHeader.tsx`. The chip
@@ -452,8 +470,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   up with a soft glow on hover / as a drop target; the same in the Comp overview.
 - **Backgrounds** (`lib/backgrounds.ts`, `components/Background.tsx`): the image always covers
   the window (never an uncovered strip) and is placed by a focus point, not translated. Tier
-  list / Live game / Help / Settings: the set-wide splash (fixed: Concert stage (`backgrounds/concert-stage.jpg`, 3439×1439), zoom 100%,
-  focus 100/50 so the music notes and treble clef land in the open space; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
+  list / Live game / Help / Settings: the set-wide splash (fixed: Concert stage (`backgrounds/concert-stage.jpg`, 3439×1439, stored mirrored so the stage
+  is on the right), zoom 130%, focus 0/50 so the stage lands in the open space; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
   (`champions/splash-full/`), its face (`splashFocus`) placed in the middle of the open space,
   39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.15×
   (`--splash-max-zoom`: faces near the middle of their art stop a little left of the target

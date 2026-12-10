@@ -14,7 +14,7 @@
     "build": "npm run typecheck && electron-vite build",
     "preview": "electron-vite preview",
     "package": "npm run typecheck && electron-vite build --mode release && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/meta/build-meta.mjs && electron-builder --win",
-    "release": "npm run typecheck && electron-vite build --mode release && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/meta/build-meta.mjs && electron-builder --win --publish always",
+    "release": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/release/release.mjs",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {

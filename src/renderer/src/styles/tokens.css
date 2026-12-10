@@ -295,6 +295,7 @@ html {
   --edge: 1rem; /* sidebar inset from the window edges */
   --sidebar-w: 14.5rem; /* 232px */
   --sidebar-rail: 4.5rem; /* collapsed: icon-only rail */
+  --sidebar-mark: 2.75rem; /* collapsed: the logo mark (the rail minus its side padding) */
   --sidebar-pad: 1.25rem 0.875rem 1rem;
   --sidebar-gap: 1.625rem; /* between the lockup, the links and the bottom group */
   --lockup-w: 11.5rem; /* 184px */

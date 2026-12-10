@@ -3,17 +3,24 @@
 //   node scripts/icon/build-icon.mjs --preview <folder>   preview sheet only (writes nothing in the repo)
 //   node scripts/icon/build-icon.mjs --write              writes the icon files below
 //
-// The icon: a rounded square tile of dark glass (near-black fill, lighter at the top, a soft inner
-// depth and shadow, a faint paper edge highlight) with the brand mark inside: assets/brand/Icon.svg
-// (the shaded helmet, the cream brush-stroke ring and the red cherry blossoms), at every size
-// (the owner's choice, round 5: no simplified small version).
+// The icon is one of the app's glass cards with the full brand mark inside (round 6):
+// - The tile uses the card recipe from src/renderer/src/styles/tokens.css, read from that file so
+//   the two never drift apart: the fill is --glass-bg composited over the app's base
+//   (--c-void; an icon can't blur what's behind it, so the glass is faked with its solid result),
+//   the border is --line of --glass-border, and the corners are --r-card on a CARD_REM-sized card.
+//   No other effects.
+// - The mark is assets/brand/Icon.svg (the shaded helmet, the cream brush-stroke ring and the red
+//   cherry blossoms), at every size.
+// Each size is drawn on its own so the border stays one real pixel wide.
 //
 // Writes (--write):
 //   build/icon.ico             installer, desktop / Start menu shortcuts, taskbar, File Explorer
 //                              (electron-builder.yml win.icon); every size Windows asks for
 //   build/icon.png             1024 px
 //   assets/brand/app-icon.ico  the window icon (src/main/index.ts; assets/ ships with the app)
-//   assets/brand/App_Icon.svg  the composed vector
+//   assets/brand/App_Icon.svg  the composed vector (at 256 px)
+// The .ico stores 256 px as PNG and every smaller size as a plain 32-bit bitmap: Microsoft's
+// format guidance, and some parts of Windows can't read small PNG icons.
 // --preview: icon-<size>.png and preview-sheet.png (every size at 1:1 on dark and light).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -30,86 +37,110 @@ if (!preview && !write) throw new Error('Pass --preview <folder> or --write')
 /** Sizes in the .ico (Windows picks the closest for each place it shows the icon). */
 const ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 const PREVIEW_SIZES = [16, 24, 32, 48, 64, 128, 256]
+/** The icon is drawn as a card this many rem wide (the corner radius comes out the same shape). */
+const CARD_REM = 4
+/** Space around the mark inside the tile (share of the tile). */
+const MARK_PAD = 0.1
 
-/** An SVG file's inner markup and viewBox, to nest it inside the tile. */
-function inner(file) {
-  const src = readFileSync(join(brand, file), 'utf8')
-  const viewBox = /viewBox="([^"]+)"/.exec(src)[1]
-  const body = src.slice(src.indexOf('>', src.indexOf('<svg')) + 1, src.lastIndexOf('</svg>'))
-  return { viewBox, body }
+// ---- The card recipe, read from tokens.css ----
+const tokens = readFileSync(join(root, 'src/renderer/src/styles/tokens.css'), 'utf8')
+const token = (name) => {
+  const m = new RegExp(`${name}:\\s*([^;]+);`).exec(tokens)
+  if (!m) throw new Error(`tokens.css has no ${name}`)
+  return m[1].trim()
+}
+const rgba = (v) => {
+  const resolved = v.replace(/var\((--[\w-]+)\)/g, (_, n) => token(n))
+  const hex = /^#([0-9a-f]{6})$/i.exec(resolved)
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)).concat(1)
+  const m = /rgba?\(([^)]+)\)/.exec(resolved)
+  if (!m) throw new Error(`Can't read a color from "${v}"`)
+  const p = m[1].split(',').map((x) => parseFloat(x))
+  return [p[0], p[1], p[2], p[3] ?? 1]
+}
+const over = (top, base) => top.slice(0, 3).map((c, i) => Math.round(c * top[3] + base[i] * (1 - top[3])))
+const toHex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('')
+const rem = (v) => parseFloat(v) // tokens are in rem
+
+const fill = toHex(over(rgba(token('--glass-bg')), rgba(token('--c-void'))))
+const border = rgba(token('--glass-border'))
+const radiusShare = rem(token('--r-card')) / CARD_REM
+const lineSharePx = parseFloat(token('--line')) // px
+
+const markSrc = readFileSync(join(brand, 'Icon.svg'), 'utf8')
+const mark = {
+  viewBox: /viewBox="([^"]+)"/.exec(markSrc)[1],
+  body: markSrc.slice(markSrc.indexOf('>', markSrc.indexOf('<svg')) + 1, markSrc.lastIndexOf('</svg>'))
 }
 
-/** The tile, 1024 units: `inset` = margin around it, the mark fills `box`. */
-function tileSvg({ mark, box, inset, radius }) {
-  const s = 1024 - inset * 2
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1d1b19"/>
-      <stop offset="0.55" stop-color="#0c0b0a"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-    <radialGradient id="depth" cx="0.5" cy="0.46" r="0.62">
-      <stop offset="0" stop-color="#e8dcc8" stop-opacity="0.07"/>
-      <stop offset="0.7" stop-color="#e8dcc8" stop-opacity="0.015"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e8dcc8" stop-opacity="0.55"/>
-      <stop offset="0.35" stop-color="#e8dcc8" stop-opacity="0.14"/>
-      <stop offset="0.8" stop-color="#e8dcc8" stop-opacity="0.08"/>
-      <stop offset="1" stop-color="#e8dcc8" stop-opacity="0.22"/>
-    </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="tile"><rect x="${inset}" y="${inset}" width="${s}" height="${s}" rx="${radius}"/></clipPath>
-    <filter id="inner" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${s * 0.03}"/></filter>
-  </defs>
-  <rect x="${inset}" y="${inset}" width="${s}" height="${s}" rx="${radius}" fill="url(#fill)"/>
-  <g clip-path="url(#tile)">
-    <rect x="${inset}" y="${inset}" width="${s}" height="${s}" fill="url(#depth)"/>
-    <rect x="${inset}" y="${inset}" width="${s}" height="${s * 0.5}" fill="url(#sheen)"/>
-    <rect x="${inset}" y="${inset}" width="${s}" height="${s}" rx="${radius}" fill="none" stroke="#000000" stroke-opacity="0.85" stroke-width="${s * 0.06}" filter="url(#inner)"/>
-  </g>
-  <rect x="${inset + 3}" y="${inset + 3}" width="${s - 6}" height="${s - 6}" rx="${radius - 3}" fill="none" stroke="url(#edge)" stroke-width="6"/>
-  <svg x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" viewBox="${mark.viewBox}">${mark.body}</svg>
+/** The icon at `size` px: the tile edge to edge, a 1 px border inside its edge, the mark centered. */
+function iconSvg(size) {
+  const r = size * radiusShare
+  const line = Math.max(lineSharePx, size / 256) // 1 px, a little more at 256+ so it still reads
+  const pad = size * MARK_PAD
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <rect x="0" y="0" width="${size}" height="${size}" rx="${r}" fill="${fill}"/>
+  <rect x="${line / 2}" y="${line / 2}" width="${size - line}" height="${size - line}" rx="${r - line / 2}" fill="none" stroke="rgb(${border.slice(0, 3).join(',')})" stroke-opacity="${border[3]}" stroke-width="${line}"/>
+  <svg x="${pad}" y="${pad}" width="${size - pad * 2}" height="${size - pad * 2}" viewBox="${mark.viewBox}">${mark.body}</svg>
 </svg>`
 }
 
-const icon = tileSvg({ mark: inner('Icon.svg'), box: { x: 92, y: 92, w: 840, h: 840 }, inset: 24, radius: 210 })
+const render = (size) => sharp(Buffer.from(iconSvg(size)), { density: 72 * 4 }).resize(size, size, { kernel: 'lanczos3' }).png().toBuffer()
 
-const render = (size) => sharp(Buffer.from(icon), { density: 300 }).resize(size, size, { kernel: 'lanczos3' }).png().toBuffer()
+/** A 32-bit BMP icon entry (BITMAPINFOHEADER + bottom-up BGRA rows + the AND mask). */
+async function bmpEntry(size) {
+  const { data } = await sharp(await render(size)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const header = Buffer.alloc(40)
+  header.writeUInt32LE(40, 0)
+  header.writeInt32LE(size, 4)
+  header.writeInt32LE(size * 2, 8) // colour rows + mask rows
+  header.writeUInt16LE(1, 12)
+  header.writeUInt16LE(32, 14)
+  const pixels = Buffer.alloc(size * size * 4)
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const s = (y * size + x) * 4
+      const d = ((size - 1 - y) * size + x) * 4
+      pixels[d] = data[s + 2]
+      pixels[d + 1] = data[s + 1]
+      pixels[d + 2] = data[s]
+      pixels[d + 3] = data[s + 3]
+    }
+  const maskRow = Math.ceil(size / 32) * 4
+  const mask = Buffer.alloc(maskRow * size) // all 0: the alpha channel decides
+  return Buffer.concat([header, pixels, mask])
+}
 
-/** A .ico holding PNG images (supported since Windows Vista). */
-function ico(images) {
+/** A .ico: 256 px as PNG, the rest as bitmaps. */
+async function ico(sizes) {
+  const images = []
+  for (const size of sizes) images.push({ size, data: size >= 256 ? await render(size) : await bmpEntry(size) })
   const head = Buffer.alloc(6 + images.length * 16)
   head.writeUInt16LE(0, 0)
   head.writeUInt16LE(1, 2)
   head.writeUInt16LE(images.length, 4)
   let offset = head.length
-  images.forEach(({ size, png }, i) => {
+  images.forEach(({ size, data }, i) => {
     const e = 6 + i * 16
     head.writeUInt8(size >= 256 ? 0 : size, e)
     head.writeUInt8(size >= 256 ? 0 : size, e + 1)
     head.writeUInt16LE(1, e + 4)
     head.writeUInt16LE(32, e + 6)
-    head.writeUInt32LE(png.length, e + 8)
+    head.writeUInt32LE(data.length, e + 8)
     head.writeUInt32LE(offset, e + 12)
-    offset += png.length
+    offset += data.length
   })
-  return Buffer.concat([head, ...images.map((i) => i.png)])
+  return Buffer.concat([head, ...images.map((i) => i.data)])
 }
 
+console.log(`Card recipe from tokens.css: fill ${fill}, border rgba(${border.join(', ')}), radius ${(radiusShare * 100).toFixed(1)}%`)
+
 if (write) {
-  const images = []
-  for (const size of ICO_SIZES) images.push({ size, png: await render(size) })
-  const icoFile = ico(images)
+  const icoFile = await ico(ICO_SIZES)
   writeFileSync(join(root, 'build/icon.ico'), icoFile)
   writeFileSync(join(brand, 'app-icon.ico'), icoFile)
   writeFileSync(join(root, 'build/icon.png'), await render(1024))
-  writeFileSync(join(brand, 'App_Icon.svg'), icon)
+  writeFileSync(join(brand, 'App_Icon.svg'), iconSvg(256))
   console.log(`icon.ico: ${ICO_SIZES.join(', ')} px`)
 }
 
@@ -119,9 +150,10 @@ if (preview) {
   const colW = PREVIEW_SIZES.map((s) => Math.max(s, 40) + pad)
   const W = colW.reduce((a, b) => a + b, 0) + pad * 2
   const rowH = 256 + 2 * pad
+  const backgrounds = ['#202020', '#f3f3f3']
   const layers = []
   const text = []
-  for (const [bi, bg] of ['#1b1b1b', '#f3f3f3'].entries()) {
+  for (const [bi, bg] of backgrounds.entries()) {
     const y = bi * rowH
     layers.push({ input: { create: { width: W, height: rowH, channels: 4, background: bg } }, left: 0, top: y })
     let x = pad

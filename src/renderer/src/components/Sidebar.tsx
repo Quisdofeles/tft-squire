@@ -69,7 +69,7 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
     <aside className="sidebar glass" data-collapsed={collapsed || undefined}>
       <NavLink to="/tier-list" className="sidebar__brand" aria-label="TFT Squire home">
         {collapsed ? (
-          <img className="sidebar__helmet" src={assetUrl('brand/Helmet_Shaded.svg')} alt="" draggable={false} />
+          <img className="sidebar__mark" src={assetUrl('brand/Icon.svg')} alt="TFT Squire" draggable={false} />
         ) : (
           <img className="sidebar__lockup" src={assetUrl('brand/Sidebar_Lockup.svg')} alt="TFT Squire" draggable={false} />
         )}

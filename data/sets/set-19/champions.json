@@ -2035,7 +2035,7 @@
     "unlockCondition": "At level 10, Collab champions are inspired 20 times during player combat.",
     "teamPlannerCode": 1068,
     "splashFocus": {
-      "x": 62,
+      "x": 84,
       "y": 18
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Sona19.webp",
