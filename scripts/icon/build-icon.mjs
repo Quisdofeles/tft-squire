@@ -3,12 +3,11 @@
 //   node scripts/icon/build-icon.mjs --preview <folder>   preview sheet only (writes nothing in the repo)
 //   node scripts/icon/build-icon.mjs --write              writes the icon files below
 //
-// The icon is one of the app's glass cards with the full brand mark inside (round 6):
-// - The tile uses the card recipe from src/renderer/src/styles/tokens.css, read from that file so
-//   the two never drift apart: the fill is --glass-bg composited over the app's base
-//   (--c-void; an icon can't blur what's behind it, so the glass is faked with its solid result),
-//   the border is --line of --glass-border, and the corners are --r-card on a CARD_REM-sized card.
-//   No other effects.
+// The icon is one of the app's glass cards, made opaque, with the full brand mark inside (round 6):
+// - The tile is fully opaque (an icon can't show the art behind a card, and see-through icons turn
+//   grey on a light taskbar): --app-icon-fill with a solid --app-icon-border edge, both in
+//   src/renderer/src/styles/tokens.css (read from that file) and chosen by the owner to look like
+//   a card in the app. The corners are --r-card on a CARD_REM-sized card. No other effects.
 // - The mark is assets/brand/Icon.svg (the shaded helmet, the cream brush-stroke ring and the red
 //   cherry blossoms), at every size.
 // Each size is drawn on its own so the border stays one real pixel wide.
@@ -58,14 +57,12 @@ const rgba = (v) => {
   const p = m[1].split(',').map((x) => parseFloat(x))
   return [p[0], p[1], p[2], p[3] ?? 1]
 }
-const over = (top, base) => top.slice(0, 3).map((c, i) => Math.round(c * top[3] + base[i] * (1 - top[3])))
 const toHex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('')
 const rem = (v) => parseFloat(v) // tokens are in rem
 
-const fill = toHex(over(rgba(token('--glass-bg')), rgba(token('--c-void'))))
-const border = rgba(token('--glass-border'))
+const fill = toHex(rgba(token('--app-icon-fill')).slice(0, 3))
+const border = toHex(rgba(token('--app-icon-border')).slice(0, 3))
 const radiusShare = rem(token('--r-card')) / CARD_REM
-const lineSharePx = parseFloat(token('--line')) // px
 
 const markSrc = readFileSync(join(brand, 'Icon.svg'), 'utf8')
 const mark = {
@@ -73,14 +70,14 @@ const mark = {
   body: markSrc.slice(markSrc.indexOf('>', markSrc.indexOf('<svg')) + 1, markSrc.lastIndexOf('</svg>'))
 }
 
-/** The icon at `size` px: the tile edge to edge, a 1 px border inside its edge, the mark centered. */
+/** The icon at `size` px: the border color edge to edge, the fill inset by the border width, the mark centered. */
 function iconSvg(size) {
   const r = size * radiusShare
-  const line = Math.max(lineSharePx, size / 256) // 1 px, a little more at 256+ so it still reads
+  const line = Math.max(1, Math.round(size / 128)) // 1 px up to 128, 2 px at 256, 8 px at 1024
   const pad = size * MARK_PAD
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <rect x="0" y="0" width="${size}" height="${size}" rx="${r}" fill="${fill}"/>
-  <rect x="${line / 2}" y="${line / 2}" width="${size - line}" height="${size - line}" rx="${r - line / 2}" fill="none" stroke="rgb(${border.slice(0, 3).join(',')})" stroke-opacity="${border[3]}" stroke-width="${line}"/>
+  <rect x="0" y="0" width="${size}" height="${size}" rx="${r}" fill="${border}"/>
+  <rect x="${line}" y="${line}" width="${size - 2 * line}" height="${size - 2 * line}" rx="${r - line}" fill="${fill}"/>
   <svg x="${pad}" y="${pad}" width="${size - pad * 2}" height="${size - pad * 2}" viewBox="${mark.viewBox}">${mark.body}</svg>
 </svg>`
 }
@@ -133,7 +130,7 @@ async function ico(sizes) {
   return Buffer.concat([head, ...images.map((i) => i.data)])
 }
 
-console.log(`Card recipe from tokens.css: fill ${fill}, border rgba(${border.join(', ')}), radius ${(radiusShare * 100).toFixed(1)}%`)
+console.log(`Tile from tokens.css: fill ${fill}, border ${border}, radius ${(radiusShare * 100).toFixed(1)}%`)
 
 if (write) {
   const icoFile = await ico(ICO_SIZES)

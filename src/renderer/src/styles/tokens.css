@@ -135,6 +135,11 @@ html {
   --glass-border: rgba(237, 228, 214, 0.09);
   --glass-filter: blur(var(--glass-blur));
   --glass-shadow: 0 1.5rem 3.125rem -2.125rem rgba(0, 0, 0, 0.8);
+  /* The app icon's tile (scripts/icon/build-icon.mjs): a glass card made opaque, since an icon
+     can't show what's behind it. The card's look (50% black over dark art) and its border (the
+     paper edge, a little lighter so it reads at 24 px), as solid colors. */
+  --app-icon-fill: #151515;
+  --app-icon-border: #3c3a37;
 
   /* ---- Tooltip / modal glass (darker) ---- */
   --tip-bg: rgba(0, 0, 0, 0.78);

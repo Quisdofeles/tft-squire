@@ -136,10 +136,10 @@ assets/backgrounds/         the set-wide splash (concert-stage.jpg, stored mirro
                             Help / Settings)
 engine/                     future Python screen-reading engine
 build/                      electron-builder resources (icon.ico + icon.png: the app icon, made by
-                            scripts/icon/build-icon.mjs: the full Icon.svg mark on a tile drawn with
-                            the card glass recipe read from tokens.css (--glass-bg over --c-void,
-                            --glass-border, --r-card), each size rendered on its own so the border
-                            stays 1px; .ico sizes 16-256: PNG at 256, 32-bit bitmaps below, which is
+                            scripts/icon/build-icon.mjs: the full Icon.svg mark on an opaque tile
+                            that looks like a card (--app-icon-fill, a solid --app-icon-border edge,
+                            --r-card corners; tokens.css), each size rendered on its own so the
+                            border stays 1px; .ico sizes 16-256: PNG at 256, 32-bit bitmaps below, which is
                             what Windows' taskbar handles best)
 out/                        (generated) compiled app, gitignored
 dist/                       (generated) installer output, gitignored
