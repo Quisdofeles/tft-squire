@@ -1235,7 +1235,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Every page title sits at exactly the same height', new Set(Object.values(titles)).size === 1, JSON.stringify(titles))
     await go('/live-game')
     const liveChips = await js(`[...document.querySelectorAll('.page-chip')].map((c) => c.textContent)`)
-    check('Live game: "Patch 19.1" and "Live for 00:00" chips above the title', JSON.stringify(liveChips) === '["Patch 19.1","Live for 00:00"]', liveChips.join(' | '))
+    check('Live game: "Patch 19.1c" and "Live for 00:00" chips above the title', JSON.stringify(liveChips) === '["Patch 19.1c","Live for 00:00"]', liveChips.join(' | '))
     check('Live game: the new sidebar icon (crossed swords), same size and stroke as the others', await js(`(() => { const l = document.querySelector('.sidebar__link[href="#/live-game"] svg'), b = document.querySelector('.sidebar__link[href="#/builder"] svg'); return /M14.5 17.5L3 6V3h3/.test(l.innerHTML) && l.getAttribute('stroke-width') === b.getAttribute('stroke-width') && l.getBoundingClientRect().width === b.getBoundingClientRect().width })()`))
 
     // + New comp in the builder header, beside the folder button.
@@ -1422,7 +1422,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
         await go(page)
         ends.push(await js(`document.querySelector('.app__page > .page').getBoundingClientRect().right`))
       }
-      check(`Every page's content ends at the same x (80% of the width) at ${size}`, ends.every((e) => e === ends[0]) && Math.abs(ends[0] - (await js(`Math.min(innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) * 120) * 0.8`))) < 1, ends.join(', '))
+      check(`Every page's content ends at the same x (85% of the width) at ${size}`, ends.every((e) => e === ends[0]) && Math.abs(ends[0] - (await js(`Math.min(innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) * 120) * 0.85`))) < 1, ends.join(', '))
     }
     win.setContentSize(1600, 1000)
 
