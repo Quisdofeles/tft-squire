@@ -295,22 +295,6 @@
 
 /* ---- Positioning ---- */
 
-/* A user comp's Positioning takes the full row width and the rest of the window: bigger hexes. */
-.overview[data-origin='user'] .hex-board--overview {
-  --hex-w: var(--ov-hex-w-user);
-}
-
-/* ...and its hero card runs the full height beside every row: the big hero hex. */
-.overview[data-origin='user'] .hero {
-  --hero-hex: var(--ov-hero-hex-user);
-  gap: var(--sp-5);
-}
-
-/* The board sits in the middle of the space it has. */
-.overview[data-origin='user'] .ov-pos__board {
-  flex: 1;
-}
-
 .ov-pos {
   flex: 1;
   align-items: center;

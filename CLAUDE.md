@@ -492,10 +492,10 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   Row 1: hero | Characters | Flex units. Row 2: the hero continues | Item priority | Exodia.
   Row 3: Stats | Positioning | Conditions. Row 4: the Guide, full width. A missing card's
   neighbour takes its column; empty cards are hidden. User comps (no Stats, Conditions, Guide):
-  the hero runs the full height with a big hex (`--ov-hero-hex-user`) and Positioning takes the
-  full width and the rest of the height (`--ov-hex-w-user`). **The page never scrolls**
-  (`page--fill`): every row takes its content's height and the last row (the Guide, or
-  Positioning) the rest; the Guide's text scrolls inside it only when it's very long.
+  the hero runs down beside rows 1-3, ending level with Positioning, which keeps its meta
+  height and only widens into the Conditions spot; nothing below (the owner's call,
+  2026-12-11). **The page never scrolls** (`page--fill`): every row takes its content's height
+  and the Guide's row the rest; the Guide's text scrolls inside it only when it's very long.
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
   builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item

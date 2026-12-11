@@ -379,8 +379,6 @@ html {
   --ov-mid-w: 41.5rem; /* Comp overview: middle column (Characters, Item priority, Positioning): 10 final-board hexes + gaps + padding, with a little slack */
   --ov-item: 2.25rem; /* Comp overview: Item priority / Exodia icons (6 Exodia items fit the right column at 16:9) */
   --ov-hex-w: 3.375rem; /* Comp overview: Positioning hexes (meta comps: kept small so the Guide gets the height) */
-  --ov-hex-w-user: 6rem; /* Comp overview: a user comp's Positioning hexes (full row width, no Guide under it) */
-  --ov-hero-hex-user: 10.25rem; /* Comp overview: a user comp's hero hex (its hero card runs the full height) */
   --guide-text-min-lines: 3; /* Comp overview: a Guide text always shows this many lines (scrolls past) */
   --meta-chip: 1.75rem; /* Conditions item chips (28px) */
   --meta-chip-x: 0.875rem; /* the small remove × on a condition chip */

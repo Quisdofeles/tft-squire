@@ -191,8 +191,8 @@ interface Place {
  * both are empty), 3 Positioning | Conditions, 4 the Guide (meta comps, when it has something).
  * Column 1: the hero beside rows 1-2, Stats beside row 3 (meta comps); a user comp's hero runs
  * down to the last row. A missing card's neighbour spreads into its column. `template` is the
- * grid's rows: content height, except the last, which takes the rest of the window (the Guide,
- * or Positioning when there's no Guide).
+ * grid's rows: content height, except the Guide's, which takes the rest of the window. With no
+ * Guide (user comps) Positioning keeps its meta height and the space below stays open.
  */
 function placeRows(has: { flex: boolean; prio: boolean; exodia: boolean; stats: boolean; guide: boolean; conds: boolean }) {
   const cells: Place[] = []
@@ -211,7 +211,7 @@ function placeRows(has: { flex: boolean; prio: boolean; exodia: boolean; stats: 
   } else cells.push({ key: 'hero', cols: [1, 1], rows: [1, pos] })
   if (has.guide) cells.push({ key: 'guide', cols: [1, 3], rows: [++r, r] })
   const template = Array.from({ length: r }, (_, i) =>
-    i + 1 < r ? 'auto' : has.guide ? 'minmax(var(--ov-guide-min-h), 1fr)' : 'minmax(auto, 1fr)'
+    i + 1 < r || !has.guide ? 'auto' : 'minmax(var(--ov-guide-min-h), 1fr)'
   ).join(' ')
   return { cells, template }
 }
