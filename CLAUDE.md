@@ -605,4 +605,8 @@ Prompts are planned in a separate chat and brought here. Each prompt is one focu
 - **Before every push, ask the owner first** with a simple yes / no / other question (e.g.
   "Push commit `abc123` 'Message' to origin/main?"). Only push on a yes, every time; an earlier
   yes does not cover later pushes.
+- **Always ask the owner before a QA run** (`scripts/harness/qa.mjs`, `qa-user.mjs`,
+  `qa-dev-access.mjs`; about 25 minutes together), every time, even when the prompt says to run
+  QA. Typecheck, build and hidden renders (`screenshots.mjs`) need no asking. When a change
+  breaks a QA check, still update the check so the next run passes.
 - **Never run `npm run release` unless the owner asks for a release in the prompt.**
