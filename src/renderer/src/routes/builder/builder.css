@@ -1508,9 +1508,9 @@ button.unit-flags__flag[data-flag='carry']::before {
   cursor: default;
 }
 
-/* Room for three rows of champions (the 10-champion limit + the + button), so every section's
-   text box ends at the same height. */
+/* Room for two rows of champions (the 12-champion limit, or fewer + the + button), so every
+   section's text box ends at the same height. */
 .guide-card .guide__units {
-  align-content: flex-start;
-  height: calc(3 * var(--meta-unit) + 2 * var(--sp-1));
+  align-content: start;
+  height: calc(2 * var(--meta-unit) + var(--sp-1));
 }

@@ -73,7 +73,7 @@
       "teamPlannerCode": 1036,
       "role": "Magic Fighter",
       "splashFocus": {
-        "x": 71,
+        "x": 75,
         "y": 40
       }
     },
@@ -790,8 +790,8 @@
       "teamPlannerCode": 1032,
       "role": "Attack Specialist",
       "splashFocus": {
-        "x": 82,
-        "y": 25
+        "x": 77,
+        "y": 23
       }
     },
     "DA_Jinx19": {

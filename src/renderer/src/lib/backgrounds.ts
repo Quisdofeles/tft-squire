@@ -10,8 +10,9 @@
 // least "cover" size, and placed by a focus point (x / y in % of the image), never translated
 // past its edges. Set splashes: the focus point lines up with the same point of the window
 // (like CSS object-position), and zoom scales up from cover. Champion splashes: the focus point
-// is the face ("splashFocus", computed by the harvest; default x 50 / y 30); it is placed in the open space
-// right of the page content, enlarging the art past cover only as much as that needs.
+// is the face ("splashFocus", set by hand; default x 50 / y 30); it is placed in the middle of the
+// open space right of the page content (but never cut by the window's right edge), enlarging the
+// art past cover only as much as that needs (at most --splash-max-zoom).
 
 import type { Champion } from '../types'
 
@@ -69,6 +70,9 @@ export interface FrameInput {
   faceY: number
   /** Champion splashes: most the art may grow past cover to place the face. */
   maxZoom: number
+  /** Champion splashes: about half a face's width, as a share of the art's width. The face
+   *  never goes closer than this to the window's right edge (so it's never cut off there). */
+  faceHalf: number
 }
 
 export interface FrameBox {
@@ -94,15 +98,21 @@ export function frameSplash(f: FrameInput): FrameBox {
     const height = f.imgH * s
     return { left: (f.winW - width) * fx, top: (f.winH - height) * fy, width, height }
   }
-  // Champion: put the face in the middle of the open space, as close to it as the art allows.
+  // Champion: put the face in the middle of the open space, as close to it as the art allows,
+  // but never so far right that the window's edge cuts it (a narrow open space: the face's left
+  // side then sits a little behind the page instead).
   const openLeft = clamp(f.contentRight, 0, f.winW)
-  const tx = openLeft + (f.winW - openLeft) / 2
   const ty = f.winH * f.faceY
-  // Smallest scale (≥ cover) where the face can sit at tx without exposing an edge.
-  let s = cover
-  if (fx > 0) s = Math.max(s, tx / (fx * f.imgW))
-  if (fx < 1) s = Math.max(s, (f.winW - tx) / ((1 - fx) * f.imgW))
-  s = Math.min(s, cover * f.maxZoom)
+  // Smallest scale (≥ cover, ≤ the zoom limit) where the face can sit at x without exposing an edge.
+  const scaleFor = (x: number): number => {
+    let s = cover
+    if (fx > 0) s = Math.max(s, x / (fx * f.imgW))
+    if (fx < 1) s = Math.max(s, (f.winW - x) / ((1 - fx) * f.imgW))
+    return Math.min(s, cover * f.maxZoom)
+  }
+  let tx = openLeft + (f.winW - openLeft) / 2
+  tx = Math.min(tx, f.winW - f.faceHalf * f.imgW * scaleFor(tx))
+  const s = scaleFor(tx)
   const width = f.imgW * s
   const height = f.imgH * s
   const left = clamp(tx - fx * width, f.winW - width, 0)

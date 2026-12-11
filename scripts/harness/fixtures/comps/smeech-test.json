@@ -1,5 +1,5 @@
 {
-  "format": 2, "id": "smeech-test", "name": "Smeech Slayers", "setId": "set-19", "patch": "19.1", "tier": "A",
+  "format": 2, "id": "smeech-test", "name": "Smeech Slayers", "setId": "set-19", "patch": "19.1c", "tier": "A",
   "playstyle": { "speed": "standard", "difficulty": "hard" },
   "board": [{ "championId": "DA_Smeech19", "carry": true, "core": false, "star": 1, "itemIds": [], "slot": 0, "hex": { "row": 1, "col": 3 } }],
   "itemPriority": [{ "championId": "DA_Smeech19", "itemIds": ["DA_Bloodthirster"] }],

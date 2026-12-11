@@ -1,5 +1,5 @@
 {
-  "format": 2, "id": "leona-bodyguard-test", "name": "Bodyguard Leona", "setId": "set-19", "patch": "19.1", "tier": "A",
+  "format": 2, "id": "leona-bodyguard-test", "name": "Bodyguard Leona", "setId": "set-19", "patch": "19.1c", "tier": "A",
   "playstyle": { "speed": "fast8", "difficulty": "easy" },
   "board": [
     { "championId": "DA_Leona19", "carry": true, "core": false, "star": 2, "itemIds": ["DA_SunfireCape"], "slot": 0, "hex": { "row": 0, "col": 3 } },

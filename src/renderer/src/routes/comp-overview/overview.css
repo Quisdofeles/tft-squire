@@ -4,14 +4,20 @@
  * card edge lines up: right (the rest of the page): final board strip, early units / item
  * priority / flex units, positioning + alt builds, the Guide; left (300px): the hero beside the
  * first two, Stats beside positioning, Conditions beside the Guide. Long text wraps inside its
- * card (overflow-wrap: anywhere on body, global.css).
+ * card (overflow-wrap: anywhere on body, global.css). The page never scrolls: it fills the
+ * window and the Guide's text scrolls inside its card.
  */
 
+/* The page fits the window (page--fill): the rows above the Guide take their content's height,
+   the Guide's row the rest (grid-template-rows from placeRows). */
 .overview {
   display: grid;
   grid-template-columns: 18.75rem minmax(0, 1fr);
   grid-auto-rows: auto;
+  align-content: start;
   gap: var(--sp-4);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* One grid cell: the card (or row of cards) in it fills it, so cards beside each other end
@@ -325,9 +331,15 @@
   gap: var(--sp-4);
 }
 
+/* One line: Early and Flex units as wide as their units, Item priority the rest (it saves a row
+   for the Guide). */
 .ov-trio > .ov-mini {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+.ov-trio > .ov-mini--start {
+  flex: 1 1 0;
 }
 
 /* Many items: Item priority takes its own full line. */
@@ -495,12 +507,19 @@
 
 /* ---- Guide (bottom of the main column) + Conditions (side column); shared parts in game.css ---- */
 
+/* The Guide's row takes the rest of the window (the page never scrolls): each section's text
+   scrolls inside it, its title and champions stay put. */
 .ov-guide {
   gap: var(--sp-3);
 }
 
+.ov-guide > .guide {
+  flex: 1;
+}
+
 .ov-guide .guide__text--read {
-  max-height: 12rem;
+  flex: 0 1 auto;
+  min-height: calc(var(--guide-text-min-lines) * 1lh);
   overflow-y: auto;
 }
 

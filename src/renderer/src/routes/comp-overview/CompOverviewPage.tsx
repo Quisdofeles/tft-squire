@@ -42,7 +42,7 @@ import './overview.css'
 
 function Shell({ children, chips, actions }: { children: ReactNode; chips?: ReactNode[]; actions?: ReactNode }) {
   return (
-    <div className="page page--overview">
+    <div className="page page--fill page--overview">
       <PageHeader first="Comp" second="Overview" chips={chips} actions={actions} lead={<BackButton />} />
       {children}
     </div>
@@ -138,7 +138,7 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
   return (
     <TooltipProvider render={render}>
       <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} editable={editable} />}>
-        <div className="overview" data-origin={comp.origin}>
+        <div className="overview" data-origin={comp.origin} style={{ gridTemplateRows: rows.template }}>
           <Cell rows={rows.hero} side>
             <Hero comp={comp} carry={carry} statuses={statuses} />
           </Cell>
@@ -187,6 +187,7 @@ type Rows = [number, number] // first and last grid row (1-based)
  * Stats beside Positioning, Conditions beside the Guide (or in a row of its own when there's no
  * Guide). The last left card reaches down to the last right row. Conditions beside the Guide
  * doesn't size its row (contain): the Guide's height wins and the chips scroll inside.
+ * `template` is the grid's rows: the Guide's row takes what's left of the window.
  */
 function placeRows(has: { trio: boolean; stats: boolean; guide: boolean; conds: boolean }) {
   let r = 1
@@ -203,7 +204,10 @@ function placeRows(has: { trio: boolean; stats: boolean; guide: boolean; conds: 
     const next = starts[i + 1]
     left[s.key] = [s.at, next ? next.at - 1 : Math.max(s.at, lastRight)]
   })
-  return { strip, trio, pair, guide, hero: left.hero as Rows, stats: left.stats ?? null, conds: left.conds ?? null, condsContained: !!guide }
+  // The page fits the window: every row takes its content's height, except the Guide's, which
+  // takes the rest (its text scrolls inside the card).
+  const template = Array.from({ length: lastRight }, (_, i) => (guide && i + 1 === guide[0] ? 'minmax(var(--ov-guide-min-h), 1fr)' : 'auto')).join(' ')
+  return { strip, trio, pair, guide, hero: left.hero as Rows, stats: left.stats ?? null, conds: left.conds ?? null, condsContained: !!guide, template }
 }
 
 /** One grid cell: its card (or row of cards) fills it. */
@@ -438,7 +442,7 @@ function BoardStrip({ comp }: { comp: Comp }) {
 }
 
 /** More items than fit beside Early / Flex units: Item priority gets its own line. */
-const LONG_PRIORITY = 6
+const LONG_PRIORITY = 9
 
 function Trio({ comp }: { comp: Comp }) {
   const { lk } = useSetData()

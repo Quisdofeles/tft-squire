@@ -3,7 +3,7 @@
   "id": "meta-guide-test",
   "name": "Zeri Fast 9 guide",
   "setId": "set-19",
-  "patch": "19.1",
+  "patch": "19.1c",
   "tier": "S",
   "playstyle": {
     "speed": "fast9",
@@ -275,7 +275,7 @@
       ]
     },
     "phase2": {
-      "text": "Stage 3-4: level to 8 at 4-1 and roll for Zeri 2. Add Bard for the Jazz breakpoint.\n\nPosition Zeri in the back corner.",
+      "text": "Stage 3-4: level to 8 at 4-1 and roll for Zeri 2. Add Bard for the Jazz breakpoint.\n\nPosition Zeri in the back corner. If the lobby is heavy on assassins, swap corners and put Leona and Galio on the same side so they soak the dive together. Keep the frontline items on Leona until Galio hits 2 stars, then move them over.\n\nWith a strong board at 4-2, hold your gold above 50 and roll only to stabilise; with a weak board, roll down to 20 and look for a 2-star Zeri before anything else. Later in the stage, pick up Dr. Mundo as a second tank and sell the weakest frontliner.",
       "championIds": [
         "DA_Zeri19",
         "DA_Bard19",
@@ -283,7 +283,12 @@
         "DA_Galio19",
         "DA_Vi19",
         "DA_Jax19",
-        "DA_DrMundo19"
+        "DA_DrMundo19",
+        "DA_Elise19",
+        "DA_Gnar19",
+        "DA_Katarina19",
+        "DA_Kayn19",
+        "DA_Kennen19"
       ]
     },
     "phase3": {

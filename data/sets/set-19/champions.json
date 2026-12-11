@@ -55,7 +55,7 @@
     "iconPath": "set-19/champions/icons/DA_Katarina19.png",
     "teamPlannerCode": 1036,
     "splashFocus": {
-      "x": 71,
+      "x": 75,
       "y": 40
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Katarina19.webp",
@@ -1196,8 +1196,8 @@
     "iconPath": "set-19/champions/icons/DA_Jhin19.png",
     "teamPlannerCode": 1032,
     "splashFocus": {
-      "x": 82,
-      "y": 25
+      "x": 77,
+      "y": 23
     },
     "splashFullPath": "set-19/champions/splash-full/DA_Jhin19.webp",
     "plannerPortraitPath": "set-19/champions/planner-portraits/DA_Jhin19.webp",

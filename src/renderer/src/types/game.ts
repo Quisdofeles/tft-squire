@@ -173,7 +173,7 @@ export interface SetManifest {
   /** Set name, when known (e.g. "Prismatic Tour"). */
   setName: string
   /**
-   * TFT patch, e.g. "19.1", taken from CommunityDragon's Unreal export build for this set.
+   * TFT patch, e.g. "19.1c", taken from CommunityDragon's Unreal export build for this set.
    * If that isn't available it falls back to the data source's own version (Data Dragon and
    * CommunityDragon's en_us.json use League client numbering, e.g. "16.23").
    */

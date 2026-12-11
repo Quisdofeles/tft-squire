@@ -2,7 +2,8 @@
 // Conditions cards (dev mode, editable) and on the Comp overview (everyone, read only).
 //
 // - Guide: four sections side by side ("When to play", Phase 1-3), each a text and champions
-//   with no star levels. Display only: never read by comp suggestions.
+//   with no star levels (at most two rows of them). Display only: never read by comp
+//   suggestions. The text scrolls inside its section; the title and champions stay put.
 // - Conditions: three stacked rows (Items, Units with a star level, Augments). Structured data a
 //   future comp suggestion algorithm reads.
 // With `edit`, every part can be changed: a + per row / section opens a picker, a guide champion
@@ -10,7 +11,7 @@
 // a unit's stars set its level. Without it, it's read only and empty rows are left out.
 
 import type { ReactNode } from 'react'
-import { isConditionsEmpty, isGuideEmpty, GUIDE_LABEL } from '../lib/comp-format'
+import { isConditionsEmpty, isGuideEmpty, GUIDE_LABEL, MAX_GUIDE_UNITS } from '../lib/comp-format'
 import { useSetData } from '../lib/set-data'
 import { type CompConditions, type CompGuide, GUIDE_SECTIONS, type GuideSectionKey } from '../types'
 import { AugmentTile, ChampionArt, ItemIcon } from './game'
@@ -86,7 +87,8 @@ export function GuideSections({ guide, edit }: { guide: CompGuide; edit?: GuideE
                     </span>
                   )
                 })}
-                {edit && <AddButton label={`Add a champion to ${title}`} onClick={() => edit.onAdd(key)} />}
+                {/* Full (two rows): no + (it would start a third row); removing one brings it back. */}
+                {edit && ids.length < MAX_GUIDE_UNITS && <AddButton label={`Add a champion to ${title}`} onClick={() => edit.onAdd(key)} />}
               </div>
             )}
           </section>

@@ -667,7 +667,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Guide +: the champion picker (every champion)', (await count('.modal .picker__champion')) > 50)
     await click('.modal .picker__champion', 0)
     await click('.modal .picker__champion', 1)
-    check('…picked champions are marked, the count shows', (await count('.modal .picker__champion[aria-pressed="true"]')) === 2 && /2 \/ 10 chosen/.test((await text('.modal .picker__count')) ?? ''))
+    check('…picked champions are marked, the count shows', (await count('.modal .picker__champion[aria-pressed="true"]')) === 2 && /2 \/ 12 chosen/.test((await text('.modal .picker__count')) ?? ''))
     await click('.modal .modal__footer .btn--primary')
     const phase1 = '.guide-card .guide__section:nth-child(2) .meta-unit--guide'
     check('Phase 1 shows them, no star levels', (await count(phase1)) === 2 && (await count('.guide-card .meta-unit__stars')) === 0)
@@ -704,6 +704,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     const edges = await js(`(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const e = (s) => { const b = r(s); return b ? [Math.round(b.top), Math.round(b.bottom)] : null }; return { hero: e('.hero'), strip: e('.ov-strip'), trio: e('.ov-trio'), stats: e('.ov-stats'), pos: e('.ov-pos'), conds: e('.ov-conds'), guide: e('.ov-guide') } })()`)
     const same = (a, b) => !!a && !!b && Math.abs(a - b) <= 1
     check('Comp overview grid: hero = Characters top to the early / priority / flex row bottom; Stats = Positioning; Conditions = Guide', same(edges.hero[0], edges.strip[0]) && same(edges.hero[1], (edges.trio ?? edges.strip)[1]) && same(edges.stats[0], edges.pos[0]) && same(edges.stats[1], edges.pos[1]) && same(edges.conds[0], edges.guide[0]) && same(edges.conds[1], edges.guide[1]) && same(edges.guide[1], edges.conds[1]), JSON.stringify(edges))
+    const fit = await js(`({ doc: document.documentElement.scrollHeight, win: innerHeight, guide: Math.round(document.querySelector('.ov-guide').getBoundingClientRect().bottom) })`)
+    check('Comp overview: the page never scrolls; the Guide ends inside the window', fit.doc <= fit.win + 1 && fit.guide <= fit.win, JSON.stringify(fit))
     await go('/dev')
     const devChanges = await js(`[...document.querySelectorAll('.dev-list--changes li')].map((l) => l.textContent)`)
     check('Dev mode page: the change list in plain words', devChanges.includes(`Added 2-star ${unitName} to Jazz Zeri high cap conditions`) && devChanges.includes('Wrote When to play in Jazz Zeri high cap guide'), devChanges.join(' | '))

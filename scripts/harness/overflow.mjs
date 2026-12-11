@@ -17,8 +17,14 @@ export const OVERFLOW_JS = `(() => {
   for (const box of document.querySelectorAll(BOXES)) {
     const cs = getComputedStyle(box)
     if (cs.display === 'none' || cs.visibility === 'hidden') continue
-    if (box.scrollWidth > box.clientWidth + 1 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') {
-      problems.push('content wider than ' + name(box) + ' (' + box.scrollWidth + ' > ' + box.clientWidth + ')')
+    // A tooltip's arrow hangs over its edge on purpose (past the right edge when it opens to the
+    // left of its anchor): measure without it.
+    const arrow = box.querySelector(':scope > .tip__arrow')
+    if (arrow) arrow.style.display = 'none'
+    const sw = box.scrollWidth
+    if (arrow) arrow.style.display = ''
+    if (sw > box.clientWidth + 1 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') {
+      problems.push('content wider than ' + name(box) + ' (' + sw + ' > ' + box.clientWidth + ')')
     }
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)

@@ -224,7 +224,7 @@ textarea {
   --rail: var(--sidebar-rail);
 }
 
-/* Content starts right of the sidebar and ends at --content-right (75% of the window, tokens.css),
+/* Content starts right of the sidebar and ends at --content-right (90% of the window, tokens.css),
    on every page, leaving the rest on the right for the splash art. */
 .app__page {
   margin-left: calc(var(--edge) + var(--rail) + var(--main-gap));

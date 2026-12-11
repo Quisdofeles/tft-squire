@@ -201,7 +201,9 @@ shipped) stays for when it's back. Set 19's full splashes (`champions/splash-ful
 hand-enhanced 2× art (~2012 wide), not the harvest's: a re-harvest with `--force` would replace
 them. Their face positions (`splashFocus`, the middle of the face in % of the image) were set by
 hand for all 94 (2026-12-06), in both `champions.json` and `overrides.json` (so a re-harvest
-keeps them). Sona's (`DA_Sona19`, 2026-12-09) is cropped to 1480 wide (the right side of the
+keeps them); Jhin and Katarina corrected 2026-12-10 (their faces sat behind the 90% layout).
+The patch shown everywhere is `manifest.json`'s `patch` (19.1c, set by hand 2026-12-10; a
+re-harvest would reset it). Sona's (`DA_Sona19`, 2026-12-09) is cropped to 1480 wide (the right side of the
 art trimmed) so her face, at x 84%, can reach the open space; her icon, Team Planner portrait and
 card are crops of the same Set 19 art. Backgrounds put the face in the middle of the open space at `--splash-face-y` (39%)
 down; faces near the top of their art land a little higher (the image can't move further down
@@ -387,9 +389,11 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   read only, for everyone, hidden while empty: the Guide at the bottom of the right column,
   Conditions beside it on the left. Both are drawn by `components/CompGuide.tsx`.
   - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
-    ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 10
-    champions). + opens the champion picker; clicking a champion removes it. **Display only:
-    never read by comp suggestions.**
+    ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 12
+    champions: two rows of `--guide-row-units` (6), never a third; the + hides when full). +
+    opens the champion picker; clicking a champion removes it. All four sections are exactly as
+    wide. On the Comp overview the text scrolls inside its section; title and champions stay
+    put. **Display only: never read by comp suggestions.**
   - **Conditions** (`conditions`): `{ itemIds, units: [{ championId, star: 1 | 2 | 3 }],
     augmentIds }`, three stacked rows (Items, Units, Augments), each with a + picker; a chip's
     small × (on hover) removes it, a unit's stars set its level. Items can be any kind (the
@@ -469,15 +473,19 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   height. Team compositions' title follows the tab: TEAMS ▸ TIER LIST, ITEMS ▸ TIER LIST,
   AUGMENTS ▸ TIER LIST, and BEST IN SLOT (one color, no arrow). Live game: Patch + "Live for
   00:00" (placeholder).
-- **Open space on the right:** the sidebar + page content take `--content-share` (80%) of the
-  window width on every page (one value in tokens.css; `.page` in global.css). At 1920 wide
-  every page ends at x 1536; ultrawide windows keep 16:9 proportions and get more splash.
+- **Open space on the right:** the sidebar + page content take `--content-share` (90%, the owner's call,
+  2026-12-10; was 80%) of the window width on every page (one value in tokens.css; `.page` in
+  global.css). At 1920 wide every page ends at x 1728; ultrawide windows keep 16:9 proportions
+  and get more splash.
 - **Comp overview grid:** one grid, two columns on shared rows (`placeRows` in
   CompOverviewPage.tsx), so every left card edge meets a right one. Right: Characters, the early
   units / item priority / flex units row, Positioning + Alt builds, the Guide (empty rows
   skipped). Left: the compact hero (`--hero-hex-compact`, two rows of traits) beside the first
   two, Stats beside Positioning, Conditions beside the Guide (it doesn't size that row: the
-  Guide's height wins). The last left card reaches the last right row.
+  Guide's height wins). The last left card reaches the last right row. **The page never
+  scrolls** (`page--fill`): every row takes its content's height and the Guide's row the rest
+  (at least `--ov-guide-min-h`); the Guide's text scrolls inside it. Early units, Item priority
+  and Flex units share one row (Item priority gets its own line past 9 items).
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
   builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item
@@ -505,9 +513,11 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   list / Live game / Help / Settings: the set-wide splash (fixed: Concert stage (`backgrounds/concert-stage.jpg`, 3439×1439, stored mirrored so the stage
   is on the right), zoom 130%, focus 0/50 so the stage lands in the open space; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
   (`champions/splash-full/`), its face (`splashFocus`) placed in the middle of the open space,
-  39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.15×
-  (`--splash-max-zoom`: faces near the middle of their art stop a little left of the target
-  instead of zooming further); if it's missing or fails, the set-wide splash. Splash dim 20% (champion) / 0% (set) under a black fade: strength 80%, reach
+  39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.45×
+  (`--splash-max-zoom`, raised from 1.15 for the 90% layout: a face needs up to ~1.44× to reach
+  the open space), but never so far right that the window edge cuts the face
+  (`--splash-face-half`: a face is about 7% of the art's width either side of its middle; with
+  only 10% open space, a face's left part may sit just behind the cards); if it's missing or fails, the set-wide splash. Splash dim 20% (champion) / 0% (set) under a black fade: strength 80%, reach
   90%, angle 90°, full strength for the first half of the reach. Glass 50% / 12px. These are
   fixed theme values (Settings > Appearance was removed in Layout round 2; an old saved
   `squire.appearance` is cleared on launch).

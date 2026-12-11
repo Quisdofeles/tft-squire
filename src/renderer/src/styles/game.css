@@ -683,31 +683,30 @@ button.augment-tile:hover {
   border-radius: calc(var(--r-item) - var(--line-2));
 }
 
-/* Guide: four sections side by side, thin lines between them. */
+/* Guide: four sections side by side, each exactly as wide (the gaps, not padding, hold the
+   lines between them). */
 .guide {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--guide-gap);
   min-height: 0;
 }
 
 .guide__section {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   min-width: 0;
   min-height: 0;
-  padding: 0 var(--sp-3);
 }
 
-.guide__section:first-child {
-  padding-left: 0;
-}
-
-.guide__section:last-child {
-  padding-right: 0;
-}
-
-.guide__section + .guide__section {
+.guide__section + .guide__section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--guide-gap) / -2);
   border-left: var(--line) solid var(--hairline-color);
 }
 
@@ -738,12 +737,21 @@ textarea.guide__text {
   line-height: var(--lh-copy);
 }
 
+/* At most two rows: --guide-row-units per row (MAX_GUIDE_UNITS = twice that); portraits shrink
+   when a section is too narrow for a full row. */
 .guide__units {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--guide-row-units), minmax(0, var(--meta-unit)));
   align-items: center;
   gap: var(--sp-1);
   flex: none;
+}
+
+.guide__units .meta-unit__art,
+.guide__units .meta-add {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .meta-unit--guide {

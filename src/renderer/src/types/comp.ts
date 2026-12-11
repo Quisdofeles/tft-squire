@@ -156,7 +156,7 @@ export interface Comp {
   onTierList: boolean
   /** Which set this comp belongs to, matches a folder in data/sets/. */
   setId: string
-  /** Patch the comp was last saved on, e.g. "19.1". */
+  /** Patch the comp was last saved on, e.g. "19.1c". */
   patch: string | null
   tier: CompTier
   /** Place inside its tier on the Tier list, 0 = first. Null = not placed by hand yet. */
