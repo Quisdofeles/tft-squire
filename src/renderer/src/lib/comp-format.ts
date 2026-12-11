@@ -67,8 +67,8 @@ export const GUIDE_LABEL: Record<GuideSectionKey, string> = {
   phase2: 'Phase 2',
   phase3: 'Phase 3'
 }
-/** Champions per Guide section: two rows of --guide-row-units (tokens.css), so never a third row. */
-export const MAX_GUIDE_UNITS = 12
+/** Champions per Guide section (builder: two rows of --guide-row-units; overview: one row when it fits). */
+export const MAX_GUIDE_UNITS = 10
 
 export const emptyGuide = (): CompGuide =>
   Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, { text: '', championIds: [] }])) as unknown as CompGuide

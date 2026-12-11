@@ -372,7 +372,8 @@ html {
   --prio-item: 2rem; /* Item priority / Exodia icons at most (they shrink so a full row fits) */
   --prio-arrow: 0.5rem;
   --meta-unit: 1.875rem; /* Guide / Conditions champion portraits (30px) */
-  --guide-row-units: 6; /* Guide champions per row; two rows at most (MAX_GUIDE_UNITS = 12) */
+  --guide-row-units: 6; /* Team builder: Guide champions per row; two rows at most (MAX_GUIDE_UNITS = 10) */
+  --guide-row-units-overview: 10; /* Comp overview: every Guide champion on one row (= MAX_GUIDE_UNITS) */
   --guide-gap: 1.5rem; /* between the Guide's four sections (a line in the middle) */
   --ov-guide-min-h: 14rem; /* Comp overview: the Guide row never gets shorter than this */
   --ov-side-w: 18.75rem; /* Comp overview: left column (hero, Stats) */

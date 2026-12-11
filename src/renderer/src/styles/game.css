@@ -737,8 +737,8 @@ textarea.guide__text {
   line-height: var(--lh-copy);
 }
 
-/* At most two rows: --guide-row-units per row (MAX_GUIDE_UNITS = twice that); portraits shrink
-   when a section is too narrow for a full row. */
+/* Team builder: at most two rows of --guide-row-units (MAX_GUIDE_UNITS = 10); portraits shrink
+   when a section is too narrow for a full row. The Comp overview fills the width first (overview.css). */
 .guide__units {
   display: grid;
   grid-template-columns: repeat(var(--guide-row-units), minmax(0, var(--meta-unit)));

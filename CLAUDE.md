@@ -391,11 +391,13 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   read only, for everyone, hidden while empty: Conditions right of Positioning (row 3, as
   tall), the Guide full width under them (row 4). Both are drawn by `components/CompGuide.tsx`.
   - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
-    ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 12
-    champions: two rows of `--guide-row-units` (6), never a third; the + hides when full). +
-    opens the champion picker; clicking a champion removes it. All four sections are exactly as
-    wide. On the Comp overview the text scrolls inside its section; title and champions stay
-    put. **Display only: never read by comp suggestions.**
+    ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 10
+    champions, `MAX_GUIDE_UNITS`; older files keep their first 10. Builder: two rows of
+    `--guide-row-units` (6); the + hides when full). + opens the champion picker; clicking a
+    champion removes it. All four sections are exactly as wide. On the Comp overview the
+    champions sit on one row across the section (`--guide-row-units-overview`, shrinking a
+    little in a narrow section), and the text scrolls inside its section;
+    title and champions stay put. **Display only: never read by comp suggestions.**
   - **Conditions** (`conditions`): `{ itemIds, units: [{ championId, star: 1 | 2 | 3 }],
     augmentIds }`, three stacked rows (Items, Units, Augments), each with a + picker; a chip's
     small × (on hover) removes it, a unit's stars set its level. Items can be any kind (the

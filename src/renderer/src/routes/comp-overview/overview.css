@@ -378,6 +378,12 @@
   display: none;
 }
 
+/* Champions fill the section's width: one row of up to MAX_GUIDE_UNITS (10), full size when they
+   fit, shrinking a little when the section is narrower, so the 10th never wraps on its own. */
+.ov-guide .guide__units {
+  grid-template-columns: repeat(var(--guide-row-units-overview), minmax(0, var(--meta-unit)));
+}
+
 /* Conditions: tighter than the builder card. Beside Positioning, each row keeps its natural
    height and only shrinks (chips scrolling inside) when Positioning is shorter than all three. */
 .ov-conds {
