@@ -27,7 +27,7 @@ scrolling, 5 Comp overview).
 
 References: `docs/reference/round-3/` (1-4 = the problems, 5-6 = where content should end).
 
-- Content + sidebar take 90% of the window (the owner asked 81%, then 80%; 90% on 2026-12-10). Every page ends at
+- Content + sidebar take 90% of the window (the owner asked 81%, then 80%; 85% on 2026-12-10). Every page ends at
   the same x (QA measures it at five sizes).
 - Fixed card sizes in the Team builder; pool 23.5rem, traits 12.5rem (narrower), the board
   column takes the rest. Board cards and hexes scale with the board card.

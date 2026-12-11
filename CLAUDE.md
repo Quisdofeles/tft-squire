@@ -201,7 +201,7 @@ shipped) stays for when it's back. Set 19's full splashes (`champions/splash-ful
 hand-enhanced 2× art (~2012 wide), not the harvest's: a re-harvest with `--force` would replace
 them. Their face positions (`splashFocus`, the middle of the face in % of the image) were set by
 hand for all 94 (2026-12-06), in both `champions.json` and `overrides.json` (so a re-harvest
-keeps them); Jhin and Katarina corrected 2026-12-10 (their faces sat behind the 90% layout).
+keeps them); Jhin and Katarina corrected 2026-12-10 (their face points were off).
 The patch shown everywhere is `manifest.json`'s `patch` (19.1c, set by hand 2026-12-10; a
 re-harvest would reset it). Sona's (`DA_Sona19`, 2026-12-09) is cropped to 1480 wide (the right side of the
 art trimmed) so her face, at x 84%, can reach the open space; her icon, Team Planner portrait and
@@ -473,9 +473,9 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   height. Team compositions' title follows the tab: TEAMS ▸ TIER LIST, ITEMS ▸ TIER LIST,
   AUGMENTS ▸ TIER LIST, and BEST IN SLOT (one color, no arrow). Live game: Patch + "Live for
   00:00" (placeholder).
-- **Open space on the right:** the sidebar + page content take `--content-share` (90%, the owner's call,
-  2026-12-10; was 80%) of the window width on every page (one value in tokens.css; `.page` in
-  global.css). At 1920 wide every page ends at x 1728; ultrawide windows keep 16:9 proportions
+- **Open space on the right:** the sidebar + page content take `--content-share` (85%, the owner's call,
+  2026-12-10; was 80%, briefly 90%) of the window width on every page (one value in tokens.css; `.page` in
+  global.css). At 1920 wide every page ends at x 1632; ultrawide windows keep 16:9 proportions
   and get more splash.
 - **Comp overview grid:** one grid, two columns on shared rows (`placeRows` in
   CompOverviewPage.tsx), so every left card edge meets a right one. Right: Characters, the early
@@ -513,11 +513,11 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   list / Live game / Help / Settings: the set-wide splash (fixed: Concert stage (`backgrounds/concert-stage.jpg`, 3439×1439, stored mirrored so the stage
   is on the right), zoom 130%, focus 0/50 so the stage lands in the open space; `THEME_SPLASH`). Team builder / Comp overview: the carry's full splash
   (`champions/splash-full/`), its face (`splashFocus`) placed in the middle of the open space,
-  39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.45×
-  (`--splash-max-zoom`, raised from 1.15 for the 90% layout: a face needs up to ~1.44× to reach
-  the open space), but never so far right that the window edge cuts the face
-  (`--splash-face-half`: a face is about 7% of the art's width either side of its middle; with
-  only 10% open space, a face's left part may sit just behind the cards); if it's missing or fails, the set-wide splash. Splash dim 20% (champion) / 0% (set) under a black fade: strength 80%, reach
+  39% down (`--splash-face-y`), enlarging past cover only as needed, at most 1.2×
+  (`--splash-max-zoom`; kept low so the art never looks blurry: a face that would need more
+  stops a little left, overlapping the cards slightly, e.g. Mel), but never so far right that
+  the window edge cuts the face (`--splash-face-half`: a face is about 7% of the art's width
+  either side of its middle); if it's missing or fails, the set-wide splash. Splash dim 20% (champion) / 0% (set) under a black fade: strength 80%, reach
   90%, angle 90°, full strength for the first half of the reach. Glass 50% / 12px. These are
   fixed theme values (Settings > Appearance was removed in Layout round 2; an old saved
   `squire.appearance` is cleared on launch).
