@@ -1,9 +1,9 @@
 // The Team builder's detail cards: Item priority (under the board) and Comp stats (under the
 // pool). Both have fixed sizes from the layout; their content adapts to them.
 //
-// Strong augments and the overview extras (difficulty, augment path, level 9 add, early / flex
-// units, alt builds) were taken out of the builder in Layout round 2; their data stays in the
-// comp files and shows on the Comp overview until a new editor for them is added. The Guide and
+// The overview extras (difficulty, level 9 add, early / flex units, alt builds) were taken out of
+// the builder in Layout round 2; their data stays in the comp files and shows on the Comp
+// overview until a new editor for them is added. The Guide and
 // Conditions cards (meta comps) are in MetaCards.tsx.
 
 import { useEffect, useRef, useState } from 'react'

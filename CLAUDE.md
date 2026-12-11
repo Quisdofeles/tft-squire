@@ -370,10 +370,12 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   is edited there; don't add overview-only fields without a way to edit them in the builder.
   Comp-info cards (Comp stats, Guide, Conditions and any later one) are meta-only: shown in the
   builder only for a meta comp (so only in dev mode), never for user comps.
-  Exception for now (Layout round 2, the owner's call): Strong augments and the overview extras
-  (difficulty, augment path, level 9 add, early / flex units, alt builds) aren't editable in the
-  builder until a new editor is added; their data stays in the files and shows on the Comp
-  overview. Comp stats has tier, playstyle (the
+  Exception for now (Layout round 2, the owner's call): the overview extras (difficulty, level
+  9 add, early / flex units, alt builds) aren't editable in the builder until a new editor is
+  added; their data stays in the files and shows on the Comp overview. Strong augments and the
+  augment path (`augments`, `augmentPath`) are no longer shown anywhere (the Strong augments
+  card was removed from the overview: Conditions covers augments); the fields stay in the files.
+  Comp stats has tier, playstyle (the
   Team compositions filter), trend, the stats (typed by hand) and play rate; Playstyle (two rows
   of three, one control), Trend and Play rate are segmented controls with a sliding pill
   (`components/SegPill.tsx`); clicking the active option clears it. The Comp overview's Stats
@@ -382,8 +384,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   comps, so a user comp never has them). Builder: row 2 under Item priority (Guide) and under
   Traits (Conditions), the same height as Comp stats, bottoms in one line (`'stats guide conds'`
   in builder.css); only for a meta comp, so only in dev mode, saved to the draft. Comp overview:
-  read only, for everyone, hidden while empty: the Guide at the bottom of the main column,
-  Conditions in the side column under Stats. Both are drawn by `components/CompGuide.tsx`.
+  read only, for everyone, hidden while empty: the Guide at the bottom of the right column,
+  Conditions beside it on the left. Both are drawn by `components/CompGuide.tsx`.
   - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
     ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 10
     champions). + opens the champion picker; clicking a champion removes it. **Display only:
@@ -470,6 +472,12 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 - **Open space on the right:** the sidebar + page content take `--content-share` (80%) of the
   window width on every page (one value in tokens.css; `.page` in global.css). At 1920 wide
   every page ends at x 1536; ultrawide windows keep 16:9 proportions and get more splash.
+- **Comp overview grid:** one grid, two columns on shared rows (`placeRows` in
+  CompOverviewPage.tsx), so every left card edge meets a right one. Right: Characters, the early
+  units / item priority / flex units row, Positioning + Alt builds, the Guide (empty rows
+  skipped). Left: the compact hero (`--hero-hex-compact`, two rows of traits) beside the first
+  two, Stats beside Positioning, Conditions beside the Guide (it doesn't size that row: the
+  Guide's height wins). The last left card reaches the last right row.
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
   builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item
@@ -540,7 +548,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   +N, tank / damage), card sizes with 0-12 items, every star and item on a full board,
   autosave / draft restore / delete, Team compositions (both views, drag and drop), Best in
   slot (hand-set file, fixed header, scroll area edge), the segmented controls, + New comp,
-  hover-only board stars, the overview's three-row traits (1 / 10 / 16 traits), equal title
+  hover-only board stars, the overview's two-row traits (1 / 10 / 16 traits) and grid (left
+  card edges = right card edges), equal title
   heights on every page, the comp migration, Help / Settings / fixed theme, the layout check (`overflow.mjs`
   LAYOUT_JS: nothing outside its card, nothing taller than its box, no overlapping clickables)
   on every page at five sizes, and the branded-UI checks, with real mouse/keyboard input (about

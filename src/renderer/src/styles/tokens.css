@@ -381,6 +381,7 @@ html {
   --unit-hex-md: 3rem; /* early / flex units */
   --carry-hex: 4.875rem; /* tier list carry, 78px */
   --hero-hex: 10.25rem; /* 164px */
+  --hero-hex-compact: 6.5rem; /* the Comp overview hero (104px): fits beside Characters + the early / priority / flex row */
   --item-badge: 1.125rem;
   --augment-tile: 2.875rem; /* 46px */
   --augment-tile-sm: 3rem;

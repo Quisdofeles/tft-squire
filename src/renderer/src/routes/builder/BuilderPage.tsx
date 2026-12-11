@@ -33,8 +33,8 @@ import './builder.css'
 // Layout (docs/reference/round-2/, Layout round 2): three columns whose top row is one height:
 // Champions / Items | the board with Item priority under it | Traits. The bottom row (meta comps
 // only, so dev mode only): Comp stats | Guide | Conditions, one height, bottoms lined up.
-// Strong augments and the other Comp overview extras (early / flex units, level 9 add, alt
-// builds, augment path) aren't edited here; their data stays in the comp files and on the overview.
+// The other Comp overview extras (early / flex units, level 9 add, alt builds) aren't edited
+// here; their data stays in the comp files and on the overview.
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.

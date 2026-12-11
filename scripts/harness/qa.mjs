@@ -700,7 +700,10 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await wait(1700)
     check('Clicking the × removes the chip (saved)', (await count('.conds-card .meta-chip--item')) === 0 && readJson(jazzFile).conditions.itemIds.length === 0)
     await go('/comp-overview/jazz-zeri-test')
-    check('Comp overview: Guide at the bottom of the main column, Conditions in the side column, read only', (await count('.ov-guide')) === 1 && (await count('.ov-conds')) === 1 && (await count('.ov-guide textarea, .ov-conds button')) === 0 && (await js(`!!document.querySelector('.ov-conds').previousElementSibling?.matches('.ov-stats')`)))
+    check('Comp overview: Guide and Conditions shown, read only, no Strong augments card', (await count('.ov-guide')) === 1 && (await count('.ov-conds')) === 1 && (await count('.ov-guide textarea, .ov-conds button')) === 0 && (await count('.ov-augs')) === 0)
+    const edges = await js(`(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const e = (s) => { const b = r(s); return b ? [Math.round(b.top), Math.round(b.bottom)] : null }; return { hero: e('.hero'), strip: e('.ov-strip'), trio: e('.ov-trio'), stats: e('.ov-stats'), pos: e('.ov-pos'), conds: e('.ov-conds'), guide: e('.ov-guide') } })()`)
+    const same = (a, b) => !!a && !!b && Math.abs(a - b) <= 1
+    check('Comp overview grid: hero = Characters top to the early / priority / flex row bottom; Stats = Positioning; Conditions = Guide', same(edges.hero[0], edges.strip[0]) && same(edges.hero[1], (edges.trio ?? edges.strip)[1]) && same(edges.stats[0], edges.pos[0]) && same(edges.stats[1], edges.pos[1]) && same(edges.conds[0], edges.guide[0]) && same(edges.conds[1], edges.guide[1]) && same(edges.guide[1], edges.conds[1]), JSON.stringify(edges))
     await go('/dev')
     const devChanges = await js(`[...document.querySelectorAll('.dev-list--changes li')].map((l) => l.textContent)`)
     check('Dev mode page: the change list in plain words', devChanges.includes(`Added 2-star ${unitName} to Jazz Zeri high cap conditions`) && devChanges.includes('Wrote When to play in Jazz Zeri high cap guide'), devChanges.join(' | '))
@@ -1247,16 +1250,16 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('"New comp" is still in the folder menu', /New comp/.test((await text('.modal .modal__footer')) ?? ''))
     await key('Escape')
 
-    // Comp overview traits: always three rows tall, "+N" when more than fit.
+    // Comp overview traits: always two rows tall, "+N" when more than fit.
     const heroTraits = () => js(`(() => { const b = document.querySelector('.hero__chips'), h = document.querySelector('.hero'); const chips = [...b.querySelectorAll('.trait-chip:not(.hero__more)')]; return { box: Math.round(b.getBoundingClientRect().height * 10) / 10, card: Math.round(h.getBoundingClientRect().height * 10) / 10, shown: chips.length, more: b.querySelector('.hero__more')?.textContent ?? null, fits: chips.concat([...b.querySelectorAll('.hero__more')]).every((c) => c.getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 0.5), rowH: chips[0] ? chips[0].getBoundingClientRect().height : 0 } })()`)
     const tr = {}
     for (const n of [1, 10, 16]) {
       await go(`/comp-overview/traits-${n}-test`)
       tr[n] = await heroTraits()
     }
-    check('Overview traits: the area is the same height (three rows) with 1, 10 and 16 traits, and so is the card', tr[1].box === tr[10].box && tr[10].box === tr[16].box && tr[1].card === tr[16].card && tr[1].box >= tr[1].rowH * 3, JSON.stringify(tr))
-    check('Overview traits: 1 and 10 traits all show, no "+N"', tr[1].shown === 1 && tr[1].more === null && tr[10].shown === 10 && tr[10].more === null)
-    check('Overview traits: 16 traits show "+N" as the last chip, inside the three rows', tr[16].more !== null && tr[16].shown + Number(tr[16].more.slice(1)) === 16 && tr[16].fits && tr[16].shown >= 12, JSON.stringify(tr[16]))
+    check('Overview traits: the area is the same height (two rows) with 1, 10 and 16 traits', tr[1].box === tr[10].box && tr[10].box === tr[16].box && tr[1].box >= tr[1].rowH * 2 && tr[1].box < tr[1].rowH * 3, JSON.stringify(tr))
+    check('Overview traits: 1 trait shows, no "+N"; 10 traits all shown or behind "+N"', tr[1].shown === 1 && tr[1].more === null && tr[10].shown + Number(tr[10].more?.slice(1) ?? 0) === 10 && tr[10].fits)
+    check('Overview traits: 16 traits show "+N" as the last chip, inside the two rows', tr[16].more !== null && tr[16].shown + Number(tr[16].more.slice(1)) === 16 && tr[16].fits && tr[16].shown >= 8, JSON.stringify(tr[16]))
     await click('.hero__more')
     await wait(200)
     check('"+N" opens the rest in a small branded popover', (await count('body > .floating.popover .trait-chip')) === Number(tr[16].more.slice(1)))

@@ -1,10 +1,11 @@
 // Comp overview: a read view of one comp. Reference: docs/reference/redesign/3-comp-overview.png
-// (+ mockups/CompOverview). Two columns:
-//   left:  carry hero card (name, playstyle, every active trait incl. unique ones, in a fixed
-//          three-row area with "+N" for the rest), strong augments (+ augment path), stats
-//          (the same fields as the Team builder's Comp stats)
-//   right: Characters (the final board) with the level 9 add; early units, item priority, flex units;
-//          positioning with alt builds beside it; how to play with the three stages.
+// (+ mockups/CompOverview). Two columns on shared rows, so the cards line up like a grid:
+//   right: Characters (the final board) with the level 9 add; early units, item priority, flex
+//          units; positioning with alt builds beside it; the Guide.
+//   left:  the carry hero card (name, playstyle, every active trait incl. unique ones, in a fixed
+//          two-row area with "+N" for the rest) beside Characters + the early / priority / flex
+//          row; Stats (the Team builder's Comp stats fields) beside Positioning; Conditions
+//          beside the Guide. Each left card spans the right rows beside it (placeRows).
 // Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
 // to show are left out.
 // Meta comps show every card. The user's own comps show only the hero card, Characters and
@@ -19,14 +20,14 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 're
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { usePageBackground } from '../../components/Background'
 import { ConditionRows, GuideSections } from '../../components/CompGuide'
-import { AugmentTile, ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
+import { ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
 import { Floating } from '../../components/Floating'
-import { ArrowLeft, ChevronRight, Duplicate, Link as LinkIcon, Plus } from '../../components/icons'
+import { ArrowLeft, Duplicate, Link as LinkIcon, Plus } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, isConditionsEmpty, isGuideEmpty, PLAY_RATE_LABEL, playstyleLabel, SPEED_LABEL, TREND_LABEL } from '../../lib/comp-format'
+import { carryUnit, compIconChampion, isConditionsEmpty, isGuideEmpty, PLAY_RATE_LABEL, playstyleLabel, SPEED_LABEL, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
 import { useSetData, useSetState } from '../../lib/set-data'
@@ -128,29 +129,89 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
     }
   }
   const updated = timeAgo(comp.updatedAt)
+  const rows = placeRows({
+    trio: meta && (comp.earlyUnits.some((id) => lk.champions.has(id)) || comp.flexUnits.some((id) => lk.champions.has(id)) || comp.itemPriority.some((id) => lk.items.has(id))),
+    stats: meta,
+    guide: meta && !isGuideEmpty(comp.guide),
+    conds: meta && !isConditionsEmpty(comp.conditions)
+  })
   return (
     <TooltipProvider render={render}>
       <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} editable={editable} />}>
         <div className="overview" data-origin={comp.origin}>
-          <div className="overview__side">
+          <Cell rows={rows.hero} side>
             <Hero comp={comp} carry={carry} statuses={statuses} />
-            {/* Meta-only cards: user comps don't get these (nor any card added later). */}
-            {meta && <Augments comp={comp} />}
-            {meta && <Stats comp={comp} />}
-            {meta && <Conditions comp={comp} />}
-          </div>
-          <div className="overview__main">
+          </Cell>
+          {/* Meta-only cards: user comps don't get these (nor any card added later). */}
+          {rows.stats && (
+            <Cell rows={rows.stats} side>
+              <Stats comp={comp} />
+            </Cell>
+          )}
+          {rows.conds && (
+            <Cell rows={rows.conds} side contain={rows.condsContained}>
+              <Conditions comp={comp} />
+            </Cell>
+          )}
+          <Cell rows={rows.strip}>
             <BoardStrip comp={comp} />
-            {meta && <Trio comp={comp} />}
+          </Cell>
+          {rows.trio && (
+            <Cell rows={rows.trio}>
+              <Trio comp={comp} />
+            </Cell>
+          )}
+          <Cell rows={rows.pair}>
             <div className="overview__pair">
               <Positioning comp={comp} />
               {meta && <AltBuilds comp={comp} />}
             </div>
-            {meta && <Guide comp={comp} />}
-          </div>
+          </Cell>
+          {rows.guide && (
+            <Cell rows={rows.guide}>
+              <Guide comp={comp} />
+            </Cell>
+          )}
         </div>
       </Shell>
     </TooltipProvider>
+  )
+}
+
+type Rows = [number, number] // first and last grid row (1-based)
+
+/**
+ * Which grid rows each card takes. The right column stacks Characters, the early / priority /
+ * flex row, Positioning (+ Alt builds) and the Guide, one row each (rows without content are
+ * skipped). The left cards line up with them: the hero beside everything above Positioning,
+ * Stats beside Positioning, Conditions beside the Guide (or in a row of its own when there's no
+ * Guide). The last left card reaches down to the last right row. Conditions beside the Guide
+ * doesn't size its row (contain): the Guide's height wins and the chips scroll inside.
+ */
+function placeRows(has: { trio: boolean; stats: boolean; guide: boolean; conds: boolean }) {
+  let r = 1
+  const strip: Rows = [r, r]
+  const trio: Rows | null = has.trio ? [++r, r] : null
+  const pair: Rows = [++r, r]
+  const guide: Rows | null = has.guide ? [++r, r] : null
+  const lastRight = r
+  const starts: { key: 'hero' | 'stats' | 'conds'; at: number }[] = [{ key: 'hero', at: 1 }]
+  if (has.stats) starts.push({ key: 'stats', at: pair[0] })
+  if (has.conds) starts.push({ key: 'conds', at: guide ? guide[0] : pair[0] + 1 })
+  const left: Partial<Record<'hero' | 'stats' | 'conds', Rows>> = {}
+  starts.forEach((s, i) => {
+    const next = starts[i + 1]
+    left[s.key] = [s.at, next ? next.at - 1 : Math.max(s.at, lastRight)]
+  })
+  return { strip, trio, pair, guide, hero: left.hero as Rows, stats: left.stats ?? null, conds: left.conds ?? null, condsContained: !!guide }
+}
+
+/** One grid cell: its card (or row of cards) fills it. */
+function Cell({ rows, side, contain, children }: { rows: Rows; side?: boolean; contain?: boolean; children: ReactNode }) {
+  return (
+    <div className="ov-cell" data-contain={contain || undefined} style={{ gridColumn: side ? 1 : 2, gridRow: `${rows[0]} / ${rows[1] + 1}` }}>
+      {children}
+    </div>
   )
 }
 
@@ -221,8 +282,8 @@ function Hero({ comp, carry, statuses }: { comp: Comp; carry: Champion | undefin
   const chips = statuses.filter((s) => s.tier !== 'none')
   return (
     <section className="card hero" data-tier-letter={comp.tier} aria-label={`${comp.name}, ${comp.tier} tier`}>
-      <span className="hero__glow" aria-hidden />
       <div className="hero__hex">
+        <span className="hero__glow" aria-hidden />
         {carry ? (
           <span role="img" aria-label={carry.name}>
             <UnitHex champion={carry} size="hero" tierRing={comp.tier} />
@@ -284,35 +345,6 @@ function HeroTraits({ statuses }: { statuses: TraitStatus[] }) {
         </Floating>
       )}
     </div>
-  )
-}
-
-function Augments({ comp }: { comp: Comp }) {
-  const { augments } = useSetData()
-  const tip = useTooltip()
-  const list = comp.augments.map((id) => augments.get(id)).filter((a) => !!a)
-  if (!list.length && !comp.augmentPath.length) return null
-  return (
-    <section className="card ov-augs" aria-label="Strong augments">
-      <h2 className="card__title card__title--sm">Strong augments</h2>
-      {list.length > 0 && (
-        <div className="ov-augs__grid">
-          {list.map((a) => (
-            <AugmentTile key={a.id} augment={a} size="fill" tip={tip({ kind: 'augment', id: a.id })} />
-          ))}
-        </div>
-      )}
-      {comp.augmentPath.length > 0 && (
-        <div className="ov-path" aria-label="Augment path">
-          {comp.augmentPath.map((step, i) => (
-            <span key={`${step}-${i}`} className="ov-path__step">
-              {i > 0 && <ChevronRight className="ov-path__arrow" />}
-              <span className="chip ov-path__chip">{AUGMENT_PATH_LABEL[step]}</span>
-            </span>
-          ))}
-        </div>
-      )}
-    </section>
   )
 }
 
