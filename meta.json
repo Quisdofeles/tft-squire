@@ -1,9 +1,9 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-07T03:18:23.655Z",
+  "publishedAt": "2026-12-11T02:11:51.812Z",
   "comps": [
     {
-      "format": 8,
+      "format": 9,
       "id": "imported-team-deuf",
       "name": "Choreographer Arhi",
       "origin": "meta",
@@ -24,8 +24,8 @@
           "itemIds": [],
           "slot": 0,
           "hex": {
-            "row": 0,
-            "col": 2
+            "row": 3,
+            "col": 1
           }
         },
         {
@@ -59,7 +59,7 @@
             "DA_SteraksGage",
             "DA_GargoyleStoneplate"
           ],
-          "slot": 3,
+          "slot": 6,
           "hex": {
             "row": 0,
             "col": 4
@@ -69,15 +69,11 @@
           "championId": "DA_Leona19",
           "carry": false,
           "star": 2,
-          "itemIds": [
-            "DA_Crownguard",
-            "DA_WarmogsArmor",
-            "DA_GargoyleStoneplate"
-          ],
-          "slot": 6,
+          "itemIds": [],
+          "slot": 3,
           "hex": {
-            "row": 0,
-            "col": 3
+            "row": 2,
+            "col": 5
           }
         },
         {
@@ -87,7 +83,7 @@
           "itemIds": [
             "DA_JeweledGauntlet",
             "DA_SpearOfShojin",
-            "DA_StrikersFlail"
+            "DA_RabadonsDeathcap"
           ],
           "slot": 7,
           "hex": {
@@ -113,7 +109,7 @@
           "itemIds": [
             "DA_Morellonomicon",
             "DA_SpearOfShojin",
-            "DA_VoidStaff"
+            "DA_JeweledGauntlet"
           ],
           "slot": 5,
           "hex": {
@@ -125,22 +121,88 @@
       "itemPriority": [
         "DA_JeweledGauntlet",
         "DA_SpearOfShojin",
-        "DA_StrikersFlail",
-        "DA_SteraksGage",
-        "DA_GargoyleStoneplate",
+        "DA_RabadonsDeathcap",
         "DA_Morellonomicon",
-        "DA_VoidStaff",
-        "DA_Crownguard",
-        "DA_WarmogsArmor"
+        "DA_SteraksGage",
+        "DA_GargoyleStoneplate"
       ],
       "augments": [],
-      "conditions": [],
-      "notes": "",
-      "notesEditedAt": null,
+      "guide": {
+        "whenToPlay": {
+          "text": "Play this when you open strong with AP units and pick up AP items early. It's best when you can upgrade Neeko or Zoe early, or when you hit a strong Ahri or Mel collab. It's a flexible comp, so it works from most early boards. Roll aggressively at level 8.",
+          "championIds": []
+        },
+        "phase1": {
+          "text": "Open with any strong AP board you can upgrade early, and build full items on Ahri or Alune right away. If you get a good Ahri or Mel collab, think about keeping them on your board for Sona later on.",
+          "championIds": [
+            "DA_Zoe19",
+            "DA_Lillia19",
+            "DA_Neeko19",
+            "DA_Annie19",
+            "DA_Malzahar19"
+          ]
+        },
+        "phase2": {
+          "text": "Add more Prodigies and frontline units as you level up. Your final board won't use any 1 or 2 costs, so feel free to build items on whatever early units you have. You can sell them later and move the items over.",
+          "championIds": [
+            "DA_Neeko19",
+            "DA_Annie19",
+            "DA_Lux19",
+            "DA_Ekko19",
+            "DA_Swain19",
+            "DA_Malzahar19"
+          ]
+        },
+        "phase3": {
+          "text": "Level to 8 and roll for a 2-star Ahri, a 2-star frontliner, and a 2-star Alune. With good items, Garen is a better solo tank then Leona. Once your board is strong enough to stop losing health, push to level 9 and add Mundo. In the late game, swap Viego out for Nidalee or Rakan.",
+          "championIds": [
+            "DA_19_Ahri",
+            "DA_Leona19",
+            "DA_Alune19",
+            "DA_Nidalee19",
+            "DA_DrMundo19",
+            "DA_Rakan19",
+            "DA_Sona19"
+          ]
+        }
+      },
+      "conditions": {
+        "itemIds": [
+          "DA_Component_NeedlesslyLargeRod",
+          "DA_Component_TearOfTheGoddess",
+          "DA_JeweledGauntlet",
+          "DA_SteraksGage",
+          "DA_Artifact_Dawncore"
+        ],
+        "units": [
+          {
+            "championId": "DA_Neeko19",
+            "star": 2
+          },
+          {
+            "championId": "DA_Leona19",
+            "star": 1
+          },
+          {
+            "championId": "DA_19_Ahri",
+            "star": 1
+          },
+          {
+            "championId": "DA_Garen19",
+            "star": 1
+          }
+        ],
+        "augmentIds": [
+          "DA_FlowingTears",
+          "DA_BigGrabBag",
+          "DA_HoldTheLine",
+          "DA_WandOverflow"
+        ]
+      },
       "stats": {
-        "avgPlace": 4.08,
-        "top4": 58.6,
-        "win": 14.6,
+        "avgPlace": 4.23,
+        "top4": 55.5,
+        "win": 13.6,
         "playRate": "average"
       },
       "trend": "falling",
@@ -149,22 +211,8 @@
       "flexUnits": [],
       "altBuilds": [],
       "augmentPath": [],
-      "stages": [
-        {
-          "levels": "",
-          "text": ""
-        },
-        {
-          "levels": "",
-          "text": ""
-        },
-        {
-          "levels": "",
-          "text": ""
-        }
-      ],
       "personalResults": [],
-      "updatedAt": "2026-12-07T03:09:17.060Z"
+      "updatedAt": "2026-12-11T02:10:45.500Z"
     },
     {
       "format": 8,
