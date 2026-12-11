@@ -512,69 +512,18 @@
   border-radius: 0.5rem;
 }
 
-/* ---- How to play ---- */
+/* ---- Guide (bottom of the main column) + Conditions (side column); shared parts in game.css ---- */
 
-.ov-howto {
-  gap: 0.625rem;
-  padding: 1.125rem 1.375rem;
+.ov-guide,
+.ov-conds {
+  gap: var(--sp-3);
 }
 
-.ov-howto__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem;
+.ov-guide .guide__text--read {
+  max-height: 12rem;
+  overflow-y: auto;
 }
 
-.ov-howto__head .card__title {
-  margin-right: 0.375rem;
-}
-
-.ov-howto__when {
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
-
-.ov-howto__notes {
-  max-width: 56.25rem;
-  min-width: 0;
-  color: var(--c-body-copy);
-  font-size: var(--fs-lg);
-  line-height: 1.65;
-  white-space: pre-line;
-  user-select: text;
-}
-
-.ov-stages {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-5);
-}
-
-.ov-stage {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 0.375rem;
-  padding-top: var(--sp-3);
-  border-top: var(--line) solid var(--hairline-color);
-}
-
-.ov-stage__head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
-}
-
-.ov-stage__levels {
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
-
-.ov-stage__text {
-  color: var(--c-body-copy-2);
-  font-size: var(--fs-body);
-  line-height: var(--lh-copy);
-  white-space: pre-line;
-  user-select: text;
+.ov-guide .guide__text--read:empty {
+  display: none;
 }

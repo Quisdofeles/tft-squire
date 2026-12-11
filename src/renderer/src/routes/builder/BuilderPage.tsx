@@ -18,22 +18,23 @@ import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError
 import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
 import { CompStatsCard, ItemPriorityCard } from './planner/DetailCards'
+import { ConditionsCard, GuideCard } from './planner/MetaCards'
 import { DndProvider, type DragPayload, type DropInfo, useDnd } from './planner/dnd'
 import { PoolCard } from './planner/Pool'
 import { decodeGameCode, decodeShareCode, encodeGameCode, encodeShareCode, isGameCode } from './planner/share'
-import { emptyDoc, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, unitAtHex, unitAtSlot } from './planner/state'
+import { emptyDoc, emptyGuideUnits, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, unitAtHex, unitAtSlot } from './planner/state'
 import { renderBuilderTip } from './planner/tooltips'
 import { TraitList } from './planner/TraitList'
-import { carryUnit } from '../../lib/comp-format'
+import { carryUnit, normalizeComp } from '../../lib/comp-format'
 import './builder.css'
 
 // Team builder: build, check and save comps. It is also the comp's edit mode: everything the
 // Comp overview and Tier list show is edited here.
 // Layout (docs/reference/round-2/, Layout round 2): three columns whose top row is one height:
-// Champions / Items | the board with Item priority under it | Traits. Comp stats sits under the
-// pool, filling the rest of the height; the space beside it is left open for later sections.
-// Strong augments, How to play and the Overview details dialog aren't shown here for now (their
-// data stays in the comp files and on the Comp overview).
+// Champions / Items | the board with Item priority under it | Traits. The bottom row (meta comps
+// only, so dev mode only): Comp stats | Guide | Conditions, one height, bottoms lined up.
+// Strong augments and the other Comp overview extras (early / flex units, level 9 add, alt
+// builds, augment path) aren't edited here; their data stays in the comp files and on the overview.
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
@@ -339,6 +340,12 @@ function Builder() {
     const draft = takePendingDraft()
     const st = draft?.state as DraftState | undefined
     if (!st?.doc || !st.details || !st.current) return false
+    // Drafts from before comp format 9: fill in the Guide / Conditions, drop the old fields.
+    const docIn = st.doc as Partial<PlannerDoc>
+    st.doc = { ...emptyDoc(), ...docIn, guideUnits: { ...emptyGuideUnits(), ...docIn.guideUnits } }
+    if (Array.isArray(docIn.conditions) || !docIn.conditions) st.doc.conditions = emptyDoc().conditions
+    st.details = { ...emptyDetails(), ...st.details, guideText: { ...emptyDetails().guideText, ...st.details.guideText } }
+    if (st.current.base) st.current.base = normalizeComp(st.current.base, st.current.base.id, st.current.base.origin ?? 'user')
     // Drafts from before meta / user comps: a read-only (shipped) comp's draft becomes a new copy.
     const old = st.current as Current & { readOnly?: boolean }
     if (!old.origin) st.current = old.readOnly ? { id: null, base: null, origin: 'user' } : { id: old.id, base: old.base, origin: dev ? 'meta' : 'user' }
@@ -587,8 +594,14 @@ function Builder() {
                 <ItemPriorityCard />
               </div>
               <TraitList statuses={statuses} />
-              {/* Meta-only (and so dev-only): user comps have no Comp stats. */}
-              {current.origin === 'meta' && <CompStatsCard details={details} setDetails={setDetails} />}
+              {/* Meta-only (and so dev-only): user comps have no Comp stats, Guide or Conditions. */}
+              {current.origin === 'meta' && (
+                <>
+                  <CompStatsCard details={details} setDetails={setDetails} />
+                  <GuideCard details={details} setDetails={setDetails} />
+                  <ConditionsCard />
+                </>
+              )}
             </div>
           </BuilderShell>
 

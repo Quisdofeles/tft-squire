@@ -1,12 +1,13 @@
 // Converting between the Team builder's state and the saved Comp format, with validation
 // against the set data.
 
-import { deriveItemPriority, emptyStages, MAX_ALT_ITEMS } from '../../../lib/comp-format'
+import { deriveItemPriority, emptyConditions, emptyGuide, MAX_ALT_ITEMS, MAX_GUIDE_UNITS } from '../../../lib/comp-format'
 import { MAX_ITEMS } from '../../../lib/game/items'
 import type { Lookups } from '../../../lib/game/traits'
-import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompCondition, type CompOrigin, type StageNote } from '../../../types'
+import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompOrigin, GUIDE_SECTIONS, type GuideSectionKey } from '../../../types'
 import {
   emptyDoc,
+  emptyGuideUnits,
   firstFreeHex,
   firstFreeSlot,
   HEX_COLS,
@@ -21,16 +22,16 @@ import {
 
 /** Typed text outside the undo history. Stat fields are kept as typed until saved. */
 export interface Details {
-  notes: string
-  notesEditedAt: string | null
   avgPlace: string
   top4: string
   win: string
-  /** Stage 2, 3, 4 notes (Overview details). */
-  stages: StageNote[]
+  /** The Guide's text per section (meta comps only). */
+  guideText: Record<GuideSectionKey, string>
 }
 
-export const emptyDetails = (): Details => ({ notes: '', notesEditedAt: null, avgPlace: '', top4: '', win: '', stages: emptyStages() })
+export const emptyGuideText = (): Record<GuideSectionKey, string> =>
+  Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, ''])) as unknown as Record<GuideSectionKey, string>
+export const emptyDetails = (): Details => ({ avgPlace: '', top4: '', win: '', guideText: emptyGuideText() })
 
 /** A readable, file-name-safe id: "jazz-zeri-high-cap-k3f9". */
 export function newCompId(name: string): string {
@@ -115,9 +116,12 @@ export function docToComp(
     board,
     itemPriority: deriveItemPriority(board),
     augments: doc.augments,
-    conditions: doc.conditions,
-    notes: details.notes,
-    notesEditedAt: details.notesEditedAt,
+    // Meta-only: user comps never carry a Guide or Conditions.
+    guide:
+      origin === 'meta'
+        ? (Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, { text: details.guideText[k], championIds: doc.guideUnits[k] }])) as unknown as Comp['guide'])
+        : emptyGuide(),
+    conditions: origin === 'meta' ? doc.conditions : emptyConditions(),
     stats: { avgPlace: stat('avgPlace'), top4: stat('top4'), win: stat('win'), playRate: doc.playRate },
     trend: doc.trend,
     level9: doc.level9,
@@ -125,7 +129,6 @@ export function docToComp(
     flexUnits: doc.flexUnits,
     altBuilds: doc.altBuilds,
     augmentPath: doc.augmentPath,
-    stages: details.stages.map((st) => ({ levels: st.levels.trim(), text: st.text })),
     // Not edited here yet; kept from the loaded comp.
     personalResults: base?.personalResults ?? [],
     updatedAt: new Date().toISOString()
@@ -195,11 +198,17 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
     dropped.push(id)
     return false
   })
-  const conditions = comp.conditions.filter((c: CompCondition) => {
-    const ok = c.type === 'opener' ? lk.traits.has(c.id) : c.type === 'augment' ? augments.has(c.id) : lk.items.has(c.id)
-    if (!ok) dropped.push(c.id)
+  const keep = (ok: boolean, id: string): boolean => {
+    if (!ok) dropped.push(id)
     return ok
-  })
+  }
+  const conditions = {
+    itemIds: comp.conditions.itemIds.filter((id) => keep(lk.items.has(id), id)),
+    units: comp.conditions.units.filter((u) => keep(lk.champions.has(u.championId), u.championId)),
+    augmentIds: comp.conditions.augmentIds.filter((id) => keep(augments.has(id), id))
+  }
+  const guideUnits = emptyGuideUnits()
+  for (const k of GUIDE_SECTIONS) guideUnits[k] = comp.guide[k].championIds.filter((id) => keep(lk.champions.has(id), id)).slice(0, MAX_GUIDE_UNITS)
   const champs = (ids: string[]): string[] =>
     ids.filter((id) => {
       if (lk.champions.has(id)) return true
@@ -230,6 +239,7 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       units,
       augments: augmentIds,
       conditions,
+      guideUnits,
       trend: comp.trend,
       level9,
       earlyUnits,
@@ -238,12 +248,10 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       augmentPath: comp.augmentPath
     },
     details: {
-      notes: comp.notes,
-      notesEditedAt: comp.notesEditedAt,
       avgPlace: f(comp.stats.avgPlace, 'avgPlace'),
       top4: f(comp.stats.top4, 'top4'),
       win: f(comp.stats.win, 'win'),
-      stages: comp.stages.map((st) => ({ ...st }))
+      guideText: Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, comp.guide[k].text])) as unknown as Details['guideText']
     },
     warnings
   }

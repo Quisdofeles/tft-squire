@@ -23,10 +23,17 @@
 // shows on that user's own tier list; meta comps always do). Older files: origin comes from the
 // folder they're read from, onTierList is true (every comp used to show on the tier list).
 //
+// Format 9 added the Guide (how to play, for players: "When to play" and Phase 1-3, each a text
+// and champions) and turned `conditions` into structured data (items, units with a star level,
+// augments) that a future comp suggestion algorithm will read. It replaced the free-text
+// `notes`, the three `stages` notes and the old "play when" conditions (opener / augment /
+// emblem / artifact), which older files simply lose. Both are meta-only: user comps keep them empty.
+// Guide champions are display only and must NEVER feed suggestions: only `conditions` may.
+//
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 8
+export const COMP_FORMAT = 9
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
@@ -46,13 +53,6 @@ export const COMP_TRENDS: readonly CompTrend[] = ['rising', 'falling', 'new']
 
 /** Which kinds of augments to take, in order (e.g. Combat › Econ › Emblem). */
 export type AugmentPathStep = 'combat' | 'econ' | 'items' | 'emblem' | 'flex'
-
-/** How to play one stage. The Comp overview shows three: Stage 2, 3 and 4. */
-export interface StageNote {
-  /** Levels during this stage, e.g. "4–6". */
-  levels: string
-  text: string
-}
 
 /** How many other players usually go for this comp. */
 export type PlayRate = 'uncontested' | 'average' | 'contested'
@@ -86,15 +86,36 @@ export interface ItemPriorityRow {
   itemIds: string[]
 }
 
-/**
- * "Play when": something that makes this comp a good pick.
- * opener = a trait id; augment = an augment id; emblem / artifact = an item id.
- */
-export type ConditionType = 'opener' | 'augment' | 'emblem' | 'artifact'
+/** The Guide's four sections, in the order they're shown. */
+export const GUIDE_SECTIONS = ['whenToPlay', 'phase1', 'phase2', 'phase3'] as const
+export type GuideSectionKey = (typeof GUIDE_SECTIONS)[number]
 
-export interface CompCondition {
-  type: ConditionType
-  id: string
+/** One Guide section: written advice plus champions to show with it (no star levels). */
+export interface GuideSection {
+  text: string
+  /** Champion ids, display only: never read by comp suggestions. */
+  championIds: string[]
+}
+
+/** How to play the comp, written for players (meta comps only). */
+export type CompGuide = Record<GuideSectionKey, GuideSection>
+
+/** A unit that signals this comp, at a star level: "a 2-star Ziggs means go Fast 9 Zeri". */
+export interface ConditionUnit {
+  championId: string
+  star: 1 | 2 | 3
+}
+
+/**
+ * What signals you should play this comp (meta comps only). Structured on purpose: the future
+ * comp suggestion algorithm reads this, and only this (never the Guide, never user comps).
+ */
+export interface CompConditions {
+  /** Item ids of any kind (components, completed, artifacts, emblems, radiants, ...). */
+  itemIds: string[]
+  /** One entry per champion. */
+  units: ConditionUnit[]
+  augmentIds: string[]
 }
 
 /** Stats, typed in by hand for now. Percent fields are 0–100. */
@@ -150,11 +171,10 @@ export interface Comp {
   itemPriority: string[]
   /** Strong augment ids. */
   augments: string[]
-  conditions: CompCondition[]
-  /** How to play, free text. */
-  notes: string
-  /** When the notes last changed, ISO date-time. */
-  notesEditedAt: string | null
+  /** How to play, for players (display only). Meta comps only; user comps keep it empty. */
+  guide: CompGuide
+  /** What signals this comp (read by future comp suggestions). Meta comps only; user comps keep it empty. */
+  conditions: CompConditions
   stats: CompStats
   /** Tier list badge, or null for none. */
   trend: CompTrend | null
@@ -167,8 +187,6 @@ export interface Comp {
   /** Other item builds: a champion and its items, best first. */
   altBuilds: ItemPriorityRow[]
   augmentPath: AugmentPathStep[]
-  /** Always three: Stage 2, Stage 3, Stage 4. */
-  stages: StageNote[]
   personalResults: PersonalResult[]
   /** When the comp was last saved, ISO date-time. */
   updatedAt: string | null

@@ -606,81 +606,6 @@ button.augment-tile:hover {
 
 
 
-/* ---- "Play when" condition chips ---- */
-
-.condition-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  max-width: 100%;
-  height: var(--btn-sm-h);
-  padding: 0 0.625rem;
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  border: var(--line) solid var(--chip-border);
-  color: var(--c-ink);
-  font-size: var(--fs-xs);
-  font-weight: var(--w-bold);
-}
-
-.condition-chip__kind {
-  margin-left: -0.125rem;
-  font-weight: var(--w-bold);
-}
-
-.condition-chip__x {
-  display: grid;
-  place-items: center;
-  margin-right: calc(var(--sp-1) * -1);
-  color: var(--c-mute);
-  border-radius: var(--r-pill);
-}
-
-.condition-chip__x:hover {
-  color: var(--c-ink);
-}
-
-.condition-chip__x svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.condition-icon {
-  display: grid;
-  place-items: center;
-  width: 0.875rem;
-  height: 0.875rem;
-  flex: none;
-  border-radius: var(--r-item-sm);
-  overflow: hidden;
-}
-
-.condition-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.condition-icon[data-type='opener'] {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 0;
-}
-
-.condition-icon[data-type='opener'] img {
-  object-fit: contain;
-}
-
-.condition-icon[data-type='augment'] {
-  padding: var(--line);
-  background: var(--level-fill);
-}
-
-.condition-icon[data-type='augment'] img {
-  border-radius: 0.3rem;
-  background: var(--c-void);
-}
-
 /* ---- Status badge (hex, top-left of a carry): rising / falling / new, or an X comp's tier ---- */
 
 .status-hex {
@@ -727,4 +652,247 @@ button.augment-tile:hover {
 .status-hex[data-bare] .status-hex__fill {
   width: 100%;
   height: 100%;
+}
+
+.augment-tile[data-size='xs'] {
+  --size: var(--augment-tile-xs);
+  padding: var(--line);
+  border-radius: var(--r-item);
+}
+
+.augment-tile[data-size='xs'] .augment-tile__inner {
+  border-radius: calc(var(--r-item) - var(--line));
+}
+
+/* ---- Guide + Conditions (meta comps; components/CompGuide.tsx) ---- */
+
+/* A champion portrait in its cost ring. */
+.meta-unit__art {
+  display: block;
+  width: var(--meta-unit);
+  height: var(--meta-unit);
+  flex: none;
+  padding: var(--line-2);
+  border-radius: var(--r-item);
+  background: var(--cost-fill);
+  overflow: hidden;
+}
+
+.meta-unit__art > .art {
+  display: block;
+  border-radius: calc(var(--r-item) - var(--line-2));
+}
+
+/* Guide: four sections side by side, thin lines between them. */
+.guide {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 0;
+}
+
+.guide__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 var(--sp-3);
+}
+
+.guide__section:first-child {
+  padding-left: 0;
+}
+
+.guide__section:last-child {
+  padding-right: 0;
+}
+
+.guide__section + .guide__section {
+  border-left: var(--line) solid var(--hairline-color);
+}
+
+.guide__title {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide__text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+}
+
+textarea.guide__text {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-2);
+  overflow-y: auto;
+}
+
+.guide__text--read {
+  color: var(--c-body-copy);
+  line-height: var(--lh-copy);
+}
+
+.guide__units {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+.meta-unit--guide {
+  display: block;
+  border-radius: var(--r-item);
+}
+
+button.meta-unit--guide {
+  transition:
+    filter var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+/* Clicking removes it: show that on hover. */
+button.meta-unit--guide:hover {
+  filter: var(--dim-filter);
+  box-shadow: var(--carry-ring);
+}
+
+.meta-add {
+  border-style: dashed;
+}
+
+/* Conditions: three stacked rows. */
+.conds {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.conds__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-height: 0;
+  padding: var(--sp-2) 0;
+}
+
+.conds__row:first-child {
+  padding-top: 0;
+}
+
+.conds__row:last-child {
+  padding-bottom: 0;
+}
+
+.conds__row + .conds__row {
+  border-top: var(--line) solid var(--hairline-color);
+}
+
+.conds__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+.conds__label {
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+}
+
+.conds__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--sp-1);
+  min-height: 0;
+  /* room for the hover × poking past a chip's corner */
+  padding: var(--sp-1) var(--sp-1) 0 0;
+}
+
+.conds__empty {
+  color: var(--c-mute-2);
+  font-size: var(--fs-xs);
+}
+
+.meta-chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.meta-chip--item {
+  width: var(--meta-chip);
+  height: var(--meta-chip);
+}
+
+.meta-chip--item .item-icon {
+  border-radius: var(--r-item);
+}
+
+/* A condition unit: portrait with its star level under it. */
+.meta-chip.meta-unit {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--line-2);
+}
+
+.meta-unit__stars {
+  display: inline-flex;
+  color: var(--c-gold);
+}
+
+.meta-unit__star {
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+.meta-unit__star svg {
+  width: var(--meta-star);
+  height: var(--meta-star);
+}
+
+.meta-unit__star:not([data-filled]) {
+  opacity: 0.5;
+}
+
+button.meta-unit__star:hover {
+  transform: scale(1.25);
+}
+
+/* The small × to remove a chip: only on hover or keyboard focus. */
+.meta-chip__x {
+  position: absolute;
+  top: calc(var(--meta-chip-x) / -3);
+  right: calc(var(--meta-chip-x) / -3);
+  display: grid;
+  place-items: center;
+  width: var(--meta-chip-x);
+  height: var(--meta-chip-x);
+  border-radius: var(--r-pill);
+  background: var(--selected-bg);
+  color: var(--c-void);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.meta-chip__x svg {
+  width: 75%;
+  height: 75%;
+}
+
+.meta-chip--edit:hover .meta-chip__x,
+.meta-chip__x:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }

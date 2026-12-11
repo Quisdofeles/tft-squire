@@ -118,7 +118,7 @@ export function UnitHex({
 
 export function AugmentTile({ augment, size = 'md', tip, onClick, selected, label }: {
   augment: Augment
-  size?: 'sm' | 'md' | 'fill'
+  size?: 'xs' | 'sm' | 'md' | 'fill'
   tip?: TipProps
   onClick?: () => void
   selected?: boolean

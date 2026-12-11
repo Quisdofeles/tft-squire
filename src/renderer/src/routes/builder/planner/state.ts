@@ -1,16 +1,16 @@
 // Team builder state: the comp being edited, plus undo history.
 //
 // The undoable part (PlannerDoc) is the board (with its one carry) and every structured choice:
-// name, tier, playstyle, play rate, augments, "play when" conditions, and the Comp overview
-// extras (trend, level 9 adds, early / flex units, alt builds, augment path). Item
+// name, tier, playstyle, play rate, augments, the Conditions, the Guide's champions, and the Comp
+// overview extras (trend, level 9 adds, early / flex units, alt builds, augment path). Item
 // priority isn't stored here: it's worked out from the units' items. Every edit goes
 // through `plannerReducer`, which pushes the previous doc onto `past`, so the Undo button and
 // Ctrl+Z can step back (up to HISTORY_LIMIT steps, back to the last load).
-// Typed text (notes, stat numbers) is kept outside the undo history; text fields have their own
+// Typed text (Guide text, stat numbers) is kept outside the undo history; text fields have their own
 // Ctrl+Z (see BuilderPage's `details`).
 
-import { emptyPlaystyle } from '../../../lib/comp-format'
-import type { AugmentPathStep, CompCondition, CompTier, CompTrend, HexPosition, ItemPriorityRow, Playstyle, PlayRate } from '../../../types'
+import { emptyConditions, emptyPlaystyle } from '../../../lib/comp-format'
+import { type AugmentPathStep, type CompConditions, type CompTier, type CompTrend, GUIDE_SECTIONS, type GuideSectionKey, type HexPosition, type ItemPriorityRow, type Playstyle, type PlayRate } from '../../../types'
 
 export const SLOT_COUNT = 10 // Slots view: two rows of 5
 export const HEX_ROWS = 4 // Board view: row 0 is the front row
@@ -41,7 +41,10 @@ export interface PlannerDoc {
   playRate: PlayRate | null
   units: PlannerUnit[]
   augments: string[]
-  conditions: CompCondition[]
+  /** Meta comps only (the Conditions card). */
+  conditions: CompConditions
+  /** Meta comps only: the champions of each Guide section (its text is in Details). */
+  guideUnits: Record<GuideSectionKey, string[]>
   trend: CompTrend | null
   level9: string[]
   earlyUnits: string[]
@@ -76,8 +79,8 @@ export type PlannerAction =
   | { type: 'setPlaystyle'; playstyle: Playstyle }
   | { type: 'setPlayRate'; playRate: PlayRate | null }
   | { type: 'toggleAugment'; id: string }
-  | { type: 'addCondition'; condition: CompCondition }
-  | { type: 'removeCondition'; index: number }
+  | { type: 'setConditions'; conditions: CompConditions }
+  | { type: 'setGuideUnits'; section: GuideSectionKey; championIds: string[] }
   | { type: 'setExtras'; patch: ExtrasPatch }
   | { type: 'undo' }
   | { type: 'load'; doc: PlannerDoc }
@@ -89,7 +92,8 @@ export const emptyDoc = (): PlannerDoc => ({
   playRate: null,
   units: [],
   augments: [],
-  conditions: [],
+  conditions: emptyConditions(),
+  guideUnits: emptyGuideUnits(),
   trend: null,
   level9: [],
   earlyUnits: [],
@@ -97,6 +101,9 @@ export const emptyDoc = (): PlannerDoc => ({
   altBuilds: [],
   augmentPath: []
 })
+export function emptyGuideUnits(): Record<GuideSectionKey, string[]> {
+  return Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, []])) as unknown as Record<GuideSectionKey, string[]>
+}
 export const initialState = (doc: PlannerDoc = emptyDoc()): PlannerState => ({ past: [], present: doc })
 
 let uidCounter = 0
@@ -211,12 +218,12 @@ function edit(doc: PlannerDoc, action: PlannerAction): PlannerDoc {
         ...doc,
         augments: doc.augments.includes(action.id) ? doc.augments.filter((a) => a !== action.id) : [...doc.augments, action.id]
       }
-    case 'addCondition': {
-      const c = action.condition
-      return doc.conditions.some((x) => x.type === c.type && x.id === c.id) ? doc : { ...doc, conditions: [...doc.conditions, c] }
-    }
-    case 'removeCondition':
-      return doc.conditions[action.index] ? { ...doc, conditions: doc.conditions.filter((_, i) => i !== action.index) } : doc
+    case 'setConditions':
+      return JSON.stringify(action.conditions) === JSON.stringify(doc.conditions) ? doc : { ...doc, conditions: action.conditions }
+    case 'setGuideUnits':
+      return action.championIds.join() === doc.guideUnits[action.section].join()
+        ? doc
+        : { ...doc, guideUnits: { ...doc.guideUnits, [action.section]: action.championIds } }
     case 'setExtras': {
       const keys = Object.keys(action.patch) as ExtrasKey[]
       const changed = keys.some((k) => JSON.stringify(action.patch[k]) !== JSON.stringify(doc[k]))

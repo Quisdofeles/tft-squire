@@ -366,8 +366,11 @@ html {
   --cost-dot: 0.5rem; /* cost filter chips */
   --prio-item: 2rem; /* Item priority icons */
   --prio-arrow: 0.5rem;
-  --prio-hex: 2rem; /* item build rows (.prow) */
   --prio-more-w: 2.25rem; /* the "+N" button */
+  --meta-unit: 1.875rem; /* Guide / Conditions champion portraits (30px) */
+  --meta-chip: 1.75rem; /* Conditions item chips (28px) */
+  --meta-chip-x: 0.875rem; /* the small remove × on a condition chip */
+  --meta-star: 0.5625rem; /* a condition unit's star level (9px) */
 
   /* ---- Hexes ---- */
   /* Hex board: width W, height ≈ 1.155W, column step W + gap, row step 0.75H + 0.87 × gap. */
@@ -381,6 +384,7 @@ html {
   --item-badge: 1.125rem;
   --augment-tile: 2.875rem; /* 46px */
   --augment-tile-sm: 3rem;
+  --augment-tile-xs: 1.75rem; /* condition chips (Conditions card, 28px) */
   --badge-hex: 1.625rem; /* status badge, 26px */
   --legend-hex: 1.25rem;
 

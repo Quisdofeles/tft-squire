@@ -33,7 +33,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   const metaFormat = Number(/export const META_FORMAT = (\d+)/.exec(readFileSync(resolve('src/renderer/src/types/meta.ts'), 'utf-8'))[1])
   const fixture = (id) => JSON.parse(readFileSync(resolve(`scripts/harness/fixtures/comps/${id}.json`), 'utf-8'))
   const META_IDS = ['jazz-zeri-test', 'smeech-test', 'tl-da-bard19-test', 'tl-da-vi19-test', 'tl-da-draven19-test', 'tl-da-lucian19-test', 'tl-da-jinx19-test']
-  const baseComps = META_IDS.map(fixture)
+  // The Zeri comp carries a filled Guide and Conditions (format 9), from fixtures/meta/.
+  const guideFixture = JSON.parse(readFileSync(resolve('scripts/harness/fixtures/meta/meta-guide-test.json'), 'utf-8'))
+  const baseComps = META_IDS.map(fixture).map((c) => (c.id === 'jazz-zeri-test' ? { ...c, guide: guideFixture.guide, conditions: guideFixture.conditions } : c))
   const items = JSON.parse(readFileSync(resolve('data/sets/set-19/items.json'), 'utf-8')).filter((i) => i.kind === 'completed').sort((a, b) => a.name.localeCompare(b.name))
   const S_ITEMS = items.slice(0, 3).map((i) => i.id)
   // Augments: one of each rarity plus one with no rarity in the game data; categories set on
@@ -323,14 +325,17 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await toastsGone()
     await go('/comp-overview/jazz-zeri-test')
     check('Meta comp overview: every card, "Copy to my comps", no "Edit in team builder"', (await count('.ov-stats')) === 1 && (await count('.ov-head__mine[aria-label="Copy to my comps"]')) === 1 && !/Edit in team builder/.test((await text('.page')) ?? ''))
+    check('Meta comp overview: Guide (4 sections) and Conditions (3 rows), read only', (await count('.ov-guide .guide__section')) === 4 && (await count('.ov-conds .conds__row')) === 3 && (await count('.ov-guide textarea, .ov-guide button, .ov-conds button, .ov-conds .meta-chip__x')) === 0 && (await count('.ov-conds .meta-unit__star[data-filled]')) === 6)
     await click('.ov-head__mine')
     await wait(500)
     const files = () => (existsSync(comps) ? readdirSync(comps).filter((f) => f.endsWith('.json')) : [])
     const copy = files().map((f) => readJson(join(comps, f))).find((c) => c.name === 'Jazz Zeri high cap (copy)')
     check('Copy to my comps: a user comp in the user data folder, off the tier list', !!copy && copy.origin === 'user' && copy.onTierList === false && copy.board.length === 9)
+    check('…with no Guide or Conditions (meta-only data)', !!copy && Object.values(copy.guide).every((g) => g.text === '' && g.championIds.length === 0) && copy.conditions.itemIds.length === 0 && copy.conditions.units.length === 0 && copy.conditions.augmentIds.length === 0)
     await click('.toast__action')
     await wait(600)
     check('"Open in Team builder" opens the copy, editable', /#\/builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap (copy)' && (await count('.stats')) === 0)
+    check('No Guide or Conditions card for user comps in the Team builder', (await count('.guide-card, .conds-card')) === 0)
     await click('.board__actions [aria-label="My comps"]')
     check('My comps now lists the copy', (await count('.comp-list__row')) === 1)
     await click('.comp-list__tl')

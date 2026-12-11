@@ -18,7 +18,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { usePageBackground } from '../../components/Background'
-import { ConditionChip } from '../../components/ConditionChip'
+import { ConditionRows, GuideSections } from '../../components/CompGuide'
 import { AugmentTile, ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
 import { Floating } from '../../components/Floating'
 import { ArrowLeft, ChevronRight, Duplicate, Link as LinkIcon, Plus } from '../../components/icons'
@@ -26,7 +26,7 @@ import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
 import { TooltipProvider, type TipDesc, useTextTip, useTooltip } from '../../components/tooltip'
-import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, PLAY_RATE_LABEL, playstyleLabel, SPEED_LABEL, STAGE_TITLES, TREND_LABEL } from '../../lib/comp-format'
+import { AUGMENT_PATH_LABEL, carryUnit, compIconChampion, isConditionsEmpty, isGuideEmpty, PLAY_RATE_LABEL, playstyleLabel, SPEED_LABEL, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { getLastCompId, setLastCompId } from '../../lib/last-comp'
 import { useSetData, useSetState } from '../../lib/set-data'
@@ -137,6 +137,7 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
             {/* Meta-only cards: user comps don't get these (nor any card added later). */}
             {meta && <Augments comp={comp} />}
             {meta && <Stats comp={comp} />}
+            {meta && <Conditions comp={comp} />}
           </div>
           <div className="overview__main">
             <BoardStrip comp={comp} />
@@ -145,7 +146,7 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
               <Positioning comp={comp} />
               {meta && <AltBuilds comp={comp} />}
             </div>
-            {meta && <HowToPlay comp={comp} />}
+            {meta && <Guide comp={comp} />}
           </div>
         </div>
       </Shell>
@@ -553,33 +554,24 @@ function AltBuilds({ comp }: { comp: Comp }) {
   )
 }
 
-function HowToPlay({ comp }: { comp: Comp }) {
-  const stages = comp.stages.map((s, i) => ({ ...s, title: STAGE_TITLES[i] })).filter((s) => s.text.trim() || s.levels.trim())
-  const notes = comp.notes.trim()
-  if (!notes && !comp.conditions.length && !stages.length) return null
+/** How to play (meta comps): "When to play" and Phase 1-3, read only. Hidden while empty. */
+function Guide({ comp }: { comp: Comp }) {
+  if (isGuideEmpty(comp.guide)) return null
   return (
-    <section className="card ov-howto" aria-label="How to play">
-      <div className="ov-howto__head">
-        <h2 className="card__title card__title--sm">How to play</h2>
-        {comp.conditions.length > 0 && <span className="ov-howto__when">Play when</span>}
-        {comp.conditions.map((c) => (
-          <ConditionChip key={`${c.type}:${c.id}`} condition={c} />
-        ))}
-      </div>
-      {notes && <p className="ov-howto__notes">{comp.notes}</p>}
-      {stages.length > 0 && (
-        <div className="ov-stages">
-          {stages.map((s) => (
-            <div key={s.title} className="ov-stage">
-              <div className="ov-stage__head">
-                <h3 className="card__title card__title--xs">{s.title}</h3>
-                {s.levels.trim() && <span className="ov-stage__levels mono">{/^lv/i.test(s.levels.trim()) ? s.levels.trim() : `lv ${s.levels.trim()}`}</span>}
-              </div>
-              {s.text.trim() && <p className="ov-stage__text">{s.text}</p>}
-            </div>
-          ))}
-        </div>
-      )}
+    <section className="card ov-guide" aria-label="Guide">
+      <h2 className="card__title card__title--sm">Guide</h2>
+      <GuideSections guide={comp.guide} />
+    </section>
+  )
+}
+
+/** What signals this comp (meta comps): items, units with their star level, augments. Hidden while empty. */
+function Conditions({ comp }: { comp: Comp }) {
+  if (isConditionsEmpty(comp.conditions)) return null
+  return (
+    <section className="card ov-conds" aria-label="Conditions">
+      <h2 className="card__title card__title--sm">Conditions</h2>
+      <ConditionRows conditions={comp.conditions} />
     </section>
   )
 }

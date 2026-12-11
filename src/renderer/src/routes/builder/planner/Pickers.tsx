@@ -1,15 +1,14 @@
-// Picker modals for the Team builder's second row: items (Item priority), augments (Strong
-// augments), "play when" conditions (How to play), and champions (a new Item priority row).
+// Picker modals for the Guide and Conditions cards (meta comps, dev mode): champions, items and
+// augments. Each stays open so several can be picked in a row: clicking a pick adds it, clicking
+// a chosen one (marked) takes it out again, Done (or Escape / the backdrop) closes.
 
-import { useMemo, useState } from 'react'
-import { SegPill } from '../../../components/SegPill'
-import { ConditionIcon } from '../../../components/ConditionChip'
+import { useState } from 'react'
 import { AugmentTile, ChampionArt, ItemIcon } from '../../../components/game'
 import { Search } from '../../../components/icons'
 import { Modal } from '../../../components/Modal'
+import { SegPill } from '../../../components/SegPill'
 import { useTooltip } from '../../../components/tooltip'
-import { CONDITION_LABEL, CONDITION_TYPES } from '../../../lib/comp-format'
-import type { AugmentTier, Champion, CompCondition, ConditionType, Item } from '../../../types'
+import type { AugmentTier, Item, ItemKind } from '../../../types'
 import { usePlanner } from './context'
 
 function SearchField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
@@ -22,45 +21,64 @@ function SearchField({ value, onChange, placeholder }: { value: string; onChange
 }
 
 const byName = <T extends { name: string }>(a: T, b: T): number => a.name.localeCompare(b.name)
+const matches = (name: string, q: string): boolean => !q.trim() || name.toLowerCase().includes(q.trim().toLowerCase())
+
+function DoneFooter({ count, max, onClose }: { count: number; max?: number; onClose: () => void }) {
+  return (
+    <>
+      <span className="picker__count mono">
+        {count}
+        {max !== undefined ? ` / ${max}` : ''} chosen
+      </span>
+      <button className="btn btn--primary" onClick={onClose}>
+        Done
+      </button>
+    </>
+  )
+}
 
 // ---------- items ----------
 
-const ITEM_PICK_KINDS: { key: Item['kind'] | 'all'; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'completed', label: 'Craftable' },
-  { key: 'radiant', label: 'Radiant' },
-  { key: 'artifact', label: 'Artifact' },
-  { key: 'emblem', label: 'Emblem' },
-  { key: 'support', label: 'Support' }
+/** Every kind of item, the most used first (components, completed items, artifacts), then the rest. */
+const ITEM_GROUPS: { kind: ItemKind; label: string }[] = [
+  { kind: 'component', label: 'Components' },
+  { kind: 'completed', label: 'Completed items' },
+  { kind: 'artifact', label: 'Artifacts' },
+  { kind: 'emblem', label: 'Emblems' },
+  { kind: 'radiant', label: 'Radiants' },
+  { kind: 'support', label: 'Support items' }
 ]
 
-export function ItemPicker({ title, onPick, onClose }: { title: string; onPick: (itemId: string) => void; onClose: () => void }) {
+export function ItemPicker({ title, selected, onToggle, onClose }: { title: string; selected: string[]; onToggle: (id: string) => void; onClose: () => void }) {
   const { set } = usePlanner()
   const [q, setQ] = useState('')
-  const [kind, setKind] = useState<Item['kind'] | 'all'>('completed')
-  const items = set.items
-    .filter((i) => i.kind !== 'component')
-    .filter((i) => (q ? i.name.toLowerCase().includes(q.trim().toLowerCase()) : kind === 'all' || i.kind === kind))
-    .sort(byName)
+  const known = new Set(ITEM_GROUPS.map((g) => g.kind))
+  // Any kind the game data adds later still shows, last.
+  const groups: { label: string; items: Item[] }[] = [
+    ...ITEM_GROUPS.map((g) => ({ label: g.label, items: set.items.filter((i) => i.kind === g.kind) })),
+    { label: 'Other items', items: set.items.filter((i) => !known.has(i.kind)) }
+  ]
+    .map((g) => ({ ...g, items: g.items.filter((i) => matches(i.name, q)).sort(byName) }))
+    .filter((g) => g.items.length)
   return (
-    <Modal title={title} onClose={onClose} size="lg">
+    <Modal title={title} onClose={onClose} size="lg" footer={<DoneFooter count={selected.length} onClose={onClose} />}>
       <SearchField value={q} onChange={setQ} placeholder="Search items" />
-      <div className="picker__chips">
-        {ITEM_PICK_KINDS.map((k) => (
-          <button key={k.key} className="chip" aria-pressed={!q && kind === k.key} onClick={() => {
-              setQ('')
-              setKind(k.key)
-            }}>
-            {k.label}
-          </button>
-        ))}
-      </div>
-      <div className="picker__grid picker__grid--items scroll-area">
-        {items.length === 0 && <p className="empty-note">No items match.</p>}
-        {items.map((i) => (
-          <button key={i.id} className="item-tile" aria-label={i.name} onClick={() => onPick(i.id)}>
-            <ItemIcon item={i} />
-          </button>
+      <div className="picker__groups scroll-area">
+        {groups.length === 0 && <p className="empty-note">No items match.</p>}
+        {groups.map((g) => (
+          <section key={g.label} className="picker__group" aria-label={g.label}>
+            <h3 className="picker__heading">{g.label}</h3>
+            <div className="picker__grid picker__grid--items">
+              {g.items.map((i) => {
+                const on = selected.includes(i.id)
+                return (
+                  <button key={i.id} className="item-tile picker__pick" aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${i.name}`} onClick={() => onToggle(i.id)}>
+                    <ItemIcon item={i} />
+                  </button>
+                )
+              })}
+            </div>
+          </section>
         ))}
       </div>
     </Modal>
@@ -76,29 +94,14 @@ const TIERS: { key: AugmentTier | 'all'; label: string }[] = [
   { key: 'prismatic', label: 'Prismatic' }
 ]
 
-export function AugmentPicker({ selected, onToggle, onClose }: { selected: string[]; onToggle: (id: string) => void; onClose: () => void }) {
+export function AugmentPicker({ title, selected, onToggle, onClose }: { title: string; selected: string[]; onToggle: (id: string) => void; onClose: () => void }) {
   const { set } = usePlanner()
   const tip = useTooltip()
   const [q, setQ] = useState('')
   const [tier, setTier] = useState<AugmentTier | 'all'>('all')
-  const query = q.trim().toLowerCase()
-  const list = set.augments
-    .filter((a) => (tier === 'all' || a.tier === tier) && (!query || a.name.toLowerCase().includes(query)))
-    .sort(byName)
+  const list = set.augments.filter((a) => (tier === 'all' || a.tier === tier) && matches(a.name, q)).sort(byName)
   return (
-    <Modal
-      title="Strong augments"
-      onClose={onClose}
-      size="lg"
-      footer={
-        <>
-          <span className="picker__count mono">{selected.length} chosen</span>
-          <button className="btn btn--primary" onClick={onClose}>
-            Done
-          </button>
-        </>
-      }
-    >
+    <Modal title={title} onClose={onClose} size="lg" footer={<DoneFooter count={selected.length} onClose={onClose} />}>
       <SearchField value={q} onChange={setQ} placeholder="Search augments" />
       <div className="seg" role="radiogroup" aria-label="Augment tier">
         <SegPill />
@@ -126,104 +129,51 @@ export function AugmentPicker({ selected, onToggle, onClose }: { selected: strin
   )
 }
 
-// ---------- conditions ----------
-
-export function ConditionPicker({ existing, onAdd, onClose }: { existing: CompCondition[]; onAdd: (c: CompCondition) => void; onClose: () => void }) {
-  const { set, augments } = usePlanner()
-  const tip = useTooltip()
-  const [type, setType] = useState<ConditionType>('opener')
-  const [q, setQ] = useState('')
-  const query = q.trim().toLowerCase()
-  const match = (name: string): boolean => !query || name.toLowerCase().includes(query)
-  const taken = (id: string): boolean => existing.some((c) => c.type === type && c.id === id)
-
-  const options = useMemo(() => {
-    switch (type) {
-      case 'opener':
-        // Openers are traits shared by at least two champions.
-        return set.traits.filter((t) => set.champions.filter((c) => c.traits.includes(t.id)).length > 1).sort(byName)
-      case 'augment':
-        return [...augments.values()].sort(byName)
-      case 'emblem':
-        return set.items.filter((i) => i.kind === 'emblem').sort(byName)
-      case 'artifact':
-        return set.items.filter((i) => i.kind === 'artifact').sort(byName)
-    }
-  }, [type, set, augments])
-
-  return (
-    <Modal title="Add condition" onClose={onClose} size="lg">
-      <div className="seg" role="radiogroup" aria-label="Condition type">
-        <SegPill />
-        {CONDITION_TYPES.map((t) => (
-          <button key={t} className="seg__opt" role="radio" aria-checked={type === t} onClick={() => setType(t)}>
-            {CONDITION_LABEL[t]}
-          </button>
-        ))}
-      </div>
-      <SearchField value={q} onChange={setQ} placeholder={`Search ${CONDITION_LABEL[type].toLowerCase()}s`} />
-      <div className="picker__list scroll-area">
-        {options
-          .filter((o) => match(o.name))
-          .map((o) => {
-            const tipDesc =
-              type === 'opener'
-                ? tip({ kind: 'trait', id: o.id })
-                : type === 'augment'
-                  ? tip({ kind: 'augment', id: o.id })
-                  : {}
-            return (
-              <button
-                key={o.id}
-                className="picker__option"
-                disabled={taken(o.id)}
-                {...tipDesc}
-                onClick={() => {
-                  onAdd({ type, id: o.id })
-                  onClose()
-                }}
-              >
-                <ConditionIcon condition={{ type, id: o.id }} />
-                <span className="truncate">{o.name}</span>
-              </button>
-            )
-          })}
-      </div>
-    </Modal>
-  )
-}
-
 // ---------- champions ----------
 
+/** Every champion in the set, by cost then name. `max`: no more picks once that many are chosen. */
 export function ChampionPicker({
-  champions,
-  onPick,
+  title,
+  selected,
+  onToggle,
   onClose,
-  title = 'Add a champion row',
-  empty = 'Every champion on the board already has a row. Add champions to the board first.'
+  max
 }: {
-  champions: Champion[]
-  onPick: (id: string) => void
+  title: string
+  selected: string[]
+  onToggle: (id: string) => void
   onClose: () => void
-  title?: string
-  empty?: string
+  max?: number
 }) {
+  const { set } = usePlanner()
+  const [q, setQ] = useState('')
+  const full = max !== undefined && selected.length >= max
+  const list = set.champions.filter((c) => matches(c.name, q)).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name))
   return (
-    <Modal title={title} onClose={onClose} size={champions.length > 12 ? 'lg' : 'sm'}>
-      {champions.length === 0 ? (
-        <p className="empty-note">{empty}</p>
-      ) : (
-        <div className="picker__grid picker__grid--champions scroll-area">
-          {champions.map((c) => (
-            <button key={c.id} className="picker__champion" data-cost={c.cost} aria-label={c.name} onClick={() => onPick(c.id)}>
+    <Modal title={title} onClose={onClose} size="lg" footer={<DoneFooter count={selected.length} max={max} onClose={onClose} />}>
+      <SearchField value={q} onChange={setQ} placeholder="Search champions" />
+      <div className="picker__grid picker__grid--champions scroll-area">
+        {list.length === 0 && <p className="empty-note">No champions match.</p>}
+        {list.map((c) => {
+          const on = selected.includes(c.id)
+          return (
+            <button
+              key={c.id}
+              className="picker__champion"
+              data-cost={c.cost}
+              aria-pressed={on}
+              aria-label={`${on ? 'Remove' : 'Add'} ${c.name}`}
+              disabled={!on && full}
+              onClick={() => onToggle(c.id)}
+            >
               <span className="picker__champion-art">
                 <ChampionArt champion={c} variant="portrait" />
               </span>
               <span className="truncate">{c.name}</span>
             </button>
-          ))}
-        </div>
-      )}
+          )
+        })}
+      </div>
     </Modal>
   )
 }

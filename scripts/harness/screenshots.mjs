@@ -10,13 +10,16 @@
 //
 // Uses an offscreen window, so sizes bigger than the screen work. Test comps from
 // fixtures/comps/ are copied into the temporary user data folder (as the user's own comps); the
-// meta data is an empty test copy. Nothing touches the repo or anything published.
+// meta data is a test copy holding only fixtures/meta/ (a meta comp with a filled Guide and
+// Conditions). Shots marked dev run last, after dev mode is unlocked through the harness-only
+// hook (the Team builder shows the Guide and Conditions cards only for a meta comp, in dev mode).
+// Nothing touches the repo or anything published.
 // The shots cover every page, every Team compositions tab and view, the dialogs, and the
 // stress-test comp (fixtures/comps/stress-test.json: long names, unbroken text, every list
 // full). Also prints the layout problems overflow.mjs can see (sideways scrolling, content wider
 // than its card, text past an edge).
 
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { OVERFLOW_JS } from './overflow.mjs'
 
@@ -53,6 +56,11 @@ const SHOTS = [
   { name: 'builder-trait-hover-board', route: '/builder?comp=jazz-zeri-test', run: HEX + "; setTimeout(() => document.querySelectorAll('.traits__list .trait-row')[3].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })), 400)" },
   { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
   { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()" },
+  { name: 'builder-meta', route: '/builder?comp=meta-guide-test', dev: true },
+  { name: 'builder-meta-chip-hover', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds .meta-chip--edit .meta-chip__x').focus()" },
+  { name: 'builder-meta-item-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds [aria-label=\"Add items\"]').click()" },
+  { name: 'builder-meta-champion-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.guide [aria-label=\"Add a champion to Phase 1\"]').click()" },
+  { name: 'comp-overview-meta', route: '/comp-overview/meta-guide-test' },
   { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },
   { name: 'comp-overview-stress', route: '/comp-overview/stress-test' },
   { name: 'comp-overview-traits-1', route: '/comp-overview/traits-1-test' },
@@ -78,7 +86,7 @@ const settle = `(async () => {
   return { w: innerWidth, h: innerHeight, scrollH: de.scrollHeight, scrollW: de.scrollWidth, rem: parseFloat(getComputedStyle(de).fontSize), pageRight, contentRight }
 })()`
 
-export default async function run({ app, BrowserWindow, windowOptions, loadApp }) {
+export default async function run({ app, BrowserWindow, windowOptions, loadApp, harnessUnlock }) {
   const out = resolve(process.env.SQUIRE_OUT ?? 'screenshots')
   mkdirSync(out, { recursive: true })
   const comps = join(app.getPath('userData'), 'comps')
@@ -87,14 +95,17 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   // Meta data: an empty test copy (no fetch, no leftover build bundle), so the screenshots show
   // only the test comps and never depend on what's published.
   const bundle = join(app.getPath('userData'), 'meta-bundle.json')
-  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: [], sets: {} }))
+  const metaDir = resolve('scripts/harness/fixtures/meta')
+  const metaComps = readdirSync(metaDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(metaDir, f), 'utf-8')))
+  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: metaComps, sets: {} }))
+  rmSync(join(app.getPath('userData'), 'dev'), { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'meta'), { recursive: true, force: true })
   process.env.SQUIRE_META_BUNDLE = bundle
   delete process.env.SQUIRE_META_URL
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
   const only = process.env.SQUIRE_ROUTES?.split(',')
-  const shots = only ? SHOTS.filter((s) => only.includes(s.name)) : SHOTS
+  const picked = only ? SHOTS.filter((s) => only.includes(s.name)) : SHOTS
   let problemCount = 0
 
   /** Loads a page; a navigation that only changes the hash can report a spurious abort, so retry once. */
@@ -114,6 +125,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
   await load(win, '/live-game')
   await win.webContents.executeJavaScript("localStorage.setItem('squire.lastCompId', 'jazz-zeri-test')")
 
+  // User-mode shots first, then dev mode (unlocking can't be undone in the harness).
+  for (const dev of [false, true]) {
+  const shots = picked.filter((s) => !!s.dev === dev)
+  if (!shots.length) continue
+  if (dev) await harnessUnlock()
   for (const [w, h] of sizes) {
     for (const shot of shots) {
       win.setContentSize(w, h)
@@ -144,6 +160,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp }
         await win.webContents.executeJavaScript(`document.documentElement.style.fontSize = ''`)
       }
     }
+  }
   }
   win.destroy()
   console.log(`

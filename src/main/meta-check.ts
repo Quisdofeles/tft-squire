@@ -40,6 +40,13 @@ export const META_PARTS: readonly MetaPart[] = ['tierLists', 'bestInSlot', 'item
 const COMP_TIERS = ['S', 'A', 'B', 'C', 'X']
 const RANK_TIERS = ['S', 'A', 'B', 'C']
 const MAX_BIS_BUILDS = 8
+/** The Guide's sections (comp format 9), in order, with their titles. Kept in step with GUIDE_LABEL in lib/comp-format.ts. */
+const GUIDE_SECTIONS: readonly [string, string][] = [
+  ['whenToPlay', 'When to play'],
+  ['phase1', 'Phase 1'],
+  ['phase2', 'Phase 2'],
+  ['phase3', 'Phase 3']
+]
 export const COMP_ID = /^[a-z0-9][a-z0-9-]{0,80}$/
 export const SET_ID = /^set-\d+$/
 
@@ -199,11 +206,37 @@ export function checkBundle(bundle: Omit<MetaBundle, 'publishedAt'>, game: Recor
       champ(row['championId'], 'alt builds')
       for (const iid of Array.isArray(row['itemIds']) ? row['itemIds'] : []) item(iid, 'alt builds')
     }
-    for (const c of list('conditions')) {
-      if (!isObj(c)) continue
-      const pool = c['type'] === 'opener' ? set.traits : c['type'] === 'augment' ? set.augments : set.items
-      if (!pool.has(c['id'] as string)) bad(`unknown ${String(c['type'])} "${String(c['id'])}" (conditions)`)
+    // Guide (format 9): text and champions per section. Older files have none (they're upgraded on read).
+    const guide = raw['guide']
+    if (guide !== undefined) {
+      if (!isObj(guide)) bad('"guide" must be an object')
+      else
+        for (const [key, title] of GUIDE_SECTIONS) {
+          const sec = guide[key]
+          if (sec === undefined) continue
+          if (!isObj(sec) || typeof sec['text'] !== 'string' || !Array.isArray(sec['championIds'])) {
+            bad(`guide "${title}" must have a text and a champion list`)
+            continue
+          }
+          for (const cid of sec['championIds']) champ(cid, `guide, ${title}`)
+        }
     }
+    // Conditions (format 9): items, units with a star level, augments. An older list is upgraded on read.
+    const cond = raw['conditions']
+    if (isObj(cond)) {
+      const ids = (key: string): unknown[] => (Array.isArray(cond[key]) ? (cond[key] as unknown[]) : [])
+      for (const key of ['itemIds', 'units', 'augmentIds']) if (cond[key] !== undefined && !Array.isArray(cond[key])) bad(`conditions "${key}" must be a list`)
+      for (const iid of ids('itemIds')) item(iid, 'conditions')
+      for (const u of ids('units')) {
+        if (!isObj(u)) {
+          bad('a condition unit is not a unit')
+          continue
+        }
+        champ(u['championId'], 'conditions')
+        if (![1, 2, 3].includes(u['star'] as number)) bad(`condition unit "${String(u['championId'])}": star must be 1, 2 or 3`)
+      }
+      for (const a of ids('augmentIds')) if (!set.augments.has(a as string)) bad(`unknown augment "${String(a)}" (conditions)`)
+    } else if (cond !== undefined && !Array.isArray(cond)) bad('"conditions" must be an object')
     const name = compName(raw)
     if (names.has(name)) warnings.push(`Two meta comps are both named "${name}".`)
     names.set(name, id)
@@ -293,8 +326,63 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
 const listNames = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
-/** Comp fields that are only bookkeeping: a change in them alone isn't an edit. */
-const BOOKKEEPING = new Set(['tier', 'order', 'updatedAt', 'createdAt', 'format', 'origin', 'onTierList'])
+/**
+ * Comp fields that are only bookkeeping: a change in them alone isn't an edit. The Guide and
+ * Conditions are described on their own (guideChanges / conditionChanges), not as "Edited comp".
+ */
+const BOOKKEEPING = new Set(['tier', 'order', 'updatedAt', 'createdAt', 'format', 'origin', 'onTierList', 'guide', 'conditions'])
+
+const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+
+/** "Added 2-star Ziggs to Zeri Fast 9 conditions", one line per change. */
+function conditionChanges(name: string, was: unknown, now: unknown, names: GameNames | undefined): string[] {
+  const w = isObj(was) ? was : {}
+  const n = isObj(now) ? now : {}
+  const out: string[] = []
+  const where = `${name} conditions`
+  const label = (map: Map<string, string> | undefined, id: string): string => map?.get(id) ?? id
+  for (const [key, map] of [['itemIds', names?.items], ['augmentIds', names?.augments]] as const) {
+    const b = strs(w[key])
+    const a = strs(n[key])
+    for (const id of a) if (!b.includes(id)) out.push(`Added ${label(map, id)} to ${where}`)
+    for (const id of b) if (!a.includes(id)) out.push(`Removed ${label(map, id)} from ${where}`)
+  }
+  const units = (v: unknown): Map<string, number> =>
+    new Map((Array.isArray(v) ? v.filter(isObj) : []).map((u) => [String(u['championId']), Number(u['star'])]))
+  const bu = units(w['units'])
+  const au = units(n['units'])
+  for (const [id, star] of au) {
+    const champ = label(names?.champions, id)
+    const before = bu.get(id)
+    if (before === undefined) out.push(`Added ${star}-star ${champ} to ${where}`)
+    else if (before !== star) out.push(`Changed ${champ} from ${before}-star to ${star}-star in ${where}`)
+  }
+  for (const [id, star] of bu) if (!au.has(id)) out.push(`Removed ${star}-star ${label(names?.champions, id)} from ${where}`)
+  return out
+}
+
+/** "Edited When to play in Zeri Fast 9 guide", "Added Ziggs to Zeri Fast 9 guide (Phase 1)". */
+function guideChanges(name: string, was: unknown, now: unknown, names: GameNames | undefined): string[] {
+  const w = isObj(was) ? was : {}
+  const n = isObj(now) ? now : {}
+  const out: string[] = []
+  for (const [key, title] of GUIDE_SECTIONS) {
+    const b = isObj(w[key]) ? (w[key] as Obj) : {}
+    const a = isObj(n[key]) ? (n[key] as Obj) : {}
+    const bt = typeof b['text'] === 'string' ? b['text'].trim() : ''
+    const at = typeof a['text'] === 'string' ? a['text'].trim() : ''
+    if (bt !== at) out.push(`${!bt ? 'Wrote' : !at ? 'Cleared' : 'Edited'} ${title} in ${name} guide`)
+    const bc = strs(b['championIds'])
+    const ac = strs(a['championIds'])
+    const champ = (id: string): string => names?.champions.get(id) ?? id
+    const added = ac.filter((id) => !bc.includes(id)).map(champ)
+    const removed = bc.filter((id) => !ac.includes(id)).map(champ)
+    if (added.length) out.push(`Added ${listNames(added)} to ${name} guide (${title})`)
+    if (removed.length) out.push(`Removed ${listNames(removed)} from ${name} guide (${title})`)
+    if (!added.length && !removed.length && bc.join() !== ac.join()) out.push(`Reordered champions in ${name} guide (${title})`)
+  }
+  return out
+}
 const content = (raw: unknown): string =>
   JSON.stringify(Object.fromEntries(Object.entries(isObj(raw) ? raw : {}).filter(([k]) => !BOOKKEEPING.has(k)).sort(([a], [b]) => a.localeCompare(b))))
 
@@ -386,6 +474,8 @@ export function describeChanges(
     if (was['tier'] !== comp['tier']) out.push(`Moved comp ${name} from ${String(was['tier'])} to ${String(comp['tier'])}`)
     else if ((was['order'] ?? null) !== (comp['order'] ?? null)) reordered.add(String(comp['tier']))
     if (content(was) !== content(comp)) out.push(`Edited comp ${name}`)
+    out.push(...guideChanges(name, was['guide'], comp['guide'], game[String(comp['setId'])]))
+    out.push(...conditionChanges(name, was['conditions'], comp['conditions'], game[String(comp['setId'])]))
   }
   for (const [id, comp] of b) if (!a.has(id)) out.push(`Removed comp ${compName(comp)}`)
   for (const tier of COMP_TIERS) if (reordered.has(tier)) out.push(`Reordered ${tier} tier comps`)

@@ -13,21 +13,25 @@
 // and works item priority out from the units' items.
 // Format 7 drops `core` (only the carry is marked) and uses the six playstyles: "standard" (gone)
 // becomes not set; fast8 / fast9 / reroll1-3 keep their ids.
+// Format 9 adds the Guide and structured Conditions (meta comps only) and drops `notes`,
+// `notesEditedAt`, `stages` and the old "play when" conditions list.
 
 import {
   type AugmentPathStep,
   type BoardUnit,
   COMP_TRENDS,
   type CompTrend,
-  type StageNote,
   type Comp,
+  type CompConditions,
+  type CompGuide,
+  type ConditionUnit,
   type CompOrigin,
   COMP_FORMAT,
   COMP_TIERS,
-  type CompCondition,
   type CompStats,
   type CompTier,
-  type ConditionType,
+  GUIDE_SECTIONS,
+  type GuideSectionKey,
   type Difficulty,
   type ItemPriorityRow,
   type PersonalResult,
@@ -59,13 +63,21 @@ export const PLAY_RATE_LABEL: Record<PlayRate, string> = {
 }
 export const PLAY_RATES = Object.keys(PLAY_RATE_LABEL) as PlayRate[]
 
-export const CONDITION_LABEL: Record<ConditionType, string> = {
-  opener: 'Opener',
-  augment: 'Augment',
-  emblem: 'Emblem',
-  artifact: 'Artifact'
+/** The Guide's section titles. */
+export const GUIDE_LABEL: Record<GuideSectionKey, string> = {
+  whenToPlay: 'When to play',
+  phase1: 'Phase 1',
+  phase2: 'Phase 2',
+  phase3: 'Phase 3'
 }
-export const CONDITION_TYPES = Object.keys(CONDITION_LABEL) as ConditionType[]
+/** Champions per Guide section. */
+export const MAX_GUIDE_UNITS = 10
+
+export const emptyGuide = (): CompGuide =>
+  Object.fromEntries(GUIDE_SECTIONS.map((k) => [k, { text: '', championIds: [] }])) as unknown as CompGuide
+export const emptyConditions = (): CompConditions => ({ itemIds: [], units: [], augmentIds: [] })
+export const isGuideEmpty = (g: CompGuide): boolean => GUIDE_SECTIONS.every((k) => !g[k].text.trim() && !g[k].championIds.length)
+export const isConditionsEmpty = (c: CompConditions): boolean => !c.itemIds.length && !c.units.length && !c.augmentIds.length
 
 export const TREND_LABEL: Record<CompTrend, string> = { rising: 'Rising', falling: 'Falling', new: 'New' }
 
@@ -85,8 +97,6 @@ export const MAX_FLEX = 4
 export const MAX_ALT_BUILDS = 3
 export const MAX_ALT_ITEMS = 3
 export const MAX_AUGMENT_PATH = 3
-export const STAGE_TITLES = ['Stage 2', 'Stage 3', 'Stage 4'] as const
-export const emptyStages = (): StageNote[] => STAGE_TITLES.map(() => ({ levels: '', text: '' }))
 
 /** "Fast 9 · Medium", or '' when neither is set. */
 export function playstyleLabel(p: Playstyle): string {
@@ -148,17 +158,29 @@ function withOneCarry(board: BoardUnit[], format: number, oldPriority: unknown):
   return board.map((u, i) => (u.carry === (i === at) ? u : { ...u, carry: i === at }))
 }
 
-function normalizeConditions(raw: unknown): CompCondition[] {
-  if (!Array.isArray(raw)) return []
-  const types = Object.keys(CONDITION_LABEL) as ConditionType[]
-  const out: CompCondition[] = []
-  for (const c of raw.filter(isObj)) {
-    // Format 2: { type, id }. Format 1: { kind, refId, description } (no refId = free text, dropped).
-    const type = oneOf(c.type ?? c.kind, types)
-    const id = str(c.id) ?? str(c.refId)
-    if (type && id && !out.some((o) => o.type === type && o.id === id)) out.push({ type, id })
+const unique = (v: unknown): string[] => [...new Set(strings(v))]
+
+/** Format 9's Guide; anything else (older files) is empty. */
+function normalizeGuide(raw: unknown): CompGuide {
+  const g = emptyGuide()
+  if (!isObj(raw)) return g
+  for (const k of GUIDE_SECTIONS) {
+    const s = raw[k]
+    if (isObj(s)) g[k] = { text: str(s.text) ?? '', championIds: unique(s.championIds).slice(0, MAX_GUIDE_UNITS) }
   }
-  return out
+  return g
+}
+
+/** Format 9's Conditions; an older file's list (opener / augment / emblem / artifact) is dropped. */
+function normalizeConditions(raw: unknown): CompConditions {
+  if (!isObj(raw)) return emptyConditions()
+  const units: ConditionUnit[] = []
+  for (const u of Array.isArray(raw.units) ? raw.units.filter(isObj) : []) {
+    const championId = str(u.championId)
+    // One entry per champion.
+    if (championId && !units.some((x) => x.championId === championId)) units.push({ championId, star: u.star === 2 || u.star === 3 ? u.star : 1 })
+  }
+  return { itemIds: unique(raw.itemIds), units, augmentIds: unique(raw.augmentIds) }
 }
 
 function normalizeStats(raw: unknown, format: number): CompStats {
@@ -189,11 +211,6 @@ function normalizeResults(raw: unknown): PersonalResult[] {
     .filter((r) => r.date && r.placement >= 1 && r.placement <= 8)
 }
 
-/** Always exactly three stages (2, 3, 4); missing ones are empty. */
-function normalizeStages(raw: unknown): StageNote[] {
-  const list = Array.isArray(raw) ? raw.filter(isObj) : []
-  return STAGE_TITLES.map((_, i) => ({ levels: str(list[i]?.levels) ?? '', text: str(list[i]?.text) ?? '' }))
-}
 
 /**
  * Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name.
@@ -230,9 +247,9 @@ export function normalizeComp(raw: unknown, fallbackId: string, origin: CompOrig
     board,
     itemPriority: deriveItemPriority(board),
     augments: [...new Set(strings(r.augments ?? r.recommendedAugments))],
-    conditions: normalizeConditions(r.conditions),
-    notes: str(r.notes) ?? '',
-    notesEditedAt: str(r.notesEditedAt),
+    // Meta-only data: a user comp never has a Guide or Conditions, whatever its file says.
+    guide: origin === 'meta' ? normalizeGuide(r.guide) : emptyGuide(),
+    conditions: origin === 'meta' ? normalizeConditions(r.conditions) : emptyConditions(),
     stats: normalizeStats(r.stats, format),
     trend: oneOf<CompTrend>(r.trend, COMP_TRENDS),
     level9: [...new Set(strings(r.level9))].slice(0, MAX_LEVEL9),
@@ -243,7 +260,6 @@ export function normalizeComp(raw: unknown, fallbackId: string, origin: CompOrig
       .map((s) => oneOf<AugmentPathStep>(s, AUGMENT_PATH_STEPS))
       .filter((s): s is AugmentPathStep => !!s)
       .slice(0, MAX_AUGMENT_PATH),
-    stages: normalizeStages(r.stages),
     personalResults: normalizeResults(r.personalResults),
     updatedAt: str(r.updatedAt)
   }

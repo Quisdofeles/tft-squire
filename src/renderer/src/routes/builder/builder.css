@@ -3,7 +3,8 @@
  * Three columns: pool and traits fixed, the board column takes the rest; the whole builder is
  * --tb-h tall. Every card's size comes from this grid, never from its content:
  *   row 1 (--tb-top-h, one height):  Champions / Items | Board + Item priority | Traits
- *   row 2 (the rest):                Comp stats        | (open, for later sections)
+ *   row 2 (the rest):                Comp stats        | Guide                  | Conditions
+ *   (row 2 is meta-only: shown for a meta comp, so only in dev mode)
  * Inner lists scroll inside their cards.
  */
 
@@ -13,7 +14,7 @@
   grid-template-rows: var(--tb-top-h) minmax(0, 1fr);
   grid-template-areas:
     'pool mid traits'
-    'stats . .';
+    'stats guide conds';
   gap: var(--tb-gap);
   height: var(--tb-h);
 }
@@ -24,6 +25,14 @@
 
 .builder > .traits {
   grid-area: traits;
+}
+
+.builder > .guide-card {
+  grid-area: guide;
+}
+
+.builder > .conds-card {
+  grid-area: conds;
 }
 
 .builder > .stats {
@@ -1124,169 +1133,6 @@ button.unit-flags__flag[data-flag='carry']::before {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Item build rows (.prow): used by the Overview details dialog's alt builds (OverviewDetails.tsx,
- * not shown anywhere right now; kept for the coming editor).
- * ------------------------------------------------------------------------------------------- */
-
-.prow {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(2.5rem, max-content) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem var(--sp-2);
-  border-radius: var(--r-tile);
-  background: var(--inset-bg);
-  box-shadow: inset 0 0 0 var(--line) transparent;
-  transition: box-shadow var(--dur-fast) var(--ease);
-}
-
-.prow[data-hover] {
-  box-shadow: inset 0 0 0 var(--line) var(--field-focus);
-}
-
-.prow[data-off] .prow__portrait,
-.prow[data-off] .prow__name {
-  opacity: var(--inactive-opacity);
-}
-
-.prow--ghost {
-  display: flex;
-  background: var(--tip-bg);
-  border: var(--line) solid var(--tip-border);
-}
-
-.prow__grip {
-  display: grid;
-  place-items: center;
-  width: 1.625rem;
-  height: 1.625rem;
-  color: var(--c-faint);
-  cursor: grab;
-  border-radius: 0.5rem;
-}
-
-.prow__grip:hover {
-  color: var(--c-ink-2);
-}
-
-.prow__grip svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-/* Small hex portrait in a cost ring. */
-.prow__portrait {
-  display: grid;
-  place-items: center;
-  width: var(--prio-hex);
-  height: 2.25rem;
-  clip-path: var(--hex-shape);
-  background: var(--cost-fill);
-  flex: none;
-}
-
-.prow__portrait img {
-  width: calc(100% - 2 * var(--line-2));
-  height: calc(100% - 2 * var(--line-2) * 1.1547);
-  clip-path: var(--hex-shape);
-  object-fit: cover;
-}
-
-.prow__who {
-  max-width: 4.625rem;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.prow__name {
-  font-size: var(--fs-body);
-  font-weight: var(--w-bold);
-}
-
-.prow__role {
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
-
-.prow__role[data-carry] {
-  color: var(--c-gold);
-}
-
-.prow__items {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-.prow__step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3125rem;
-}
-
-.prow__step + .prow__step {
-  margin-left: 0.3125rem;
-}
-
-.prow__arrow {
-  width: 0.5rem;
-  height: 0.5rem;
-  color: var(--c-faint);
-  stroke-width: 3;
-}
-
-.prow__item,
-.prow__empty {
-  width: var(--prio-item);
-  height: var(--prio-item);
-  flex: none;
-  border-radius: var(--r-item);
-  overflow: hidden;
-}
-
-.prow__item .item-icon {
-  border-radius: var(--r-item);
-}
-
-.prow__item:hover {
-  opacity: 0.65;
-}
-
-.prow__empty {
-  display: grid;
-  place-items: center;
-  border: var(--line) dashed var(--dashed-color);
-  color: var(--c-mute-2);
-  transition: color var(--dur-fast) var(--ease);
-}
-
-.prow__empty:hover {
-  color: var(--c-ink);
-}
-
-.prow__empty svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-.prow__remove {
-  position: absolute;
-  top: -0.45rem;
-  right: -0.45rem;
-  background: var(--c-void);
-  border-color: var(--chip-border);
-  opacity: 0;
-}
-
-.prow:hover .prow__remove,
-.prow__remove:focus-visible {
-  opacity: 1;
-}
-
-/* ---------------------------------------------------------------------------------------------
  * Comp stats
  * ------------------------------------------------------------------------------------------- */
 
@@ -1592,185 +1438,79 @@ button.unit-flags__flag[data-flag='carry']::before {
   border-radius: calc(var(--r-pool) - var(--line-2));
 }
 
-.picker__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: var(--sp-1);
-  min-height: 0;
-  max-height: 26rem;
-}
-
-.picker__option {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-  padding: var(--sp-2);
-  border-radius: var(--r-item);
-  font-weight: var(--w-medium);
-  text-align: left;
-}
-
-.picker__option:hover:not(:disabled) {
-  background: var(--chip-bg);
-}
-
-.picker__option:disabled {
-  opacity: 0.4;
-}
-
 /* ---------------------------------------------------------------------------------------------
- * Overview details dialog
+ * Guide + Conditions (row 2, meta comps; shared parts in styles/game.css)
  * ------------------------------------------------------------------------------------------- */
 
-.extras {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-5);
-  max-height: min(34rem, 64vh);
-  margin-right: calc(var(--sp-3) * -1);
-  padding-right: var(--sp-3);
-}
-
-.extras__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-
-.extras__title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
-  font-size: var(--fs-title-xs);
-}
-
-.extras__hint {
-  font-family: var(--font-body);
-  font-stretch: normal;
-  font-weight: var(--w-body);
-  letter-spacing: 0;
-  color: var(--c-mute);
-  font-size: var(--fs-xs);
-}
-
-.extras__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.extras__step {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.extras__add-step svg {
-  width: 0.7rem;
-  height: 0.7rem;
-}
-
-.extras__units {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.extras__unit {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: calc(2.75rem * 1.1547);
-  clip-path: var(--hex-shape);
-  background: var(--cost-fill, var(--chip-bg));
-  transition: opacity var(--dur-fast) var(--ease);
-}
-
-.extras__unit img {
-  width: calc(100% - 0.375rem);
-  height: calc(100% - 0.375rem * 1.1547);
-  clip-path: var(--hex-shape);
-  object-fit: cover;
-}
-
-.extras__unit:not(.extras__unit--add):hover {
-  opacity: 0.6;
-}
-
-.extras__unit--add {
-  background: var(--chip-bg);
-  color: var(--c-mute);
-}
-
-.extras__unit--add:hover {
-  background: var(--chip-hover);
-  color: var(--c-ink);
-}
-
-.extras__unit--add svg {
-  width: var(--icon);
-  height: var(--icon);
-}
-
-.extras__builds {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-.extras__build {
-  display: grid;
-  grid-template-columns: auto 7rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.375rem var(--sp-2);
-}
-
-.extras__build-name {
-  font-weight: var(--w-bold);
-}
-
-.extras__stages {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.guide-card,
+.conds-card {
   gap: var(--sp-3);
 }
 
-.extras__stage {
+.guide-card > .guide {
+  flex: 1;
+}
+
+.conds-card {
+  padding: var(--sp-4) var(--sp-3);
+}
+
+.conds-card > .conds {
+  flex: 1;
+}
+
+/* Each row gets a third of the card; its chips scroll inside it. */
+.conds-card .conds__row {
+  flex: 1 1 0;
+}
+
+.conds-card .conds__chips {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Pickers: groups (items), and what's chosen. */
+.picker__groups {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+  min-height: 0;
+  max-height: 26rem;
+  overflow-y: auto;
 }
 
-.extras__stage-head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
+.picker__groups .picker__grid {
+  max-height: none;
 }
 
-.extras__stage-title {
-  font-weight: var(--w-bold);
-  white-space: nowrap;
-}
-
-.extras__levels {
-  height: var(--btn-sm-h);
-  padding: 0 var(--sp-2);
+.picker__heading {
+  margin: 0 0 var(--sp-1) var(--sp-1);
+  color: var(--c-mute);
   font-size: var(--fs-xs);
+  font-weight: var(--w-bold);
 }
 
-.extras__stage-text {
-  min-height: 6.5rem;
-  font-size: var(--fs-body);
+.item-tile.picker__pick {
+  cursor: pointer;
 }
 
-.extras__build .prow__items {
-  gap: 0.3125rem;
+.picker__pick[aria-pressed='true'],
+.picker__champion[aria-pressed='true'] .picker__champion-art {
+  box-shadow: var(--carry-ring);
+}
+
+.picker__champion[aria-pressed='true'] {
+  background: var(--chip-bg);
+}
+
+.picker__champion:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Room for three rows of champions (the 10-champion limit + the + button), so every section's
+   text box ends at the same height. */
+.guide-card .guide__units {
+  align-content: flex-start;
+  height: calc(3 * var(--meta-unit) + 2 * var(--sp-1));
 }

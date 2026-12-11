@@ -81,14 +81,14 @@ src/renderer/src/
                             (what a move changes, who may move what)
     builder/planner/        Team builder pieces: state (doc + undo), comp (save format),
                             share (team codes), dnd (drag and drop), the cards (Pool,
-                            TraitList, Board, DetailCards: Item priority + Comp stats),
-                            CompsDialog, tooltips. OverviewDetails + Pickers are kept for a
-                            coming editor but not shown anywhere right now
+                            TraitList, Board, DetailCards: Item priority + Comp stats,
+                            MetaCards: Guide + Conditions, Pickers: their champion / item /
+                            augment pickers), CompsDialog, tooltips
   components/               shared UI: Sidebar, PageHeader, TitleBar, Background (splash), Toast,
                             Modal, Dialog (branded confirm / alert / prompt / choose), Select,
                             Slider, ContextMenu, tooltip (portal), tips (tooltip bodies), game
-                            (hexes, chips, tiles, status badges, HexBoard, board star rule), ConditionChip,
-                            icons, SegPill (sliding pill of segmented controls), Floating
+                            (hexes, chips, tiles, status badges, HexBoard, board star rule), CompGuide
+                            (a meta comp's Guide + Conditions, builder and overview), icons, SegPill (sliding pill of segmented controls), Floating
                             (anchored dropdowns / popovers on <body>)
   lib/                      helpers: assets (assetUrl), backgrounds (THEME_SPLASH + framing),
                             set-data (loaded set, shared), comp-format (normalizeComp, labels,
@@ -126,7 +126,8 @@ scripts/harness/            dev-only test harness (hidden windows only): screens
                             (dev mode), qa-user.mjs (user mode), qa-dev-access.mjs (unlock +
                             publish against a fake GitHub), splash-check.mjs,
                             overflow.mjs (finds text past its box), fixtures/comps (incl.
-                            stress-test.json: long names, unbroken text, every list full)
+                            stress-test.json: long names, unbroken text, every list full),
+                            fixtures/meta (a meta comp with a filled Guide + Conditions)
 assets/<set-id>/            harvested images per set; logo/ = the set's logo (hand-placed,
                             shown on Team compositions; sets.ts adds it as manifest.logoPath)
 assets/brand/               logo files: Sidebar_Lockup.svg (sidebar), Icon.svg (the full mark: helmet,
@@ -242,8 +243,9 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   `SQUIRE_GITHUB_API`, the harness unlock), so the installed app has none of them.
 - **What users can do:** Team builder: the champion / item menu, the board (slots and board
   view), Traits, Item priority, as normal, on their own comps only (My comps lists only those;
-  meta comps can't be opened there; no Comp stats card, nor any later comp-info card). Comp
-  overview: meta comps show every card plus "Copy to my comps" (an editable user copy; the meta
+  meta comps can't be opened there; no Comp stats, Guide or Conditions card, nor any later
+  comp-info card). Comp overview: meta comps show every card (Guide and Conditions read only)
+  plus "Copy to my comps" (an editable user copy without the Guide or Conditions; the meta
   comp never changes); user comps show only the hero card, Characters and Positioning (every
   card added later is meta-only). Team compositions: meta comps open the overview and reorder
   only inside their tier; the user's own comps join with "Show on tier list" in My comps, carry
@@ -257,7 +259,7 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   Settings: the same in both modes.
 - **What dev mode adds:** the Dev mode page (sidebar link above Help, only while unlocked; the
   route goes to Team compositions otherwise) and editing all meta data, saved to the dev's
-  **draft** (see below): meta comps in the Team builder (create, edit, delete, Comp stats);
+  **draft** (see below): meta comps in the Team builder (create, edit, delete, Comp stats, Guide, Conditions);
   moving meta comps between tiers; Edit tiers on Items / Augments; augment categories (click an
   augment: Combat / Econ / Item toggles, `AugmentCategoriesModal.tsx`); Best in slot builds (add,
   edit, reorder, remove; 3 items each, at most 8 per champion); the item popup's champion list.
@@ -353,7 +355,9 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   files in the draft (`window.squire.comps.setTiers`). User mode: meta comps only reorder inside their tier
   (saved as the user's order); the user's own comps can go to any tier (tier saved in their comp
   file, place in the user's order).
-- **Format:** `Comp` in `types/comp.ts` (format 8 adds `origin` (meta / user, from the folder)
+- **Format:** `Comp` in `types/comp.ts` (format 9 replaces the old conditions list, notes and
+  stage notes with `guide` and `conditions`, see "Guide and Conditions"; older files get them
+  empty; format 8 adds `origin` (meta / user, from the folder)
   and `onTierList` (user comps on their own tier list; older files: true); format 3 added trend, level 9 adds, early /
   flex units, alt builds, augment path, stage notes; format 4 adds `order`; format 5 has one
   carry and the derived item priority (older files: the champion heading the old item priority
@@ -364,16 +368,36 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   upgrades older files on read (main process), so pages only see current-format comps.
 - **The Team builder is the comp's edit mode.** Everything the Comp overview and Tier list show
   is edited there; don't add overview-only fields without a way to edit them in the builder.
-  Comp-info cards (Comp stats and any later one) are meta-only: shown in the builder only for a
-  meta comp (so only in dev mode), never for user comps.
-  Exception for now (Layout round 2, the owner's call): Strong augments, How to play (conditions
-  + notes) and the Overview details extras (difficulty, augment path, level 9 add, early / flex
-  units, alt builds, stages) aren't editable in the builder until a new editor is added; their
-  data stays in the files and shows on the Comp overview. Comp stats has tier, playstyle (the
+  Comp-info cards (Comp stats, Guide, Conditions and any later one) are meta-only: shown in the
+  builder only for a meta comp (so only in dev mode), never for user comps.
+  Exception for now (Layout round 2, the owner's call): Strong augments and the overview extras
+  (difficulty, augment path, level 9 add, early / flex units, alt builds) aren't editable in the
+  builder until a new editor is added; their data stays in the files and shows on the Comp
+  overview. Comp stats has tier, playstyle (the
   Team compositions filter), trend, the stats (typed by hand) and play rate; Playstyle (two rows
   of three, one control), Trend and Play rate are segmented controls with a sliding pill
   (`components/SegPill.tsx`); clicking the active option clears it. The Comp overview's Stats
   card shows the same fields.
+- **Guide and Conditions** (format 9; meta comps only: `normalizeComp` empties both on user
+  comps, so a user comp never has them). Builder: row 2 under Item priority (Guide) and under
+  Traits (Conditions), the same height as Comp stats, bottoms in one line (`'stats guide conds'`
+  in builder.css); only for a meta comp, so only in dev mode, saved to the draft. Comp overview:
+  read only, for everyone, hidden while empty: the Guide at the bottom of the main column,
+  Conditions in the side column under Stats. Both are drawn by `components/CompGuide.tsx`.
+  - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
+    ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 10
+    champions). + opens the champion picker; clicking a champion removes it. **Display only:
+    never read by comp suggestions.**
+  - **Conditions** (`conditions`): `{ itemIds, units: [{ championId, star: 1 | 2 | 3 }],
+    augmentIds }`, three stacked rows (Items, Units, Augments), each with a + picker; a chip's
+    small × (on hover) removes it, a unit's stars set its level. Items can be any kind (the
+    picker lists components, completed items and artifacts first). This is the structured data a
+    future comp suggestion algorithm will read; guide champions and condition units are separate
+    fields on purpose. No algorithm exists yet.
+  - Typed guide text lives outside the builder's undo history (like the stat fields); guide
+    champions and conditions are undoable. Publish checks them (`checkBundle`: known ids, star
+    1-3) and lists them in plain words ("Added 2-star Ziggs to Zeri Fast 9 conditions", "Wrote
+    When to play in Zeri Fast 9 guide", "Added Bard to Zeri Fast 9 guide (Phase 1)").
 - **Carry:** one per comp, the crown on a board card (always shown, dimmed until chosen). It's
   `carry: true` on that unit in the file. The first unit placed on an empty comp gets it
   automatically; once the comp has units, nothing changes it but the user. It picks the comp's icon (Team compositions), the
@@ -508,9 +532,11 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   Never a horizontal scrollbar; long names truncate with an ellipsis; long unbroken text wraps
   (`overflow-wrap: anywhere` on body).
 - **Check it:** `scripts/harness/screenshots.mjs` screenshots every page, tab, view and dialog
-  (empty / half / full boards, the stress-test comp) at 1280×720, 1600×900, 1920×1080,
+  (empty / half / full boards, the stress-test comp; a meta comp's Guide + Conditions and their
+  pickers in dev mode, unlocked through the harness hook after the user-mode shots) at 1280×720, 1600×900, 1920×1080,
   2560×1440 and 3440×1440 and prints where each page's content ends and any overflow;
-  `scripts/harness/qa.mjs` runs the Team builder checklist, carry crown, Item priority (9 cap,
+  `scripts/harness/qa.mjs` runs the Team builder checklist, the Guide + Conditions cards (row
+  heights, pickers, remove, stars, saved to the draft, overview, change list), carry crown, Item priority (9 cap,
   +N, tank / damage), card sizes with 0-12 items, every star and item on a full board,
   autosave / draft restore / delete, Team compositions (both views, drag and drop), Best in
   slot (hand-set file, fixed header, scroll area edge), the segmented controls, + New comp,
