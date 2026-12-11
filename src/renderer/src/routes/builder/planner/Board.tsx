@@ -1,17 +1,23 @@
 // Board card (middle of the Team builder's first row): comp name, tier, New comp / My comps / Copy / Paste / Delete,
-// the board (Slots or Board view), and the footer strip. No Save button: everything autosaves.
+// the board (Slots, Board or Flex view), and the footer strip. No Save button: everything autosaves.
 // Fixed size: the cards and hexes scale to the space the card has (container query units on
 // .board__body), never the other way round.
 //
 // Unit controls (both views):
 //   left-click = remove · right-click = cycle stars 1 → 2 → 3 → 1 · click a star = set that level
 //   crown = the comp's carry: always shown (dimmed until chosen), one per comp; choosing another
-//     unit moves it. The carry picks the background and the comp's icon, and leads Item priority.
+//     unit moves it. The carry picks the background and the comp's icon.
 //   stars on the board: a 3-star unit always shows them; 1- and 2-star units only while the unit
 //     (or its star pill) is hovered, with a short grace period so moving to the pill never flickers
 //   drag = move or swap (drop outside the board = remove)
 //   items: click an item to remove it; click an empty item slot to pick items for this unit.
 // Buttons inside a card stop the press from reaching the card, so they never remove the unit.
+//
+// Flex view: the Flex units (champions that can swap in once the core is found), one row of
+// MAX_FLEX larger cards with no stars, items or crown. Filled from the champions menu like the
+// board (click adds to the first free slot, drag onto a slot); click a card to remove it, drag to
+// swap, drop outside the board to remove. Flex units never count for traits, units or gold.
+// In the Flex view the footer counts flex units and Clear empties them (not the board).
 
 import { useEffect, useRef, useState } from 'react'
 import { ChampionArt, HexBoard, ItemIcon, TierTile, TraitIcon, useHoverStars } from '../../../components/game'
@@ -24,9 +30,10 @@ import { activeNonUniqueCount, boardGold, teamSlotsUsed, type TraitStatus, unitT
 import type { Champion } from '../../../types'
 import { usePlanner } from './context'
 import { useDnd } from './dnd'
+import { MAX_FLEX } from '../../../lib/comp-format'
 import { HEX_COLS, HEX_ROWS, MAX_TEAM_SLOTS, type PlannerUnit, SLOT_COUNT, type Star as StarLevel, unitAtHex, unitAtSlot } from './state'
 
-export type BoardView = 'slots' | 'hex'
+export type BoardView = 'slots' | 'hex' | 'flex'
 
 export interface BoardActions {
   /** Start a new empty comp (the open one is saved first). */
@@ -79,10 +86,16 @@ export function BoardCard({
       </header>
 
       <div className="board__body" data-board>
-        {view === 'slots' ? <SlotsView units={doc.units} /> : <HexView units={doc.units} />}
+        {view === 'slots' ? <SlotsView units={doc.units} /> : view === 'hex' ? <HexView units={doc.units} /> : <FlexView ids={doc.flexUnits} />}
       </div>
 
       <footer className="board__foot">
+        {view === 'flex' ? (
+          <span className="board__stat">
+            <span className="mono">{doc.flexUnits.length}</span> / <span className="mono">{MAX_FLEX}</span> flex units
+          </span>
+        ) : (
+        <>
         <span className="board__stat">
           <span className="mono" data-over={used > MAX_TEAM_SLOTS || undefined}>
             {used}
@@ -97,13 +110,21 @@ export function BoardCard({
             Jazz bonus <span className="mono">+{activeNonUniqueCount(statuses)}</span>
           </span>
         )}
+        </>
+        )}
         <span className="board__foot-end">
           <button className="icon-btn" aria-label="Undo" {...textTip('Undo (Ctrl+Z)')} onClick={() => dispatch({ type: 'undo' })} disabled={!canUndo}>
             <Undo />
           </button>
-          <button className="btn btn--ghost" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
-            Clear
-          </button>
+          {view === 'flex' ? (
+            <button className="btn btn--ghost" onClick={() => dispatch({ type: 'clearFlex' })} disabled={!doc.flexUnits.length}>
+              Clear
+            </button>
+          ) : (
+            <button className="btn btn--ghost" onClick={() => dispatch({ type: 'clear' })} disabled={!doc.units.length}>
+              Clear
+            </button>
+          )}
           <span className="seg" role="radiogroup" aria-label="Board view">
             <SegPill />
             <button className="seg__opt" role="radio" aria-checked={view === 'slots'} onClick={() => setView('slots')}>
@@ -111,6 +132,9 @@ export function BoardCard({
             </button>
             <button className="seg__opt" role="radio" aria-checked={view === 'hex'} onClick={() => setView('hex')}>
               Board
+            </button>
+            <button className="seg__opt" role="radio" aria-checked={view === 'flex'} onClick={() => setView('flex')}>
+              Flex
             </button>
           </span>
         </span>
@@ -458,6 +482,77 @@ function UnitCard({ unit }: { unit: PlannerUnit }) {
           <UnitItems unit={unit} size="card" />
         </span>
         <Rejection unit={unit} />
+      </div>
+      <div className="unit-card__name truncate">{champion.name}</div>
+    </div>
+  )
+}
+
+// ---------- flex view ----------
+
+/** One row of MAX_FLEX larger cards: champion art, traits and name only. */
+function FlexView({ ids }: { ids: string[] }) {
+  const { hoverKey } = useDnd()
+  return (
+    <div className="slots slots--flex" aria-label="Flex units">
+      {Array.from({ length: MAX_FLEX }, (_, i) => {
+        const id = ids[i]
+        return (
+          <div key={i} className="slot" data-drop="flex" data-flex={i} data-hover={hoverKey === `flex:${i}` || undefined}>
+            {id ? (
+              <FlexCard key={id} championId={id} index={i} />
+            ) : (
+              <div className="unit-card unit-card--empty" aria-hidden>
+                <Plus />
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function FlexCard({ championId, index }: { championId: string; index: number }) {
+  const { lk, dispatch, highlightTrait } = usePlanner()
+  const { begin } = useDnd()
+  const champion = lk.champions.get(championId)
+  if (!champion) return null
+  const traits = champion.traits ?? []
+  const dim = highlightTrait !== null && !traits.includes(highlightTrait)
+  const art = (
+    <div className="unit-card__art">
+      <ChampionArt champion={champion} variant="card" />
+    </div>
+  )
+  return (
+    <div
+      className="unit-card unit-card--flex"
+      data-cost={champion.cost}
+      data-dim={dim || undefined}
+      role="group"
+      aria-label={`${champion.name}, flex unit`}
+      onPointerDown={(e) =>
+        begin(
+          e,
+          { kind: 'flex', index },
+          <div className="unit-card unit-card--ghost" data-cost={champion.cost}>
+            {art}
+            <div className="unit-card__name">{champion.name}</div>
+          </div>,
+          () => dispatch({ type: 'removeFlex', index })
+        )
+      }
+    >
+      <div className="unit-card__art">
+        <ChampionArt champion={champion} variant="card" />
+        <span className="unit-card__traits">
+          {traits.map((t) => (
+            <span key={t} className="unit-card__trait">
+              <TraitIcon trait={lk.traits.get(t)} className="unit-card__trait-icon" />
+            </span>
+          ))}
+        </span>
       </div>
       <div className="unit-card__name truncate">{champion.name}</div>
     </div>

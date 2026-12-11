@@ -17,12 +17,13 @@ import { type BoardActions, BoardCard, type BoardView } from './planner/Board'
 import { compToDoc, type Details, docToComp, emptyDetails, newCompId, statsError, unitsFromBoard } from './planner/comp'
 import { CompsDialog } from './planner/CompsDialog'
 import { emptyFilters, type Filters, PlannerContext, type PlannerContextValue, type PoolTab, type Rejection } from './planner/context'
-import { CompStatsCard, ItemPriorityCard } from './planner/DetailCards'
+import { CompStatsCard, ExodiaCard, ItemPriorityCard } from './planner/DetailCards'
 import { ConditionsCard, GuideCard } from './planner/MetaCards'
 import { DndProvider, type DragPayload, type DropInfo, useDnd } from './planner/dnd'
 import { PoolCard } from './planner/Pool'
 import { decodeGameCode, decodeShareCode, encodeGameCode, encodeShareCode, isGameCode } from './planner/share'
 import { emptyDoc, emptyGuideUnits, initialState, MAX_UNITS, type PlannerDoc, plannerReducer, unitAtHex, unitAtSlot } from './planner/state'
+import { MAX_EXODIA, MAX_FLEX, MAX_ITEM_PRIORITY } from '../../lib/comp-format'
 import { renderBuilderTip } from './planner/tooltips'
 import { TraitList } from './planner/TraitList'
 import { carryUnit, normalizeComp } from '../../lib/comp-format'
@@ -31,10 +32,10 @@ import './builder.css'
 // Team builder: build, check and save comps. It is also the comp's edit mode: everything the
 // Comp overview and Tier list show is edited here.
 // Layout (docs/reference/round-2/, Layout round 2): three columns whose top row is one height:
-// Champions / Items | the board with Item priority under it | Traits. The bottom row (meta comps
-// only, so dev mode only): Comp stats | Guide | Conditions, one height, bottoms lined up.
-// The other Comp overview extras (early / flex units, level 9 add, alt builds) aren't edited
-// here; their data stays in the comp files and on the overview.
+// Champions / Items | the board with Item priority and Exodia under it | Traits. The bottom row
+// (meta comps only, so dev mode only): Comp stats | Guide | Conditions, one height, bottoms
+// lined up. The board card has three views: Slots, Board (positions) and Flex (the Flex units:
+// one row of larger cards, no stars or items).
 // The pieces live in ./planner/: state (doc + undo), comp (save format), share (team codes),
 // dnd (drag and drop), the cards (Pool, TraitList, Board, DetailCards) and the pickers.
 // Open a specific comp with #/builder?comp=<id>; without it, the last opened comp reopens.
@@ -276,8 +277,15 @@ function Builder() {
 
   // ---- Board edits from the pool and drag and drop. ----
   const addChampion = (championId: string): void => {
+    if (view === 'flex') return addFlex(championId)
     if (doc.units.length >= MAX_UNITS) return toast(`The board holds ${MAX_UNITS} units.`)
     dispatch({ type: 'add', championId })
+  }
+  /** Flex view: a champion goes into the given slot (replacing what's there) or after the others. */
+  const addFlex = (championId: string, index?: number): void => {
+    if (doc.flexUnits.includes(championId)) return toast('That champion is already a flex unit.')
+    if ((index === undefined || index >= doc.flexUnits.length) && doc.flexUnits.length >= MAX_FLEX) return toast(`Flex holds ${MAX_FLEX} units.`)
+    dispatch({ type: 'addFlex', championId, index })
   }
   const addItem = (uid: string, itemId: string): void => {
     const unit = doc.units.find((u) => u.uid === uid)
@@ -304,6 +312,17 @@ function Builder() {
       traitIds: f.traitIds.includes(traitId) ? f.traitIds.filter((t) => t !== traitId) : [...f.traitIds, traitId]
     }))
   const onDrop = (payload: DragPayload, { target, insideBoard }: DropInfo): void => {
+    // Flex view: champions from the menu fill a slot; flex units swap places, or leave when
+    // dropped outside the board.
+    if (payload.kind === 'flex') {
+      if (target?.kind === 'flex') dispatch({ type: 'moveFlex', from: payload.index, to: target.index })
+      else if (!insideBoard) dispatch({ type: 'removeFlex', index: payload.index })
+      return
+    }
+    if (target?.kind === 'flex') {
+      if (payload.kind === 'champion') addFlex(payload.championId, target.index)
+      return
+    }
     if (payload.kind === 'champion') {
       if (target) dispatch({ type: 'add', championId: payload.championId, target })
     } else if (payload.kind === 'unit') {
@@ -341,7 +360,10 @@ function Builder() {
     const st = draft?.state as DraftState | undefined
     if (!st?.doc || !st.details || !st.current) return false
     // Drafts from before comp format 9: fill in the Guide / Conditions, drop the old fields.
-    const docIn = st.doc as Partial<PlannerDoc>
+    // Before format 10: fill in Item priority / Exodia, drop the removed extras.
+    const docIn = { ...(st.doc as Partial<PlannerDoc> & Record<string, unknown>) }
+    for (const k of ['augments', 'level9', 'earlyUnits', 'altBuilds', 'augmentPath']) delete docIn[k]
+    if (docIn.playstyle) docIn.playstyle = { speed: docIn.playstyle.speed ?? null }
     st.doc = { ...emptyDoc(), ...docIn, guideUnits: { ...emptyGuideUnits(), ...docIn.guideUnits } }
     if (Array.isArray(docIn.conditions) || !docIn.conditions) st.doc.conditions = emptyDoc().conditions
     st.details = { ...emptyDetails(), ...st.details, guideText: { ...emptyDetails().guideText, ...st.details.guideText } }
@@ -502,6 +524,7 @@ function Builder() {
     if (!text || (!isGameCode(text) && !text.startsWith('TSQ'))) return NO_CODE
     let units: BoardUnit[]
     let name: string
+    let lists = { flexUnits: [] as string[], itemPriority: [] as string[], exodia: [] as string[] }
     const extra: string[] = []
     try {
       if (isGameCode(text)) {
@@ -515,6 +538,12 @@ function Builder() {
         if (d.setId !== setId) extra.push(`This code is for ${d.setId}; it's shown with ${setId} data.`)
         units = d.units
         name = d.name
+        // Unknown ids (another set, removed champions or items) are left out.
+        lists = {
+          flexUnits: d.flexUnits.filter((id) => lk.champions.has(id)).slice(0, MAX_FLEX),
+          itemPriority: d.itemPriority.filter((id) => lk.items.has(id)).slice(0, MAX_ITEM_PRIORITY),
+          exodia: d.exodia.filter((id) => lk.items.has(id)).slice(0, MAX_EXODIA)
+        }
       }
     } catch (err) {
       return err instanceof Error ? err.message : String(err)
@@ -524,7 +553,7 @@ function Builder() {
     if (!origin || !(await confirmLeave())) return null
     const warns = [...extra]
     const placed = unitsFromBoard(units, lk, warns)
-    const next = { ...emptyDoc(), name, units: placed }
+    const next = { ...emptyDoc(), name, units: placed, ...lists }
     // An import is new, unsaved work.
     loadDoc(next, emptyDetails(), { id: null, base: null, origin }, warns, snapshot(emptyDoc(), emptyDetails()))
     toast(`Imported “${name}”`)
@@ -591,7 +620,10 @@ function Builder() {
               />
               <div className="builder__mid">
                 <BoardCard view={view} setView={setView} canUndo={state.past.length > 0} statuses={statuses} actions={actions} />
-                <ItemPriorityCard />
+                <div className="builder__items">
+                  <ItemPriorityCard />
+                  <ExodiaCard />
+                </div>
               </div>
               <TraitList statuses={statuses} />
               {/* Meta-only (and so dev-only): user comps have no Comp stats, Guide or Conditions. */}

@@ -8,18 +8,21 @@
 // Drop targets mark themselves with attributes:
 //   data-drop="slot" data-slot="3"           a board slot (Slots view)
 //   data-drop="hex"  data-row="0" data-col="4"  a board hex (Board view)
+//   data-drop="flex" data-flex="2"           a Flex view slot
 //   data-board                               anything inside the board; a unit dropped outside it is removed
 
 import { createContext, type ReactNode, useCallback, useContext, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { DropTarget } from './state'
+import type { DropTarget, FlexTarget } from './state'
 
 export type DragPayload =
   | { kind: 'champion'; championId: string }
   | { kind: 'unit'; uid: string }
   | { kind: 'item'; itemId: string }
+  /** A flex unit, by its slot in the Flex view. */
+  | { kind: 'flex'; index: number }
 
-export type DropSpot = DropTarget
+export type DropSpot = DropTarget | FlexTarget
 
 export interface DropInfo {
   target: DropSpot | null
@@ -52,6 +55,10 @@ function readTarget(x: number, y: number): DropInfo & { key: string | null } {
   if (drop.dataset.drop === 'slot') {
     const slot = Number(drop.dataset.slot)
     return { target: { kind: 'slot', slot }, insideBoard, key: `slot:${slot}` }
+  }
+  if (drop.dataset.drop === 'flex') {
+    const index = Number(drop.dataset.flex)
+    return { target: { kind: 'flex', index }, insideBoard, key: `flex:${index}` }
   }
   const row = Number(drop.dataset.row)
   const col = Number(drop.dataset.col)

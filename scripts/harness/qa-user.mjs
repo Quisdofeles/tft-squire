@@ -33,9 +33,10 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   const metaFormat = Number(/export const META_FORMAT = (\d+)/.exec(readFileSync(resolve('src/renderer/src/types/meta.ts'), 'utf-8'))[1])
   const fixture = (id) => JSON.parse(readFileSync(resolve(`scripts/harness/fixtures/comps/${id}.json`), 'utf-8'))
   const META_IDS = ['jazz-zeri-test', 'smeech-test', 'tl-da-bard19-test', 'tl-da-vi19-test', 'tl-da-draven19-test', 'tl-da-lucian19-test', 'tl-da-jinx19-test']
-  // The Zeri comp carries a filled Guide and Conditions (format 9), from fixtures/meta/.
+  // The Zeri comp carries a filled Guide and Conditions (format 9) and Exodia items (format 10), from
+  // fixtures/meta/. It's an old file (format 3): its flex units stay, its Item priority starts empty.
   const guideFixture = JSON.parse(readFileSync(resolve('scripts/harness/fixtures/meta/meta-guide-test.json'), 'utf-8'))
-  const baseComps = META_IDS.map(fixture).map((c) => (c.id === 'jazz-zeri-test' ? { ...c, guide: guideFixture.guide, conditions: guideFixture.conditions } : c))
+  const baseComps = META_IDS.map(fixture).map((c) => (c.id === 'jazz-zeri-test' ? { ...c, guide: guideFixture.guide, conditions: guideFixture.conditions, exodia: guideFixture.exodia } : c))
   const items = JSON.parse(readFileSync(resolve('data/sets/set-19/items.json'), 'utf-8')).filter((i) => i.kind === 'completed').sort((a, b) => a.name.localeCompare(b.name))
   const S_ITEMS = items.slice(0, 3).map((i) => i.id)
   // Augments: one of each rarity plus one with no rarity in the game data; categories set on
@@ -331,11 +332,18 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     const files = () => (existsSync(comps) ? readdirSync(comps).filter((f) => f.endsWith('.json')) : [])
     const copy = files().map((f) => readJson(join(comps, f))).find((c) => c.name === 'Jazz Zeri high cap (copy)')
     check('Copy to my comps: a user comp in the user data folder, off the tier list', !!copy && copy.origin === 'user' && copy.onTierList === false && copy.board.length === 9)
+    check('…carrying its Flex units and Exodia items', !!copy && copy.flexUnits.length === 3 && JSON.stringify(copy.exodia) === JSON.stringify(guideFixture.exodia) && Array.isArray(copy.itemPriority))
     check('…with no Guide or Conditions (meta-only data)', !!copy && Object.values(copy.guide).every((g) => g.text === '' && g.championIds.length === 0) && copy.conditions.itemIds.length === 0 && copy.conditions.units.length === 0 && copy.conditions.augmentIds.length === 0)
     await click('.toast__action')
     await wait(600)
     check('"Open in Team builder" opens the copy, editable', /#\/builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap (copy)' && (await count('.stats')) === 0)
     check('No Guide or Conditions card for user comps in the Team builder', (await count('.guide-card, .conds-card')) === 0)
+    check('Users get Item priority, Exodia (with their + pickers) and the Flex view', (await count('.prio [aria-label="Add items to Item priority"]')) === 1 && (await count('.exodia .item-list__item')) === 6 && (await count('.board__foot .seg__opt')) === 3)
+    await click('.prio [aria-label="Add items to Item priority"]')
+    await click('.modal .picker__pick', 0)
+    await click('.modal .modal__footer .btn--primary')
+    await wait(1700)
+    check('…and their Item priority edits save to their own comp', readJson(join(comps, `${copy.id}.json`)).itemPriority.length === 1)
     await click('.board__actions [aria-label="My comps"]')
     check('My comps now lists the copy', (await count('.comp-list__row')) === 1)
     await click('.comp-list__tl')
@@ -351,7 +359,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await dragTo(await compAt(copy.id), await rowEnd(toTier))
     check('The user can move their own comp to any tier (saved in their comp file)', (await inRow(toTier)).includes(copy.id) && readJson(join(comps, `${copy.id}.json`)).tier === toTier)
     await go(`/comp-overview/${copy.id}`)
-    check('User comp overview: hero, Characters, Positioning only', (await count('.overview .card')) === 3 && (await count('.ov-stats')) === 0)
+    check('User comp overview: hero, Characters, Flex units, Item priority, Exodia, Positioning; no Stats, Conditions or Guide', (await count('.overview .card')) === 6 && (await count('.ov-flex')) === 1 && (await count('.ov-prio')) === 1 && (await count('.ov-exodia')) === 1 && (await count('.ov-stats, .ov-conds, .ov-guide')) === 0)
 
     // ---------------- Same for users and devs ----------------
     for (const page of ['/live-game', '/help', '/settings']) {

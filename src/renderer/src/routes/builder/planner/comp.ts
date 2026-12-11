@@ -1,7 +1,7 @@
 // Converting between the Team builder's state and the saved Comp format, with validation
 // against the set data.
 
-import { deriveItemPriority, emptyConditions, emptyGuide, MAX_ALT_ITEMS, MAX_GUIDE_UNITS } from '../../../lib/comp-format'
+import { emptyConditions, emptyGuide, MAX_EXODIA, MAX_FLEX, MAX_GUIDE_UNITS, MAX_ITEM_PRIORITY } from '../../../lib/comp-format'
 import { MAX_ITEMS } from '../../../lib/game/items'
 import type { Lookups } from '../../../lib/game/traits'
 import { COMP_FORMAT, type Augment, type BoardUnit, type Comp, type CompOrigin, GUIDE_SECTIONS, type GuideSectionKey } from '../../../types'
@@ -114,8 +114,9 @@ export function docToComp(
     order: base && base.tier === doc.tier ? base.order : null,
     playstyle: doc.playstyle,
     board,
-    itemPriority: deriveItemPriority(board),
-    augments: doc.augments,
+    itemPriority: doc.itemPriority,
+    flexUnits: doc.flexUnits,
+    exodia: doc.exodia,
     // Meta-only: user comps never carry a Guide or Conditions.
     guide:
       origin === 'meta'
@@ -124,13 +125,6 @@ export function docToComp(
     conditions: origin === 'meta' ? doc.conditions : emptyConditions(),
     stats: { avgPlace: stat('avgPlace'), top4: stat('top4'), win: stat('win'), playRate: doc.playRate },
     trend: doc.trend,
-    level9: doc.level9,
-    earlyUnits: doc.earlyUnits,
-    flexUnits: doc.flexUnits,
-    altBuilds: doc.altBuilds,
-    augmentPath: doc.augmentPath,
-    // Not edited here yet; kept from the loaded comp.
-    personalResults: base?.personalResults ?? [],
     updatedAt: new Date().toISOString()
   }
 }
@@ -193,11 +187,6 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
   const units = unitsFromBoard(comp.board, lk, warnings)
 
   const dropped: string[] = []
-  const augmentIds = comp.augments.filter((id) => {
-    if (augments.has(id)) return true
-    dropped.push(id)
-    return false
-  })
   const keep = (ok: boolean, id: string): boolean => {
     if (!ok) dropped.push(id)
     return ok
@@ -209,22 +198,9 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
   }
   const guideUnits = emptyGuideUnits()
   for (const k of GUIDE_SECTIONS) guideUnits[k] = comp.guide[k].championIds.filter((id) => keep(lk.champions.has(id), id)).slice(0, MAX_GUIDE_UNITS)
-  const champs = (ids: string[]): string[] =>
-    ids.filter((id) => {
-      if (lk.champions.has(id)) return true
-      dropped.push(id)
-      return false
-    })
-  const altBuilds = comp.altBuilds
-    .filter((r) => {
-      if (lk.champions.has(r.championId)) return true
-      dropped.push(r.championId)
-      return false
-    })
-    .map((r) => ({ championId: r.championId, itemIds: r.itemIds.filter((id) => lk.items.has(id)).slice(0, MAX_ALT_ITEMS) }))
-  const level9 = champs(comp.level9)
-  const earlyUnits = champs(comp.earlyUnits)
-  const flexUnits = champs(comp.flexUnits)
+  const flexUnits = comp.flexUnits.filter((id) => keep(lk.champions.has(id), id)).slice(0, MAX_FLEX)
+  const itemPriority = comp.itemPriority.filter((id) => keep(lk.items.has(id), id)).slice(0, MAX_ITEM_PRIORITY)
+  const exodia = comp.exodia.filter((id) => keep(lk.items.has(id), id)).slice(0, MAX_EXODIA)
   if (dropped.length) warnings.push(`Entries no longer in the set data were removed: ${dropped.join(', ')}.`)
 
   const f = (n: number | null, key: 'avgPlace' | 'top4' | 'win'): string =>
@@ -237,15 +213,12 @@ export function compToDoc(comp: Comp, currentSetId: string, lk: Lookups, augment
       playstyle: comp.playstyle,
       playRate: comp.stats.playRate,
       units,
-      augments: augmentIds,
+      flexUnits,
+      itemPriority,
+      exodia,
       conditions,
       guideUnits,
-      trend: comp.trend,
-      level9,
-      earlyUnits,
-      flexUnits,
-      altBuilds,
-      augmentPath: comp.augmentPath
+      trend: comp.trend
     },
     details: {
       avgPlace: f(comp.stats.avgPlace, 'avgPlace'),

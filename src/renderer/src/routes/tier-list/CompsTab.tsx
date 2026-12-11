@@ -6,7 +6,7 @@
 // - Rows (like TFT Academy, docs/reference/round-2/6-tft-academy-rows.png): one full-width row
 //   per comp with a border in its tier color: tier badge, carry hex, name, active trait chips (as
 //   many as fit on one line, then "+N"),
-//   then every unit with its items, and "+" the level 9 adds. Grouped by tier, in tier order.
+//   then every unit with its items. Grouped by tier, in tier order.
 // Click opens the Comp overview.
 //
 // Drag and drop (pointer events, no library), both views: press a comp and move more than a few
@@ -22,7 +22,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { ChampionArt, StatusHex, TraitChip, TraitIcon, UnitHex } from '../../components/game'
-import { Plus, Star, User } from '../../components/icons'
+import { Star, User } from '../../components/icons'
 import { compIconChampion, inBoardOrder, playstyleLabel, TREND_LABEL } from '../../lib/comp-format'
 import { computeTraits, type TraitStatus } from '../../lib/game/traits'
 import { useSetData } from '../../lib/set-data'
@@ -360,7 +360,6 @@ function CompRow(props: ItemProps) {
     .map((u) => ({ u, c: lk.champions.get(u.championId) }))
     .filter((x): x is { u: (typeof comp.board)[number]; c: Champion } => !!x.c)
     .sort((a, b) => a.c.cost - b.c.cost)
-  const nine = comp.level9.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
   const style = playstyleLabel(comp.playstyle)
   return (
     <button
@@ -397,21 +396,6 @@ function CompRow(props: ItemProps) {
             <UnitHex champion={c} size="sm" items={u.itemIds.map((id) => lk.items.get(id))} />
           </span>
         ))}
-        {nine.length > 0 && (
-          <>
-            <span className="tl-crow__plus" aria-hidden>
-              <Plus />
-            </span>
-            {nine.map((c) => (
-              <span key={c.id} className="tl-crow__unit tl-crow__unit--nine">
-                <span className="tl-crow__lv mono" aria-hidden>
-                  9
-                </span>
-                <UnitHex champion={c} size="sm" />
-              </span>
-            ))}
-          </>
-        )}
       </span>
     </button>
   )

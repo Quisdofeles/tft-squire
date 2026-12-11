@@ -1,13 +1,12 @@
 {
-  "format": 3,
+  "format": 10,
   "id": "meta-guide-test",
   "name": "Zeri Fast 9 guide",
   "setId": "set-19",
   "patch": "19.1c",
   "tier": "S",
   "playstyle": {
-    "speed": "fast9",
-    "difficulty": "medium"
+    "speed": "fast9"
   },
   "board": [
     {
@@ -132,40 +131,16 @@
     }
   ],
   "itemPriority": [
-    {
-      "championId": "DA_Zeri19",
-      "itemIds": [
-        "DA_GuinsoosRageblade",
-        "DA_InfinityEdge",
-        "DA_LastWhisper",
-        "DA_Bloodthirster"
-      ]
-    },
-    {
-      "championId": "DA_Leona19",
-      "itemIds": [
-        "DA_SunfireCape",
-        "DA_ProtectorsVow",
-        "DA_WarmogsArmor"
-      ]
-    },
-    {
-      "championId": "DA_Bard19",
-      "itemIds": [
-        "DA_ZekesHerald",
-        "DA_BlueBuff"
-      ]
-    }
-  ],
-  "augments": [
-    "DA_19_JazzCrown",
-    "DA_19_JazzCirclet",
-    "DA_LevelUp",
-    "DA_Ascension",
-    "DA_CyberneticImplants_Gold",
-    "DA_PortableForge",
-    "DA_PartialAscension",
-    "DA_PandorasItemsI"
+    "DA_Component_NeedlesslyLargeRod",
+    "DA_Component_RecurveBow",
+    "DA_ArchangelsStaff",
+    "DA_BlueBuff",
+    "DA_Bloodthirster",
+    "DA_Crownguard",
+    "DA_Deathblade",
+    "DA_DragonsClaw",
+    "DA_AdaptiveHelm",
+    "DA_BrambleVest"
   ],
   "conditions": {
     "itemIds": [
@@ -203,42 +178,11 @@
   },
   "trend": "rising",
   "hitTier": null,
-  "level9": [
-    "DA_19_Ahri"
-  ],
-  "earlyUnits": [
-    "DA_Bard19",
-    "DA_Galio19",
-    "DA_Jax19",
-    "DA_Leona19"
-  ],
   "flexUnits": [
-    "DA_19_Ahri",
-    "DA_Vi19",
-    "DA_Leona19"
-  ],
-  "altBuilds": [
-    {
-      "championId": "DA_Zeri19",
-      "itemIds": [
-        "DA_GuinsoosRageblade",
-        "DA_KrakensFury",
-        "DA_GiantSlayer"
-      ]
-    },
-    {
-      "championId": "DA_Leona19",
-      "itemIds": [
-        "DA_BrambleVest",
-        "DA_DragonsClaw",
-        "DA_GargoyleStoneplate"
-      ]
-    }
-  ],
-  "augmentPath": [
-    "combat",
-    "econ",
-    "emblem"
+    "DA_Ziggs19",
+    "DA_Neeko19",
+    "DA_Lux19",
+    "DA_Ashe19"
   ],
   "stages": [
     {
@@ -254,7 +198,6 @@
       "text": "Roll at 8 for Zeri 2 and a 2-star frontliner. Once stable, push 9 for Vi, Nunu and Smeech."
     }
   ],
-  "personalResults": [],
   "updatedAt": "2026-12-02T12:00:00.000Z",
   "guide": {
     "whenToPlay": {
@@ -295,5 +238,13 @@
       "text": "Stage 5+: push 9 and add the 5-costs. Keep the frontline at 2 stars.",
       "championIds": []
     }
-  }
+  },
+  "exodia": [
+    "DA_Artifact_AegisOfDawn",
+    "DA_Artifact_Fishbones",
+    "DA_Artifact_Dawncore",
+    "DA_BlueBuffRadiant",
+    "DA_ArchangelsStaffRadiant",
+    "DA_Artifact_DeathsDefiance"
+  ]
 }

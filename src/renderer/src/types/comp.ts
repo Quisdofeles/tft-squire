@@ -30,29 +30,29 @@
 // emblem / artifact), which older files simply lose. Both are meta-only: user comps keep them empty.
 // Guide champions are display only and must NEVER feed suggestions: only `conditions` may.
 //
+// Format 10 made Item priority a hand-picked list (no longer worked out from the board; older
+// files start with it empty), made Flex units editable (the Team builder's Flex view) and added
+// Exodia items. All three are for every comp, meta and user. It removed the unused extras: level
+// 9 add, early units, alt builds, strong augments, the augment path, personal results and the
+// playstyle's difficulty; older files simply lose them.
+//
 // `format` is the file format version. Older files are upgraded on load by normalizeComp()
 // (src/renderer/src/lib/comp-format.ts), and saved in the current format next time.
 
-export const COMP_FORMAT = 9
+export const COMP_FORMAT = 10
 
 export type CompTier = 'S' | 'A' | 'B' | 'C' | 'X'
 export const COMP_TIERS: readonly CompTier[] = ['S', 'A', 'B', 'C', 'X']
 
 /** How the comp is played (TFT Academy's six): which cost you reroll, how fast you level, or lose streak. */
 export type PlaystyleSpeed = 'reroll1' | 'reroll2' | 'reroll3' | 'fast8' | 'fast9' | 'loseStreak'
-export type Difficulty = 'easy' | 'medium' | 'hard'
-
 export interface Playstyle {
   speed: PlaystyleSpeed | null
-  difficulty: Difficulty | null
 }
 
 /** Tier list status badge: moving up, moving down, or new this patch. */
 export type CompTrend = 'rising' | 'falling' | 'new'
 export const COMP_TRENDS: readonly CompTrend[] = ['rising', 'falling', 'new']
-
-/** Which kinds of augments to take, in order (e.g. Combat › Econ › Emblem). */
-export type AugmentPathStep = 'combat' | 'econ' | 'items' | 'emblem' | 'flex'
 
 /** How many other players usually go for this comp. */
 export type PlayRate = 'uncontested' | 'average' | 'contested'
@@ -68,7 +68,7 @@ export interface BoardUnit {
   championId: string
   /**
    * The comp's carry (main damage dealer / item holder). At most one unit per comp has it; it
-   * picks the comp's icon and splash background, and its items lead Item priority.
+   * picks the comp's icon and splash background.
    */
   carry: boolean
   star: 1 | 2 | 3
@@ -78,12 +78,6 @@ export interface BoardUnit {
   slot: number
   /** Positioning: the hex board position (Team builder "Board" view, Comp overview). */
   hex: HexPosition
-}
-
-/** A champion and the items to build for it, best first (alt builds). */
-export interface ItemPriorityRow {
-  championId: string
-  itemIds: string[]
 }
 
 /** The Guide's four sections, in the order they're shown. */
@@ -129,15 +123,6 @@ export interface CompStats {
   playRate: PlayRate | null
 }
 
-/** One of the owner's own games with this comp. Placeholder: nothing records these yet. */
-export interface PersonalResult {
-  /** ISO date (YYYY-MM-DD). */
-  date: string
-  /** 1–8. */
-  placement: number
-  notes?: string
-}
-
 /**
  * Who made a comp. 'meta' = the dev's comps (edited in dev mode, published from the Dev mode
  * page; read-only for users). 'user' = made by the user on this PC
@@ -163,14 +148,12 @@ export interface Comp {
   order: number | null
   playstyle: Playstyle
   board: BoardUnit[]
-  /**
-   * Item ids to build, in order: the carry's items as equipped, then the other units' items in
-   * board (slot) order, each item once. Always worked out from `board` (deriveItemPriority in
-   * lib/comp-format.ts); saved so the file reads on its own.
-   */
+  /** Item ids to build, in the order picked by hand (any kind of item, each once, at most MAX_ITEM_PRIORITY). */
   itemPriority: string[]
-  /** Strong augment ids. */
-  augments: string[]
+  /** Champion ids that can swap in once the core is found (no items, no stars), at most MAX_FLEX. */
+  flexUnits: string[]
+  /** Item ids that are extremely strong in this comp (any kind, each once, at most MAX_EXODIA). */
+  exodia: string[]
   /** How to play, for players (display only). Meta comps only; user comps keep it empty. */
   guide: CompGuide
   /** What signals this comp (read by future comp suggestions). Meta comps only; user comps keep it empty. */
@@ -178,16 +161,6 @@ export interface Comp {
   stats: CompStats
   /** Tier list badge, or null for none. */
   trend: CompTrend | null
-  /** Champion ids added at level 9, shown after the final board. */
-  level9: string[]
-  /** Champion ids to play early (stage 2–3). */
-  earlyUnits: string[]
-  /** Champion ids that can swap in. */
-  flexUnits: string[]
-  /** Other item builds: a champion and its items, best first. */
-  altBuilds: ItemPriorityRow[]
-  augmentPath: AugmentPathStep[]
-  personalResults: PersonalResult[]
   /** When the comp was last saved, ISO date-time. */
   updatedAt: string | null
 }

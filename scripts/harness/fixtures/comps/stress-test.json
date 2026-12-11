@@ -1,5 +1,5 @@
 {
-  "format": 4,
+  "format": 10,
   "id": "stress-test",
   "name": "Stress test WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW very long comp name that keeps going",
   "setId": "set-19",
@@ -7,8 +7,7 @@
   "tier": "A",
   "order": null,
   "playstyle": {
-    "speed": "reroll3",
-    "difficulty": "hard"
+    "speed": "reroll3"
   },
   "board": [
     {
@@ -29,7 +28,7 @@
     },
     {
       "championId": "DA_Sona19",
-      "carry": false,
+      "carry": true,
       "core": false,
       "star": 3,
       "itemIds": [
@@ -173,28 +172,16 @@
     }
   ],
   "itemPriority": [
-    {
-      "championId": "DA_Sona19",
-      "itemIds": [
-        "DA_BlueBuff"
-      ]
-    }
-  ],
-  "augments": [
-    "DA_ThreeFourTime",
-    "DA_FourFourTime",
-    "DA_AdvancedLoan",
-    "DA_AdvancedLoanPlus",
-    "DA_19_AimHigh",
-    "DA_AllThatShimmers",
-    "DA_AllThatShimmers+",
-    "DA_ArcaneViktory",
-    "DA_19_ArcanistCirclet",
-    "DA_19_ArcanistCrown",
-    "DA_ArmedAndGenerous",
-    "DA_ArmorStand",
-    "DA_Ascension",
-    "DA_AugmentedPower"
+    "DA_Component_BFSword",
+    "DA_Component_ChainVest",
+    "DA_Component_FryingPan",
+    "DA_Bloodthirster",
+    "DA_BlueBuff",
+    "DA_BrambleVest",
+    "DA_Crownguard",
+    "DA_Deathblade",
+    "DA_DragonsClaw",
+    "DA_ZekesHerald"
   ],
   "conditions": [
     {
@@ -244,52 +231,11 @@
   },
   "trend": "rising",
   "hitTier": null,
-  "level9": [
-    "DA_BaronNashor19",
-    "DA_Smeech19"
-  ],
-  "earlyUnits": [
-    "DA_Garen19",
-    "DA_Jinx19",
-    "DA_Kayle19",
-    "DA_Mel19"
-  ],
   "flexUnits": [
-    "DA_Jhin19",
-    "DA_Aurora19",
-    "DA_Alistar19",
-    "DA_19_Ahri"
-  ],
-  "altBuilds": [
-    {
-      "championId": "DA_Sona19",
-      "itemIds": [
-        "DA_AdaptiveHelm",
-        "DA_ArchangelsStaff",
-        "DA_Bloodthirster"
-      ]
-    },
-    {
-      "championId": "DA_Rakan19",
-      "itemIds": [
-        "DA_BrambleVest",
-        "DA_Crownguard",
-        "DA_Deathblade"
-      ]
-    },
-    {
-      "championId": "DA_Jinx19",
-      "itemIds": [
-        "DA_DragonsClaw",
-        "DA_EdgeOfNight",
-        "DA_Evenshroud"
-      ]
-    }
-  ],
-  "augmentPath": [
-    "combat",
-    "econ",
-    "emblem"
+    "DA_Elise19",
+    "DA_Gnar19",
+    "DA_Katarina19",
+    "DA_Kayn19"
   ],
   "stages": [
     {
@@ -305,6 +251,13 @@
       "text": "67676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767676767"
     }
   ],
-  "personalResults": [],
-  "updatedAt": "2026-12-05T10:00:00.000Z"
+  "updatedAt": "2026-12-05T10:00:00.000Z",
+  "exodia": [
+    "DA_Artifact_AegisOfDusk",
+    "DA_Artifact_BlightingJewel",
+    "DA_Artifact_CappaJuice",
+    "DA_CrownguardRadiant",
+    "DA_BloodthirsterRadiant",
+    "DA_Arcanist19_Emblem"
+  ]
 }

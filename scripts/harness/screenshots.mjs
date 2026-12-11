@@ -30,6 +30,7 @@ const NEW_COMP = "document.querySelector('.board__new').click()"
 // A synthetic pointerover reaches React's onPointerEnter (the board's hover-only stars).
 const HOVER_UNIT = (n) => `setTimeout(() => document.querySelectorAll('.hex-unit .hex-cell__art')[${n}].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 400)`
 const HEX = "document.querySelectorAll('.board__foot .seg__opt')[1].click()"
+const FLEX = "document.querySelectorAll('.board__foot .seg__opt')[2].click()"
 const SHOTS = [
   { name: 'tier-list', route: '/tier-list', view: 'grid' },
   { name: 'tier-list-rows', route: '/tier-list', view: 'list' },
@@ -47,7 +48,12 @@ const SHOTS = [
   { name: 'builder-full', route: '/builder?comp=stress-test' },
   { name: 'builder-full-board', route: '/builder?comp=stress-test', run: HEX },
   { name: 'builder-half-board-hover', route: '/builder?comp=half-board-test', run: HEX + '; ' + HOVER_UNIT(0) },
-  { name: 'builder-full-more', route: '/builder?comp=stress-test', run: "document.querySelector('.prio__more').click()" },
+  { name: 'builder-full-flex', route: '/builder?comp=stress-test', run: FLEX },
+  { name: 'builder-user-full', route: '/builder?comp=user-full-test' },
+  { name: 'builder-user-flex', route: '/builder?comp=user-full-test', run: FLEX },
+  { name: 'builder-empty-flex', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP + '; setTimeout(() => ' + 'document.querySelectorAll(".board__foot .seg__opt")[2].click()' + ', 600)' },
+  { name: 'builder-prio-picker', route: '/builder?comp=user-full-test', run: "document.querySelector('.prio [aria-label=\"Add items to Item priority\"]').click()" },
+  { name: 'builder-prio-hover', route: '/builder?comp=user-full-test', run: "document.querySelector('.prio .item-list__x').focus()" },
   { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
   { name: 'builder-traits-panel', route: '/builder?comp=jazz-zeri-test', run: "document.querySelector('.pool__chips [aria-controls=\"pool-trait-filter\"]').click(); setTimeout(() => document.querySelectorAll('.trait-filter .trait-option')[7].click(), 200)" },
   // A synthetic mouseover reaches React's onMouseEnter (the trait row's board highlight).
@@ -57,11 +63,13 @@ const SHOTS = [
   { name: 'builder-items', route: '/builder?comp=jazz-zeri-test', run: "document.querySelectorAll('.pool .seg__opt')[1].click()" },
   { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()" },
   { name: 'builder-meta', route: '/builder?comp=meta-guide-test', dev: true },
+  { name: 'builder-meta-flex', route: '/builder?comp=meta-guide-test', dev: true, run: FLEX },
   { name: 'builder-meta-chip-hover', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds .meta-chip--edit .meta-chip__x').focus()" },
   { name: 'builder-meta-item-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds [aria-label=\"Add items\"]').click()" },
   { name: 'builder-meta-champion-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.guide [aria-label=\"Add a champion to Phase 1\"]').click()" },
   { name: 'comp-overview-meta', route: '/comp-overview/meta-guide-test' },
   { name: 'comp-overview', route: '/comp-overview/jazz-zeri-test' },
+  { name: 'comp-overview-user-full', route: '/comp-overview/user-full-test' },
   { name: 'comp-overview-stress', route: '/comp-overview/stress-test' },
   { name: 'comp-overview-traits-1', route: '/comp-overview/traits-1-test' },
   { name: 'comp-overview-traits-10', route: '/comp-overview/traits-10-test' },

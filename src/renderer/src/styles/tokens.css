@@ -333,14 +333,16 @@ html {
   --toolbar-h: 2.5rem; /* tier list toolbar pills */
 
   /* ---- Team builder (Layout round 2 + 3) ---- */
-  /* Columns: pool and traits are fixed; the board + Item priority column takes the rest. Every
-     card's size comes from here, never from its content. */
+  /* Columns: pool and traits are fixed; the board + Item priority / Exodia column takes the
+     rest. Every card's size comes from here, never from its content. */
   --tb-col-pool: 23.5rem;
   --tb-col-traits: 12.5rem;
   --tb-gap: 1rem;
   --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
-  --tb-top-h: 33rem; /* top row: pool = board + item priority = traits */
-  --tb-prio-h: 4rem; /* Item priority card (the board card gets the rest of the top row) */
+  --tb-top-h: 33rem; /* top row: pool = board + item priority / exodia = traits */
+  --tb-prio-h: 5.625rem; /* Item priority + Exodia row (title over the icons; the board card gets the rest of the top row) */
+  --tb-prio-fr: 2fr; /* that row's width: Item priority (10 items + arrows) : Exodia (6 items) */
+  --tb-exodia-fr: 1fr;
   /* Board champion cards scale with the board card (Board.tsx / builder.css .slots); these are
      the width : height ratio and the size outside the board (drag ghost). */
   --card-ratio: 0.6; /* narrowest slot card (width / height) */
@@ -367,13 +369,18 @@ html {
   --card-item: 1.125rem; /* 18px */
   --star: 0.6875rem; /* 11px */
   --cost-dot: 0.5rem; /* cost filter chips */
-  --prio-item: 2rem; /* Item priority icons */
+  --prio-item: 2rem; /* Item priority / Exodia icons at most (they shrink so a full row fits) */
   --prio-arrow: 0.5rem;
-  --prio-more-w: 2.25rem; /* the "+N" button */
   --meta-unit: 1.875rem; /* Guide / Conditions champion portraits (30px) */
   --guide-row-units: 6; /* Guide champions per row; two rows at most (MAX_GUIDE_UNITS = 12) */
   --guide-gap: 1.5rem; /* between the Guide's four sections (a line in the middle) */
   --ov-guide-min-h: 14rem; /* Comp overview: the Guide row never gets shorter than this */
+  --ov-side-w: 18.75rem; /* Comp overview: left column (hero, Stats) */
+  --ov-mid-w: 41.5rem; /* Comp overview: middle column (Characters, Item priority, Positioning): 10 final-board hexes + gaps + padding, with a little slack */
+  --ov-item: 2.25rem; /* Comp overview: Item priority / Exodia icons (6 Exodia items fit the right column at 16:9) */
+  --ov-hex-w: 3.375rem; /* Comp overview: Positioning hexes (meta comps: kept small so the Guide gets the height) */
+  --ov-hex-w-user: 6rem; /* Comp overview: a user comp's Positioning hexes (full row width, no Guide under it) */
+  --ov-hero-hex-user: 10.25rem; /* Comp overview: a user comp's hero hex (its hero card runs the full height) */
   --guide-text-min-lines: 3; /* Comp overview: a Guide text always shows this many lines (scrolls past) */
   --meta-chip: 1.75rem; /* Conditions item chips (28px) */
   --meta-chip-x: 0.875rem; /* the small remove × on a condition chip */
@@ -385,10 +392,10 @@ html {
   --hex-gap: 0.5rem;
   --unit-hex: 3.375rem; /* 54px final board */
   --unit-hex-sm: 2.5rem;
-  --unit-hex-md: 3rem; /* early / flex units */
+  --unit-hex-md: 3rem; /* flex units (Comp overview) */
   --carry-hex: 4.875rem; /* tier list carry, 78px */
   --hero-hex: 10.25rem; /* 164px */
-  --hero-hex-compact: 6.5rem; /* the Comp overview hero (104px): fits beside Characters + the early / priority / flex row */
+  --hero-hex-compact: 6rem; /* the Comp overview hero (96px): fits beside Characters + Item priority */
   --item-badge: 1.125rem;
   --augment-tile: 2.875rem; /* 46px */
   --augment-tile-sm: 3rem;

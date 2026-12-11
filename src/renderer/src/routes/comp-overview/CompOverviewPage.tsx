@@ -1,16 +1,21 @@
-// Comp overview: a read view of one comp. Reference: docs/reference/redesign/3-comp-overview.png
-// (+ mockups/CompOverview). Two columns on shared rows, so the cards line up like a grid:
-//   right: Characters (the final board) with the level 9 add; early units, item priority, flex
-//          units; positioning with alt builds beside it; the Guide.
-//   left:  the carry hero card (name, playstyle, every active trait incl. unique ones, in a fixed
-//          two-row area with "+N" for the rest) beside Characters + the early / priority / flex
-//          row; Stats (the Team builder's Comp stats fields) beside Positioning; Conditions
-//          beside the Guide. Each left card spans the right rows beside it (placeRows).
-// Everything here is edited in the Team builder ("Edit in team builder"); sections with nothing
-// to show are left out.
-// Meta comps show every card. The user's own comps show only the hero card, Characters and
-// Positioning: every other card, including any added later, is meta-only. Meta comps get "Copy to
-// my comps" (an editable user comp; the meta comp never changes). "Edit in team builder" shows
+// Comp overview: a read view of one comp. One grid, three columns on shared rows (placeRows), so
+// the cards line up:
+//   row 1: the hero card (carry, name, playstyle, active traits) | Characters (up to 10 units) | Flex units
+//   row 2: (the hero continues)                                  | Item priority               | Exodia
+//   row 3: Stats                                                 | Positioning                 | Conditions
+//   row 4: the Guide, the full width.
+// The middle column is as wide as 10 units (--ov-mid-w); the right one takes the rest. A card
+// with nothing to show is left out and its neighbour in the row takes its place (Characters
+// without Flex units, Item priority without Exodia, Positioning without Conditions); a row with
+// nothing in it is skipped. Conditions doesn't size its row: it's as tall as Positioning and
+// scrolls inside. The page never scrolls: the Guide's row takes the rest of the window (its text
+// scrolls inside a section only when it's long).
+// Everything here is edited in the Team builder ("Edit in team builder").
+// Meta comps show every card. The user's own comps show the hero, Characters, Flex units, Item
+// priority, Exodia and Positioning: no Stats, Conditions or Guide (nor any meta-only card added
+// later); their Positioning takes the full width of its row and the rest of the window, and
+// the hero runs down beside it. Meta comps get "Copy to my comps" (an editable user comp with
+// Item priority, Flex units and Exodia, without the Guide or Conditions; the meta comp never changes). "Edit in team builder" shows
 // only for comps this PC can change (the user's own; meta comps in dev mode). Only traits and augments have hover tooltips.
 // #/comp-overview/<id> shows that comp; #/comp-overview shows the last opened one. Not in the
 // sidebar: it opens from a comp on the Team compositions page (or a Best in slot comp link); the
@@ -22,7 +27,7 @@ import { usePageBackground } from '../../components/Background'
 import { ConditionRows, GuideSections } from '../../components/CompGuide'
 import { ChampionArt, HexBoard, ItemIcon, StarPill, StatusHex, TierTile, TraitChip, UnitHex, useHoverStars } from '../../components/game'
 import { Floating } from '../../components/Floating'
-import { ArrowLeft, Duplicate, Link as LinkIcon, Plus } from '../../components/icons'
+import { ArrowLeft, Duplicate, Link as LinkIcon } from '../../components/icons'
 import { PageHeader } from '../../components/PageHeader'
 import { AugmentTip, TraitTip } from '../../components/tips'
 import { useToast } from '../../components/Toast'
@@ -130,7 +135,9 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
   }
   const updated = timeAgo(comp.updatedAt)
   const rows = placeRows({
-    trio: meta && (comp.earlyUnits.some((id) => lk.champions.has(id)) || comp.flexUnits.some((id) => lk.champions.has(id)) || comp.itemPriority.some((id) => lk.items.has(id))),
+    flex: comp.flexUnits.some((id) => lk.champions.has(id)),
+    prio: comp.itemPriority.some((id) => lk.items.has(id)),
+    exodia: comp.exodia.some((id) => lk.items.has(id)),
     stats: meta,
     guide: meta && !isGuideEmpty(comp.guide),
     conds: meta && !isConditionsEmpty(comp.conditions)
@@ -139,81 +146,85 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
     <TooltipProvider render={render}>
       <Shell chips={[`Patch ${comp.patch ?? set.manifest.patch}`, updated && `Updated ${updated}`]} actions={<HeaderActions comp={comp} editable={editable} />}>
         <div className="overview" data-origin={comp.origin} style={{ gridTemplateRows: rows.template }}>
-          <Cell rows={rows.hero} side>
-            <Hero comp={comp} carry={carry} statuses={statuses} />
-          </Cell>
-          {/* Meta-only cards: user comps don't get these (nor any card added later). */}
-          {rows.stats && (
-            <Cell rows={rows.stats} side>
-              <Stats comp={comp} />
+          {rows.cells.map((c) => (
+            <Cell key={c.key} place={c}>
+              {c.key === 'hero' ? (
+                <Hero comp={comp} carry={carry} statuses={statuses} />
+              ) : c.key === 'chars' ? (
+                <BoardStrip comp={comp} />
+              ) : c.key === 'flex' ? (
+                <FlexUnits comp={comp} />
+              ) : c.key === 'prio' ? (
+                <ItemRow title="Item priority" className="ov-prio" ids={comp.itemPriority} arrows />
+              ) : c.key === 'exodia' ? (
+                <ItemRow title="Exodia" className="ov-exodia" ids={comp.exodia} />
+              ) : c.key === 'stats' ? (
+                <Stats comp={comp} />
+              ) : c.key === 'pos' ? (
+                <Positioning comp={comp} />
+              ) : c.key === 'conds' ? (
+                <Conditions comp={comp} />
+              ) : (
+                <Guide comp={comp} />
+              )}
             </Cell>
-          )}
-          {rows.conds && (
-            <Cell rows={rows.conds} side contain={rows.condsContained}>
-              <Conditions comp={comp} />
-            </Cell>
-          )}
-          <Cell rows={rows.strip}>
-            <BoardStrip comp={comp} />
-          </Cell>
-          {rows.trio && (
-            <Cell rows={rows.trio}>
-              <Trio comp={comp} />
-            </Cell>
-          )}
-          <Cell rows={rows.pair}>
-            <div className="overview__pair">
-              <Positioning comp={comp} />
-              {meta && <AltBuilds comp={comp} />}
-            </div>
-          </Cell>
-          {rows.guide && (
-            <Cell rows={rows.guide}>
-              <Guide comp={comp} />
-            </Cell>
-          )}
+          ))}
         </div>
       </Shell>
     </TooltipProvider>
   )
 }
 
-type Rows = [number, number] // first and last grid row (1-based)
+type CardKey = 'hero' | 'chars' | 'flex' | 'prio' | 'exodia' | 'stats' | 'pos' | 'conds' | 'guide'
 
-/**
- * Which grid rows each card takes. The right column stacks Characters, the early / priority /
- * flex row, Positioning (+ Alt builds) and the Guide, one row each (rows without content are
- * skipped). The left cards line up with them: the hero beside everything above Positioning,
- * Stats beside Positioning, Conditions beside the Guide (or in a row of its own when there's no
- * Guide). The last left card reaches down to the last right row. Conditions beside the Guide
- * doesn't size its row (contain): the Guide's height wins and the chips scroll inside.
- * `template` is the grid's rows: the Guide's row takes what's left of the window.
- */
-function placeRows(has: { trio: boolean; stats: boolean; guide: boolean; conds: boolean }) {
-  let r = 1
-  const strip: Rows = [r, r]
-  const trio: Rows | null = has.trio ? [++r, r] : null
-  const pair: Rows = [++r, r]
-  const guide: Rows | null = has.guide ? [++r, r] : null
-  const lastRight = r
-  const starts: { key: 'hero' | 'stats' | 'conds'; at: number }[] = [{ key: 'hero', at: 1 }]
-  if (has.stats) starts.push({ key: 'stats', at: pair[0] })
-  if (has.conds) starts.push({ key: 'conds', at: guide ? guide[0] : pair[0] + 1 })
-  const left: Partial<Record<'hero' | 'stats' | 'conds', Rows>> = {}
-  starts.forEach((s, i) => {
-    const next = starts[i + 1]
-    left[s.key] = [s.at, next ? next.at - 1 : Math.max(s.at, lastRight)]
-  })
-  // The page fits the window: every row takes its content's height, except the Guide's, which
-  // takes the rest (its text scrolls inside the card).
-  const template = Array.from({ length: lastRight }, (_, i) => (guide && i + 1 === guide[0] ? 'minmax(var(--ov-guide-min-h), 1fr)' : 'auto')).join(' ')
-  return { strip, trio, pair, guide, hero: left.hero as Rows, stats: left.stats ?? null, conds: left.conds ?? null, condsContained: !!guide, template }
+/** One card's grid area: columns and rows, first to last (1-based, inclusive). */
+interface Place {
+  key: CardKey
+  cols: [number, number]
+  rows: [number, number]
+  /** Doesn't size its row (Conditions beside Positioning): the row's other cards decide its height. */
+  contain?: boolean
 }
 
-/** One grid cell: its card (or row of cards) fills it. */
-function Cell({ rows, side, contain, children }: { rows: Rows; side?: boolean; contain?: boolean; children: ReactNode }) {
+/**
+ * Where each card goes. Rows: 1 Characters | Flex units, 2 Item priority | Exodia (skipped when
+ * both are empty), 3 Positioning | Conditions, 4 the Guide (meta comps, when it has something).
+ * Column 1: the hero beside rows 1-2, Stats beside row 3 (meta comps); a user comp's hero runs
+ * down to the last row. A missing card's neighbour spreads into its column. `template` is the
+ * grid's rows: content height, except the last, which takes the rest of the window (the Guide,
+ * or Positioning when there's no Guide).
+ */
+function placeRows(has: { flex: boolean; prio: boolean; exodia: boolean; stats: boolean; guide: boolean; conds: boolean }) {
+  const cells: Place[] = []
+  let r = 1
+  const pair = (left: CardKey, right: CardKey, hasLeft: boolean, hasRight: boolean, row: number, contain = false): void => {
+    if (hasLeft) cells.push({ key: left, cols: [2, hasRight ? 2 : 3], rows: [row, row] })
+    if (hasRight) cells.push({ key: right, cols: [hasLeft ? 3 : 2, 3], rows: [row, row], contain: contain && hasLeft })
+  }
+  pair('chars', 'flex', true, has.flex, r)
+  if (has.prio || has.exodia) pair('prio', 'exodia', has.prio, has.exodia, ++r)
+  const pos = ++r
+  pair('pos', 'conds', true, has.conds, pos, true)
+  if (has.stats) {
+    cells.push({ key: 'hero', cols: [1, 1], rows: [1, pos - 1] })
+    cells.push({ key: 'stats', cols: [1, 1], rows: [pos, pos] })
+  } else cells.push({ key: 'hero', cols: [1, 1], rows: [1, pos] })
+  if (has.guide) cells.push({ key: 'guide', cols: [1, 3], rows: [++r, r] })
+  const template = Array.from({ length: r }, (_, i) =>
+    i + 1 < r ? 'auto' : has.guide ? 'minmax(var(--ov-guide-min-h), 1fr)' : 'minmax(auto, 1fr)'
+  ).join(' ')
+  return { cells, template }
+}
+
+/** One grid cell: its card fills it. */
+function Cell({ place, children }: { place: Place; children: ReactNode }) {
   return (
-    <div className="ov-cell" data-contain={contain || undefined} style={{ gridColumn: side ? 1 : 2, gridRow: `${rows[0]} / ${rows[1] + 1}` }}>
+    <div
+      className="ov-cell"
+      data-card={place.key}
+      data-contain={place.contain || undefined}
+      style={{ gridColumn: `${place.cols[0]} / ${place.cols[1] + 1}`, gridRow: `${place.rows[0]} / ${place.rows[1] + 1}` }}
+    >
       {children}
     </div>
   )
@@ -403,92 +414,64 @@ function Stats({ comp }: { comp: Comp }) {
 
 // ---------- right column ----------
 
+/** The final board's units, cheapest first (up to 10, one row). */
 function BoardStrip({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
   const units = [...comp.board].sort(
     (a, b) => (lk.champions.get(a.championId)?.cost ?? 0) - (lk.champions.get(b.championId)?.cost ?? 0) || a.slot - b.slot
   )
-  const nine = comp.level9.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
   return (
     <section className="card ov-strip" aria-label="Characters">
       <h2 className="card__title card__title--sm">Characters</h2>
       <div className="ov-strip__row">
-      {units.length === 0 ? (
-        <p className="empty-note">No units on this board yet.</p>
-      ) : (
-        units.map((u, i) => {
-          const c = lk.champions.get(u.championId)
-          return c ? <Unit key={i} champion={c} size="md" items={u.itemIds} /> : null
-        })
-      )}
-      {nine.length > 0 && (
-        <>
-          <span className="ov-strip__plus" aria-hidden>
-            <Plus />
-          </span>
-          <div className="ov-strip__nine" aria-label="Level 9 add">
-            {nine.map((c) => (
-              <span key={c.id} className="ov-strip__nine-unit">
-                <Unit champion={c} size="md" />
-                <span className="ov-strip__lv mono">lv 9</span>
-              </span>
-            ))}
-          </div>
-        </>
-      )}
+        {units.length === 0 ? (
+          <p className="empty-note">No units on this board yet.</p>
+        ) : (
+          units.map((u, i) => {
+            const c = lk.champions.get(u.championId)
+            return c ? <Unit key={i} champion={c} size="md" items={u.itemIds} /> : null
+          })
+        )}
       </div>
     </section>
   )
 }
 
-/** More items than fit beside Early / Flex units: Item priority gets its own line. */
-const LONG_PRIORITY = 9
-
-function Trio({ comp }: { comp: Comp }) {
+/** Champions that can swap in once the core is found (no items or stars). */
+function FlexUnits({ comp }: { comp: Comp }) {
   const { lk } = useSetData()
-  const champs = (ids: string[]): Champion[] => ids.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
-  const early = champs(comp.earlyUnits)
-  const flex = champs(comp.flexUnits)
-  const prio = comp.itemPriority.map((id) => lk.items.get(id)).filter((i) => !!i)
-  const cards = [
-    early.length > 0 && (
-      <section key="early" className="card ov-mini" aria-label="Early units">
-        <h2 className="card__title card__title--xs">Early units</h2>
-        <div className="ov-mini__row">
-          {early.map((c) => (
-            <Unit key={c.id} champion={c} size="md" />
-          ))}
-        </div>
-      </section>
-    ),
-    prio.length > 0 && (
-      <section key="prio" className="card ov-mini ov-mini--start" data-long={prio.length > LONG_PRIORITY || undefined} aria-label="Item priority">
-        <h2 className="card__title card__title--xs">Item priority</h2>
-        <ol className="item-path ov-mini__items" aria-label="Items in priority order">
-          {prio.map((item, i) => (
-            <li key={item.id} className="item-path__step">
-              {i > 0 && <ItemArrow />}
-              <span className="item-path__item">
-                <ItemIcon item={item} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ),
-    flex.length > 0 && (
-      <section key="flex" className="card ov-mini" aria-label="Flex units">
-        <h2 className="card__title card__title--xs">Flex units</h2>
-        <div className="ov-mini__row">
-          {flex.map((c) => (
-            <Unit key={c.id} champion={c} size="md" />
-          ))}
-        </div>
-      </section>
-    )
-  ].filter(Boolean)
-  if (!cards.length) return null
-  return <div className="ov-trio">{cards}</div>
+  const flex = comp.flexUnits.map((id) => lk.champions.get(id)).filter((c): c is Champion => !!c)
+  return (
+    <section className="card ov-strip ov-flex" aria-label="Flex units">
+      <h2 className="card__title card__title--sm">Flex units</h2>
+      <div className="ov-strip__row">
+        {flex.map((c) => (
+          <Unit key={c.id} champion={c} size="md" />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Item priority (with arrows: the order to build them) or Exodia items, in the order set in the Team builder. */
+function ItemRow({ title, className, ids, arrows }: { title: string; className: string; ids: string[]; arrows?: boolean }) {
+  const { lk } = useSetData()
+  const items = ids.map((id) => lk.items.get(id)).filter((i) => !!i)
+  return (
+    <section className={`card ov-items ${className}`} aria-label={title}>
+      <h2 className="card__title card__title--sm">{title}</h2>
+      <ol className="item-path ov-items__row" data-arrows={arrows || undefined} aria-label={`${title}, in order`}>
+        {items.map((item, i) => (
+          <li key={item.id} className="item-path__step">
+            {arrows && i > 0 && <ItemArrow />}
+            <span className="item-path__item" role="img" aria-label={item.name}>
+              <ItemIcon item={item} />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
 }
 
 function Positioning({ comp }: { comp: Comp }) {
@@ -553,39 +536,6 @@ function Positioning({ comp }: { comp: Comp }) {
           }}
         />
       </div>
-    </section>
-  )
-}
-
-function AltBuilds({ comp }: { comp: Comp }) {
-  const { lk } = useSetData()
-  const rows = comp.altBuilds.filter((r) => lk.champions.has(r.championId))
-  if (!rows.length) return null
-  return (
-    <section className="card ov-alts" aria-label="Alt builds">
-      <h2 className="card__title card__title--sm">Alt builds</h2>
-      {rows.map((r, i) => {
-        const c = lk.champions.get(r.championId)!
-        return (
-          <div key={`${r.championId}-${i}`} className="ov-alt">
-            <span className="ov-alt__who">
-              <span className="ov-alt__hex" aria-hidden>
-                <ChampionArt champion={c} variant="portrait" />
-              </span>
-              <span className="ov-alt__name truncate">{c.name}</span>
-            </span>
-            {r.itemIds.length > 0 && (
-              <span className="ov-alt__items">
-                {r.itemIds.map((id, n) => (
-                  <span key={`${id}-${n}`} className="ov-alt__item">
-                    <ItemIcon item={lk.items.get(id)} />
-                  </span>
-                ))}
-              </span>
-            )}
-          </div>
-        )
-      })}
     </section>
   )
 }

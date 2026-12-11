@@ -8,9 +8,10 @@
 //    champions are in the planner: no stars, items, positions or duplicates. Baron Nashor takes
 //    one entry even though he uses two team slots. PBE exports end in "None" instead of the set.
 //
-// 2. The full TFT Squire code, e.g. "TSQ1.eyJzIjoic2V0LTE5Ii...": keeps stars, items, slots,
-//    hexes and the carry. The payload uses champion and item IDS (never list positions), so
-//    codes survive data changes, and carries the set id. "TSQ1." is the format version; bump it
+// 2. The full TFT Squire code, e.g. "TSQ2.eyJzIjoic2V0LTE5Ii...": keeps stars, items, slots,
+//    hexes and the carry, plus Flex units, Item priority and Exodia items. The payload uses
+//    champion and item IDS (never list positions), so codes survive data changes, and carries
+//    the set id. "TSQ2." is the format version (TSQ1 = the board only, still accepted); bump it
 //    if the shape changes.
 
 import type { BoardUnit } from '../../../types'
@@ -95,7 +96,9 @@ export function decodeGameCode(text: string, lk: Lookups, setSuffix: string): Ga
 
 // ---------- TFT Squire codes ----------
 
-const PREFIX = 'TSQ1.'
+const PREFIX = 'TSQ2.'
+/** Older codes (the board only) still paste. */
+const PREFIXES = ['TSQ2.', 'TSQ1.']
 
 /** [championId, star, itemIds, slot, hexRow, hexCol, flags (1 = carry; 2 was "core", removed in format 7 and ignored)] */
 type PackedUnit = [string, number, string[], number, number, number, number]
@@ -105,6 +108,10 @@ interface Payload {
   /** Player level; written by older versions, ignored now. */
   l?: number
   u: PackedUnit[]
+  /** TSQ2: Flex units (champion ids), Item priority and Exodia items (item ids). */
+  f?: string[]
+  p?: string[]
+  x?: string[]
 }
 
 const toBase64Url = (text: string): string => {
@@ -124,7 +131,10 @@ export function encodeShareCode(doc: PlannerDoc, setId: string): string {
   const payload: Payload = {
     s: setId,
     n: doc.name,
-    u: doc.units.map((u) => [u.championId, u.star, u.itemIds, u.slot, u.hex.row, u.hex.col, u.carry ? 1 : 0])
+    u: doc.units.map((u) => [u.championId, u.star, u.itemIds, u.slot, u.hex.row, u.hex.col, u.carry ? 1 : 0]),
+    f: doc.flexUnits,
+    p: doc.itemPriority,
+    x: doc.exodia
   }
   return PREFIX + toBase64Url(JSON.stringify(payload))
 }
@@ -133,15 +143,21 @@ export interface DecodedShare {
   setId: string
   name: string
   units: BoardUnit[]
+  flexUnits: string[]
+  itemPriority: string[]
+  exodia: string[]
 }
+
+const idList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : [])
 
 /** Throws a readable Error when the code isn't a valid TFT Squire code. */
 export function decodeShareCode(code: string): DecodedShare {
   const trimmed = code.trim()
-  if (!trimmed.startsWith(PREFIX)) throw new Error('Not a TFT Squire share code (it should start with "TSQ1.").')
+  const prefix = PREFIXES.find((x) => trimmed.startsWith(x))
+  if (!prefix) throw new Error('Not a TFT Squire share code (it should start with "TSQ2.").')
   let p: Payload
   try {
-    p = JSON.parse(fromBase64Url(trimmed.slice(PREFIX.length))) as Payload
+    p = JSON.parse(fromBase64Url(trimmed.slice(prefix.length))) as Payload
   } catch {
     throw new Error('The share code is damaged or incomplete.')
   }
@@ -158,6 +174,9 @@ export function decodeShareCode(code: string): DecodedShare {
         slot: typeof slot === 'number' ? slot : -1,
         hex: { row: typeof row === 'number' ? row : -1, col: typeof col === 'number' ? col : -1 },
         carry: !!(flags & 1)
-      }))
+      })),
+    flexUnits: idList(p.f),
+    itemPriority: idList(p.p),
+    exodia: idList(p.x)
   }
 }

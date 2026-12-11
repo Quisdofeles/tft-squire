@@ -1,18 +1,17 @@
 /*
- * Comp overview. Reference: docs/reference/redesign/3-comp-overview.png (+ mockups/CompOverview).
- * Tokens only. One grid, two columns on shared rows (placeRows in CompOverviewPage.tsx), so every
- * card edge lines up: right (the rest of the page): final board strip, early units / item
- * priority / flex units, positioning + alt builds, the Guide; left (300px): the hero beside the
- * first two, Stats beside positioning, Conditions beside the Guide. Long text wraps inside its
- * card (overflow-wrap: anywhere on body, global.css). The page never scrolls: it fills the
- * window and the Guide's text scrolls inside its card.
+ * Comp overview. Tokens only. One grid, three columns on shared rows (placeRows in
+ * CompOverviewPage.tsx), so every card edge lines up: left (300px): the hero, Stats; middle
+ * (--ov-mid-w, 10 units wide): Characters, Item priority, Positioning; right (the rest): Flex
+ * units, Exodia, Conditions; the Guide along the bottom, the full width. Long text wraps inside
+ * its card (overflow-wrap: anywhere on body, global.css). The page never scrolls: it fills the
+ * window and the Guide's row takes the rest (its text scrolls inside only when long).
  */
 
 /* The page fits the window (page--fill): the rows above the Guide take their content's height,
    the Guide's row the rest (grid-template-rows from placeRows). */
 .overview {
   display: grid;
-  grid-template-columns: 18.75rem minmax(0, 1fr);
+  grid-template-columns: var(--ov-side-w) var(--ov-mid-w) minmax(0, 1fr);
   grid-auto-rows: auto;
   align-content: start;
   gap: var(--sp-4);
@@ -33,7 +32,7 @@
   flex: 1 1 auto;
 }
 
-/* A cell that doesn't size its row (Conditions beside the Guide): the row's other cards decide
+/* A cell that doesn't size its row (Conditions beside Positioning): the row's other cards decide
    the height, and its content scrolls inside. */
 .ov-cell[data-contain] {
   contain: size;
@@ -248,9 +247,10 @@
   --size: 1rem;
 }
 
-/* ---- Final board strip (+ level 9 add) ---- */
+/* ---- Characters + Flex units ---- */
 
-/* Characters: the card title, then the units in one wrapping row. */
+/* Characters: the card title, then the units in one row (up to 10: the middle column is as wide
+   as that, --ov-mid-w). Flex units: the same look. */
 .ov-strip {
   gap: var(--sp-3);
   padding: 1.125rem var(--sp-5);
@@ -268,127 +268,53 @@
   flex: none;
 }
 
-.ov-strip .unit-hex,
-.ov-mini .unit-hex {
+.ov-strip .unit-hex {
   --uh: var(--unit-hex);
 }
 
-.ov-strip__plus {
-  display: grid;
-  place-items: center;
-  width: var(--btn-sm-h);
-  height: var(--btn-sm-h);
-  margin: 0 var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  border: var(--line) solid var(--chip-border);
-  color: var(--c-ink-2);
-}
-
-.ov-strip__plus svg {
-  width: 0.6875rem;
-  height: 0.6875rem;
-  stroke-width: 2.6;
-}
-
-.ov-strip__nine {
-  display: flex;
-  gap: 0.625rem;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-card);
-  background: var(--field-bg);
-}
-
-.ov-strip__nine-unit {
-  position: relative;
-  display: inline-flex;
-}
-
-.ov-strip__nine .unit-hex {
-  --uh: 3.125rem;
-}
-
-.ov-strip__lv {
-  position: absolute;
-  right: -0.375rem;
-  top: -0.25rem;
-  display: flex;
-  align-items: center;
-  height: 1.125rem;
-  padding: 0 0.3125rem;
-  border-radius: var(--r-pill);
-  background: var(--selected-bg);
-  color: var(--c-on-light);
-  font-size: var(--fs-tiny);
-  font-weight: var(--w-medium);
-}
-
-/* ---- Early units / Item priority / Flex units ---- */
-
-.ov-trio {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-4);
-}
-
-/* One line: Early and Flex units as wide as their units, Item priority the rest (it saves a row
-   for the Guide). */
-.ov-trio > .ov-mini {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.ov-trio > .ov-mini--start {
-  flex: 1 1 0;
-}
-
-/* Many items: Item priority takes its own full line. */
-.ov-trio > .ov-mini[data-long] {
-  flex-basis: 100%;
-  order: 1;
-}
-
-.ov-mini {
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4) 1.125rem;
-}
-
-.ov-mini .unit-hex {
+.ov-flex .unit-hex {
   --uh: var(--unit-hex-md);
 }
 
-/* One row, like the mockup (four 48px hexes may slightly overhang the card's padding). */
-.ov-mini__row {
-  display: flex;
+/* ---- Item priority + Exodia: one row of items each, in the order set in the Team builder ---- */
+
+.ov-items {
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.ov-items__row {
+  --item-path-size: var(--ov-item);
   flex-wrap: nowrap;
-  justify-content: center;
-  gap: var(--sp-2);
 }
 
-/* Item priority: every equipped item (carry first), wrapping onto more lines when long.
-   Left aligned (title and items), like the page's other cards. */
-.ov-mini--start {
-  align-items: flex-start;
+/* Exodia has no arrows: gaps between the items instead. */
+.ov-items__row:not([data-arrows]) {
+  column-gap: var(--sp-2);
 }
 
-.ov-mini__items {
-  --item-path-size: var(--bis-detail-item);
-  justify-content: flex-start;
+/* ---- Positioning ---- */
+
+/* A user comp's Positioning takes the full row width and the rest of the window: bigger hexes. */
+.overview[data-origin='user'] .hex-board--overview {
+  --hex-w: var(--ov-hex-w-user);
 }
 
-/* ---- Positioning + Alt builds ---- */
+/* ...and its hero card runs the full height beside every row: the big hero hex. */
+.overview[data-origin='user'] .hero {
+  --hero-hex: var(--ov-hero-hex-user);
+  gap: var(--sp-5);
+}
 
-.overview__pair {
-  display: flex;
-  gap: var(--sp-4);
-  align-items: stretch;
+/* The board sits in the middle of the space it has. */
+.overview[data-origin='user'] .ov-pos__board {
+  flex: 1;
 }
 
 .ov-pos {
   flex: 1;
   align-items: center;
-  gap: var(--sp-4);
+  gap: var(--sp-3);
   padding: 1.125rem 1.375rem var(--sp-5);
 }
 
@@ -407,7 +333,7 @@
 }
 
 .hex-board--overview {
-  --hex-w: 3.75rem;
+  --hex-w: var(--ov-hex-w);
   --hex-gap: 0.5rem;
 }
 
@@ -446,66 +372,7 @@
   color: var(--c-mute);
 }
 
-.ov-alts {
-  width: 11.875rem;
-  flex: none;
-  gap: var(--sp-3);
-  padding: 1.125rem var(--sp-5);
-}
-
-.ov-alt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border-radius: var(--r-card);
-  background: var(--inset-bg);
-}
-
-.ov-alt__who {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-}
-
-.ov-alt__hex {
-  width: 1.75rem;
-  height: 2rem;
-  flex: none;
-  clip-path: var(--hex-shape);
-  overflow: hidden;
-}
-
-.ov-alt__hex img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ov-alt__name {
-  font-size: var(--fs-body);
-  font-weight: var(--w-heavy);
-}
-
-.ov-alt__items {
-  display: flex;
-  gap: 0.3125rem;
-}
-
-.ov-alt__item {
-  width: 1.875rem;
-  height: 1.875rem;
-  flex: none;
-  border-radius: 0.5rem;
-  overflow: hidden;
-}
-
-.ov-alt__item .item-icon {
-  border-radius: 0.5rem;
-}
-
-/* ---- Guide (bottom of the main column) + Conditions (side column); shared parts in game.css ---- */
+/* ---- Guide (the full width along the bottom) + Conditions (beside Positioning); shared parts in game.css ---- */
 
 /* The Guide's row takes the rest of the window (the page never scrolls): each section's text
    scrolls inside it, its title and champions stay put. */
@@ -527,8 +394,8 @@
   display: none;
 }
 
-/* Conditions: tighter than the builder card. Beside the Guide, each row keeps its natural height
-   and only shrinks (chips scrolling inside) when the Guide is shorter than all three. */
+/* Conditions: tighter than the builder card. Beside Positioning, each row keeps its natural
+   height and only shrinks (chips scrolling inside) when Positioning is shorter than all three. */
 .ov-conds {
   gap: var(--sp-2);
 }

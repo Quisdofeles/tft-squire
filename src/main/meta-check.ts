@@ -40,6 +40,10 @@ export const META_PARTS: readonly MetaPart[] = ['tierLists', 'bestInSlot', 'item
 const COMP_TIERS = ['S', 'A', 'B', 'C', 'X']
 const RANK_TIERS = ['S', 'A', 'B', 'C']
 const MAX_BIS_BUILDS = 8
+/** Comp format 10's lists. Kept in step with MAX_FLEX / MAX_ITEM_PRIORITY / MAX_EXODIA in lib/comp-format.ts. */
+const MAX_FLEX = 4
+const MAX_ITEM_PRIORITY = 10
+const MAX_EXODIA = 6
 /** The Guide's sections (comp format 9), in order, with their titles. Kept in step with GUIDE_LABEL in lib/comp-format.ts. */
 const GUIDE_SECTIONS: readonly [string, string][] = [
   ['whenToPlay', 'When to play'],
@@ -198,13 +202,23 @@ export function checkBundle(bundle: Omit<MetaBundle, 'publishedAt'>, game: Recor
       })
       if (board.every((u) => !(isObj(u) && Array.isArray(u['itemIds']) && u['itemIds'].length))) warnings.push(`${where} has no items on any unit yet.`)
     }
-    const list = (key: string): unknown[] => (Array.isArray(raw[key]) ? (raw[key] as unknown[]) : [])
-    for (const a of list('augments')) if (!set.augments.has(a as string)) bad(`unknown augment "${String(a)}"`)
-    for (const key of ['level9', 'earlyUnits', 'flexUnits']) for (const cid of list(key)) champ(cid, key)
-    for (const row of list('altBuilds')) {
-      if (!isObj(row)) continue
-      champ(row['championId'], 'alt builds')
-      for (const iid of Array.isArray(row['itemIds']) ? row['itemIds'] : []) item(iid, 'alt builds')
+    // Flex units, Item priority, Exodia (format 10): lists of known ids, each once, within their
+    // limits. An older file's Item priority (worked out from the board, in older shapes) is
+    // dropped on read, so it isn't checked.
+    for (const [key, what, max, check] of [
+      ['flexUnits', 'flex units', MAX_FLEX, champ],
+      ['itemPriority', 'item priority', MAX_ITEM_PRIORITY, item],
+      ['exodia', 'Exodia items', MAX_EXODIA, item]
+    ] as const) {
+      const v = raw[key]
+      if (v === undefined || (key === 'itemPriority' && (typeof format !== 'number' || format < 10))) continue
+      if (!Array.isArray(v)) {
+        bad(`"${key}" must be a list`)
+        continue
+      }
+      if (v.length > max) bad(`${what}: at most ${max}`)
+      if (new Set(v).size !== v.length) bad(`${what}: the same entry twice`)
+      for (const id of v) check(id, what)
     }
     // Guide (format 9): text and champions per section. Older files have none (they're upgraded on read).
     const guide = raw['guide']
@@ -327,10 +341,11 @@ const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n =
 const listNames = (names: string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
 /**
- * Comp fields that are only bookkeeping: a change in them alone isn't an edit. The Guide and
- * Conditions are described on their own (guideChanges / conditionChanges), not as "Edited comp".
+ * Comp fields that are only bookkeeping: a change in them alone isn't an edit. The Guide,
+ * Conditions, Flex units, Item priority and Exodia are described on their own (guideChanges,
+ * conditionChanges, idListChanges), not as "Edited comp".
  */
-const BOOKKEEPING = new Set(['tier', 'order', 'updatedAt', 'createdAt', 'format', 'origin', 'onTierList', 'guide', 'conditions'])
+const BOOKKEEPING = new Set(['tier', 'order', 'updatedAt', 'createdAt', 'format', 'origin', 'onTierList', 'guide', 'conditions', 'flexUnits', 'itemPriority', 'exodia'])
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
@@ -358,6 +373,25 @@ function conditionChanges(name: string, was: unknown, now: unknown, names: GameN
     else if (before !== star) out.push(`Changed ${champ} from ${before}-star to ${star}-star in ${where}`)
   }
   for (const [id, star] of bu) if (!au.has(id)) out.push(`Removed ${star}-star ${label(names?.champions, id)} from ${where}`)
+  return out
+}
+
+/**
+ * An ordered id list (Flex units, Item priority, Exodia): "Added Neeko to Ahri AP flex units",
+ * "Removed Bloodthirster from Ahri AP item priority", "Reordered Ahri AP Exodia items".
+ */
+function idListChanges(where: string, was: unknown, now: unknown, map: Map<string, string> | undefined): string[] {
+  const b = strs(was)
+  const a = strs(now)
+  const label = (id: string): string => map?.get(id) ?? id
+  const added = a.filter((id) => !b.includes(id)).map(label)
+  const removed = b.filter((id) => !a.includes(id)).map(label)
+  const out: string[] = []
+  if (added.length) out.push(`Added ${listNames(added)} to ${where}`)
+  if (removed.length) out.push(`Removed ${listNames(removed)} from ${where}`)
+  // Same entries in another order (the kept ones, compared without the added / removed).
+  const kept = (list: string[], other: string[]): string => list.filter((id) => other.includes(id)).join()
+  if (kept(b, a) !== kept(a, b)) out.push(`Reordered ${where}`)
   return out
 }
 
@@ -476,6 +510,10 @@ export function describeChanges(
     if (content(was) !== content(comp)) out.push(`Edited comp ${name}`)
     out.push(...guideChanges(name, was['guide'], comp['guide'], game[String(comp['setId'])]))
     out.push(...conditionChanges(name, was['conditions'], comp['conditions'], game[String(comp['setId'])]))
+    const names = game[String(comp['setId'])]
+    out.push(...idListChanges(`${name} flex units`, was['flexUnits'], comp['flexUnits'], names?.champions))
+    out.push(...idListChanges(`${name} item priority`, was['itemPriority'], comp['itemPriority'], names?.items))
+    out.push(...idListChanges(`${name} Exodia items`, was['exodia'], comp['exodia'], names?.items))
   }
   for (const [id, comp] of b) if (!a.has(id)) out.push(`Removed comp ${compName(comp)}`)
   for (const tier of COMP_TIERS) if (reordered.has(tier)) out.push(`Reordered ${tier} tier comps`)

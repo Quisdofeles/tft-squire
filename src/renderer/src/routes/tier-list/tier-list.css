@@ -641,7 +641,7 @@
   height: 0.8125rem;
 }
 
-/* Every unit with its items, then "+" and the level 9 adds. Never wraps; shrinks the name. */
+/* Every unit with its items. Never wraps; shrinks the name. */
 .tl-crow__units {
   display: flex;
   align-items: center;
@@ -687,42 +687,6 @@
 .tl-crow__stars svg {
   width: 0.5625rem;
   height: 0.5625rem;
-}
-
-.tl-crow__plus {
-  display: grid;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  flex: none;
-  margin: 0 var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--chip-bg);
-  border: var(--line) solid var(--chip-border);
-  color: var(--c-ink-2);
-}
-
-.tl-crow__plus svg {
-  width: 0.625rem;
-  height: 0.625rem;
-  stroke-width: 2.6;
-}
-
-.tl-crow__lv {
-  position: absolute;
-  z-index: 1;
-  right: -0.3125rem;
-  top: -0.375rem;
-  display: grid;
-  place-items: center;
-  min-width: 1rem;
-  height: 1rem;
-  padding: 0 0.1875rem;
-  border-radius: var(--r-pill);
-  background: var(--selected-bg);
-  color: var(--c-on-light);
-  font-size: var(--fs-tiny);
-  font-weight: var(--w-bold);
 }
 
 /* ---- Best in slot ---- */

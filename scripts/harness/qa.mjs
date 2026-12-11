@@ -326,7 +326,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Right-click on Copy opens the code menu (a layer on <body>)', (await count('body > .floating.menu[role="menu"]')) === 1)
     await click('.floating.menu .menu__item', 1)
     const squire = (await clipboard.readText())
-    check('TFT Squire code copied', squire.startsWith('TSQ1.'))
+    check('TFT Squire code copied', squire.startsWith('TSQ2.'))
     await click('.board__foot .btn--ghost') // Clear
     check('Clear empties the board', (await count(UNIT)) === 0)
     clipboard.writeText(squire)
@@ -344,24 +344,22 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     const crownOpacity = () => js(`getComputedStyle(document.querySelector('${UNIT} .unit-flags__flag[data-flag="carry"]:not([data-on])')).opacity`)
     check('Every unit shows a crown, dimmed unless it is the carry', (await crowns()) === (await count(UNIT)) && Number(await crownOpacity()) < 1 && Number(await crownOpacity()) > 0)
     check('Exactly one carry, shown with a gold crown', JSON.stringify(await crowned()) === '["Zeri"]')
-    // Item priority = the units' items, carry first, each once.
-    const unitItems = (sel) => js(`[...document.querySelectorAll('${sel} .unit-items__item')].map((b) => b.getAttribute('aria-label').replace(/^Remove /, ''))`)
-    const prioItems = () => js(`[...document.querySelectorAll('.prio__items .item-icon')].map((i) => i.alt)`)
-    const allUnitItems = () => js(`[...document.querySelectorAll('${UNIT}')].sort((a, b) => a.closest('.slot').dataset.slot - b.closest('.slot').dataset.slot).flatMap((u) => [...u.querySelectorAll('.unit-items__item')].map((b) => b.getAttribute('aria-label').replace(/^Remove /, '')))`)
+    // Item priority is picked by hand (format 10): equipping items never changes it. Jazz Zeri is an
+    // old file (format 3): its worked-out list was dropped, so its Item priority starts empty.
+    const prioItems = () => js(`[...document.querySelectorAll('.prio .item-list .item-icon')].map((i) => i.alt)`)
     const zeriSlot = await js(`[...document.querySelectorAll('${UNIT}')].find((u) => u.querySelector('.unit-card__name').textContent === 'Zeri').closest('.slot').dataset.slot`)
-    const zeriItems = await unitItems(slotUnit(zeriSlot))
-    const prio0 = await prioItems()
-    check('Item priority shows the equipped items, carry first, each once', zeriItems.length > 0 && JSON.stringify(prio0.slice(0, zeriItems.length)) === JSON.stringify(zeriItems) && new Set(prio0).size === prio0.length && new Set(await allUnitItems()).size === prio0.length, prio0.join(', '))
-    check('Item priority has arrows and no champion names', (await count('.prio .item-path__arrow')) === prio0.length - 1 && (await count('.prio .prow, .prio .prow__name')) === 0)
-    // Live: an item added to another unit shows up; removed, it goes.
+    check('Item priority starts empty for an old comp (its worked-out list is dropped)', (await prioItems()).length === 0 && (await count('.prio .item-list-card__empty')) === 1 && (await count('.exodia .item-list-card__empty')) === 1)
+    // Equipping and removing an item on the board leaves Item priority alone.
     await click('.pool .seg__opt', 1)
     const emptyUnit = await js(`[...document.querySelectorAll('${UNIT}')].findIndex((u) => !u.querySelector('.unit-items__item'))`)
-    const newItem = await js(`[...document.querySelectorAll('.item-grid .item-tile')].map((t) => t.getAttribute('aria-label')).find((n) => !${JSON.stringify(prio0)}.includes(n))`)
-    const newIdx = await js(`[...document.querySelectorAll('.item-grid .item-tile')].findIndex((t) => t.getAttribute('aria-label') === ${JSON.stringify(newItem)})`)
-    await drag('.item-grid .item-tile', newIdx, UNIT, emptyUnit)
-    check('Item priority updates live when an item is equipped', (await prioItems()).includes(newItem) && (await prioItems()).length === prio0.length + 1, newItem)
-    await click(UNIT + ' .unit-items__item', await js(`[...document.querySelectorAll('${UNIT} .unit-items__item')].findIndex((b) => b.getAttribute('aria-label') === 'Remove ' + ${JSON.stringify(newItem)})`))
-    check('…and when it is removed', !(await prioItems()).includes(newItem))
+    const equippedBefore = await count(UNIT + ' .unit-items__item')
+    await drag('.item-grid .item-tile', 0, UNIT, emptyUnit)
+    await wait(300)
+    const equippedAfter = await count(UNIT + ' .unit-items__item')
+    check('Equipping an item on the board does not add it to Item priority', (await prioItems()).length === 0 && equippedAfter === equippedBefore + 1, JSON.stringify({ emptyUnit, equippedBefore, equippedAfter, prio: await prioItems() }))
+    // Remove the item just equipped (the first item inside that unit).
+    await click(UNIT + ' .unit-items__item', await js(`[...document.querySelectorAll('${UNIT} .unit-items__item')].indexOf(document.querySelectorAll('${UNIT}')[${emptyUnit}].querySelector('.unit-items__item'))`))
+    check('…nor does removing it', (await prioItems()).length === 0)
     // Crown another unit: one carry, its items lead, the background follows.
     const leonaSlot = await js(`[...document.querySelectorAll('${UNIT}')].find((u) => u.querySelector('.unit-card__name').textContent === 'Leona').closest('.slot').dataset.slot`)
     const unitsBefore = await count(UNIT)
@@ -370,8 +368,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await click(slotUnit(leonaSlot) + ' .unit-flags__flag[data-flag="carry"]')
     await wait(300)
     check('Crowning a unit moves the carry (only one)', JSON.stringify(await crowned()) === '["Leona"]' && (await count(UNIT)) === unitsBefore)
-    const leonaItems = await unitItems(slotUnit(leonaSlot))
-    check("The new carry's items come first in Item priority", JSON.stringify((await prioItems()).slice(0, leonaItems.length)) === JSON.stringify(leonaItems))
+
     check("The background is the new carry's splash", /Leona19/.test(await js(`document.querySelector('.backdrop__img').src`)))
     await click(slotUnit(leonaSlot) + ' .stars__btn', 2)
     check('Star clicks still work on the carry', (await attr(slotUnit(leonaSlot) + ' .stars', 'data-star')) === '3' && JSON.stringify(await crowned()) === '["Leona"]')
@@ -384,9 +381,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     // Remove the carry: cleared; falls back to the first unit with items.
     await click(slotUnit(leonaSlot))
     await wait(300)
-    const firstWithItems = await js(`[...document.querySelectorAll('${UNIT}')].sort((a, b) => a.closest('.slot').dataset.slot - b.closest('.slot').dataset.slot).find((u) => u.querySelector('.unit-items__item'))?.querySelector('.unit-items__item').getAttribute('aria-label').replace(/^Remove /, '') ?? null`)
     const bg = await js(`document.querySelector('.backdrop__img').src`)
-    check('Removing the carry clears it and falls back to the first unit with items', (await crowned()).length === 0 && !!firstWithItems && (await prioItems())[0] === firstWithItems && !/Leona19/.test(bg), `${firstWithItems} · ${bg.split('/').pop()}`)
+    check('Removing the carry clears it; the background falls back to another unit', (await crowned()).length === 0 && /splash-full/.test(bg) && !/Leona19/.test(bg), bg.split('/').pop())
     await key('Z', ['control'])
     await key('Z', ['control'])
     await key('Z', ['control'])
@@ -456,37 +452,139 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('7-cost board card divider is the prismatic gradient', smeechSlot !== null && /linear-gradient/.test(await grad(slotUnit(smeechSlot) + ' .unit-card__name', '::before')))
     await wait(1600) // autosave the edits above
 
-    // ---------------- Item priority: 9 on one row, +N, carry first, tank / damage (round 3) ----------------
-    // prio-roles-test: carry (Zeri) has 3 damage items; then 8 more damage items and 2 tank items
-    // last in board order. Plain board order would leave both tank items out.
-    await go('/builder?comp=prio-roles-test')
-    const shownItems = () => js(`[...document.querySelectorAll('.prio__items .item-icon')].map((i) => i.alt)`)
-    const shownTags = () => js(`[...document.querySelectorAll('.prio__items .item-path__step[data-tag]')].map((s) => s.dataset.tag)`)
-    const oneRow = () =>
-      js(`(() => { const l = document.querySelector('.prio__items'); const tops = new Set([...l.querySelectorAll('.item-path__item, .prio__more')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))); const box = document.querySelector('.prio').getBoundingClientRect(); return tops.size === 1 && [...l.querySelectorAll('.item-path__item, .prio__more')].every((e) => e.getBoundingClientRect().right <= box.right + 0.5) && getComputedStyle(l).overflowY !== 'auto' })()`)
-    const sh = await shownItems()
-    check('Item priority shows at most 9 items, then "+N"', sh.length === 9 && (await text('.prio__more')) === '+4', sh.length + ' ' + (await text('.prio__more')))
-    check('…all on one row, inside the card, no scrollbar', await oneRow())
-    check("The carry's items come first, in equipped order", JSON.stringify(sh.slice(0, 3)) === '["Infinity Edge","Last Whisper","Giant Slayer"]')
-    check('Both tank items make the cut (11 damage + 2 tank)', sh.includes('Bramble Vest') && sh.includes("Warmog's Armor") && (await shownTags()).filter((t) => t === 'tank').length === 2)
-    check('At least 3 damage items', (await shownTags()).filter((t) => t === 'damage').length >= 3)
-    check('The rest fill in board order', JSON.stringify(sh) === JSON.stringify(['Infinity Edge', 'Last Whisper', 'Giant Slayer', 'Deathblade', "Rabadon's Deathcap", 'Jeweled Gauntlet', "Guinsoo's Rageblade", 'Bramble Vest', "Warmog's Armor"]), sh.join(', '))
-    const prioRect = () => js(`JSON.stringify(document.querySelector('.prio').getBoundingClientRect())`)
-    const prioBefore = await prioRect()
-    await click('.prio__more')
+    // ---------------- Item priority + Exodia: hand-picked lists (comp format 10) ----------------
+    // user-full-test: 7 Item priority items, 3 Exodia items, 3 flex units.
+    await go('/builder?comp=user-full-test')
+    const listNames = (card) => js(`[...document.querySelectorAll('${card} .item-list .item-icon')].map((i) => i.alt)`)
+    const listIds = (card) => js(`[...document.querySelectorAll('${card} .item-list__step')].map((s) => s.dataset.reorderId)`)
+    const prioStart = await listNames('.prio')
+    check('Item priority shows the saved list in order, with arrows; Exodia its own, no arrows', prioStart.length === 7 && (await count('.prio .item-path__arrow')) === 6 && (await listNames('.exodia')).length === 3 && (await count('.exodia .item-path__arrow')) === 0, prioStart.join(', '))
+    check('Counts: 7 / 10 and 3 / 6', (await text('.prio .item-list-card__count')) === '7 / 10' && (await text('.exodia .item-list-card__count')) === '3 / 6')
+    const cardBox = (s) => js(`(() => { const r = document.querySelector('${s}').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] })()`)
+    const [pb, eb, bb, trb] = [await cardBox('.builder .prio'), await cardBox('.builder .exodia'), await cardBox('.builder .board'), await cardBox('.builder .traits')]
+    check('Layout: Item priority and Exodia side by side under the board, one height, Exodia left of Traits', pb[1] === eb[1] && pb[3] === eb[3] && pb[0] === bb[0] && eb[2] === bb[2] && pb[1] > bb[3] && pb[2] < eb[0] && eb[2] < trb[0] && Math.abs(pb[3] - trb[3]) <= 1 && pb[2] - pb[0] > eb[2] - eb[0], JSON.stringify({ pb, eb, bb, trb }))
+    const oneRowIn = (s) => js(`(() => { const c = document.querySelector('${s}'); const r = c.getBoundingClientRect(); const pr = parseFloat(getComputedStyle(c).paddingRight); const t = c.querySelector('.card__title').getBoundingClientRect(); const items = [...c.querySelectorAll('.item-list__item')]; return items.length > 0 && new Set(items.map((i) => Math.round(i.getBoundingClientRect().top))).size === 1 && items.every((i) => { const b = i.getBoundingClientRect(); return b.top >= t.bottom && b.left >= r.left && b.right <= r.right - pr + 0.5 && b.bottom <= r.bottom }) })()`)
+    check('Each card: the title on top, the items in one row below it, inside the card', (await oneRowIn('.prio')) && (await oneRowIn('.exodia')))
+    // Picker: every kind of item, components / completed items / artifacts first; picks join the end.
+    await click('.prio [aria-label="Add items to Item priority"]')
+    const headings = await js(`[...document.querySelectorAll('.modal .picker__heading')].map((e) => e.textContent)`)
+    check('+ opens the item picker: components, completed items, artifacts first, every kind', headings.slice(0, 3).join() === 'Components,Completed items,Artifacts' && headings.includes('Radiants') && headings.includes('Emblems') && /7 \/ 10 chosen/.test((await text('.modal .picker__count')) ?? ''), headings.join(', '))
+    const freePicks = () => js(`[...document.querySelectorAll('.modal .picker__pick')].map((b, i) => [i, b.getAttribute('aria-pressed')]).filter(([, p]) => p === 'false').map(([i]) => i)`)
+    for (const i of (await freePicks()).slice(0, 3)) await click('.modal .picker__pick', i)
+    check('Picking up to 10: the rest are disabled', /10 \/ 10 chosen/.test((await text('.modal .picker__count')) ?? '') && (await count('.modal .picker__pick:disabled')) > 0 && (await count('.modal .picker__pick[aria-pressed="false"]:not(:disabled)')) === 0)
+    await click('.modal .modal__footer .btn--primary')
+    const prio10 = await listNames('.prio')
+    check('Picks join the end, in order; a full list hides the +', prio10.length === 10 && JSON.stringify(prio10.slice(0, 7)) === JSON.stringify(prioStart) && (await count('.prio .meta-add')) === 0)
+    check('10 items: one row, inside the card', await oneRowIn('.prio'))
+    // Remove: click an item, or its × (shown on hover); Ctrl+Z undoes.
+    await click('.prio .item-list__item', 9)
+    check('Clicking an item removes it (the + comes back)', (await listNames('.prio')).length === 9 && (await count('.prio .meta-add')) === 1)
+    await key('Z', ['control'])
+    check('Ctrl+Z puts it back', (await listNames('.prio')).length === 10)
+    const prioX = () => js(`getComputedStyle(document.querySelectorAll('.prio .item-list__x')[1]).opacity`)
+    const xWas = await prioX()
+    mouse('mouseMove', await must('.prio .item-list__item', 1))
+    await wait(300)
+    check('The remove × shows only on hover', xWas === '0' && (await prioX()) === '1')
+    await click('.prio .item-list__x', 1)
+    const afterX = await listNames('.prio')
+    check('Clicking the × removes that item', afterX.length === 9 && !afterX.includes(prio10[1]), afterX.join(', '))
+    // Reorder: drag, and Alt+arrows.
+    const beforeDrag = await listNames('.prio')
+    await drag('.prio .item-list__item', 0, '.prio .item-list__item', 2)
+    const afterDrag = await listNames('.prio')
+    check('Dragging an item moves it (the others make room), and does not remove it', afterDrag.length === 9 && afterDrag[2] === beforeDrag[0] && afterDrag[0] === beforeDrag[1], afterDrag.join(', '))
+    await js(`document.querySelectorAll('.prio .item-list__item')[0].focus()`)
+    await key('Right', ['alt'])
+    const afterKey = await listNames('.prio')
+    check('Alt+Right moves the focused item one place', afterKey[1] === afterDrag[0] && afterKey[0] === afterDrag[1], afterKey.join(', '))
+    // Exodia: the same picker, 6 at most.
+    await click('.exodia [aria-label="Add items to Exodia"]')
+    for (const i of (await freePicks()).slice(0, 4)) await click('.modal .picker__pick', i)
+    check('Exodia picker stops at 6', /6 \/ 6 chosen/.test((await text('.modal .picker__count')) ?? '') && (await count('.modal .picker__pick[aria-pressed="false"]:not(:disabled)')) === 0)
+    await click('.modal .modal__footer .btn--primary')
+    check('6 Exodia items: one row, inside the card', (await listNames('.exodia')).length === 6 && (await oneRowIn('.exodia')))
+    // Items equipped on the board have nothing to do with either list.
+    const prioNow = await listIds('.prio')
+    await click('.pool .seg__opt', 1)
+    const roomy = await js(`[...document.querySelectorAll('${UNIT}')].findIndex((u) => u.querySelectorAll('.unit-items__item').length === 0)`)
+    await drag('.item-grid .item-tile', 0, UNIT, roomy)
+    check('Equipping an item leaves Item priority as it was', JSON.stringify(await listIds('.prio')) === JSON.stringify(prioNow) && (await count(UNIT + ' .unit-items__item')) > 0)
+    await key('Z', ['control'])
+    await click('.pool .seg__opt', 0)
+    await wait(1700)
+    const ufFile = join(shipped, 'user-full-test.json')
+    const uf = readJson(ufFile)
+    check('Saved (format 10): itemPriority and exodia, in the order shown', uf.format === 10 && JSON.stringify(uf.itemPriority) === JSON.stringify(prioNow) && JSON.stringify(uf.exodia) === JSON.stringify(await listIds('.exodia')), JSON.stringify({ p: uf.itemPriority, x: uf.exodia }))
+
+    // ---------------- Flex view (comp format 10) ----------------
+    const FLEX_CARD = '.slots--flex .unit-card--flex'
+    const flexNames = () => js(`[...document.querySelectorAll('${FLEX_CARD} .unit-card__name')].map((n) => n.textContent)`)
+    const slotCardW = await js(`document.querySelector('${UNIT}').getBoundingClientRect().width`)
+    const traitsText = await js(`document.querySelector('.traits__list').textContent`)
+    const boardUnits = await count(UNIT)
+    check('Board views: Slots, Board, Flex', JSON.stringify(await js(`[...document.querySelectorAll('.board__foot .seg__opt')].map((o) => o.textContent)`)) === '["Slots","Board","Flex"]')
+    await click('.board__foot .seg__opt', 2)
+    await wait(300)
+    const flexW = await js(`document.querySelector('${FLEX_CARD}')?.getBoundingClientRect().width ?? 0`)
+    check('Flex: one row of 4 slots holding the saved flex units', (await count('.slots--flex .slot')) === 4 && (await js(`new Set([...document.querySelectorAll('.slots--flex .slot')].map((s) => Math.round(s.getBoundingClientRect().top))).size`)) === 1 && (await count(FLEX_CARD)) === 3)
+    check('…bigger than the slot cards, with no stars, items or crown', flexW > slotCardW * 1.15 && (await count(`${FLEX_CARD} .stars, ${FLEX_CARD} .unit-items, ${FLEX_CARD} .unit-flags`)) === 0, `${Math.round(flexW)} vs ${Math.round(slotCardW)}`)
+    check('Footer counts flex units', /3 \/ 4 flex units/.test((await text('.board__foot')) ?? ''))
+    const flex0 = await flexNames()
+    const poolNames = await js(`[...document.querySelectorAll('.pool-tile__art')].map((b) => b.getAttribute('aria-label').replace(/^Add /, ''))`)
+    const freshIdx = poolNames.findIndex((n) => !flex0.includes(n))
+    await click('.pool-tile__art', freshIdx)
+    check('Clicking a champion in the menu fills the free flex slot', JSON.stringify(await flexNames()) === JSON.stringify([...flex0, poolNames[freshIdx]]) && /4 \/ 4 flex units/.test((await text('.board__foot')) ?? ''))
+    check('Flex units never count for traits or the board', (await js(`document.querySelector('.traits__list').textContent`)) === traitsText)
+    await toastsGone()
+    await click('.pool-tile__art', poolNames.indexOf(flex0[0]))
+    check('The same champion twice is refused (with a message)', (await count(FLEX_CARD)) === 4 && /already a flex unit/.test(await toastText()))
+    await toastsGone()
+    const other = poolNames.findIndex((n) => ![...flex0, poolNames[freshIdx]].includes(n))
+    await drag('.pool-tile__art', other, '.slots--flex .slot', 1)
+    const afterDrop = await flexNames()
+    check('Dropping a champion on a filled slot replaces it', afterDrop[1] === poolNames[other] && afterDrop.length === 4 && !afterDrop.includes(flex0[1]), afterDrop.join(', '))
+    await drag(FLEX_CARD, 0, '.slots--flex .slot', 3)
+    const afterSwap = await flexNames()
+    check('Dragging a flex unit onto another swaps them', afterSwap[3] === afterDrop[0] && afterSwap[0] === afterDrop[3], afterSwap.join(', '))
+    await click(FLEX_CARD, 2)
+    check('Clicking a flex unit removes it', (await count(FLEX_CARD)) === 3 && !(await flexNames()).includes(afterSwap[2]))
+    await key('Z', ['control'])
+    check('Ctrl+Z puts it back', JSON.stringify(await flexNames()) === JSON.stringify(afterSwap))
+    await wait(1700)
+    check('Saved: flexUnits in slot order', readJson(ufFile).flexUnits.length === 4)
+    // TFT Squire code keeps Flex units, Item priority and Exodia.
+    await click('.copy-btn', 0, 'right')
+    await click('.floating.menu .menu__item', 1)
+    const tsq2 = await clipboard.readText()
+    await click('.board__foot .btn--ghost') // Clear (in the Flex view: the flex units only)
+    check('Clear in the Flex view empties the flex units, not the board', (await count(FLEX_CARD)) === 0 && boardUnits > 0)
+    await click('.board__foot .seg__opt', 0)
+    check('…the board still has its units', (await count(UNIT)) === boardUnits)
+    await key('Z', ['control']) // the flex units back: the overview checks below need them
+    await wait(1700)
+    check('Ctrl+Z after Clear brings the flex units back (saved)', readJson(ufFile).flexUnits.length === 4)
+    clipboard.writeText(tsq2)
+    await click('.paste-btn .icon-btn')
     await wait(200)
-    const popRows = await js(`[...document.querySelectorAll('.prio-pop .prio-pop__name')].map((n) => n.textContent)`)
-    check('"+N" opens a branded popover with the full ordered list', (await count('.popover.prio-pop')) === 1 && popRows.length === 13 && popRows[0] === 'Infinity Edge' && popRows.at(-1) === "Warmog's Armor" && popRows[9] === 'Red Buff', popRows.join(', '))
-    check('…and the card does not change size', (await prioRect()) === prioBefore)
-    await key('Escape')
-    check('Escape closes the popover', (await count('.prio-pop')) === 0)
-    await go('/builder?comp=stress-test')
-    const st = await shownTags()
-    check('Stress comp (30 items): 9 shown, "+21", at least 3 tank and 3 damage, one row', st.length === 9 && (await text('.prio__more')) === '+21' && st.filter((t) => t === 'tank').length >= 3 && st.filter((t) => t === 'damage').length >= 3 && (await oneRow()))
+    await pickMeta()
+    await wait(300)
+    check('A pasted TFT Squire code brings Flex units, Item priority and Exodia', tsq2.startsWith('TSQ2.') && (await listNames('.prio')).length === 9 && (await listNames('.exodia')).length === 6 && (await count(UNIT)) === boardUnits)
+    await click('.board__foot .seg__opt', 2)
+    check('…and the flex units', (await count(FLEX_CARD)) === 4)
+    await click('.board__foot .seg__opt', 0)
+    // The import is a new comp: delete it so the rest of the run sees the same comps.
+    await wait(1500)
+    if (await count('.board__actions [aria-label="Delete comp"]:not([aria-disabled])')) {
+      await click('.board__actions [aria-label="Delete comp"]')
+      await wait(200)
+      await click('.dialog [data-value="ok"]')
+      await wait(300)
+    }
 
     // ---------------- Card sizes never change with content (round 3) ----------------
     const cardSizes = () =>
-      js(`JSON.stringify(['.pool', '.board', '.prio', '.traits', '.stats'].map((s) => { const r = document.querySelector('.builder ' + s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }))`)
+      js(`JSON.stringify(['.pool', '.board', '.prio', '.exodia', '.traits', '.stats'].map((s) => { const r = document.querySelector('.builder ' + s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }))`)
     await toastsGone()
     await click(NEW_BTN) // the + button
     await wait(200)
@@ -506,14 +604,14 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
       await key('Escape')
     }
     await giveTo(0, 1)
-    check('Card sizes: same after 1 item', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 1)
+    check('Card sizes: same after 1 item (Item priority stays empty: it is picked by hand)', (await cardSizes()) === emptySizes && (await count('.prio .item-list__item')) === 0)
     await giveTo(0, 2)
-    check('Card sizes: same after 3 items', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 3)
+    check('Card sizes: same after 3 items', (await cardSizes()) === emptySizes)
     await giveTo(1, 3)
     await giveTo(2, 3)
-    check('Card sizes: same after 9 items', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 9 && (await count('.prio__more')) === 0)
+    check('Card sizes: same after 9 items', (await cardSizes()) === emptySizes)
     await giveTo(3, 3)
-    check('Card sizes: same after 12 items ("+3")', (await cardSizes()) === emptySizes && (await count('.prio__items .item-path__item')) === 9 && (await text('.prio__more')) === '+3', await cardSizes())
+    check('Card sizes: same after 12 items', (await cardSizes()) === emptySizes, await cardSizes())
     check('Slot cards: all 3 items and the stars fit inside every card', await js(`[...document.querySelectorAll('${UNIT}')].every((c) => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('.unit-items__item, .stars__btn, .unit-flags__flag, .unit-card__trait')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5 }) })`))
     await click('.pool .seg__opt', 0)
 
@@ -652,9 +750,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await wait(400)
     check('…and the draft is cleared', !existsSync(join(app.getPath('userData'), 'drafts', 'builder.json')))
     const saved = readJson(jazzFile)
-    check('Saved file: format 9 (meta comp), one carry, no core, item priority = item ids (carry first), no hitTier', saved.format === 9 && saved.origin === 'meta' && saved.onTierList === true && saved.board.every((u) => !('core' in u)) && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.every((x) => typeof x === 'string') && saved.itemPriority[0] === saved.board.find((u) => u.carry).itemIds[0])
+    check('Saved file: format 10 (meta comp), one carry, no core, no hitTier; Item priority empty (an old file: picked by hand now)', saved.format === 10 && saved.origin === 'meta' && saved.onTierList === true && saved.board.every((u) => !('core' in u)) && !('hitTier' in saved) && saved.board.filter((u) => u.carry).length === 1 && saved.board.find((u) => u.carry).championId === 'DA_Zeri19' && Array.isArray(saved.itemPriority) && saved.itemPriority.length === 0 && Array.isArray(saved.exodia) && saved.flexUnits.length === 3)
     check('Saved file: playstyle from Comp stats', saved.playstyle.speed === 'fast8')
-    check('Saved file keeps augments (not editable here now); format 9: no notes or stages, an empty Guide and Conditions', saved.augments.length > 0 && !('notes' in saved) && !('stages' in saved) && Object.keys(saved.guide).join() === 'whenToPlay,phase1,phase2,phase3' && Array.isArray(saved.conditions.units))
+    check('Saved file, format 10: no augments, level 9, early units, alt builds, augment path, personal results or difficulty; no notes or stages; an empty Guide and Conditions', ['augments', 'level9', 'earlyUnits', 'altBuilds', 'augmentPath', 'personalResults', 'notes', 'stages'].every((k) => !(k in saved)) && !('difficulty' in saved.playstyle) && Object.keys(saved.guide).join() === 'whenToPlay,phase1,phase2,phase3' && Array.isArray(saved.conditions.units))
 
     // ---------------- Guide + Conditions (meta comps) ----------------
     const box = (sel) => js(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.bottom)] : null })()`)
@@ -700,15 +798,26 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await wait(1700)
     check('Clicking the × removes the chip (saved)', (await count('.conds-card .meta-chip--item')) === 0 && readJson(jazzFile).conditions.itemIds.length === 0)
     await go('/comp-overview/jazz-zeri-test')
-    check('Comp overview: Guide and Conditions shown, read only, no Strong augments card', (await count('.ov-guide')) === 1 && (await count('.ov-conds')) === 1 && (await count('.ov-guide textarea, .ov-conds button')) === 0 && (await count('.ov-augs')) === 0)
-    const edges = await js(`(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const e = (s) => { const b = r(s); return b ? [Math.round(b.top), Math.round(b.bottom)] : null }; return { hero: e('.hero'), strip: e('.ov-strip'), trio: e('.ov-trio'), stats: e('.ov-stats'), pos: e('.ov-pos'), conds: e('.ov-conds'), guide: e('.ov-guide') } })()`)
-    const same = (a, b) => !!a && !!b && Math.abs(a - b) <= 1
-    check('Comp overview grid: hero = Characters top to the early / priority / flex row bottom; Stats = Positioning; Conditions = Guide', same(edges.hero[0], edges.strip[0]) && same(edges.hero[1], (edges.trio ?? edges.strip)[1]) && same(edges.stats[0], edges.pos[0]) && same(edges.stats[1], edges.pos[1]) && same(edges.conds[0], edges.guide[0]) && same(edges.conds[1], edges.guide[1]) && same(edges.guide[1], edges.conds[1]), JSON.stringify(edges))
+    check('Comp overview: Guide and Conditions shown, read only, no Strong augments, Early units or Alt builds', (await count('.ov-guide')) === 1 && (await count('.ov-conds')) === 1 && (await count('.ov-guide textarea, .ov-conds button')) === 0 && (await count('.ov-augs, .ov-trio, .ov-alts, .ov-strip__nine')) === 0)
+    const ovBox = () => js(`(() => { const e = (s) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] : null }; return { hero: e('.hero'), strip: e('.ov-strip:not(.ov-flex)'), flex: e('.ov-flex'), prio: e('.ov-prio'), exodia: e('.ov-exodia'), stats: e('.ov-stats'), pos: e('.ov-pos'), conds: e('.ov-conds'), guide: e('.ov-guide') } })()`)
+    const same = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1
+    // Jazz Zeri: flex units, no Item priority or Exodia (an old file), Conditions + Guide.
+    const ej = await ovBox()
+    check('Comp overview grid (no Item priority / Exodia row): hero = Characters row; Stats, Positioning, Conditions one row; the Guide the full width', !ej.prio && !ej.exodia && same(ej.hero[1], ej.strip[1]) && same(ej.hero[3], ej.strip[3]) && same(ej.flex[1], ej.strip[1]) && same(ej.stats[1], ej.pos[1]) && same(ej.stats[3], ej.pos[3]) && same(ej.conds[1], ej.pos[1]) && same(ej.conds[3], ej.pos[3]) && same(ej.guide[0], ej.hero[0]) && same(ej.guide[2], ej.conds[2]) && same(ej.strip[2], ej.pos[2]) && same(ej.flex[0], ej.conds[0]), JSON.stringify(ej))
     const fit = await js(`({ doc: document.documentElement.scrollHeight, win: innerHeight, guide: Math.round(document.querySelector('.ov-guide').getBoundingClientRect().bottom) })`)
     check('Comp overview: the page never scrolls; the Guide ends inside the window', fit.doc <= fit.win + 1 && fit.guide <= fit.win, JSON.stringify(fit))
+    // user-full-test (a meta comp here): every card but the Guide and Conditions.
+    await go('/comp-overview/user-full-test')
+    const eu = await ovBox()
+    check('Comp overview grid: row 1 hero | Characters | Flex units; row 2 Item priority | Exodia; row 3 Stats | Positioning (Positioning takes the empty Conditions spot)', same(eu.hero[1], eu.strip[1]) && same(eu.hero[3], eu.prio[3]) && same(eu.flex[1], eu.strip[1]) && same(eu.flex[3], eu.strip[3]) && same(eu.prio[1], eu.exodia[1]) && same(eu.prio[3], eu.exodia[3]) && same(eu.strip[2], eu.prio[2]) && same(eu.flex[0], eu.exodia[0]) && same(eu.flex[2], eu.exodia[2]) && same(eu.stats[1], eu.pos[1]) && same(eu.pos[2], eu.flex[2]) && !eu.conds && !eu.guide, JSON.stringify(eu))
+    check('Characters fits 10 units on one row', (await js(`(() => { const r = document.querySelector('.ov-strip:not(.ov-flex) .ov-strip__row'); return r.clientWidth >= 10 * document.querySelector('.ov-strip .unit-hex').getBoundingClientRect().width + 9 * parseFloat(getComputedStyle(r).columnGap) })()`)) === true)
+    check('Item priority and Exodia: in the saved order, arrows only in Item priority', (await count('.ov-prio .item-path__item')) === 9 && (await count('.ov-prio .item-path__arrow')) === 8 && (await count('.ov-exodia .item-path__item')) === 6 && (await count('.ov-exodia .item-path__arrow')) === 0 && (await js(`new Set([...document.querySelectorAll('.ov-exodia .item-path__item')].map((i) => Math.round(i.getBoundingClientRect().top))).size`)) === 1)
+    check('Flex units: 4, in one row', (await count('.ov-flex .unit-hex')) === 4 && (await js(`new Set([...document.querySelectorAll('.ov-flex .unit-hex')].map((i) => Math.round(i.getBoundingClientRect().top))).size`)) === 1)
     await go('/dev')
     const devChanges = await js(`[...document.querySelectorAll('.dev-list--changes li')].map((l) => l.textContent)`)
     check('Dev mode page: the change list in plain words', devChanges.includes(`Added 2-star ${unitName} to Jazz Zeri high cap conditions`) && devChanges.includes('Wrote When to play in Jazz Zeri high cap guide'), devChanges.join(' | '))
+    const listLines = devChanges.filter((l) => / Zeri Fast 9 \(mine\) (item priority|Exodia items|flex units)$/.test(l))
+    check('…Item priority, Exodia and Flex unit edits too ("Added … to … item priority", "Reordered …")', listLines.some((l) => /^Added .+ to Zeri Fast 9 \(mine\) item priority$/.test(l)) && listLines.some((l) => /^Removed .+ from Zeri Fast 9 \(mine\) item priority$/.test(l)) && listLines.some((l) => /^Added .+ to Zeri Fast 9 \(mine\) Exodia items$/.test(l)) && listLines.some((l) => /flex units$/.test(l)) && !devChanges.includes('Edited comp Zeri Fast 9 (mine)'), listLines.join(' | '))
     // Back to an empty Guide and Conditions, so the rest of the run sees the comp as before.
     await go('/builder?comp=jazz-zeri-test')
     await js(`document.querySelector('.guide-card textarea').select()`)
@@ -837,7 +946,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await click('.tl-row[data-tier-letter="S"] .tl-carry[aria-label^="Open Jazz Zeri"]', 0)
     await wait(400)
     check('Click a comp opens the overview', /comp-overview/.test(wc.getURL()) && (await count('.hero')) === 1)
-    check('Overview item priority: every equipped item, carry first, with arrows', (await count('.ov-mini__items .item-path__item')) >= 4 && (await count('.ov-mini__items .item-path__arrow')) === (await count('.ov-mini__items .item-path__item')) - 1)
+    check('Overview: Flex units shown; an old comp has no Item priority or Exodia card (empty)', (await count('.ov-flex .unit-hex')) === 3 && (await count('.ov-prio, .ov-exodia')) === 0)
     await click('.ov-head__back')
     await wait(400)
     check('Back returns to Team compositions', /#\/tier-list/.test(wc.getURL()) && (await count('.tl-carry')) >= 4)
@@ -895,7 +1004,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     const jazzRow = '.tl-crow[aria-label^="Open Jazz Zeri"]'
     check('Row: tier badge, carry hex, name, trait chips, every unit with items', (await count(jazzRow + ' .tl-crow__tier')) === 1 && (await count(jazzRow + ' .tl-crow__carry .unit-hex')) === 1 && /Jazz Zeri/.test((await text(jazzRow + ' .tl-crow__name')) ?? '') && (await count(jazzRow + ' .trait-chip')) >= 3 && (await count(jazzRow + ' .tl-crow__unit:not(.tl-crow__unit--nine) .unit-hex')) === 9 && (await count(jazzRow + ' .unit-hex__item')) >= 4)
     check('Row border is the tier color', (await js(`getComputedStyle(document.querySelector('${jazzRow}')).borderTopColor`)) === (await js(`getComputedStyle(document.querySelector('${jazzRow} .tl-crow__tier')).backgroundColor`)))
-    check('Stress comp row: "+" and the level 9 adds', (await count('.tl-crow[aria-label^="Open Stress test"] .tl-crow__plus')) === 1 && (await count('.tl-crow[aria-label^="Open Stress test"] .tl-crow__unit--nine')) === 2)
+    check('Rows: no level 9 adds (removed in comp format 10)', (await count('.tl-crow__plus')) === 0 && (await count('.tl-crow__unit--nine')) === 0)
     check('Rows grouped by tier, in tier order', JSON.stringify(await js(`[...document.querySelectorAll('.tl-group')].map((g) => g.dataset.tierLetter)`)) === '["S","A","B","C","X"]')
     check('Rows: 7-cost units have the prismatic ring', /linear-gradient/.test(await js(`getComputedStyle(document.querySelector('.tl-crow .unit-hex[data-cost="7"] .unit-hex__ring')).backgroundImage`)))
     await click(jazzRow)
@@ -1078,14 +1187,14 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
 
     // ---- Migration: the stress comp (format 4, old item priority row headed by Sona) ----
     await go('/builder?comp=stress-test')
-    check('Migration: the old first item priority champion becomes the carry', JSON.stringify(await crowned()) === '["Sona"]')
-    check('Migration: Item priority = carry items first (9 shown + "+21")', (await count('.prio__items .item-path__item')) === 9 && (await text('.prio__more')) === '+21' && (await js(`document.querySelector('.prio__items .item-icon').alt`)) === 'Blue Buff')
+    check('Stress comp: Sona is the carry', JSON.stringify(await crowned()) === '["Sona"]')
+    check('Stress comp: Item priority and Exodia full, each on one row', (await count('.prio .item-list__item')) === 10 && (await count('.exodia .item-list__item')) === 6 && (await oneRowIn('.prio')) && (await oneRowIn('.exodia')))
     await go('/builder?comp=old-format-test')
-    check('Migration: format 1 carry kept', JSON.stringify(await crowned()) === '["Kobuko"]' && (await count('.prio__items .item-path__item')) === 1)
+    check('Migration: format 1 carry kept, Item priority empty', JSON.stringify(await crowned()) === '["Kobuko"]' && (await count('.prio .item-list__item')) === 0)
     // Format 7 (round 4): "core" dropped, "standard" playstyle becomes not set, the others keep their ids.
     const migrated = await js(`window.squire.comps.list().then((l) => JSON.stringify(Object.fromEntries(l.entries.filter((e) => ['migrate-7-test', 'half-board-test', 'jazz-zeri-test'].includes(e.comp.id)).map((e) => [e.comp.id, { format: e.comp.format, speed: e.comp.playstyle.speed, core: e.comp.board.some((u) => 'core' in u), carry: e.comp.board.filter((u) => u.carry).map((u) => u.championId) }]))))`)
     const mg = JSON.parse(migrated)
-    check('Migration (format 7): "core" removed from every unit, the carry kept', mg['migrate-7-test'].format === 9 && !mg['migrate-7-test'].core && !mg['half-board-test'].core && JSON.stringify(mg['migrate-7-test'].carry) === '["DA_Zeri19"]', migrated)
+    check('Migration (format 7): "core" removed from every unit, the carry kept', mg['migrate-7-test'].format === 10 && !mg['migrate-7-test'].core && !mg['half-board-test'].core && JSON.stringify(mg['migrate-7-test'].carry) === '["DA_Zeri19"]', migrated)
     check('Migration (format 7): Standard becomes not set; Fast 9 keeps its id', mg['migrate-7-test'].speed === null && mg['half-board-test'].speed === 'fast9', migrated)
     await go('/builder?comp=migrate-7-test')
     check('Migration: the builder shows no playstyle for an old Standard comp', (await count('.stats [aria-label="Playstyle"] .seg__opt[aria-checked="true"]')) === 0)
@@ -1354,15 +1463,18 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Dev mode overview of a meta comp: "Copy to my comps" and "Edit in team builder"', (await count('.ov-head__mine[aria-label="Copy to my comps"]')) === 1 && /Edit in team builder/.test((await text('.page')) ?? ''))
     const sameAsCopy = await js(`(() => { const a = getComputedStyle(document.querySelector('.ov-head__copy:not(.ov-head__mine)')), b = getComputedStyle(document.querySelector('.ov-head__mine')); return ['width', 'height', 'borderRadius', 'backgroundColor', 'borderColor'].every((k) => a[k] === b[k]) })()`)
     check('Copy to my comps matches the Copy team code button (size, shape, style)', sameAsCopy === true)
-    const prioLeft = await js(`(() => { const c = document.querySelector('.ov-mini[aria-label="Item priority"]'); if (!c) return null; const cr = c.getBoundingClientRect(), t = c.querySelector('.card__title').getBoundingClientRect(), i = c.querySelector('.item-path__step').getBoundingClientRect(), pl = parseFloat(getComputedStyle(c).paddingLeft); return Math.abs(t.left - cr.left - pl) < 2 && Math.abs(i.left - cr.left - pl) < 2 })()`)
+    await go('/comp-overview/user-full-test')
+    const prioLeft = await js(`(() => { const c = document.querySelector('.ov-prio'); if (!c) return null; const cr = c.getBoundingClientRect(), t = c.querySelector('.card__title').getBoundingClientRect(), i = c.querySelector('.item-path__step').getBoundingClientRect(), pl = parseFloat(getComputedStyle(c).paddingLeft); return Math.abs(t.left - cr.left - pl) < 2 && Math.abs(i.left - cr.left - pl) < 2 })()`)
     check('Item priority card: title and items left aligned', prioLeft === true, String(prioLeft))
+    await go('/comp-overview/jazz-zeri-test')
     const metaBefore = readFileSync(jazzFile, 'utf-8')
     await click('.ov-head__mine')
     await wait(500)
     const copies = userFiles().map((f) => readJson(join(comps, f))).filter((c) => c.name === 'Jazz Zeri high cap (copy)')
-    check('Copy to my comps: a user comp copy, the meta comp unchanged', copies.length === 1 && copies[0].origin === 'user' && copies[0].board.length === 9 && readFileSync(jazzFile, 'utf-8') === metaBefore && /Copied to My comps/.test(await toastText()))
+    check('Copy to my comps: a user comp copy (with its flex units), the meta comp unchanged', copies.length === 1 && copies[0].origin === 'user' && copies[0].board.length === 9 && copies[0].flexUnits.length === 3 && readFileSync(jazzFile, 'utf-8') === metaBefore && /Copied to My comps/.test(await toastText()))
     await go(`/comp-overview/${copies[0].id}`)
-    check('Overview of a user comp: hero, Characters and Positioning only', (await count('.hero')) === 1 && (await count('.ov-strip')) === 1 && (await count('.ov-pos')) === 1 && (await count('.ov-stats')) === 0 && (await count('.overview .card')) === 3, String(await count('.overview .card')))
+    const posFull = await js(`(() => { const p = document.querySelector('.ov-pos').getBoundingClientRect(), f = document.querySelector('.ov-flex').getBoundingClientRect(), h = document.querySelector('.hero').getBoundingClientRect(); return Math.abs(p.right - f.right) <= 1 && Math.abs(h.bottom - p.bottom) <= 1 })()`)
+    check('Overview of a user comp: hero, Characters, Flex units and Positioning (no Stats, Conditions or Guide); Positioning the full row width, the hero beside it', (await count('.hero')) === 1 && (await count('.ov-strip:not(.ov-flex)')) === 1 && (await count('.ov-flex')) === 1 && (await count('.ov-pos')) === 1 && (await count('.ov-stats, .ov-conds, .ov-guide')) === 0 && (await count('.overview .card')) === 4 && posFull === true, String(await count('.overview .card')))
     check('…with "Edit in team builder" and no "Copy to my comps"', /Edit in team builder/.test((await text('.page')) ?? '') && (await count('.ov-head__mine')) === 0)
     // The user comp joins the tier list with the My comps toggle; it gets the person badge.
     await go(`/builder?comp=${copies[0].id}`)
@@ -1388,7 +1500,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
       ['/builder?comp=jazz-zeri-test', null, HEX],
       ['/builder?comp=stress-test'],
       ['/builder?comp=stress-test', null, HEX],
-      ['/builder?comp=stress-test', null, "document.querySelector('.prio__more').click()"],
+      ['/builder?comp=stress-test', null, "document.querySelectorAll('.board__foot .seg__opt')[2].click()"],
+      ['/builder?comp=user-full-test', null, "document.querySelector('.prio [aria-label=\"Add items to Item priority\"]').click()"],
+      ['/comp-overview/user-full-test'],
       ['/builder?comp=stress-test', null, "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()"],
       ['/builder?comp=half-board-test', null, HEX + "; setTimeout(() => document.querySelectorAll('.hex-unit .hex-cell__art')[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 300)"],
       ['/tier-list?tab=bis', null, "document.querySelector('.tl-bis__tile').click()"],

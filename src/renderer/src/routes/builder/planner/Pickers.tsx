@@ -1,5 +1,5 @@
-// Picker modals for the Guide and Conditions cards (meta comps, dev mode): champions, items and
-// augments. Each stays open so several can be picked in a row: clicking a pick adds it, clicking
+// Picker modals for the Guide and Conditions cards (meta comps, dev mode) and the Item priority /
+// Exodia cards (every comp): champions, items and augments. Each stays open so several can be picked in a row: clicking a pick adds it, clicking
 // a chosen one (marked) takes it out again, Done (or Escape / the backdrop) closes.
 
 import { useState } from 'react'
@@ -49,9 +49,11 @@ const ITEM_GROUPS: { kind: ItemKind; label: string }[] = [
   { kind: 'support', label: 'Support items' }
 ]
 
-export function ItemPicker({ title, selected, onToggle, onClose }: { title: string; selected: string[]; onToggle: (id: string) => void; onClose: () => void }) {
+/** `max`: no more picks once that many are chosen (a chosen one can still be taken out). */
+export function ItemPicker({ title, selected, onToggle, onClose, max }: { title: string; selected: string[]; onToggle: (id: string) => void; onClose: () => void; max?: number }) {
   const { set } = usePlanner()
   const [q, setQ] = useState('')
+  const full = max !== undefined && selected.length >= max
   const known = new Set(ITEM_GROUPS.map((g) => g.kind))
   // Any kind the game data adds later still shows, last.
   const groups: { label: string; items: Item[] }[] = [
@@ -61,7 +63,7 @@ export function ItemPicker({ title, selected, onToggle, onClose }: { title: stri
     .map((g) => ({ ...g, items: g.items.filter((i) => matches(i.name, q)).sort(byName) }))
     .filter((g) => g.items.length)
   return (
-    <Modal title={title} onClose={onClose} size="lg" footer={<DoneFooter count={selected.length} onClose={onClose} />}>
+    <Modal title={title} onClose={onClose} size="lg" footer={<DoneFooter count={selected.length} max={max} onClose={onClose} />}>
       <SearchField value={q} onChange={setQ} placeholder="Search items" />
       <div className="picker__groups scroll-area">
         {groups.length === 0 && <p className="empty-note">No items match.</p>}
@@ -72,7 +74,7 @@ export function ItemPicker({ title, selected, onToggle, onClose }: { title: stri
               {g.items.map((i) => {
                 const on = selected.includes(i.id)
                 return (
-                  <button key={i.id} className="item-tile picker__pick" aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${i.name}`} onClick={() => onToggle(i.id)}>
+                  <button key={i.id} className="item-tile picker__pick" aria-pressed={on} aria-label={`${on ? 'Remove' : 'Add'} ${i.name}`} disabled={!on && full} onClick={() => onToggle(i.id)}>
                     <ItemIcon item={i} />
                   </button>
                 )

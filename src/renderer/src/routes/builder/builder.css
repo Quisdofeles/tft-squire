@@ -2,7 +2,7 @@
  * Team builder (Layout rounds 2-3; look: docs/reference/redesign/2-team-builder.png). Tokens only.
  * Three columns: pool and traits fixed, the board column takes the rest; the whole builder is
  * --tb-h tall. Every card's size comes from this grid, never from its content:
- *   row 1 (--tb-top-h, one height):  Champions / Items | Board + Item priority | Traits
+ *   row 1 (--tb-top-h, one height):  Champions / Items | Board + (Item priority, Exodia) | Traits
  *   row 2 (the rest):                Comp stats        | Guide                  | Conditions
  *   (row 2 is meta-only: shown for a meta comp, so only in dev mode)
  * Inner lists scroll inside their cards.
@@ -39,7 +39,7 @@
   grid-area: stats;
 }
 
-/* Board on top, Item priority under it, together as tall as the pool. */
+/* Board on top, Item priority and Exodia under it, together as tall as the pool. */
 .builder__mid {
   grid-area: mid;
   display: flex;
@@ -620,6 +620,19 @@
   width: 100%;
 }
 
+/* Flex view: one row of MAX_FLEX (4) larger cards, as tall as the board allows, as wide as it
+   allows up to --card-ratio-max. */
+.slots--flex {
+  --cw: min(calc((100cqw - 3 * var(--card-gap)) / 4), calc(100cqh * var(--card-ratio-max)));
+  --ch: min(100cqh, calc(var(--cw) / var(--card-ratio)));
+  grid-template-columns: repeat(4, var(--cw));
+  align-content: center;
+}
+
+.unit-card--flex .unit-card__name {
+  font-size: var(--fs-body);
+}
+
 .slot {
   border-radius: var(--r-champ);
   transition: box-shadow var(--dur-fast) var(--ease);
@@ -1059,77 +1072,104 @@ button.unit-flags__flag[data-flag='carry']::before {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Item priority: the equipped items, carry first (DetailCards.tsx; .item-path in game.css)
+ * Item priority + Exodia: hand-picked item lists, side by side under the board (DetailCards.tsx;
+ * .item-path in game.css). Like the other cards: title (+ count and the + picker button) on top,
+ * the items in one row below.
  * ------------------------------------------------------------------------------------------- */
 
-/* Fixed height, one row, at most 9 icons (+N): the icons shrink to fit, the card never grows. */
-.prio {
-  flex: none;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--sp-4);
-  height: var(--tb-prio-h);
-  padding-top: var(--sp-2);
-  padding-bottom: var(--sp-2);
-}
-
-.prio .card__title {
-  flex: none;
-}
-
-.prio__items {
-  --prio-room: calc(100cqw - 8 * (var(--prio-arrow) + var(--sp-2)) - var(--prio-more-w));
-  --item-path-size: min(var(--prio-item), calc(var(--prio-room) / 9));
-  flex: 1;
-  flex-wrap: nowrap;
-  min-width: 0;
-  container-type: inline-size;
-}
-
-.prio__items > .item-path__step {
-  flex: none;
-}
-
-.prio__more {
-  width: var(--prio-more-w);
-  margin-left: var(--sp-2);
-  justify-content: center;
-  padding: 0;
-  font-size: var(--fs-sm);
-}
-
-/* The "+N" popover: the full ordered list. */
-.prio-pop__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prio-pop__row {
-  --item-path-size: 1.5rem;
+/* Board on top, then Item priority (wider) and Exodia, one height (--tb-prio-h). */
+.builder__items {
   display: grid;
-  grid-template-columns: 1.25rem auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-2);
+  grid-template-columns: minmax(0, var(--tb-prio-fr)) minmax(0, var(--tb-exodia-fr));
+  gap: var(--tb-gap);
+  flex: none;
+  height: var(--tb-prio-h);
 }
 
-.prio-pop__rank {
+/* Fixed height, one row: the icons shrink to fit the row, the card never grows. */
+.item-list-card {
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+}
+
+.item-list-card__head {
+  margin-bottom: 0;
+}
+
+.item-list-card__count {
+  margin-left: auto;
   color: var(--c-mute);
   font-size: var(--fs-xs);
-  text-align: right;
 }
 
-.prio-pop__name {
-  font-size: var(--fs-sm);
-  font-weight: var(--w-medium);
+/* Without the + (full), the count still sits on the right. */
+.item-list-card__head > .meta-add {
+  flex: none;
 }
 
-.prio__empty {
-  flex: 1;
+.item-list-card__empty {
   min-width: 0;
+}
+
+/* One row. Item priority: MAX_ITEM_PRIORITY (10) icons with arrows between them; Exodia:
+   MAX_EXODIA (6) with gaps. Each icon is as big as --prio-item, or smaller so a full row fits. */
+.item-list {
+  --item-list-n: 10;
+  --item-list-joint: calc(var(--prio-arrow) + 2 * var(--sp-1));
+  --item-path-size: min(var(--prio-item), calc((100cqw - (var(--item-list-n) - 1) * var(--item-list-joint)) / var(--item-list-n)));
+  flex-wrap: nowrap;
+  container-type: inline-size;
+  /* room for the hover × poking past an icon's corner */
+  padding-top: var(--sp-1);
+}
+
+.item-list[data-max='6'] {
+  --item-list-n: 6;
+  --item-list-joint: var(--sp-2);
+  column-gap: var(--sp-2);
+}
+
+.item-list__step {
+  flex: none;
+}
+
+.item-list__chip {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Click removes it, drag reorders it: show that on hover (like the Guide's champions). */
+.item-list__item {
+  display: block;
+  padding: 0;
+  cursor: grab;
+  transition:
+    filter var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.item-list__item:hover {
+  filter: var(--dim-filter);
+  box-shadow: var(--carry-ring);
+}
+
+.item-list__step[data-dragging] .item-list__item {
+  filter: none;
+  box-shadow: var(--carry-ring), var(--lift-shadow);
+  transform: translateY(var(--lift));
+  cursor: grabbing;
+}
+
+.item-list__chip:hover .item-list__x,
+.item-list__x:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.item-list__step[data-dragging] .item-list__x {
+  opacity: 0;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1492,6 +1532,11 @@ button.unit-flags__flag[data-flag='carry']::before {
 
 .item-tile.picker__pick {
   cursor: pointer;
+}
+
+.item-tile.picker__pick:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .picker__pick[aria-pressed='true'],

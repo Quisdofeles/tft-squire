@@ -15,9 +15,12 @@
 // becomes not set; fast8 / fast9 / reroll1-3 keep their ids.
 // Format 9 adds the Guide and structured Conditions (meta comps only) and drops `notes`,
 // `notesEditedAt`, `stages` and the old "play when" conditions list.
+// Format 10: Item priority is picked by hand (older files' worked-out list is dropped: it starts
+// empty), Flex units are edited in the Team builder, Exodia items are new; the unused extras
+// (level9, earlyUnits, altBuilds, augments, augmentPath, personalResults, playstyle.difficulty)
+// are dropped.
 
 import {
-  type AugmentPathStep,
   type BoardUnit,
   COMP_TRENDS,
   type CompTrend,
@@ -32,9 +35,6 @@ import {
   type CompTier,
   GUIDE_SECTIONS,
   type GuideSectionKey,
-  type Difficulty,
-  type ItemPriorityRow,
-  type PersonalResult,
   type Playstyle,
   type PlaystyleSpeed,
   type PlayRate
@@ -52,9 +52,6 @@ export const SPEED_LABEL: Record<PlaystyleSpeed, string> = {
   loseStreak: 'Lose Streak'
 }
 export const SPEEDS = Object.keys(SPEED_LABEL) as PlaystyleSpeed[]
-
-export const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
-export const DIFFICULTIES = Object.keys(DIFFICULTY_LABEL) as Difficulty[]
 
 export const PLAY_RATE_LABEL: Record<PlayRate, string> = {
   uncontested: 'Uncontested',
@@ -81,30 +78,24 @@ export const isConditionsEmpty = (c: CompConditions): boolean => !c.itemIds.leng
 
 export const TREND_LABEL: Record<CompTrend, string> = { rising: 'Rising', falling: 'Falling', new: 'New' }
 
-export const AUGMENT_PATH_LABEL: Record<AugmentPathStep, string> = {
-  combat: 'Combat',
-  econ: 'Econ',
-  items: 'Items',
-  emblem: 'Emblem',
-  flex: 'Flex'
-}
-export const AUGMENT_PATH_STEPS = Object.keys(AUGMENT_PATH_LABEL) as AugmentPathStep[]
-
-/** Limits for the Comp overview extras (edited in the Team builder's Overview details). */
-export const MAX_LEVEL9 = 2
-export const MAX_EARLY = 4
+/**
+ * Flex units: one row of larger cards in the Team builder's Flex view. Four, because a row of
+ * five would be no bigger than the Slots view's cards (that view is already as wide as the board).
+ * Kept in step with MAX_FLEX in src/main/meta-check.ts.
+ */
 export const MAX_FLEX = 4
-export const MAX_ALT_BUILDS = 3
-export const MAX_ALT_ITEMS = 3
-export const MAX_AUGMENT_PATH = 3
+/** Item priority: up to 10 items, in the order picked. Kept in step with src/main/meta-check.ts. */
+export const MAX_ITEM_PRIORITY = 10
+/** Exodia items: what fits on one row of the card at 16:9 (builder and overview). Kept in step with src/main/meta-check.ts. */
+export const MAX_EXODIA = 6
 
-/** "Fast 9 · Medium", or '' when neither is set. */
+/** "Fast 9", or '' when not set. */
 export function playstyleLabel(p: Playstyle): string {
-  return [p.speed && SPEED_LABEL[p.speed], p.difficulty && DIFFICULTY_LABEL[p.difficulty]].filter(Boolean).join(' · ')
+  return p.speed ? SPEED_LABEL[p.speed] : ''
 }
 
 export const emptyStats = (): CompStats => ({ avgPlace: null, top4: null, win: null, playRate: null })
-export const emptyPlaystyle = (): Playstyle => ({ speed: null, difficulty: null })
+export const emptyPlaystyle = (): Playstyle => ({ speed: null })
 
 // ---------- validation helpers ----------
 
@@ -133,14 +124,6 @@ function normalizeUnit(raw: unknown): BoardUnit | null {
     slot: Number.isInteger(raw.slot) ? (raw.slot as number) : -1,
     hex
   }
-}
-
-function normalizeRows(raw: unknown, maxItems: number): ItemPriorityRow[] {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .filter(isObj)
-    .map((r) => ({ championId: str(r.championId) ?? '', itemIds: strings(r.itemIds).slice(0, maxItems) }))
-    .filter((r) => r.championId)
 }
 
 /**
@@ -203,14 +186,6 @@ function normalizeStats(raw: unknown, format: number): CompStats {
   }
 }
 
-function normalizeResults(raw: unknown): PersonalResult[] {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .filter(isObj)
-    .map((r) => ({ date: str(r.date) ?? '', placement: num(r.placement) ?? 0, notes: str(r.notes) ?? undefined }))
-    .filter((r) => r.date && r.placement >= 1 && r.placement <= 8)
-}
-
 
 /**
  * Any comp JSON (any format) -> a valid current-format Comp. `fallbackId` is the file name.
@@ -226,12 +201,7 @@ export function normalizeComp(raw: unknown, fallbackId: string, origin: CompOrig
     format,
     r.itemPriority ?? r.priorityItems
   )
-  const playstyle = isObj(r.playstyle)
-    ? {
-        speed: oneOf(r.playstyle.speed, SPEEDS),
-        difficulty: oneOf(r.playstyle.difficulty, DIFFICULTIES)
-      }
-    : emptyPlaystyle()
+  const playstyle = isObj(r.playstyle) ? { speed: oneOf(r.playstyle.speed, SPEEDS) } : emptyPlaystyle()
   return {
     format: COMP_FORMAT,
     id: str(r.id) ?? fallbackId,
@@ -245,27 +215,21 @@ export function normalizeComp(raw: unknown, fallbackId: string, origin: CompOrig
     order: Number.isInteger(r.order) && (r.order as number) >= 0 ? (r.order as number) : null,
     playstyle,
     board,
-    itemPriority: deriveItemPriority(board),
-    augments: [...new Set(strings(r.augments ?? r.recommendedAugments))],
+    // Before format 10 Item priority was worked out from the board: those lists start empty.
+    itemPriority: format >= 10 ? unique(r.itemPriority).slice(0, MAX_ITEM_PRIORITY) : [],
+    // Format 3-9 files had a flex list nothing could edit (always empty in practice): kept.
+    flexUnits: unique(r.flexUnits).slice(0, MAX_FLEX),
+    exodia: unique(r.exodia).slice(0, MAX_EXODIA),
     // Meta-only data: a user comp never has a Guide or Conditions, whatever its file says.
     guide: origin === 'meta' ? normalizeGuide(r.guide) : emptyGuide(),
     conditions: origin === 'meta' ? normalizeConditions(r.conditions) : emptyConditions(),
     stats: normalizeStats(r.stats, format),
     trend: oneOf<CompTrend>(r.trend, COMP_TRENDS),
-    level9: [...new Set(strings(r.level9))].slice(0, MAX_LEVEL9),
-    earlyUnits: [...new Set(strings(r.earlyUnits))].slice(0, MAX_EARLY),
-    flexUnits: [...new Set(strings(r.flexUnits))].slice(0, MAX_FLEX),
-    altBuilds: normalizeRows(r.altBuilds, MAX_ALT_ITEMS).slice(0, MAX_ALT_BUILDS),
-    augmentPath: (Array.isArray(r.augmentPath) ? r.augmentPath : [])
-      .map((s) => oneOf<AugmentPathStep>(s, AUGMENT_PATH_STEPS))
-      .filter((s): s is AugmentPathStep => !!s)
-      .slice(0, MAX_AUGMENT_PATH),
-    personalResults: normalizeResults(r.personalResults),
     updatedAt: str(r.updatedAt)
   }
 }
 
-/** What the carry and item priority helpers need from a unit (saved BoardUnit or the builder's). */
+/** What the carry helpers need from a unit (saved BoardUnit or the builder's). */
 interface UnitLike {
   championId: string
   carry: boolean
@@ -286,55 +250,6 @@ export function inBoardOrder<U extends UnitLike>(units: readonly U[]): U[] {
 export function carryUnit<U extends UnitLike>(units: readonly U[]): U | null {
   const ordered = inBoardOrder(units)
   return units.find((u) => u.carry) ?? ordered.find((u) => u.itemIds.length > 0) ?? ordered[0] ?? null
-}
-
-/**
- * Item priority: the carry's items in the order they're equipped, then every other unit's
- * items in board order. Each item once.
- */
-export function deriveItemPriority(units: readonly UnitLike[]): string[] {
-  const carry = carryUnit(units)
-  const rest = inBoardOrder(units).filter((u) => u !== carry)
-  const out: string[] = []
-  for (const u of carry ? [carry, ...rest] : rest) for (const id of u.itemIds) if (!out.includes(id)) out.push(id)
-  return out
-}
-
-/** How many items Item priority shows on one row (the rest are behind "+N"). */
-export const PRIORITY_SHOWN = 9
-/** Of those, at least this many tank and this many damage items, when the comp has them. */
-export const PRIORITY_MIN_PER_ROLE = 3
-
-/**
- * The items Item priority shows (at most `cap`), in priority order:
- * 1. the carry's items, as equipped;
- * 2. enough tank and damage items to have at least 3 of each (when the comp has that many),
- *    taken in board order;
- * 3. the rest of the slots in board order.
- * Shown in the full list's order (carry first, then board order). `all` is deriveItemPriority().
- */
-export function pickItemPriority(
-  units: readonly UnitLike[],
-  all: readonly string[],
-  tagOf: (id: string) => 'tank' | 'damage' | 'utility' | undefined,
-  cap = PRIORITY_SHOWN
-): string[] {
-  const carry = carryUnit(units)
-  const chosen = new Set<string>()
-  for (const id of carry?.itemIds ?? []) if (chosen.size < cap) chosen.add(id)
-  for (const role of ['tank', 'damage'] as const) {
-    const want = Math.min(PRIORITY_MIN_PER_ROLE, all.filter((id) => tagOf(id) === role).length)
-    let have = [...chosen].filter((id) => tagOf(id) === role).length
-    for (const id of all) {
-      if (have >= want || chosen.size >= cap) break
-      if (!chosen.has(id) && tagOf(id) === role) {
-        chosen.add(id)
-        have++
-      }
-    }
-  }
-  for (const id of all) if (chosen.size < cap) chosen.add(id)
-  return all.filter((id) => chosen.has(id))
 }
 
 /** The comp's icon champion (Tier list token, overview hero, splash background): its carry. */

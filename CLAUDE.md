@@ -81,7 +81,7 @@ src/renderer/src/
                             (what a move changes, who may move what)
     builder/planner/        Team builder pieces: state (doc + undo), comp (save format),
                             share (team codes), dnd (drag and drop), the cards (Pool,
-                            TraitList, Board, DetailCards: Item priority + Comp stats,
+                            TraitList, Board, DetailCards: Item priority, Exodia, Comp stats,
                             MetaCards: Guide + Conditions, Pickers: their champion / item /
                             augment pickers), CompsDialog, tooltips
   components/               shared UI: Sidebar, PageHeader, TitleBar, Background (splash), Toast,
@@ -92,7 +92,7 @@ src/renderer/src/
                             (anchored dropdowns / popovers on <body>)
   lib/                      helpers: assets (assetUrl), backgrounds (THEME_SPLASH + framing),
                             set-data (loaded set, shared), comp-format (normalizeComp, labels,
-                            carryUnit, deriveItemPriority), game/ (trait math, item rules),
+                            carryUnit, MAX_FLEX / MAX_ITEM_PRIORITY / MAX_EXODIA), game/ (trait math, item rules),
                             use-comps, last-comp, leave-guard, draft, time, mode (isDev),
                             ordering (merging the user's order with the meta order)
   styles/tokens.css         ALL colors, type, spacing, radii, glass recipes, sizes
@@ -126,7 +126,9 @@ scripts/harness/            dev-only test harness (hidden windows only): screens
                             (dev mode), qa-user.mjs (user mode), qa-dev-access.mjs (unlock +
                             publish against a fake GitHub), splash-check.mjs,
                             overflow.mjs (finds text past its box), fixtures/comps (incl.
-                            stress-test.json: long names, unbroken text, every list full),
+                            stress-test.json: long names, unbroken text, every list full;
+                            user-full-test.json: a user comp with flex units, Item
+                            priority and Exodia),
                             fixtures/meta (a meta comp with a filled Guide + Conditions)
 assets/<set-id>/            harvested images per set; logo/ = the set's logo (hand-placed,
                             shown on Team compositions; sets.ts adds it as manifest.logoPath)
@@ -243,13 +245,14 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
 - `__SQUIRE_DEV__` (false in the release build) now only gates the **test harness** hooks
   (`SQUIRE_HARNESS`, `SQUIRE_USERDATA`, `SQUIRE_META_URL`, `SQUIRE_META_BUNDLE`,
   `SQUIRE_GITHUB_API`, the harness unlock), so the installed app has none of them.
-- **What users can do:** Team builder: the champion / item menu, the board (slots and board
-  view), Traits, Item priority, as normal, on their own comps only (My comps lists only those;
+- **What users can do:** Team builder: the champion / item menu, the board (Slots, Board and
+  Flex views), Traits, Item priority, Exodia, as normal, on their own comps only (My comps lists only those;
   meta comps can't be opened there; no Comp stats, Guide or Conditions card, nor any later
   comp-info card). Comp overview: meta comps show every card (Guide and Conditions read only)
   plus "Copy to my comps" (an editable user copy without the Guide or Conditions; the meta
-  comp never changes); user comps show only the hero card, Characters and Positioning (every
-  card added later is meta-only). Team compositions: meta comps open the overview and reorder
+  comp never changes; the copy keeps flex units, Item priority and Exodia); user comps show the
+  hero card, Characters, Flex units, Item priority, Exodia and Positioning (empty ones hidden;
+  Positioning takes the full width; every comp-info card is meta-only). Team compositions: meta comps open the overview and reorder
   only inside their tier; the user's own comps join with "Show on tier list" in My comps, carry
   a person badge (paper hex, top-right; "Your comp" in the legend) and move to any tier. Items /
   Augments: the dev's tiers, reorder inside a tier only, no Edit tiers; clicking an item opens
@@ -357,7 +360,10 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   files in the draft (`window.squire.comps.setTiers`). User mode: meta comps only reorder inside their tier
   (saved as the user's order); the user's own comps can go to any tier (tier saved in their comp
   file, place in the user's order).
-- **Format:** `Comp` in `types/comp.ts` (format 9 replaces the old conditions list, notes and
+- **Format:** `Comp` in `types/comp.ts` (format 10 adds `flexUnits`, `exodia` and a hand-made
+  `itemPriority`: older files get all three empty (the old derived item priority is cleared), and
+  drops the unused extras `augments`, `augmentPath`, `level9`, `earlyUnits`, `altBuilds`,
+  `personalResults` and `playstyle.difficulty` (deleted on read, the owner's call); format 9 replaces the old conditions list, notes and
   stage notes with `guide` and `conditions`, see "Guide and Conditions"; older files get them
   empty; format 8 adds `origin` (meta / user, from the folder)
   and `onTierList` (user comps on their own tier list; older files: true); format 3 added trend, level 9 adds, early /
@@ -372,22 +378,18 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   is edited there; don't add overview-only fields without a way to edit them in the builder.
   Comp-info cards (Comp stats, Guide, Conditions and any later one) are meta-only: shown in the
   builder only for a meta comp (so only in dev mode), never for user comps.
-  Exception for now (Layout round 2, the owner's call): the overview extras (difficulty, level
-  9 add, early / flex units, alt builds) aren't editable in the builder until a new editor is
-  added; their data stays in the files and shows on the Comp overview. Strong augments and the
-  augment path (`augments`, `augmentPath`) are no longer shown anywhere (the Strong augments
-  card was removed from the overview: Conditions covers augments); the fields stay in the files.
+  Flex units, Item priority and Exodia are comp data, not comp-info: users have them too.
   Comp stats has tier, playstyle (the
   Team compositions filter), trend, the stats (typed by hand) and play rate; Playstyle (two rows
   of three, one control), Trend and Play rate are segmented controls with a sliding pill
   (`components/SegPill.tsx`); clicking the active option clears it. The Comp overview's Stats
   card shows the same fields.
 - **Guide and Conditions** (format 9; meta comps only: `normalizeComp` empties both on user
-  comps, so a user comp never has them). Builder: row 2 under Item priority (Guide) and under
+  comps, so a user comp never has them). Builder: row 2 under Item priority + Exodia (Guide) and under
   Traits (Conditions), the same height as Comp stats, bottoms in one line (`'stats guide conds'`
   in builder.css); only for a meta comp, so only in dev mode, saved to the draft. Comp overview:
-  read only, for everyone, hidden while empty: the Guide at the bottom of the right column,
-  Conditions beside it on the left. Both are drawn by `components/CompGuide.tsx`.
+  read only, for everyone, hidden while empty: Conditions right of Positioning (row 3, as
+  tall), the Guide full width under them (row 4). Both are drawn by `components/CompGuide.tsx`.
   - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
     ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 12
     champions: two rows of `--guide-row-units` (6), never a third; the + hides when full). +
@@ -407,15 +409,23 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
 - **Carry:** one per comp, the crown on a board card (always shown, dimmed until chosen). It's
   `carry: true` on that unit in the file. The first unit placed on an empty comp gets it
   automatically; once the comp has units, nothing changes it but the user. It picks the comp's icon (Team compositions), the
-  splash on the builder and overview, and leads Item priority. No crown: the first unit with
+  splash on the builder and overview. No crown: the first unit with
   items, then the first unit (`carryUnit()` in `lib/comp-format.ts`).
-- **Item priority** isn't edited: it's the items equipped on the board, the carry's first (in
-  equipped order), then the other units' in slot order, each once (`deriveItemPriority()`).
-  Saved as `itemPriority: string[]` so the file reads on its own. The builder card shows at
-  most 9 on one row (`pickItemPriority()`: carry first, then at least 3 tank and 3 damage
-  items when the comp has them, then board order) and "+N" opens the full list. Tank / damage /
-  utility come from `data/sets/<set-id>/item-tags.json` (hand-maintained, `_unsure` lists the
-  judgment calls; loaded into `item.tag` by `src/main/ipc/sets.ts`).
+- **Flex units** (`flexUnits`, champion ids, at most `MAX_FLEX` = 4: a row of 5 would be no
+  bigger than the Slots cards): the board's third view, "Flex" (Slots / Board / Flex), one row
+  of four larger cards filled from the champions menu (click or drag), no items or stars.
+  Click a card to remove it; drag to swap or replace; a champion appears once. Clear in the Flex
+  view clears only the flex units. Comp overview: the Flex units card, right of Characters.
+- **Item priority and Exodia** (`itemPriority`, at most `MAX_ITEM_PRIORITY` = 10; `exodia`,
+  items that are extremely strong in the comp, at most `MAX_EXODIA` = 6, what fits one row):
+  made by hand, never from the board (board items don't touch them). Builder: one row under the
+  board (`.builder__items`, Item priority 2fr | Exodia 1fr, `--tb-prio-h`), each a card with
+  title, "n / max" and a + (hidden when full) that opens the item picker (every kind: components,
+  completed items and artifacts first). Drag to reorder (Alt+Left / Alt+Right on the keyboard);
+  click an item or its hover × to remove (`ItemListCard` in DetailCards.tsx). Item priority shows
+  arrows between items. The Comp overview shows both in exactly that order (row 2).
+  `data/sets/<set-id>/item-tags.json` (tank / damage / utility) is still loaded into `item.tag`
+  by `src/main/ipc/sets.ts`, but no UI reads it now.
 - **Item / augment tier lists** (Team compositions > Items / Augments) are meta data, ranked in
   dev mode with "Edit tiers" (move between tiers; Alt+Left / Alt+Right or drag to reorder inside
   a tier), saved to the draft's `tier-lists/<set-id>.json` (`window.squire.dev.saveTierLists`). Format 2:
@@ -442,8 +452,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
 - **Team codes** (`src/renderer/src/routes/builder/planner/share.ts`): Copy puts the in-game
   Team Planner code on the clipboard (`02` + ten 3-hex-digit champion codes, `000` = empty, +
   the set suffix such as `TFTSet19`; champions only). Right-click Copy (or its small arrow) for
-  the TFT Squire code (`TSQ1.…`, champion/item ids plus the set id), which keeps stars, items
-  and positions. Paste reads the clipboard and accepts both; anything else flashes a paper outline.
+  the TFT Squire code (`TSQ2.…`, champion/item ids plus the set id), which keeps stars, items,
+  positions, flex units, Item priority and Exodia (`TSQ1.` codes still paste). Paste reads the clipboard and accepts both; anything else flashes a paper outline.
 
 ## Design system
 
@@ -477,15 +487,15 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   2026-12-10; was 80%, briefly 90%) of the window width on every page (one value in tokens.css; `.page` in
   global.css). At 1920 wide every page ends at x 1632; ultrawide windows keep 16:9 proportions
   and get more splash.
-- **Comp overview grid:** one grid, two columns on shared rows (`placeRows` in
-  CompOverviewPage.tsx), so every left card edge meets a right one. Right: Characters, the early
-  units / item priority / flex units row, Positioning + Alt builds, the Guide (empty rows
-  skipped). Left: the compact hero (`--hero-hex-compact`, two rows of traits) beside the first
-  two, Stats beside Positioning, Conditions beside the Guide (it doesn't size that row: the
-  Guide's height wins). The last left card reaches the last right row. **The page never
-  scrolls** (`page--fill`): every row takes its content's height and the Guide's row the rest
-  (at least `--ov-guide-min-h`); the Guide's text scrolls inside it. Early units, Item priority
-  and Flex units share one row (Item priority gets its own line past 9 items).
+- **Comp overview grid:** one grid, three columns (`--ov-side-w` | `--ov-mid-w`, fits 10
+  units | the rest) on shared rows (`placeRows` in CompOverviewPage.tsx), so card edges meet.
+  Row 1: hero | Characters | Flex units. Row 2: the hero continues | Item priority | Exodia.
+  Row 3: Stats | Positioning | Conditions. Row 4: the Guide, full width. A missing card's
+  neighbour takes its column; empty cards are hidden. User comps (no Stats, Conditions, Guide):
+  the hero runs the full height with a big hex (`--ov-hero-hex-user`) and Positioning takes the
+  full width and the rest of the height (`--ov-hex-w-user`). **The page never scrolls**
+  (`page--fill`): every row takes its content's height and the last row (the Guide, or
+  Positioning) the rest; the Guide's text scrolls inside it only when it's very long.
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
   builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item
@@ -554,8 +564,9 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   pickers in dev mode, unlocked through the harness hook after the user-mode shots) at 1280×720, 1600×900, 1920×1080,
   2560×1440 and 3440×1440 and prints where each page's content ends and any overflow;
   `scripts/harness/qa.mjs` runs the Team builder checklist, the Guide + Conditions cards (row
-  heights, pickers, remove, stars, saved to the draft, overview, change list), carry crown, Item priority (9 cap,
-  +N, tank / damage), card sizes with 0-12 items, every star and item on a full board,
+  heights, pickers, remove, stars, saved to the draft, overview, change list), carry crown, Item priority and Exodia
+  (picker, caps, remove, drag, keyboard, saved), the Flex view (add, duplicates, swap, remove,
+  undo, TSQ2), card sizes with 0-12 items, every star and item on a full board,
   autosave / draft restore / delete, Team compositions (both views, drag and drop), Best in
   slot (hand-set file, fixed header, scroll area edge), the segmented controls, + New comp,
   hover-only board stars, the overview's two-row traits (1 / 10 / 16 traits) and grid (left
