@@ -1,5 +1,6 @@
 import type { Comp, CompDraft, CompEntry, CompList, CompOrigin, CompTierPatch } from './comp'
 import type { AugmentCategory, SetData, SetManifest } from './game'
+import type { LiveState } from './live'
 import type { DevAccessStatus, DevResult, DraftStatus, PublishResult } from './meta'
 import type { OrderPart, TierLists, UserOrdering } from './tier-list'
 
@@ -83,6 +84,20 @@ export interface SquireApi {
     /** The set's item and augment tier lists (meta data). */
     get: (setId: string) => Promise<TierLists>
   }
+  /**
+   * Live game: in-game detection (process list + window info) and, when Settings > Live capture
+   * is on, reads of the TFT window (gold, items, augments) by the engine (engine/).
+   */
+  live: {
+    /** The current state (doesn't start anything). */
+    getState: () => Promise<LiveState>
+    /** Starts the engine (in-game detection) if it isn't running, then the state. The Live game page. */
+    start: () => Promise<LiveState>
+    /** Called whenever the state changes. Returns a function that unsubscribes. */
+    onState: (callback: (state: LiveState) => void) => () => void
+    /** Settings > Live capture: capture by itself whenever a TFT game is detected (off by default). */
+    setAutoCapture: (on: boolean) => Promise<LiveState>
+  }
   updates: {
     /** Version of an update that has finished downloading, or null if none yet. */
     getDownloadedVersion: () => Promise<string | null>
@@ -157,6 +172,11 @@ export const IpcChannels = {
   setsList: 'sets:list',
   setsGet: 'sets:get',
   tierListsGet: 'tier-lists:get',
+  liveGetState: 'live:get-state',
+  liveStart: 'live:start',
+  liveSetAutoCapture: 'live:set-auto-capture',
+  /** Main -> renderer push event. */
+  liveState: 'live:state',
   devSaveTierLists: 'dev:save-tier-lists',
   devSaveBestInSlot: 'dev:save-best-in-slot',
   devSaveItemChampions: 'dev:save-item-champions',

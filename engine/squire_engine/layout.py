@@ -1,0 +1,84 @@
+"""Where things are on the TFT screen, as fractions of the game window.
+
+Every position is a fraction of the window: x of its width, y of its height, so the same numbers
+work at 1080p, 1440p and 4K. Sizes of small things (icons, digits) are fractions of the window
+HEIGHT, because the game scales its HUD with the height.
+
+Measured on a 16:9 screenshot (tests/fixtures/stage-1-5-1440p.png, ~2560x1440). Only 16:9 is
+supported for now: on other shapes the HUD may be anchored differently (see ASPECT below and the
+engine README).
+
+The capture side (Electron) crops only the REGIONS below out of each frame and sends them here.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+# Reference window height the pixel measurements were taken at. Readers rescale every crop so the
+# window would be this tall; templates are built once at this scale.
+REF_H = 1440
+
+# 16:9 is the only supported shape for now. A window within this tolerance counts as 16:9.
+ASPECT = 16 / 9
+ASPECT_TOLERANCE = 0.03
+
+
+def px(v: float) -> float:
+    """A measurement in 1440p pixels as a fraction of the window height."""
+    return v / REF_H
+
+
+@dataclass(frozen=True)
+class Rect:
+    """A rectangle as fractions of the window (x, w of the width; y, h of the height)."""
+
+    x: float
+    y: float
+    w: float
+    h: float
+
+    def to_json(self) -> dict:
+        return {"x": self.x, "y": self.y, "w": self.w, "h": self.h}
+
+
+# The crops the capture side sends with every frame. Keep them tight: they're all that crosses
+# from the app to the engine.
+REGIONS: dict[str, Rect] = {
+    # Gold: the number right of the coin, bottom middle (room for 3 digits).
+    "gold": Rect(x=1212 / 2560, y=1168 / 1440, w=96 / 2560, h=52 / 1440),
+    # Item bench: the column of 10 item slots at the far left (traits are right of it).
+    "bench": Rect(x=0.0, y=330 / 1440, w=78 / 2560, h=740 / 1440),
+    # Board + unit bench: where units (and the item icons under their health bars) can be.
+    # Leaves out the trait list on the left, the HUD at the bottom and the player list right.
+    "board": Rect(x=330 / 2560, y=60 / 1440, w=1960 / 2560, h=1095 / 1440),
+}
+
+# Item bench slots: 10 squares down the left edge. Centres in window fractions.
+BENCH_SLOTS = 10
+BENCH_SLOT_X = 37 / 2560
+BENCH_SLOT_Y0 = 377 / 1440
+BENCH_SLOT_PITCH = px(71.9)
+BENCH_SLOT_SIZE = px(60)  # the framed square
+BENCH_ICON_SIZE = px(48)  # the art inside the frame
+
+# Health bars: a dark navy frame (always the same colour) with a green or red fill.
+BAR_FRAME_RGB_MIN = (0, 12, 28)
+BAR_FRAME_RGB_MAX = (10, 26, 44)
+BAR_W = px(107)  # frame width, right part (star chevrons on the left make some bars wider)
+BAR_H = px(18)
+# Item icons under a bar: up to 3, left edge measured from the bar's RIGHT end (the left end moves
+# with the star chevrons), top just under the frame.
+UNIT_ITEM_MAX = 3
+UNIT_ITEM_LEFT_FROM_BAR_RIGHT = px(101)
+UNIT_ITEM_TOP_FROM_BAR_TOP = px(17)
+UNIT_ITEM_PITCH = px(35)
+UNIT_ITEM_SIZE = px(33)  # with its 1px black frame
+UNIT_ICON_SIZE = px(31)  # the art
+
+# Gold digits: white text, about 21px tall at 1440p.
+GOLD_DIGIT_H = px(21)
+
+
+def is_supported_aspect(width: int, height: int) -> bool:
+    return height > 0 and abs(width / height - ASPECT) / ASPECT <= ASPECT_TOLERANCE

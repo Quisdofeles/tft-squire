@@ -3,6 +3,7 @@ import { NavLink } from 'react-router'
 import { assetUrl } from '../lib/assets'
 import { useMode } from '../lib/mode'
 import { useSetState } from '../lib/set-data'
+import { useLiveState } from '../lib/live'
 import { LiveDot } from './LiveDot'
 import { useTextTip } from './tooltip'
 
@@ -62,8 +63,9 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
   }, [])
   const manifest = set.status === 'ready' ? set.value.set.manifest : null
   const textTip = useTextTip()
-  // A game is never detected yet (the Live game engine isn't built), so the dot stays "not live".
-  const gameDetected = false
+  // Lit while a TFT game is detected (src/main/live/). Only listens: the sidebar never starts the engine.
+  const live = useLiveState(false)
+  const gameDetected = Boolean(live?.game.running && live.game.window)
 
   return (
     <aside className="sidebar glass" data-collapsed={collapsed || undefined}>

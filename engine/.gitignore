@@ -1,0 +1,10 @@
+# Python environment, caches and build output: never committed.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+# Downloaded from CommunityDragon by scripts/fetch_assets.py (Riot assets: never in git).
+cache/
+squire-engine.spec

@@ -1,0 +1,17 @@
+{
+  "_comment": "Items the app's set data doesn't have (consumables), so the engine can still recognise them on the item bench. scripts/fetch_assets.py downloads each icon from CommunityDragon's Set 19 export (source = path under base) into engine/cache/icons/<file>. Names are from the texture names; check them against the game's own wording.",
+  "base": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/item_shared/content/item/",
+  "items": [
+    { "id": "Consumable_ChampionDuplicator", "name": "Champion Duplicator", "file": "t_consumable_championduplicator.png", "source": "consumable_championduplicator/t_consumable_championduplicator.png" },
+    { "id": "Consumable_LesserChampionDuplicator", "name": "Lesser Champion Duplicator", "file": "t_consumable_lesserchampionduplicator.png", "source": "consumable_championduplicator/lesserchampionduplicator/t_consumable_lesserchampionduplicator.png" },
+    { "id": "Consumable_TinyChampionDuplicator", "name": "Tiny Champion Duplicator", "file": "t_consumable_tinychampionduplicator.png", "source": "consumable_championduplicator/tinychampionduplicator/t_consumable_tinychampionduplicator.png" },
+    { "id": "Consumable_ItemRemover", "name": "Magnetic Remover", "file": "t_consumable_itemremover.png", "source": "consumable_itemremover/t_consumable_itemremover.png" },
+    { "id": "Consumable_GoldenItemRemover", "name": "Golden Magnetic Remover", "file": "t_consumable_goldenitemremover.png", "source": "consumable_itemremover/goldenitemremover/t_consumable_goldenitemremover.png" },
+    { "id": "Consumable_Reforger", "name": "Reforger", "file": "t_reforger.png", "source": "reforger/t_reforger.png" }
+  ],
+  "font": {
+    "_comment": "The game's Beaufort for LoL Bold, used to draw the gold digit templates.",
+    "file": "beaufortforlol-bold.otf",
+    "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/ui_shared/content/fonts/beaufort/font_beaufort/beaufortforlol-bold.otf"
+  }
+}

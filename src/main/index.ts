@@ -5,6 +5,7 @@ import { handleAssetProtocol, registerAssetScheme } from './asset-protocol'
 import { assetsDir } from './paths'
 import { registerIpc } from './ipc'
 import { harnessUnlock } from './dev-access'
+import { live } from './live'
 import { initMeta, resetMeta } from './meta'
 import { initAutoUpdates } from './updater'
 import { loadWindowState, registerWindowIpc, setupWindow } from './window'
@@ -63,6 +64,8 @@ function createWindow(): void {
   setupWindow(win, state)
 
   win.once('ready-to-show', () => win.show())
+  // The hidden capture window (src/main/live/capture.ts) must not keep the app alive.
+  win.on('closed', () => live.shutdown())
 
   // Never let a page-level beforeunload hold the window: closing goes through the page's own
   // branded "Save this comp?" dialog instead (setupWindow's close handshake).
@@ -108,11 +111,15 @@ app.whenReady().then(async () => {
 
   createWindow()
   initAutoUpdates()
+  // Live game: starts the engine now only if Settings > Live capture is on.
+  live.init()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
+
+app.on('will-quit', () => live.shutdown())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

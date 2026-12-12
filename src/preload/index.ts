@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IpcChannels, type SquireApi } from '../renderer/src/types/api'
+import type { LiveState } from '../renderer/src/types/live'
 
 // The preload script runs before the page loads, with access to a small slice of Electron.
 // contextBridge copies `api` into the page as window.squire. The page can call these functions
@@ -75,12 +76,17 @@ const api: SquireApi = {
   tierLists: {
     get: (setId) => ipcRenderer.invoke(IpcChannels.tierListsGet, setId)
   },
+  live: {
+    getState: () => ipcRenderer.invoke(IpcChannels.liveGetState),
+    start: () => ipcRenderer.invoke(IpcChannels.liveStart),
+    onState: (callback) => on<[LiveState]>(IpcChannels.liveState, callback),
+    setAutoCapture: (on) => ipcRenderer.invoke(IpcChannels.liveSetAutoCapture, on)
+  },
   updates: {
     getDownloadedVersion: () => ipcRenderer.invoke(IpcChannels.updatesGetDownloaded),
     onDownloaded: (callback) => on<[string]>(IpcChannels.updatesDownloaded, callback),
     restartAndInstall: () => ipcRenderer.invoke(IpcChannels.updatesRestartAndInstall)
   }
 }
-
 
 contextBridge.exposeInMainWorld('squire', api)

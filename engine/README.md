@@ -1,12 +1,94 @@
-# engine (placeholder)
+# engine: the Live game screen reader
 
-Future Python screen-reading engine for the Live Feed.
+A Python program the app runs in the background. It finds the TFT window (process list and window
+info only) and reads gold, items and (later) augments from pictures of that window. Nothing else:
+no game memory, no game files, no Riot API, no Overwolf.
 
-Plan:
+```
+engine/
+  squire_engine/
+    layout.py        every screen region, as fractions of the window (measured at 16:9)
+    frame.py         a captured frame: the regions, rescaled to the 1440p reference
+    gold.py          gold: digit template matching (digits drawn from the game's own font)
+    items.py         item bench (10 slots, far left) + item icons under units' health bars
+    icons.py         icon templates and matching (the app's item icons + extra_items.json)
+    augments.py      not built yet: needs screenshots with augments picked
+    confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
+    detect.py        is TFT running, where is its window (process list + window list)
+    reader.py        all readers together, one call per frame
+    __main__.py      the process the app talks to (stdin / stdout, see below)
+    extra_items.json items the app's set data lacks (consumables) + the font, from CommunityDragon
+  scripts/fetch_assets.py   downloads extra_items.json's icons and the font into cache/
+  tests/                    pytest: every reader against every fixture, at several resolutions
+  tests/fixtures/           the owner's own screenshots + what must be read from each (.json)
+  run_engine.py             entry point for the packaged build
+  cache/                    downloaded Riot assets (gitignored, never committed)
+  .venv/, build/, dist/     Python environment and PyInstaller output (gitignored)
+```
 
-- Takes screenshots of the game window and reads the board/shop/augments from the pixels.
-- Talks to the Electron app over a local connection (e.g. a localhost socket); the main process
-  relays results to the renderer through `window.squire`.
-- Never reads game memory or game files, never uses Overwolf or the Riot API. Screenshots only.
+## Setup (once per PC)
 
-Nothing is built yet.
+Python 3.13 (`winget install Python.Python.3.13 --scope user`), then from the repo root:
+
+```
+"%LOCALAPPDATA%\Programs\Python\Python313\python.exe" -m venv engine\.venv
+engine\.venv\Scripts\python.exe -m pip install -r engine\requirements.txt
+engine\.venv\Scripts\python.exe engine\scripts\fetch_assets.py
+```
+
+`npm run dev` then starts the engine from `engine/.venv` when the Live game page opens.
+
+## Commands
+
+```
+engine\.venv\Scripts\python.exe -m pytest -q engine\tests      run the tests (a few seconds)
+engine\.venv\Scripts\python.exe engine\scripts\fetch_assets.py  download extra icons + the font
+node scripts\engine\build-engine.mjs                            build engine\dist\squire-engine\
+                                                                (npm run package does this)
+```
+
+## How the app uses it
+
+`src/main/live/engine.ts` starts it (dev: `.venv\Scripts\python.exe -m squire_engine`; installed:
+`resources\engine\squire-engine.exe`) with `--assets` and `--data` pointing at the app's folders.
+It runs at below-normal priority on one thread, so it never competes with the game.
+
+Protocol, one request at a time: the app writes a JSON line; for frames, the raw RGBA pixels of
+each region follow it (their sizes in `"blobs"`). The engine answers with one JSON line on stdout
+(logs go to stderr). Commands: `hello` (version, the regions to crop, the threshold), `detect`
+(running, window), `read` (gold, bench, units, augments), `quit`. Details at the top of
+`squire_engine/__main__.py`.
+
+Capture is done by the app, not here: a hidden window streams the TFT window only (Windows
+Graphics Capture), crops `layout.REGIONS` about 2 times a second and sends just those crops.
+
+## Adding a fixture
+
+Put the screenshot in `tests/fixtures/<name>.png` and what must be read in `<name>.json` (same
+shape as `stage-1-5-1440p.json`). The tests pick it up and also try it at 720p, 1080p, 1440p and
+4K. Only the owner's own screenshots; they are fine to commit.
+
+## Methods, and why
+
+- **Gold: digit template matching**, not OCR. The number is always the same font (Beaufort for
+  LoL Bold, which the game ships; fetched from CommunityDragon) on the same plate, so each digit
+  is cut out and compared with the 10 digits drawn from that font. A few milliseconds, no OCR
+  dependency, and it can only answer with digits.
+- **Items: colour template matching** against every item icon at a few sizes (the game draws some
+  icons' art smaller in their frame), after a quick thumbnail pass narrows ~150 icons to 16. A
+  slot that hasn't changed since the last frame keeps its result.
+- **Units' items** are found from the health bars: a dark navy frame (always the same colour) with
+  a green or red fill. Items sit at a fixed spot under the bar's right end.
+- **Confidence** = half "how good is the best match", half "how clearly does it beat the
+  runner-up". Under 0.7 the app shows the read as uncertain.
+
+## Screen shapes
+
+Everything is measured on 16:9 and stored as fractions of the window, so any 16:9 size works
+(tested 720p to 4K). Other shapes are flagged (`aspectSupported: false`) and every read is
+capped below the threshold, so they show as uncertain instead of wrong:
+- **Ultrawide (21:9, 32:9)**: the HUD (gold, item bench, traits) probably stays anchored to the
+  edges or a centred 16:9 box while the board widens, so width fractions point at the wrong
+  place. Needs an ultrawide screenshot to measure.
+- **16:10**: the extra height probably goes above / below the board; height fractions shift
+  slightly. Needs a 16:10 screenshot.

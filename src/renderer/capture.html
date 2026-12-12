@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TFT Squire capture</title>
+    <!-- The hidden capture window (src/main/live/capture.ts). Never shown. Code from the app only;
+         connect-src allows the dev server's live reload socket in npm run dev. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' ws:" />
+  </head>
+  <body>
+    <script type="module" src="/src/capture/main.ts"></script>
+  </body>
+</html>

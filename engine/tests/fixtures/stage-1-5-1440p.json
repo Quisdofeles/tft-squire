@@ -1,0 +1,25 @@
+{
+  "_comment": "What the readers must find in stage-1-5-1440p.png (the owner's own screenshot, stage 1-5, ~2560x1440, cropped 3px by Snipping Tool). Units are in reading order (top to bottom); x / y = the bar's right end and top as window fractions.",
+  "gold": 11,
+  "bench": [
+    "Consumable_GoldenItemRemover",
+    "DA_Component_NegatronCloak",
+    "Consumable_LesserChampionDuplicator",
+    "DA_Component_RecurveBow",
+    "DA_Component_NegatronCloak",
+    "Consumable_TinyChampionDuplicator",
+    "DA_Component_ChainVest",
+    null,
+    null,
+    null
+  ],
+  "units": [
+    { "bar": "red", "x": 0.4915, "y": 0.1375, "items": ["DA_Deathblade", "DA_Quicksilver"] },
+    { "bar": "green", "x": 0.6141, "y": 0.3257, "items": [] },
+    { "bar": "green", "x": 0.5501, "y": 0.3271, "items": [] },
+    { "bar": "green", "x": 0.7128, "y": 0.4014, "items": [] },
+    { "bar": "green", "x": 0.4868, "y": 0.4563, "items": ["DA_Component_NegatronCloak", "DA_RedBuff", "DA_ThiefsGloves"] },
+    { "bar": "green", "x": 0.7316, "y": 0.5479, "items": [] },
+    { "bar": "green", "x": 0.2284, "y": 0.6465, "items": [] }
+  ]
+}

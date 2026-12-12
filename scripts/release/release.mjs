@@ -9,7 +9,7 @@
 //   1. Checks: GH_TOKEN set, no uncommitted changes, HEAD pushed to origin, no Release for this
 //      version yet.
 //   2. Builds: typecheck, release build, the published meta data (scripts/meta/build-meta.mjs),
-//      then the installer with electron-builder --publish never (it still writes app-update.yml).
+//      the Live game engine (scripts/engine/build-engine.mjs), then the installer with electron-builder --publish never (it still writes app-update.yml).
 //   3. Creates the Release as a DRAFT (installed apps can't see drafts), uploads the installer,
 //      its .blockmap and latest.yml one after another, and checks all three are there, complete,
 //      with the right sizes.
@@ -77,6 +77,7 @@ const run = (label, cmd) => {
 run('Typecheck', 'npm run typecheck')
 run('Release build', 'npx electron-vite build --mode release')
 run('Published meta data', 'node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/meta/build-meta.mjs')
+run('Live game engine', 'node scripts/engine/build-engine.mjs')
 run('Installer', 'npx electron-builder --win --publish never')
 
 const exe = `tft-squire-setup-${version}.exe`

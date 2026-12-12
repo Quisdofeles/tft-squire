@@ -1,0 +1,299 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { app, BrowserWindow, nativeImage, session } from 'electron'
+import { IpcChannels } from '../../renderer/src/types/api'
+import type { CaptureConfig, CaptureFrame, LiveGameWindow, LiveReads, LiveState } from '../../renderer/src/types/live'
+import { log } from '../log'
+import { CaptureWindow } from './capture'
+import { Engine, type EngineRegion } from './engine'
+
+// Live game: in-game detection, capture and reads, owned by the main process.
+//
+// - Detection (always, once the engine runs): every DETECT_MS the engine looks at the process
+//   list and the window list for the TFT client. Nothing inside the game is touched.
+// - Capture (only with Settings > Live capture on, off by default): while TFT's window is open
+//   and not minimised, the hidden capture window streams that one window and sends its regions
+//   about FPS times a second; each goes to the engine unless it's still busy with the last one.
+// - The page gets the whole state pushed on every change (IpcChannels.liveState).
+//
+// The test harness never captures (it may show a screenshot fixture instead, below).
+
+const DETECT_MS = 2000
+const FPS = 2
+const MAX_CAPTURE_HEIGHT = 1440
+
+interface DetectResult {
+  running: boolean
+  window: {
+    hwnd: number
+    title: string
+    minimized: boolean
+    client: { x: number; y: number; width: number; height: number }
+    frame: { x: number; y: number; width: number; height: number }
+    fillsMonitor: boolean
+  } | null
+}
+
+interface Hello {
+  version: string
+  regions: CaptureConfig['regions']
+  threshold: number
+  icons: number
+}
+
+const harness = __SQUIRE_DEV__ && !app.isPackaged && Boolean(process.env['SQUIRE_HARNESS'])
+/** Test harness only: show the engine's reads of this screenshot instead of capturing. */
+const fixtureFile = (): string | null => (harness ? (process.env['SQUIRE_LIVE_FIXTURE'] ?? null) : null)
+
+const settingsFile = (): string => join(app.getPath('userData'), 'settings.json')
+
+function loadAutoCapture(): boolean {
+  try {
+    const s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { live?: { autoCapture?: unknown } }
+    return s.live?.autoCapture === true
+  } catch {
+    return false
+  }
+}
+
+function saveAutoCapture(on: boolean): void {
+  let s: Record<string, unknown> = {}
+  try {
+    s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as Record<string, unknown>
+  } catch {
+    // no settings yet
+  }
+  s['live'] = { ...((s['live'] as object) ?? {}), autoCapture: on }
+  mkdirSync(dirname(settingsFile()), { recursive: true })
+  writeFileSync(settingsFile(), JSON.stringify(s, null, 2))
+}
+
+class LiveService {
+  private state: LiveState = {
+    engine: 'off',
+    engineMessage: null,
+    autoCapture: false,
+    game: { running: false, window: null, since: null },
+    capture: 'off',
+    captureMessage: null,
+    reads: null,
+    readAt: null,
+    threshold: 0.7,
+    fixture: null
+  }
+  private engine = new Engine((message) => this.onEngineExit(message))
+  private capture: CaptureWindow | null = null
+  private regions: CaptureConfig['regions'] | null = null
+  private timer: NodeJS.Timeout | null = null
+  private capturing: { hwnd: number; width: number; height: number } | null = null
+  private lastPushed = ''
+
+  init(): void {
+    this.state.autoCapture = loadAutoCapture()
+    if (this.state.autoCapture) void this.ensureEngine()
+  }
+
+  getState(): LiveState {
+    return this.state
+  }
+
+  start(): LiveState {
+    void this.ensureEngine()
+    return this.state
+  }
+
+  setAutoCapture(on: boolean): LiveState {
+    this.state.autoCapture = on
+    saveAutoCapture(on)
+    log.info(`Live capture ${on ? 'on' : 'off'}`)
+    if (!on) this.stopCapture('off')
+    void this.ensureEngine().then(() => this.tick())
+    this.push()
+    return this.state
+  }
+
+  shutdown(): void {
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
+    this.capture?.destroy()
+    this.engine.stop()
+  }
+
+  // ---- engine -------------------------------------------------------------------------------
+  private starting: Promise<void> | null = null
+
+  private ensureEngine(): Promise<void> {
+    if (this.engine.running && this.state.engine === 'ready') return Promise.resolve()
+    if (this.starting) return this.starting
+    this.starting = this.startEngine().finally(() => {
+      this.starting = null
+    })
+    return this.starting
+  }
+
+  private async startEngine(): Promise<void> {
+    this.set({ engine: 'starting', engineMessage: null })
+    try {
+      this.engine.start()
+      // The first answer waits for the engine to load its icons (a second or two).
+      const hello = await this.engine.request<Hello>('hello', {}, [], 30000)
+      this.regions = hello.regions
+      log.info(`Engine ${hello.version} ready (${hello.icons} item icons)`)
+      this.set({ engine: 'ready', engineMessage: null, threshold: hello.threshold })
+    } catch (err) {
+      this.engine.stop()
+      this.set({ engine: this.engine.running ? 'error' : 'unavailable', engineMessage: (err as Error).message })
+      return
+    }
+    const fixture = fixtureFile()
+    if (fixture) {
+      await this.readFixture(fixture)
+      return
+    }
+    if (!this.timer) this.timer = setInterval(() => void this.tick(), DETECT_MS)
+    void this.tick()
+  }
+
+  private onEngineExit(message: string): void {
+    this.stopCapture('off')
+    if (this.timer) clearInterval(this.timer)
+    this.timer = null
+    this.set({ engine: 'unavailable', engineMessage: message })
+  }
+
+  // ---- detection + capture decisions --------------------------------------------------------
+  private async tick(): Promise<void> {
+    if (!this.engine.running || this.state.engine !== 'ready') return
+    let det: DetectResult
+    try {
+      det = await this.engine.request<DetectResult>('detect')
+    } catch (err) {
+      log.warn('Live detect failed:', (err as Error).message)
+      return
+    }
+    const w = det.window
+    const window: LiveGameWindow | null = w
+      ? { title: w.title, width: w.client.width, height: w.client.height, minimized: w.minimized, fillsMonitor: w.fillsMonitor }
+      : null
+    const since = det.running ? (this.state.game.since ?? Date.now()) : null
+    this.set({ game: { running: det.running, window, since } })
+    if (!det.running) this.set({ reads: null, readAt: null })
+
+    const want = this.state.autoCapture && !harness && w !== null && !w.minimized && w.client.width > 0
+    if (!want) {
+      this.stopCapture(this.state.autoCapture && det.running ? 'waiting' : 'off')
+      return
+    }
+    const c = this.capturing
+    if (c && c.hwnd === w.hwnd && c.width === w.client.width && c.height === w.client.height && this.state.capture === 'running') return
+    await this.startCapture(w)
+  }
+
+  private async startCapture(w: NonNullable<DetectResult['window']>): Promise<void> {
+    if (!this.regions) return
+    const source = await CaptureWindow.findSource(w.hwnd)
+    if (!source) {
+      this.set({ capture: 'error', captureMessage: "Windows didn't offer the TFT window for capture." })
+      return
+    }
+    // The captured image is the window as drawn (its frame bounds); the game is its client area.
+    const f = w.frame.width > 0 ? w.frame : { ...w.client }
+    const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+    const config: CaptureConfig = {
+      fps: FPS,
+      client: {
+        x: clamp((w.client.x - f.x) / f.width),
+        y: clamp((w.client.y - f.y) / f.height),
+        w: clamp(w.client.width / f.width),
+        h: clamp(w.client.height / f.height)
+      },
+      regions: this.regions,
+      maxHeight: MAX_CAPTURE_HEIGHT
+    }
+    this.capture ??= new CaptureWindow(
+      (frame) => void this.onFrame(frame),
+      (message) => {
+        log.warn('Live capture:', message)
+        this.capturing = null
+        this.set({ capture: 'error', captureMessage: message })
+      }
+    )
+    this.capturing = { hwnd: w.hwnd, width: w.client.width, height: w.client.height }
+    this.set({ capture: 'running', captureMessage: null })
+    try {
+      await this.capture.start(source, config)
+    } catch (err) {
+      this.capturing = null
+      this.set({ capture: 'error', captureMessage: (err as Error).message })
+    }
+  }
+
+  private stopCapture(status: 'off' | 'waiting'): void {
+    if (this.capturing) log.info('Live capture: stopped')
+    this.capturing = null
+    this.capture?.stop()
+    if (this.state.capture !== status || this.state.captureMessage) this.set({ capture: status, captureMessage: null })
+  }
+
+  private async onFrame(frame: CaptureFrame): Promise<void> {
+    // Busy with the last frame (or a detect): drop this one. Frames are only worth anything new.
+    if (!this.capturing || this.engine.isBusy) return
+    const regions: EngineRegion[] = frame.regions.map((r) => ({ ...r, data: new Uint8Array(r.data) }))
+    await this.read(frame.width, frame.height, regions)
+  }
+
+  private async read(width: number, height: number, regions: EngineRegion[]): Promise<void> {
+    try {
+      const reads = await this.engine.request<LiveReads>('read', { width, height }, regions)
+      this.set({ reads, readAt: Date.now() })
+    } catch (err) {
+      log.warn('Live read failed:', (err as Error).message)
+    }
+  }
+
+  /** Test harness: crop a screenshot like the capture page does and read it once. */
+  private async readFixture(file: string): Promise<void> {
+    if (!this.regions) return
+    const img = nativeImage.createFromPath(file)
+    const { width, height } = img.getSize()
+    const regions: EngineRegion[] = []
+    for (const [name, r] of Object.entries(this.regions)) {
+      const rect = {
+        x: Math.floor(r.x * width),
+        y: Math.floor(r.y * height),
+        width: Math.ceil((r.x + r.w) * width) - Math.floor(r.x * width),
+        height: Math.ceil((r.y + r.h) * height) - Math.floor(r.y * height)
+      }
+      const part = img.crop(rect)
+      const size = part.getSize()
+      // nativeImage bitmaps are BGRA on Windows; the engine takes RGBA.
+      const data = new Uint8Array(part.toBitmap())
+      for (let i = 0; i < data.length; i += 4) {
+        const b = data[i]!
+        data[i] = data[i + 2]!
+        data[i + 2] = b
+      }
+      regions.push({ name, width: size.width, height: size.height, data })
+    }
+    this.set({ fixture: basename(file) })
+    await this.read(width, height, regions)
+  }
+
+  // ---- state --------------------------------------------------------------------------------
+  private set(patch: Partial<LiveState>): void {
+    this.state = { ...this.state, ...patch }
+    this.push()
+  }
+
+  private push(): void {
+    const json = JSON.stringify(this.state)
+    if (json === this.lastPushed) return
+    this.lastPushed = json
+    // The app's own windows (default session); never the hidden capture window.
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && win.webContents.session === session.defaultSession) win.webContents.send(IpcChannels.liveState, this.state)
+    }
+  }
+}
+
+export const live = new LiveService()

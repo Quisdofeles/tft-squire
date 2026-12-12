@@ -6,8 +6,9 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
 
 - **Comps**: Team compositions (a tier list of comps, items and augments, plus best in slot), a
   team builder, and a comp overview page (units, augments, items, conditions, stats, stages).
-- **Live Feed** (later): a second-screen tracker that reads the game through screenshots and
-  recommends comps. A Python engine (`engine/`) will talk to the Electron app over a local connection.
+- **Live Feed**: a second-screen tracker that reads the game through screenshots of its window
+  and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
+  app; first step built: in-game detection, gold, items (see "Live game").
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -29,6 +30,7 @@ Best in slot or anything saved.
 | Fontsource fonts, lucide-react icons    | Archivo / Manrope / Geist Mono bundled locally (offline + CSP). Icons through `components/icons.tsx`.                                    |
 | React Router (`HashRouter`)             | Hash URLs (`#/comps`) work when the page is loaded from a local file. In v7+ everything is in the `react-router` package.               |
 | Local JSON in `data/`                   | Game data and comps are files in the repo, read by the main process.                                                                    |
+| Python engine (`engine/`)               | Live game screen reading: numpy + OpenCV template matching, Pillow (gold digits from the game font), pytest; PyInstaller packs it into the installer. See "Live game" and engine/README.md. |
 
 ### Electron in one paragraph
 
@@ -74,7 +76,9 @@ src/renderer/src/
   routes/<page>/            one folder per page (+ its own CSS): tier-list (shown as "Team
                             compositions"), builder, comp-overview, live-game, help, settings,
                             dev (Dev mode page: the draft's changes, Publish, Discard, Lock;
-                            only while unlocked); help and settings are title-only for now
+                            only while unlocked); help is title-only for now; settings has
+                            Live capture; live-game is a plain, temporary readout of the engine
+    capture/                the hidden Live game capture window's page (capture.html)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
                             (items + augments), BisTab (champion grid + detail + dev build
                             editor), ItemChampionsModal (item popup); TierRows; comp-moves
@@ -137,7 +141,13 @@ assets/brand/               logo files: Sidebar_Lockup.svg (sidebar), Icon.svg (
                             + app-icon.ico (the app icon on its card tile; window icon), helmets
 assets/backgrounds/         the set-wide splash (concert-stage.jpg, stored mirrored: Tier list / Live game /
                             Help / Settings)
-engine/                     future Python screen-reading engine
+engine/                     the Live game screen reader (Python; its own README.md): readers,
+                            tests + fixtures (the owner's own screenshots), cache/ (downloaded
+                            Riot assets, gitignored), .venv / build / dist (gitignored)
+src/main/live/              Live game in the main process: index.ts (detection loop, capture
+                            decisions, state), engine.ts (the engine child process), capture.ts
+                            (the hidden capture window)
+scripts/engine/             build-engine.mjs (npm run package: fetch assets, engine tests, PyInstaller)
 build/                      electron-builder resources (icon.ico + icon.png: the app icon, made by
                             scripts/icon/build-icon.mjs: the full Icon.svg mark on an opaque tile
                             that looks like a card (--app-icon-fill, a solid --app-icon-border edge,
@@ -159,8 +169,10 @@ npm run dev          run the app with hot reload
 npm run typecheck    type-check node + web sides (always a full check: an incremental cache
                      once hid real errors, so the script turns it off)
 npm run build        typecheck + compile to out/
-npm run package      release build + a fresh copy of the published meta data + installer
-                     -> dist/tft-squire-setup-<version>.exe
+npm run package      release build + a fresh copy of the published meta data + the engine
+                     (PyInstaller) + installer -> dist/tft-squire-setup-<version>.exe
+engine.venvScriptspython.exe -m pytest -q engine	ests
+                     the engine's tests (setup: engine/README.md)
 npm run release      build + publish installer to GitHub Releases (needs GH_TOKEN env var;
                      scripts/release/release.mjs)
 (meta data is published from the app: Ctrl+Shift+D, Dev mode page > Publish)
@@ -499,7 +511,7 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   row is always reserved (Help and Settings have no chips), so every title sits at the same
   height. Team compositions' title follows the tab: TEAMS ▸ TIER LIST, ITEMS ▸ TIER LIST,
   AUGMENTS ▸ TIER LIST, and BEST IN SLOT (one color, no arrow). Live game: Patch + "Live for
-  00:00" (placeholder).
+  00:00" (counts from when the TFT client was detected).
 - **Open space on the right:** the sidebar + page content take `--content-share` (85%, the owner's call,
   2026-12-10; was 80%, briefly 90%) of the window width on every page (one value in tokens.css; `.page` in
   global.css). At 1920 wide every page ends at x 1632; ultrawide windows keep 16:9 proportions
@@ -608,6 +620,39 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   Look at the screenshots yourself too; `scripts/harness/splash-check.mjs` renders every champion's background (with the real
   page on top) and a contact sheet. See the comments at the top of each for how to run them.
 
+## Live game
+
+The first Live Feed step: is a TFT game running, and what are my gold and items. The page is a
+plain, temporary readout; the owner designs the real one later.
+
+- **Engine** (`engine/`, Python, README there): a child process of the main process
+  (`src/main/live/engine.ts`), JSON lines over stdin / stdout with raw pixels after frame
+  requests. Dev runs it from `engine/.venv`; the installer ships `resources/engine/squire-engine.exe`
+  (PyInstaller, `scripts/engine/build-engine.mjs`, run by `npm run package` and the release
+  script). Below-normal priority, one thread. Started when the Live game page opens (or at launch
+  when Live capture is on), then kept running.
+- **Detection** (every 2 s): the engine looks at the Windows process list (a snapshot of names and
+  ids; no handle to the game is ever opened) and the window list for `TFTClient-Win64-Shipping.exe`
+  (TFT on Unreal; `TFTClient.exe` is its launcher). "In game" = the client runs and has a window,
+  which includes its lobby. The sidebar dot only listens; it never starts the engine.
+- **Capture** (only with **Settings > Live capture** on; off by default, saved in
+  `%APPDATA%TFT Squiresettings.json`): `src/main/live/capture.ts` opens a hidden window
+  (own session) whose page (`src/renderer/src/capture/`) gets exactly the TFT window through
+  getDisplayMedia (Windows Graphics Capture; never a screen), reads ~2 frames a second off the
+  stream, crops only the engine's regions (scaled down to 1440p-equivalent on 4K) and sends
+  them; a frame arriving while the engine is busy is dropped. Stops when the window closes or is
+  minimised. The test harness never captures.
+- **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
+  other shapes are flagged and shown as uncertain. Gold = digit template matching against the
+  game's Beaufort font; items = colour template matching against the app's
+  `assets/set-19/items` icons plus consumables (`extra_items.json`, downloaded from
+  CommunityDragon into `engine/cache/`, gitignored). Units' items are found under health bars.
+  Augments are not read yet (need screenshots). Every read has a confidence; under 0.7 it shows
+  as uncertain.
+- **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
+  .json of what must be read). The engine tests run every reader on each at 720p-4K.
+  `SQUIRE_LIVE_FIXTURE` (harness only) makes the Live game page show a fixture's reads.
+
 ## Adding a new window.squire capability
 
 1. Add the method to `SquireApi` and a channel name to `IpcChannels` in `src/renderer/src/types/api.ts`.
@@ -617,7 +662,13 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 ## Rules
 
 - **No Overwolf, no Riot API, no reading or touching game memory or game files at runtime.** The
-  Live Feed only ever uses screenshots.
+  Live Feed only ever reads pixels of the TFT window. Detection uses only the process list and
+  window info, never a handle to the game process.
+- **Never capture the owner's real screen during development.** Build and test against screenshot
+  fixtures (`engine/tests/fixtures/`); live capture runs only when the owner turns it on and tests
+  it themselves. Capture only ever the TFT window, never a whole screen.
+- **Riot assets downloaded for the engine stay out of git** (`engine/cache/`). The owner's own
+  screenshots may be committed as fixtures.
 - **The renderer never uses Node directly.** Everything goes through `window.squire` (preload).
   Keep `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
 - **All colors, spacing and type come from `tokens.css`.** No hard-coded colors or sizes in

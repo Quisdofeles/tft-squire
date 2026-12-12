@@ -321,6 +321,10 @@ html {
   --content-right: calc(var(--content-share) * min(100vw, 120rem));
   --live-dot: 0.5rem; /* live tracker status dot */
   --live-glow: 0.375rem;
+  --live-label-w: 8rem; /* Live game readout (temporary): label column */
+  --live-item-w: 16rem; /* Live game readout: one item read */
+  --live-icon: 2rem; /* Live game readout: item icon */
+  --settings-text-w: 40rem; /* Settings: explanation text measure */
   --pill-h: 1.875rem; /* page chips */
 
   /* ---- Controls ---- */

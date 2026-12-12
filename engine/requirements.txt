@@ -1,0 +1,6 @@
+# The engine's Python packages (installed into engine/.venv, see engine/README.md).
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+pytest==9.2.0
+pyinstaller==6.22.3

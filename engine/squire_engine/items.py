@@ -1,0 +1,213 @@
+"""Items: the item bench (10 slots down the far left) and the icons under units' health bars.
+
+Each slot or icon spot is cut out and compared with every item icon (icons.py). Empty slots and
+spots are recognised first by their look (a dark, flat square), so they never get matched to an
+item.
+"""
+
+from __future__ import annotations
+
+import cv2
+import numpy as np
+
+from . import layout as L
+from .confidence import match_confidence, read
+from .frame import Frame
+from .icons import IconLibrary, Match
+
+REF = L.REF_H
+
+
+def _confidence(matches: list[Match]) -> float:
+    if not matches:
+        return 0.0
+    best = matches[0].score
+    second = matches[1].score if len(matches) > 1 else -1.0
+    return match_confidence(best, second, floor=0.45, good=0.8, margin_full=0.2)
+
+
+def _item_read(matches: list[Match], aspect_ok: bool, **extra) -> dict:
+    conf = _confidence(matches)
+    if not aspect_ok:
+        conf = min(conf, 0.5)
+    m = matches[0] if matches else None
+    return read(
+        m.icon.id if m else None,
+        conf,
+        name=m.icon.name if m else None,
+        alternative=matches[1].icon.name if len(matches) > 1 else None,
+        **extra,
+    )
+
+
+def _looks_empty(square: np.ndarray) -> bool:
+    """An empty slot: dark and flat (no icon art)."""
+    gray = cv2.cvtColor(square, cv2.COLOR_BGR2GRAY)
+    return float(gray.mean()) < 40 and float(gray.std()) < 18
+
+
+class ItemReader:
+    def __init__(self, bench_icons: IconLibrary, unit_icons: IconLibrary):
+        self.bench_icons = bench_icons
+        self.unit_icons = unit_icons
+
+    # ---- item bench -------------------------------------------------------------------------
+    def read_bench(self, frame: Frame) -> list[dict]:
+        region = frame.regions.get("bench")
+        if region is None:
+            return []
+        out = []
+        half = L.BENCH_SLOT_SIZE * REF / 2
+        icon_half = L.BENCH_ICON_SIZE * REF / 2
+        for i in range(L.BENCH_SLOTS):
+            cx, cy = region.local(L.BENCH_SLOT_X, L.BENCH_SLOT_Y0 + i * L.BENCH_SLOT_PITCH)
+            # A little extra room so a few pixels of offset never cut the icon.
+            pad = 0.15 * half
+            crop = _cut(region.image, cx - half - pad, cy - half - pad, cx + half + pad, cy + half + pad)
+            inner = _cut(region.image, cx - icon_half, cy - icon_half, cx + icon_half, cy + icon_half)
+            if crop is None or inner is None:
+                out.append(read(None, 0.0, slot=i, empty=False, reason="slot outside the frame"))
+                continue
+            if _looks_empty(inner):
+                out.append(read(None, 0.95, slot=i, empty=True))
+                continue
+            out.append(_item_read(self.bench_icons.rank(crop, key=f"bench{i}"), frame.aspect_supported, slot=i, empty=False))
+        return out
+
+    # ---- units' items -----------------------------------------------------------------------
+    def find_bars(self, frame: Frame) -> list[dict]:
+        """Health bars on the board: their right end, top, and whether the fill is green or red."""
+        region = frame.regions.get("board")
+        if region is None:
+            return []
+        img = region.image
+        b, g, r = (img[:, :, c].astype(np.int16) for c in range(3))
+        lo, hi = L.BAR_FRAME_RGB_MIN, L.BAR_FRAME_RGB_MAX
+        # The navy frame, loosened: rescaled screenshots blend its thin lines with what's next to
+        # them. Plus the fill (green, red) and the mana line (blue), so a bar is one solid blob.
+        navy = (r <= hi[0] + 2) & (g <= hi[1] + 14) & (b >= lo[2] - 12) & (b <= hi[2] + 20) & (b >= r + 18)
+        green = (g > 110) & (g > r + 60) & (g > b + 60)
+        red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
+        blue = (b > 140) & (b > r + 90)
+        solid = cv2.morphologyEx((navy | green | red | blue).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        bar_w, bar_h = L.BAR_W * REF, L.BAR_H * REF
+        # Candidates: a bar is wide in every row; units' bodies (which share the fill colours)
+        # aren't. Opening with a wide flat kernel keeps only runs at least half a bar wide. It also
+        # trims the ends a little, so the bar is measured again on `solid` below.
+        wide = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((1, max(3, round(bar_w * 0.5))), np.uint8))
+        n, _, stats, _ = cv2.connectedComponentsWithStats(wide)
+        H, W = solid.shape
+        bars = []
+        for i in range(1, n):
+            x, y, w, h, area = stats[i]
+            if not (0.7 * bar_w <= w <= 1.35 * bar_w and 0.25 * bar_h <= h <= 1.8 * bar_h):
+                continue
+            # The real left-right extent: the longest run of columns that are mostly bar over the
+            # candidate's rows (the candidate itself may have caught a weapon or a neighbour).
+            cx0, cx1 = max(0, int(x - 0.3 * bar_w)), min(W, int(x + w + 0.3 * bar_w))
+            cols = solid[y : y + h, cx0:cx1].mean(axis=0) >= 0.5
+            run = _longest_run(cols)
+            if run is None or run[1] - run[0] < 0.75 * bar_w:
+                continue
+            right = cx0 + run[1] - 1
+            # The real top and bottom: rows that are mostly bar across the right-hand part (star
+            # chevrons on the left can stick out higher).
+            x0 = max(0, int(right - 0.8 * bar_w))
+            y0, y1 = max(0, int(y - 0.5 * bar_h)), min(H, int(y + h + 0.5 * bar_h))
+            cover = solid[y0:y1, x0 : right + 1].mean(axis=1)
+            on = np.nonzero(cover >= 0.5)[0]
+            if on.size == 0:
+                continue
+            top, bottom = y0 + int(on[0]), y0 + int(on[-1])
+            if not (0.6 * bar_h <= bottom - top + 1 <= 1.4 * bar_h):
+                continue
+            # A real bar has its navy frame along the top or bottom edge (one of the two thin lines
+            # can blur into the fill in a rescaled image) and down its right end. Lava grates and
+            # other wide red or green shapes don't.
+            edge_rows = max(2, round(bar_h * 0.15))
+            top_line = navy[top : top + edge_rows, x0 : right + 1].any(axis=0).mean()
+            bottom_line = navy[bottom - edge_rows + 1 : bottom + 1, x0 : right + 1].any(axis=0).mean()
+            right_line = navy[top : bottom + 1, max(0, right - 3) : right + 1].any(axis=1).mean()
+            if max(top_line, bottom_line) < 0.5 or right_line < 0.4:
+                continue
+            # Measure from the bottom line when the top one blurred away: the frame is bar_h tall.
+            if top_line < 0.5:
+                top = int(round(bottom + 1 - bar_h))
+            # Fill colour: the middle of the bar, one third of the way up from the top.
+            fy = int(top + bar_h * 0.35)
+            fill = img[fy, int(right - bar_w * 0.6) : int(right - bar_w * 0.1)].reshape(-1, 3).astype(int)
+            b, g, r = fill[:, 0].mean(), fill[:, 1].mean(), fill[:, 2].mean()
+            colour = "green" if g > r + 40 and g > b + 40 else "red" if r > g + 40 and r > b + 40 else "other"
+            bars.append({"right": right, "top": top, "colour": colour})
+        bars.sort(key=lambda b: (b["top"], b["right"]))
+        # One bar can show up as two candidates (its top and bottom halves): keep one.
+        unique: list[dict] = []
+        for bar in bars:
+            if not any(abs(bar["right"] - u["right"]) < 0.2 * bar_w and abs(bar["top"] - u["top"]) < bar_h for u in unique):
+                unique.append(bar)
+        bars = unique
+        return [dict(b, **{"window": region.to_window(b["right"], b["top"])}) for b in bars]
+
+    def read_units(self, frame: Frame) -> list[dict]:
+        region = frame.regions.get("board")
+        if region is None:
+            return []
+        units = []
+        size = L.UNIT_ITEM_SIZE * REF
+        for bar in self.find_bars(frame):
+            left0 = bar["right"] - L.UNIT_ITEM_LEFT_FROM_BAR_RIGHT * REF
+            top = bar["top"] + L.UNIT_ITEM_TOP_FROM_BAR_TOP * REF
+            items = []
+            for k in range(L.UNIT_ITEM_MAX):
+                x0 = left0 + k * L.UNIT_ITEM_PITCH * REF
+                if not _icon_near(region.image, x0, top, size):
+                    break  # items fill from the left: the first empty spot ends the row
+                pad = 0.2 * size
+                crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
+                items.append(_item_read(self.unit_icons.rank(crop), frame.aspect_supported, spot=k))
+            wx, wy = bar["window"]
+            units.append({"bar": bar["colour"], "x": round(wx, 4), "y": round(wy, 4), "items": items})
+        return units
+
+
+def _has_icon(square: np.ndarray) -> bool:
+    """An item icon under a bar has a black frame; board floor behind an empty spot doesn't.
+    Only the left, right and bottom edges count: star chevrons can overlap the top edge."""
+    s = square.shape[0]
+    t = max(1, s // 16)
+    edge = np.concatenate([square[-t:].reshape(-1, 3), square[:, :t].reshape(-1, 3), square[:, -t:].reshape(-1, 3)])
+    dark = (edge.max(axis=1) < 45).mean()
+    inner = square[t * 3 : s - t * 3, t * 3 : s - t * 3]
+    return dark > 0.45 and float(inner.std()) > 12
+
+
+def _icon_near(img: np.ndarray, x0: float, y0: float, size: float) -> bool:
+    """_has_icon, allowing the spot to be a few pixels off (rescaled screenshots)."""
+    slack = max(1, round(size * 0.1))
+    for dy in range(-slack, slack + 1, max(1, slack // 2)):
+        for dx in range(-slack, slack + 1, max(1, slack // 2)):
+            square = _cut(img, x0 + dx, y0 + dy, x0 + dx + size, y0 + dy + size)
+            if square is not None and _has_icon(square):
+                return True
+    return False
+
+
+def _longest_run(flags: np.ndarray) -> tuple[int, int] | None:
+    """(start, end) of the longest run of True values (end exclusive), or None."""
+    best, start = None, None
+    for i, f in enumerate(list(flags) + [False]):
+        if f and start is None:
+            start = i
+        elif not f and start is not None:
+            if best is None or i - start > best[1] - best[0]:
+                best = (start, i)
+            start = None
+    return best
+
+
+def _cut(img: np.ndarray, x0: float, y0: float, x1: float, y1: float) -> np.ndarray | None:
+    h, w = img.shape[:2]
+    a, b, c, d = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
+    if a < 0 or b < 0 or c > w or d > h or c <= a or d <= b:
+        return None
+    return img[b:d, a:c]

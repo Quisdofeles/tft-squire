@@ -19,11 +19,23 @@ export default defineConfig(({ mode }) => {
   const define = { __SQUIRE_DEV__: JSON.stringify(mode !== 'release') }
   return {
     main: { define },
-    preload: { define },
+    // Two preloads and two pages: the app (index) and the hidden Live game capture window
+    // (capture, src/main/live/capture.ts).
+    preload: {
+      define,
+      build: {
+        rollupOptions: {
+          input: { index: resolve('src/preload/index.ts'), capture: resolve('src/preload/capture.ts') }
+        }
+      }
+    },
     renderer: {
       define,
       build: {
-        minify: true
+        minify: true,
+        rollupOptions: {
+          input: { index: resolve('src/renderer/index.html'), capture: resolve('src/renderer/capture.html') }
+        }
       },
       resolve: {
         alias: {

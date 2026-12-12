@@ -1,0 +1,97 @@
+"""Every reader against every fixture screenshot, at its own size and rescaled to other 16:9 sizes.
+
+A fixture is a PNG in tests/fixtures/ plus a JSON with the same name saying what must be read.
+Rescaled copies stand in for other monitors: 1080p and 4K (and 720p, the smallest window size).
+"""
+
+from __future__ import annotations
+
+import json
+
+import cv2
+import pytest
+
+from conftest import FIXTURES
+from squire_engine.frame import Frame
+from squire_engine.reader import Reader
+
+CASES = sorted(p.stem for p in FIXTURES.glob("*.png") if p.with_suffix(".json").is_file())
+HEIGHTS = [None, 720, 1080, 1440, 2160]  # None = the fixture's own size
+
+
+def load(name: str, height: int | None):
+    img = cv2.imread(str(FIXTURES / f"{name}.png"))
+    if height is not None and height != img.shape[0]:
+        w = round(img.shape[1] * height / img.shape[0])
+        img = cv2.resize(img, (w, height), interpolation=cv2.INTER_AREA if height < img.shape[0] else cv2.INTER_CUBIC)
+    return img, json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def results(paths):
+    # A fresh reader per case: readers remember unchanged slots between frames.
+    out = {}
+    for name in CASES:
+        for h in HEIGHTS:
+            img, expected = load(name, h)
+            out[(name, h)] = (Reader(paths).read(Frame.from_screenshot(img)), expected, img.shape)
+    return out
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_gold(results, name, height):
+    got, expected, shape = results[(name, height)]
+    assert got["gold"]["value"] == expected["gold"], f"{shape}: {got['gold']}"
+    assert got["gold"]["certain"], f"{shape}: gold read but not certain: {got['gold']}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_bench(results, name, height):
+    got, expected, shape = results[(name, height)]
+    ids = [s["value"] for s in got["bench"]]
+    assert ids == expected["bench"], f"{shape}: {[(s['name'], s['confidence']) for s in got['bench']]}"
+    for slot in got["bench"]:
+        assert slot["certain"] or slot["empty"], f"{shape}: slot {slot['slot']} uncertain: {slot}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_units(results, name, height):
+    got, expected, shape = results[(name, height)]
+    units = got["units"]
+    assert len(units) == len(expected["units"]), f"{shape}: found {[(u['bar'], u['x'], u['y']) for u in units]}"
+    for u, e in zip(units, expected["units"]):
+        assert u["bar"] == e["bar"]
+        # Bar position within ~3 px at 1440p.
+        assert abs(u["x"] - e["x"]) < 0.002 and abs(u["y"] - e["y"]) < 0.003, f"{shape}: {u} vs {e}"
+        assert [i["value"] for i in u["items"]] == e["items"], f"{shape}: {u['items']}"
+        assert all(i["certain"] for i in u["items"]), f"{shape}: uncertain item: {u['items']}"
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_speed(results, name):
+    """One frame, nothing cached, well under a second (the app reads 1-2 frames a second)."""
+    got, _, _ = results[(name, None)]
+    assert got["ms"] < 500, got["ms"]
+
+
+def test_unsupported_aspect_is_uncertain(paths):
+    """A 21:9 window isn't measured yet: reads must not claim to be certain."""
+    img, _ = load(CASES[0], None)
+    wide = cv2.copyMakeBorder(img, 0, 0, 600, 600, cv2.BORDER_CONSTANT)
+    got = Reader(paths).read(Frame.from_screenshot(wide))
+    assert not got["window"]["aspectSupported"]
+    assert not got["gold"]["certain"]
+    assert not any(s["certain"] for s in got["bench"] if not s["empty"])
+
+
+def test_blank_frame_reads_nothing(paths):
+    """A black frame (loading screen, alt-tabbed): no gold, no items, nothing certain."""
+    import numpy as np
+
+    got = Reader(paths).read(Frame.from_screenshot(np.zeros((1440, 2560, 3), np.uint8)))
+    assert got["gold"]["value"] is None
+    assert got["units"] == []
+    assert all(s["value"] is None for s in got["bench"])

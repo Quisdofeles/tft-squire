@@ -6,7 +6,8 @@ directories:
   buildResources: build
   output: dist
 
-# Only ship the compiled app. Source, docs, scripts and the engine stay out of the installer.
+# Only ship the compiled app. Source, docs and scripts stay out of the installer; the engine ships
+# only as its PyInstaller build (below).
 # (out/meta/ is copied next to the app instead, below.)
 files:
   - out/**
@@ -35,6 +36,10 @@ extraResources:
   - from: assets
     to: assets
     filter: ['**/*', '!README.md']
+  # The Live game engine, built by scripts/engine/build-engine.mjs (npm run package):
+  # squire-engine.exe and its Python runtime, started by src/main/live/engine.ts.
+  - from: engine/dist/squire-engine
+    to: engine
 
 win:
   target:

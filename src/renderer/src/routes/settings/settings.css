@@ -1,0 +1,14 @@
+/* Settings. Tokens only. */
+
+.settings__card {
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-8);
+}
+
+.settings__text {
+  max-width: var(--settings-text-w);
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--fs-sm);
+}

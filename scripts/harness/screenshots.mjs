@@ -75,9 +75,11 @@ const SHOTS = [
   { name: 'comp-overview-traits-10', route: '/comp-overview/traits-10-test' },
   { name: 'comp-overview-traits-16', route: '/comp-overview/traits-16-test', run: "document.querySelector('.hero__more').click()" },
   { name: 'comp-overview-hover', route: '/comp-overview/half-board-test', run: "setTimeout(() => document.querySelectorAll('.hex-board--overview .hex-cell__art')[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 400)" },
-  { name: 'live-game', route: '/live-game' },
+  // The Live game readout of the 1-5 fixture screenshot (SQUIRE_LIVE_FIXTURE: never a capture).
+  { name: 'live-game', route: '/live-game', run: 'new Promise((r) => setTimeout(r, 1500))' },
   { name: 'help', route: '/help' },
-  { name: 'settings', route: '/settings' }
+  { name: 'settings', route: '/settings' },
+  { name: 'settings-live-on', route: '/settings', run: "document.querySelectorAll('[data-testid=live-capture-toggle] .seg__opt')[1].click()" }
 ]
 
 const settle = `(async () => {
@@ -110,6 +112,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   rmSync(join(app.getPath('userData'), 'meta'), { recursive: true, force: true })
   process.env.SQUIRE_META_BUNDLE = bundle
   delete process.env.SQUIRE_META_URL
+  // The Live game page reads this screenshot instead of the game (the harness never captures).
+  process.env.SQUIRE_LIVE_FIXTURE = resolve('engine/tests/fixtures/stage-1-5-1440p.png')
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
   const only = process.env.SQUIRE_ROUTES?.split(',')
