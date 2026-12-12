@@ -7,11 +7,13 @@
 // Needs the engine's Python environment (engine/README.md: "Setup"). Steps: download the extra
 // icons and the font from CommunityDragon if they aren't cached (engine/cache, never committed),
 // run the engine's tests, then PyInstaller (a folder, not a single .exe: it starts much faster).
-// Any failure stops the build with a non-zero exit.
+// Then a check that the result runs on a PC without Python (check-clean.mjs). Any failure stops
+// the build with a non-zero exit.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { checkClean } from './check-clean.mjs'
 
 const engine = resolve('engine')
 const python = join(engine, '.venv', 'Scripts', 'python.exe')
@@ -41,6 +43,7 @@ run(
     '--onedir',
     '--add-data', `cache${process.platform === 'win32' ? ';' : ':'}cache`,
     '--add-data', `squire_engine/extra_items.json${process.platform === 'win32' ? ';' : ':'}squire_engine`,
+    '--add-data', `squire_engine/hud${process.platform === 'win32' ? ';' : ':'}squire_engine/hud`,
     '--exclude-module', 'tkinter',
     '--exclude-module', 'pytest',
     'run_engine.py'
@@ -57,15 +60,12 @@ const cv2Dir = join(engine, 'dist', 'squire-engine', '_internal', 'cv2')
 for (const f of existsSync(cv2Dir) ? readdirSync(cv2Dir) : []) {
   if (/^opencv_videoio_ffmpeg.*\.dll$/i.test(f)) rmSync(join(cv2Dir, f))
 }
-// Smoke test: the built exe starts, loads its icons and answers.
-const smoke = spawnSync(exe, ['--assets', resolve('assets'), '--data', resolve('data')], {
-  input: '{"id":1,"cmd":"hello"}\n{"id":2,"cmd":"quit"}\n',
-  encoding: 'utf8',
-  timeout: 60000
-})
-const reply = (smoke.stdout ?? '').split('\n').find((l) => l.startsWith('{'))
-if (!reply || !JSON.parse(reply).result?.icons) {
-  console.error('engine: the built squire-engine.exe did not answer', smoke.stderr ?? '')
+// Smoke test, as on a PC without Python: a copy of the built folder, started with a clean
+// environment, must answer on its bundled Python and load nothing from outside (check-clean.mjs).
+try {
+  const r = checkClean(join(engine, 'dist', 'squire-engine'))
+  console.log(`engine: built ${exe} (${r.icons} item icons; bundled Python ${r.python}, runs without an installed Python)`)
+} catch (e) {
+  console.error(`engine: ${e.message}`)
   process.exit(1)
 }
-console.log(`engine: built ${exe} (${JSON.parse(reply).result.icons} item icons)`)

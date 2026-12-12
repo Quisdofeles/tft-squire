@@ -52,6 +52,10 @@ REGIONS: dict[str, Rect] = {
     # Board + unit bench: where units (and the item icons under their health bars) can be.
     # Leaves out the trait list on the left, the HUD at the bottom and the player list right.
     "board": Rect(x=330 / 2560, y=60 / 1440, w=1960 / 2560, h=1095 / 1440),
+    # Match HUD (hud.py): the gold coin, and the Buy XP / Reroll buttons bottom left, with room
+    # for hud.SEARCH around each anchor.
+    "hud_coin": Rect(x=1160 / 2560, y=1158 / 1440, w=90 / 2560, h=86 / 1440),
+    "hud_shop": Rect(x=310 / 2560, y=1222 / 1440, w=280 / 2560, h=218 / 1440),
 }
 
 # Item bench slots: 10 squares down the left edge. Centres in window fractions.
@@ -74,6 +78,9 @@ UNIT_ITEM_LEFT_FROM_BAR_RIGHT = px(101)
 UNIT_ITEM_TOP_FROM_BAR_TOP = px(17)
 UNIT_ITEM_PITCH = px(35)
 UNIT_ITEM_SIZE = px(33)  # with its 1px black frame
+# The frame's outer size, measured: 34-35 px (the left line is often 2 px). The "is there an
+# item" check looks at a box this big, 1 px up and left of the item, so all three frame lines fit.
+UNIT_ITEM_BOX = px(35)
 UNIT_ICON_SIZE = px(31)  # the art
 
 # Gold digits: white text, about 21px tall at 1440p.

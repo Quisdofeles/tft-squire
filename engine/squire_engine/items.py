@@ -160,7 +160,8 @@ class ItemReader:
             items = []
             for k in range(L.UNIT_ITEM_MAX):
                 x0 = left0 + k * L.UNIT_ITEM_PITCH * REF
-                if not _icon_near(region.image, x0, top, size):
+                box = L.UNIT_ITEM_BOX * REF
+                if not _icon_near(region.image, x0 - 1, top - 1, box):
                     break  # items fill from the left: the first empty spot ends the row
                 pad = 0.2 * size
                 crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
@@ -172,13 +173,19 @@ class ItemReader:
 
 def _has_icon(square: np.ndarray) -> bool:
     """An item icon under a bar has a black frame; board floor behind an empty spot doesn't.
-    Only the left, right and bottom edges count: star chevrons can overlap the top edge."""
+    Only the left, right and bottom edges count: star chevrons can overlap the top edge.
+    Each edge must hold one dark line (the frame): the darkest row / column near that edge, not
+    the share of dark pixels in a band, so light-rimmed icons (emblems) still count after the
+    1 px frame is blurred by rescaling."""
     s = square.shape[0]
     t = max(1, s // 16)
-    edge = np.concatenate([square[-t:].reshape(-1, 3), square[:, :t].reshape(-1, 3), square[:, -t:].reshape(-1, 3)])
-    dark = (edge.max(axis=1) < 45).mean()
+    band = max(2, s // 10)
+    v = square.max(axis=2).astype(np.float32)  # brightness = brightest channel
+    lines = [v[-band:].mean(axis=1).min(), v[:, :band].mean(axis=0).min(), v[:, -band:].mean(axis=0).min()]
     inner = square[t * 3 : s - t * 3, t * 3 : s - t * 3]
-    return dark > 0.45 and float(inner.std()) > 12
+    # Measured on the fixture at 720p-4K: item frames average <= 36 (no line above 64), empty
+    # board >= 43 with no texture. 40 / 70 sit between them.
+    return sum(lines) / 3 < 40 and max(lines) < 70 and float(inner.std()) > 12
 
 
 def _icon_near(img: np.ndarray, x0: float, y0: float, size: float) -> bool:

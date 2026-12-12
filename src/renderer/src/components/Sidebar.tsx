@@ -63,9 +63,10 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
   }, [])
   const manifest = set.status === 'ready' ? set.value.set.manifest : null
   const textTip = useTextTip()
-  // Lit while a TFT game is detected (src/main/live/). Only listens: the sidebar never starts the engine.
+  // Lit during a match (src/main/live/: the match HUD seen, so only with Live capture on). Only
+  // listens: the sidebar never starts the engine.
   const live = useLiveState(false)
-  const gameDetected = Boolean(live?.game.running && live.game.window)
+  const gameDetected = live?.game.phase === 'match'
 
   return (
     <aside className="sidebar glass" data-collapsed={collapsed || undefined}>

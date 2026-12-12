@@ -5,13 +5,14 @@ import { PageHeader } from '../../components/PageHeader'
 import { assetUrl } from '../../lib/assets'
 import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
 import { useSetState } from '../../lib/set-data'
-import type { LiveItemRead, LiveRead, LiveState } from '../../types/live'
+import type { LiveItemRead, LiveRead, LiveState, LiveUnit } from '../../types/live'
 import './live-game.css'
 
 // Live game: a plain, temporary readout of what the engine reads (the final design comes later).
-// In-game status (process list + window info), then gold, the item bench, units' items and
-// augments, each with its confidence and when it was last read. Reads under the engine's
-// threshold show as uncertain instead of as a value.
+// Where the player is (closed / TFT open / lobby / match: src/main/live/index.ts), then gold,
+// the item bench, your units' and enemy units' items and augments, each with its confidence and
+// when it was last read. Reads under the engine's threshold show as uncertain instead of as a
+// value. "Live for" counts from the start of the match.
 
 export default function LiveGamePage() {
   const s = useSetState()
@@ -23,7 +24,7 @@ export default function LiveGamePage() {
     if (s.status === 'ready') for (const it of s.value.set.items) if (it.iconPath) m.set(it.id, it.iconPath)
     return m
   }, [s])
-  const since = live?.game.since ?? null
+  const since = live?.game.phase === 'match' ? live.game.matchSince : null
 
   return (
     <div className="page page--live">
@@ -40,7 +41,7 @@ export default function LiveGamePage() {
       <section className="card live__card">
         {live ? <Status live={live} /> : <p className="live__muted">Starting…</p>}
       </section>
-      {live && (live.reads || live.capture === 'running' || live.fixture) && (
+      {live && (live.game.phase === 'match' || live.fixture) && (live.reads || live.capture === 'running' || live.fixture) && (
         <section className="card live__card">
           <Reads live={live} now={now} icons={icons} />
         </section>
@@ -50,17 +51,25 @@ export default function LiveGamePage() {
 }
 
 function Status({ live }: { live: LiveState }) {
-  const inGame = live.game.running && live.game.window !== null
   const w = live.game.window
+  const phase = live.game.phase
   return (
     <div className="live__status-block">
-      <span className="live__status" data-testid="live-status">
-        <LiveDot live={inGame} />
-        {inGame ? 'In game' : 'Not in game'}
+      <span className="live__status" data-testid="live-status" data-phase={phase}>
+        <LiveDot live={phase === 'match'} />
+        {PHASE_TEXT[phase]}
       </span>
+      {phase === 'open' && (
+        <p className="live__muted">
+          TFT is running, but the lobby and a match run in the same program: only the screen tells them apart. Turn on Live capture to see
+          which.
+        </p>
+      )}
       <dl className="live__facts">
         <dt>TFT client</dt>
         <dd>{live.game.running ? 'Running' : 'Not running'}</dd>
+        <dt>Match HUD</dt>
+        <dd>{hudText(live)}</dd>
         <dt>Game window</dt>
         <dd>
           {w
@@ -84,6 +93,20 @@ function Status({ live }: { live: LiveState }) {
       </dl>
     </div>
   )
+}
+
+const PHASE_TEXT: Record<LiveState['game']['phase'], string> = {
+  closed: 'Not running',
+  open: 'TFT open',
+  lobby: 'In the lobby',
+  match: 'In a match'
+}
+
+function hudText(live: LiveState): string {
+  const h = live.reads?.hud
+  if (!h || (live.capture !== 'running' && !live.fixture)) return live.autoCapture ? 'Not read yet' : 'Needs Live capture'
+  const verdict = h.value === true ? 'On screen' : h.value === false ? 'Not on screen' : 'Unsure'
+  return `${verdict} (${h.found} of 4 parts found, ${Math.round(h.confidence * 100)}%)`
 }
 
 function engineText(live: LiveState): string {
@@ -118,7 +141,8 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   const updated = secondsAgo(live.readAt, now)
   if (!r) return <p className="live__muted">Waiting for the first read…</p>
   const bench = r.bench.filter((b) => !b.empty)
-  const yours = r.units.filter((u) => u.items.length > 0)
+  const yours = r.units.filter((u) => u.bar === 'green' && u.items.length > 0)
+  const enemies = r.units.filter((u) => u.bar === 'red' && u.items.length > 0)
   return (
     <div className="live__reads">
       <p className="live__muted">
@@ -138,30 +162,38 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
           ))}
         </div>
       </div>
-      <div className="live__row">
-        <h3 className="live__label">Units' items</h3>
-        <div className="live__units">
-          {yours.length === 0 && <span className="live__muted">No items on units</span>}
-          {yours.map((u, i) => (
-            <div key={i} className="live__unit">
-              <span className="live__muted">
-                {u.bar === 'green' ? 'Your unit' : u.bar === 'red' ? 'Red-bar unit' : 'Unit'} at{' '}
-                <span className="mono">
-                  {Math.round(u.x * 100)}%, {Math.round(u.y * 100)}%
-                </span>
-              </span>
-              <div className="live__items">
-                {u.items.map((it) => (
-                  <ItemRead key={it.spot} read={it} icons={icons} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <UnitRows label="Your units' items" who="Your unit" units={yours} none="No items on your units" icons={icons} />
+      <UnitRows label="Enemy units' items" who="Enemy unit" units={enemies} none="No enemy units with items" icons={icons} />
       <div className="live__row">
         <h3 className="live__label">Augments</h3>
         <span className="live__muted">{r.augments.status === 'not-built' ? `Not read yet: ${r.augments.reason ?? ''}` : ''}</span>
+      </div>
+    </div>
+  )
+}
+
+/** Units with items (green health bar = yours, red = an enemy's), where on screen, and their items. */
+function UnitRows({ label, who, units, none, icons }: { label: string; who: string; units: LiveUnit[]; none: string; icons: Map<string, string> }) {
+  return (
+    <div className="live__row">
+      <h3 className="live__label">{label}</h3>
+      <div className="live__units">
+        {units.length === 0 && <span className="live__muted">{none}</span>}
+        {units.map((u, i) => (
+          <div key={i} className="live__unit">
+            <span className="live__muted">
+              {who} at{' '}
+              <span className="mono">
+                {Math.round(u.x * 100)}%, {Math.round(u.y * 100)}%
+              </span>
+            </span>
+            <div className="live__items">
+              {u.items.map((it) => (
+                <ItemRead key={it.spot} read={it} icons={icons} />
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   )

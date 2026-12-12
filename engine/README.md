@@ -10,6 +10,7 @@ engine/
     layout.py        every screen region, as fractions of the window (measured at 16:9)
     frame.py         a captured frame: the regions, rescaled to the 1440p reference
     gold.py          gold: digit template matching (digits drawn from the game's own font)
+    hud.py           in a match or not: four fixed parts of the match HUD (hud/*.png)
     items.py         item bench (10 slots, far left) + item icons under units' health bars
     icons.py         icon templates and matching (the app's item icons + extra_items.json)
     augments.py      not built yet: needs screenshots with augments picked
@@ -18,6 +19,7 @@ engine/
     reader.py        all readers together, one call per frame
     __main__.py      the process the app talks to (stdin / stdout, see below)
     extra_items.json items the app's set data lacks (consumables) + the font, from CommunityDragon
+    hud/             the HUD anchors: crops of the stage 1-5 fixture (the owner's screenshot)
   scripts/fetch_assets.py   downloads extra_items.json's icons and the font into cache/
   tests/                    pytest: every reader against every fixture, at several resolutions
   tests/fixtures/           the owner's own screenshots + what must be read from each (.json)
@@ -45,7 +47,19 @@ engine\.venv\Scripts\python.exe -m pytest -q engine\tests      run the tests (a 
 engine\.venv\Scripts\python.exe engine\scripts\fetch_assets.py  download extra icons + the font
 node scripts\engine\build-engine.mjs                            build engine\dist\squire-engine\
                                                                 (npm run package does this)
+node scripts\engine\check-clean.mjs [folder]                    check a build runs without Python
 ```
+
+## The installed app needs no Python
+
+PyInstaller packs Python 3.13 itself (python313.dll, the standard library), numpy, OpenCV, Pillow
+and Microsoft's C++ runtime DLLs into `squire-engine/`, which the installer ships as
+`resources\engine\`. `scripts/engine/check-clean.mjs` (run by every build) proves it: it copies
+the build to a fresh temp folder and starts it with a clean environment (PATH = only Windows' own
+folders, no PYTHON* variables). The engine reports which Python it runs on and every DLL it
+loaded. The check fails unless it's the bundled Python and nothing came from outside its folder
+and Windows (the C++ runtime from System32 counts as outside: a fresh Windows doesn't have it).
+Then it reads the stage 1-5 screenshot (`--selftest`) and checks the match, gold and bench reads.
 
 ## How the app uses it
 
@@ -56,7 +70,7 @@ It runs at below-normal priority on one thread, so it never competes with the ga
 Protocol, one request at a time: the app writes a JSON line; for frames, the raw RGBA pixels of
 each region follow it (their sizes in `"blobs"`). The engine answers with one JSON line on stdout
 (logs go to stderr). Commands: `hello` (version, the regions to crop, the threshold), `detect`
-(running, window), `read` (gold, bench, units, augments), `quit`. Details at the top of
+(running, window), `read` (hud, gold, bench, units, augments), `quit`. Details at the top of
 `squire_engine/__main__.py`.
 
 Capture is done by the app, not here: a hidden window streams the TFT window only (Windows
@@ -79,6 +93,16 @@ shape as `stage-1-5-1440p.json`). The tests pick it up and also try it at 720p, 
   slot that hasn't changed since the last frame keeps its result.
 - **Units' items** are found from the health bars: a dark navy frame (always the same colour) with
   a green or red fill. Items sit at a fixed spot under the bar's right end.
+- **In a match** (`hud`): the TFT client process is the same in the lobby and in a match, so only
+  pixels tell. Four parts of the match HUD that never change (the coin left of the gold, "Buy XP",
+  the XP chevrons, the Reroll arrows) are matched in a small window around their fixed spot. Two
+  or more found = a match; none = no HUD (the other readers are then skipped); one = unsure. On
+  the fixture: 0.97-1.0 at the spot. Non-HUD images (the app's splash art, a black frame, the
+  fixture with its HUD covered) score at most 0.53 (coin, threshold 0.9) and 0.35 (the others,
+  threshold 0.75). The app ends a match only after 30 s without the HUD (src/main/live/index.ts).
+- **Health bars: green = your unit, red = an enemy's.** The "is there an item" check under a bar
+  looks for the item frame's dark line on its left, right and bottom (a 35 px box at 1440p), so
+  light-rimmed icons such as emblems still count after rescaling.
 - **Confidence** = half "how good is the best match", half "how clearly does it beat the
   runner-up". Under 0.7 the app shows the read as uncertain.
 

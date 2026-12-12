@@ -147,7 +147,9 @@ engine/                     the Live game screen reader (Python; its own README.
 src/main/live/              Live game in the main process: index.ts (detection loop, capture
                             decisions, state), engine.ts (the engine child process), capture.ts
                             (the hidden capture window)
-scripts/engine/             build-engine.mjs (npm run package: fetch assets, engine tests, PyInstaller)
+scripts/engine/             build-engine.mjs (npm run package: fetch assets, engine tests, PyInstaller,
+                            check-clean.mjs: runs without Python)
+scripts/data/               emblems.mjs (every trait's emblem vs the game files; run after a harvest)
 build/                      electron-builder resources (icon.ico + icon.png: the app icon, made by
                             scripts/icon/build-icon.mjs: the full Icon.svg mark on an opaque tile
                             that looks like a card (--app-icon-fill, a solid --app-icon-border edge,
@@ -227,6 +229,15 @@ without zooming in).
 then in `package.json` re-add `"harvest": "node scripts/harvest/index.ts"` and
 ` && tsc -p tsconfig.scripts.json` at the end of `typecheck`. Its full documentation (commands,
 sources, overrides format) is the "Harvest pipeline" section of CLAUDE.md in that commit.
+
+**Emblems: run `node scripts/data/emblems.mjs` after every harvest** (`--write` adds what's
+missing). The harvest's item list comes from Data Dragon, which can leave emblems out: Set 19 has
+no Hyperpop Emblem there (and Prodigy's only as the placeholder id `TFT_Emblem_CHANGEME`, kept:
+the app and meta data use it). The script compares every trait with the emblem icons in the game
+files (CommunityDragon's Unreal export, `set_<n>/content/traits/_traiticons/iconitem/`) and adds
+any emblem item that's missing (item entry + icon, `DA_<Name>19_Emblem`, e.g.
+`DA_Hyperpop19_Emblem`, added 2026-12-12). Set 19's traits with no emblem in the game: Collab,
+EDM, Encore, Gu Feng, R&B, Trickshot (plus unique traits and Seraphine's forms).
 
 The app reads sets via `window.squire.sets` and shows images through the `squire-asset://`
 scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/assets.ts`).
@@ -633,8 +644,16 @@ plain, temporary readout; the owner designs the real one later.
   when Live capture is on), then kept running.
 - **Detection** (every 2 s): the engine looks at the Windows process list (a snapshot of names and
   ids; no handle to the game is ever opened) and the window list for `TFTClient-Win64-Shipping.exe`
-  (TFT on Unreal; `TFTClient.exe` is its launcher). "In game" = the client runs and has a window,
-  which includes its lobby. The sidebar dot only listens; it never starts the engine.
+  (TFT on Unreal; `TFTClient.exe` is its launcher). The sidebar dot only listens; it never
+  starts the engine.
+- **Lobby or match** (`game.phase`: closed / open / lobby / match, `src/main/live/index.ts`): the
+  lobby and a match run in the same client process, so only pixels tell. Every read says whether
+  the match HUD is on screen (`engine/squire_engine/hud.py`: four fixed HUD parts, 2+ found =
+  match, none = no HUD, and then gold / items aren't read). HUD seen: a match at once; no HUD:
+  the lobby, but a match only ends after 30 s without it (carousel, stray frames). **Live capture
+  off = no pixels:** the phase is "open" ("TFT open", the page says to turn on capture to tell);
+  capture on but paused (minimised): the last phase stays. "Live for" and the sidebar dot follow
+  the match only. Not yet checked against a real lobby screenshot.
 - **Capture** (only with **Settings > Live capture** on; off by default, saved in
   `%APPDATA%TFT Squiresettings.json`): `src/main/live/capture.ts` opens a hidden window
   (own session) whose page (`src/renderer/src/capture/`) gets exactly the TFT window through
@@ -646,12 +665,17 @@ plain, temporary readout; the owner designs the real one later.
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
   game's Beaufort font; items = colour template matching against the app's
   `assets/set-19/items` icons plus consumables (`extra_items.json`, downloaded from
-  CommunityDragon into `engine/cache/`, gitignored). Units' items are found under health bars.
+  CommunityDragon into `engine/cache/`, gitignored). Units' items are found under health bars
+  (green bar = your unit, red = an enemy's; the page lists them apart).
   Augments are not read yet (need screenshots). Every read has a confidence; under 0.7 it shows
   as uncertain.
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read). The engine tests run every reader on each at 720p-4K.
   `SQUIRE_LIVE_FIXTURE` (harness only) makes the Live game page show a fixture's reads.
+- **No Python needed on the user's PC:** the PyInstaller folder carries Python, numpy, OpenCV,
+  Pillow and the C++ runtime. `scripts/engine/check-clean.mjs` (run by every build; also
+  `node scripts/engine/check-clean.mjs dist/win-unpacked/resources/engine`) starts a copy with
+  a clean environment and fails if anything loads from outside its folder and Windows.
 
 ## Adding a new window.squire capability
 

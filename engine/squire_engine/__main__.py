@@ -55,6 +55,66 @@ def default_cache() -> Path:
     return Path(base) / "cache" if base else Path(__file__).resolve().parent.parent / "cache"
 
 
+def loaded_dlls() -> list[str]:
+    """Every DLL this process has loaded (Windows), as full paths."""
+    if sys.platform != "win32":
+        return []
+    from ctypes import wintypes
+
+    psapi, kernel32 = ctypes.WinDLL("psapi"), ctypes.WinDLL("kernel32")
+    psapi.EnumProcessModules.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE), wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    kernel32.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    process = kernel32.GetCurrentProcess()  # a pseudo handle to ourselves, nothing is opened
+    modules = (wintypes.HMODULE * 2048)()
+    needed = wintypes.DWORD()
+    if not psapi.EnumProcessModules(process, modules, ctypes.sizeof(modules), ctypes.byref(needed)):
+        return []
+    out = []
+    for h in modules[: needed.value // ctypes.sizeof(wintypes.HMODULE)]:
+        buf = ctypes.create_unicode_buffer(1024)
+        if kernel32.GetModuleFileNameW(h, buf, 1024):
+            out.append(buf.value)
+    return out
+
+
+def runtime() -> dict:
+    """Which Python runs the engine, and whether anything was loaded from outside the engine's own
+    folder and Windows. The installed app must run on a PC without Python: the build checks this
+    (scripts/engine/build-engine.mjs) on the packaged exe started with a clean environment."""
+    import os
+
+    home = Path(getattr(sys, "_MEIPASS", sys.prefix)).resolve()
+    windows = Path(os.environ.get("SystemRoot", r"C:\Windows")).resolve()
+    dlls = loaded_dlls()
+    exe = Path(sys.executable).resolve()
+
+    def inside(p: Path, root: Path) -> bool:
+        return p == root or root in p.parents
+
+    # Microsoft's C++ runtime sits in System32 on most PCs, but a fresh Windows doesn't have it
+    # (it comes with other programs): it must come from the engine's own folder.
+    # (msvcp140.dll, vcruntime140.dll, ...; not msvcp_win.dll, which is part of Windows.)
+    import re
+
+    redist = re.compile(r"^(vcruntime|msvcp|concrt|vcomp|vccorlib)\d", re.IGNORECASE)
+
+    def allowed(d: str) -> bool:
+        p = Path(d).resolve()
+        if inside(p, home) or p == exe:
+            return True
+        return inside(p, windows) and not redist.match(p.name)
+
+    outside = [d for d in dlls if not allowed(d)]
+    return {
+        "frozen": bool(getattr(sys, "frozen", False)),
+        "python": sys.version.split()[0],
+        "home": str(home),
+        "dlls": len(dlls),
+        "outside": outside,
+    }
+
+
 def read_exact(stream, n: int) -> bytes:
     chunks, got = [], 0
     while got < n:
@@ -74,6 +134,7 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             "regions": {name: rect.to_json() for name, rect in REGIONS.items()},
             "threshold": THRESHOLD,
             "icons": reader.icon_count,
+            "runtime": runtime(),
         }
     if cmd == "detect":
         return detect()
@@ -93,6 +154,9 @@ def main() -> int:
     ap.add_argument("--assets", required=True, type=Path)
     ap.add_argument("--data", required=True, type=Path)
     ap.add_argument("--cache", type=Path, default=default_cache())
+    # Build check only (scripts/engine/check-clean.mjs): read one screenshot, print the reads and
+    # how the engine runs as one JSON line, exit. The app never uses it.
+    ap.add_argument("--selftest", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args()
     lower_priority()
     try:
@@ -103,6 +167,11 @@ def main() -> int:
         log(traceback.format_exc())
         return 1
     log(f"ready: {reader.icon_count} item icons")
+    if args.selftest:
+        img = cv2.imdecode(np.fromfile(str(args.selftest), dtype=np.uint8), cv2.IMREAD_COLOR)
+        reads = reader.read(Frame.from_screenshot(img))
+        print(json.dumps({"reads": reads, "runtime": runtime()}), flush=True)
+        return 0
     stdin, stdout = sys.stdin.buffer, sys.stdout
     while True:
         line = stdin.readline()

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { app, BrowserWindow, nativeImage, session } from 'electron'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { CaptureConfig, CaptureFrame, LiveGameWindow, LiveReads, LiveState } from '../../renderer/src/types/live'
+import type { CaptureConfig, CaptureFrame, LiveGameWindow, LivePhase, LiveReads, LiveState } from '../../renderer/src/types/live'
 import { log } from '../log'
 import { CaptureWindow } from './capture'
 import { Engine, type EngineRegion } from './engine'
@@ -14,6 +14,12 @@ import { Engine, type EngineRegion } from './engine'
 // - Capture (only with Settings > Live capture on, off by default): while TFT's window is open
 //   and not minimised, the hidden capture window streams that one window and sends its regions
 //   about FPS times a second; each goes to the engine unless it's still busy with the last one.
+// - Lobby or match (game.phase): the client process is the same in both, so only pixels can
+//   tell. Each read says whether the match HUD is on screen (engine/squire_engine/hud.py). The
+//   HUD seen: a match, at once. No HUD: the lobby, but a match only ends after LOBBY_AFTER_MS of
+//   no HUD in a row (a carousel, a stray frame or alt-tab art never ends it). Without capture
+//   (Live capture off) there are no pixels: the phase is "open" (TFT runs, lobby or match
+//   unknown); with capture on but paused (window minimised), the last phase stays.
 // - The page gets the whole state pushed on every change (IpcChannels.liveState).
 //
 // The test harness never captures (it may show a screenshot fixture instead, below).
@@ -21,6 +27,8 @@ import { Engine, type EngineRegion } from './engine'
 const DETECT_MS = 2000
 const FPS = 2
 const MAX_CAPTURE_HEIGHT = 1440
+/** No HUD for this long in a row ends a match. */
+const LOBBY_AFTER_MS = 30000
 
 interface DetectResult {
   running: boolean
@@ -73,7 +81,7 @@ class LiveService {
     engine: 'off',
     engineMessage: null,
     autoCapture: false,
-    game: { running: false, window: null, since: null },
+    game: { running: false, window: null, since: null, phase: 'closed', matchSince: null },
     capture: 'off',
     captureMessage: null,
     reads: null,
@@ -87,6 +95,8 @@ class LiveService {
   private timer: NodeJS.Timeout | null = null
   private capturing: { hwnd: number; width: number; height: number } | null = null
   private lastPushed = ''
+  /** When the HUD was last missing with no HUD seen since (start of the current no-HUD run). */
+  private noHudSince: number | null = null
 
   init(): void {
     this.state.autoCapture = loadAutoCapture()
@@ -176,8 +186,16 @@ class LiveService {
       ? { title: w.title, width: w.client.width, height: w.client.height, minimized: w.minimized, fillsMonitor: w.fillsMonitor }
       : null
     const since = det.running ? (this.state.game.since ?? Date.now()) : null
-    this.set({ game: { running: det.running, window, since } })
-    if (!det.running) this.set({ reads: null, readAt: null })
+    const g = this.state.game
+    let phase: LivePhase = g.phase
+    if (!det.running) phase = 'closed'
+    else if (!this.state.autoCapture || harness) phase = this.state.fixture ? g.phase : 'open'
+    else if (phase === 'closed') phase = 'open' // capture on: lobby / match once frames arrive
+    this.set({ game: { running: det.running, window, since, phase, matchSince: phase === 'match' ? g.matchSince : null } })
+    if (!det.running) {
+      this.noHudSince = null
+      this.set({ reads: null, readAt: null })
+    }
 
     const want = this.state.autoCapture && !harness && w !== null && !w.minimized && w.client.width > 0
     if (!want) {
@@ -246,9 +264,29 @@ class LiveService {
     try {
       const reads = await this.engine.request<LiveReads>('read', { width, height }, regions)
       this.set({ reads, readAt: Date.now() })
+      this.updatePhase(reads)
     } catch (err) {
       log.warn('Live read failed:', (err as Error).message)
     }
+  }
+
+  /** Lobby or match from one read's HUD verdict (see the top of this file). */
+  private updatePhase(reads: LiveReads): void {
+    const g = this.state.game
+    if (!g.running && !this.state.fixture) return
+    const now = Date.now()
+    const hud = reads.hud?.value ?? null
+    let phase = g.phase
+    if (hud === true) {
+      this.noHudSince = null
+      phase = 'match'
+    } else if (hud === false) {
+      this.noHudSince ??= now
+      if (phase !== 'match' || now - this.noHudSince >= LOBBY_AFTER_MS) phase = 'lobby'
+    } // null (unsure): keep what we knew
+    if (phase === g.phase) return
+    log.info(`Live: ${phase === 'match' ? 'match started' : g.phase === 'match' ? 'match ended' : phase}`)
+    this.set({ game: { ...g, phase, matchSince: phase === 'match' ? now : null } })
   }
 
   /** Test harness: crop a screenshot like the capture page does and read it once. */

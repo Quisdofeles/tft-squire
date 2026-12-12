@@ -493,7 +493,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     const beforeDrag = await listNames('.prio')
     await drag('.prio .item-list .edit-chip__body', 0, '.prio .item-list .edit-chip__body', 2)
     const afterDrag = await listNames('.prio')
-    check('Dragging an item moves it (the others make room), and does not remove it', afterDrag.length === 9 && afterDrag[2] === beforeDrag[0] && afterDrag[0] === beforeDrag[1], afterDrag.join(', '))
+    check('Dragging an item moves it (the others make room), and does not remove it', afterDrag.length === 9 && afterDrag[2] === beforeDrag[0] && afterDrag[0] === beforeDrag[1], `before: ${beforeDrag.join(', ')} | after: ${afterDrag.join(', ')}`)
     await js(`document.querySelectorAll('.prio .item-list .edit-chip__body')[0].focus()`)
     await key('Right', ['alt'])
     const afterKey = await listNames('.prio')
@@ -831,9 +831,11 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Margins: the Guide ends as far above the window bottom as the page starts below its top; sidebar-to-content gap = card gap', Math.abs(marg.top - marg.bottom) <= 1 && Math.abs(marg.sideGap - marg.gap) <= 1, JSON.stringify(marg))
     const guideBottoms = await js(`[...document.querySelectorAll('.ov-guide .guide__units')].map((u) => Math.round(u.getBoundingClientRect().bottom))`)
     check('Guide: every section\'s champions sit at the bottom of the card, level', guideBottoms.length > 0 && new Set(guideBottoms).size === 1 && Math.abs(guideBottoms[0] - (await js(`document.querySelector('.ov-guide').getBoundingClientRect().bottom - parseFloat(getComputedStyle(document.querySelector('.ov-guide')).paddingBottom)`))) <= 2, guideBottoms.join())
-    // The spare height under each row's chips is the same (no big gap left under Augments).
-    const condRows = await js(`[...document.querySelectorAll('.ov-conds .conds__row')].map((r) => { const last = [...r.querySelectorAll('.meta-chip')].pop(); return Math.round(r.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) })`)
-    check('Conditions: the space under each row is the same (spread evenly)', condRows.length === 3 && Math.max(...condRows) - Math.min(...condRows) <= 3, condRows.join())
+    // The spare height under each row's chips is the same (no big gap left under Augments). Measured
+    // inside each row's padding (the last row has none at the bottom). The Items row was emptied
+    // above, and empty rows are hidden on the overview, so two rows are left.
+    const condRows = await js(`[...document.querySelectorAll('.ov-conds .conds__row')].map((r) => { const last = [...r.querySelectorAll('.meta-chip')].pop(); return Math.round(r.getBoundingClientRect().bottom - parseFloat(getComputedStyle(r).paddingBottom) - last.getBoundingClientRect().bottom) })`)
+    check('Conditions: the space under each row is the same (spread evenly)', condRows.length === 2 && Math.max(...condRows) - Math.min(...condRows) <= 3, condRows.join())
     const statLeft = await js(`(() => { const c = document.querySelector('.ov-stats'), pl = c.getBoundingClientRect().left + parseFloat(getComputedStyle(c).paddingLeft); return [...c.querySelectorAll('.card__title, .ov-line > span:first-child')].map((e) => Math.round(e.getBoundingClientRect().left - pl)) })()`)
     check('Stats: the title and every label (Avg place, Top 4, Win too) start at the same left edge', statLeft.length === 8 && statLeft.every((x) => Math.abs(x) <= 1), statLeft.join())
     // user-full-test (a meta comp here): every card but the Guide and Conditions.
@@ -976,7 +978,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await click('.tl-row[data-tier-letter="S"] .tl-carry[aria-label^="Open Jazz Zeri"]', 0)
     await wait(400)
     check('Click a comp opens the overview', /comp-overview/.test(wc.getURL()) && (await count('.hero')) === 1)
-    check('Overview: Flex units shown; an old comp has no Item priority or Exodia card (empty)', (await count('.ov-flex .unit-hex')) === 3 && (await count('.ov-prio, .ov-exodia')) === 0)
+    check('Overview: Flex units shown; an old comp still shows Item priority and Exodia, empty', (await count('.ov-flex .unit-hex')) === 3 && (await count('.ov-prio, .ov-exodia')) === 2 && /No items yet/.test((await text('.ov-prio')) ?? '') && /No items yet/.test((await text('.ov-exodia')) ?? ''))
     await click('.ov-head__back')
     await wait(400)
     check('Back returns to Team compositions', /#\/tier-list/.test(wc.getURL()) && (await count('.tl-carry')) >= 4)

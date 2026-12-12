@@ -582,6 +582,15 @@
     "trait": "DA_Hitmaker19"
   },
   {
+    "id": "DA_Hyperpop19_Emblem",
+    "name": "Hyperpop Emblem",
+    "kind": "emblem",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Hyperpop19_Emblem.png",
+    "trait": "DA_GlitterBomb19"
+  },
+  {
     "id": "DA_IllBeats19_Emblem",
     "name": "IllBeats Emblem",
     "kind": "emblem",

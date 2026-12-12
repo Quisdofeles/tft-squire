@@ -38,6 +38,12 @@
       "name": "League of Legends Wiki (TFT champion skins)",
       "url": "https://wiki.leagueoflegends.com/en-us/Category:TFT_champion_skins",
       "used": "full-size backgrounds: the set's own champion art, ~1006x596 (94 champions)"
+    },
+    {
+      "name": "CommunityDragon (Unreal export, emblems)",
+      "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/",
+      "used": "emblems the item list was missing, from the game's emblem icons (Hyperpop): scripts/data/emblems.mjs",
+      "version": "19.1.0"
     }
   ],
   "harvestedAt": "2026-12-05T20:19:45.862Z",

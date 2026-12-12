@@ -23,7 +23,7 @@ export interface LiveBenchSlot extends LiveItemRead {
 }
 
 export interface LiveUnit {
-  /** Health bar colour: green (yours) or red. */
+  /** Health bar colour: green = your unit, red = an enemy's. */
   bar: 'green' | 'red' | 'other'
   /** The bar's right end and top, as fractions of the window. */
   x: number
@@ -33,6 +33,9 @@ export interface LiveUnit {
 
 export interface LiveReads {
   window: { width: number; height: number; aspectSupported: boolean }
+  /** Is the match HUD on screen (true = a match, false = none: lobby, loading; null = unsure).
+   *  found = how many of its four fixed parts were matched; anchors = each one's score. */
+  hud: LiveRead<boolean> & { found: number; anchors: Record<string, number | null> }
   gold: LiveRead<number>
   bench: LiveBenchSlot[]
   units: LiveUnit[]
@@ -53,6 +56,16 @@ export interface LiveGameWindow {
 export type LiveEngineStatus = 'off' | 'starting' | 'ready' | 'unavailable' | 'error'
 export type LiveCaptureStatus = 'off' | 'waiting' | 'running' | 'error'
 
+/**
+ * Where the player is:
+ * - closed: the TFT client isn't running.
+ * - open: it runs, but without Live capture there are no pixels to tell the lobby from a match
+ *   (the client process is the same in both).
+ * - lobby: capture runs and the match HUD isn't on screen (lobby, loading screen).
+ * - match: the match HUD is on screen.
+ */
+export type LivePhase = 'closed' | 'open' | 'lobby' | 'match'
+
 export interface LiveState {
   engine: LiveEngineStatus
   engineMessage: string | null
@@ -62,8 +75,11 @@ export interface LiveState {
     /** The TFT client process is running (from the process list). */
     running: boolean
     window: LiveGameWindow | null
-    /** When the process was first seen running (ms since epoch), for "Live for 00:00". */
+    /** When the process was first seen running (ms since epoch). */
     since: number | null
+    phase: LivePhase
+    /** When the current match was first seen (ms since epoch), for "Live for 00:00". */
+    matchSince: number | null
   }
   capture: LiveCaptureStatus
   captureMessage: string | null
