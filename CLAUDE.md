@@ -279,10 +279,11 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   only inside their tier; the user's own comps join with "Show on tier list" in My comps, carry
   a person badge (paper hex, top-right; "Your comp" in the legend) and move to any tier. Items /
   Augments: the dev's tiers, reorder inside a tier only, no Edit tiers; clicking an item opens
-  its popup (champions it's good on, view only); augments have no popup. Augments has two
-  filters, Rarity (Show All / Silver / Gold / Prismatic, from the game data; augments with no
+  its popup (champions it's good on, view only); augments have no popup. Augments has a search
+  box (by name) and two filters, Rarity (Show All / Silver / Gold / Prismatic, from the game data; augments with no
   rarity show only under Show All) and Category (Show All / Combat / Econ / Item, meta data); they
-  combine, and an augment in several categories shows under each. Best in slot: view only.
+  combine (with the search too), and an augment in several categories shows under each. All Set 19
+  augments have a rarity (the last 7 set by hand 2026-12-12, in augments.json and overrides.json). Best in slot: view only.
   "Reset to default order" (Comps, Items, Augments) drops their own order. Live game, Help and
   Settings: the same in both modes.
 - **What dev mode adds:** the Dev mode page (sidebar link above Help, only while unlocked; the

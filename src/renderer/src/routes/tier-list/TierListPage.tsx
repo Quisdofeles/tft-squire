@@ -9,8 +9,8 @@
 //                 Alt+arrows) moves a comp; Ctrl+Z undoes. A plain click opens the Comp overview.
 //   Items:        Craftables / Radiants / Artifacts / Emblems. Click an item: the champions it's
 //                 good on (ItemChampionsModal).
-//   Augments:     Rarity (Silver / Gold / Prismatic) and Category (Combat / Econ / Item) filters,
-//                 combined; an augment in several categories shows under each. Dev mode: click an
+//   Augments:     search (by name), Rarity (Silver / Gold / Prismatic) and Category (Combat / Econ /
+//                 Item) filters, combined; an augment in several categories shows under each. Dev mode: click an
 //                 augment to set its categories (AugmentCategoriesModal).
 //   Best in slot: not a tier list: every champion with its best build (BisTab.tsx). Search + cost
 //                 filter.
@@ -311,6 +311,8 @@ function TierList({
   const [itemCat, setItemCat] = useState<ItemKind>('completed')
   const [augRarity, setAugRarity] = useState<AugmentTier | null>(null)
   const [augCat, setAugCat] = useState<AugmentCategory | null>(null)
+  const [augQ, setAugQ] = useState('')
+  const augQuery = augQ.trim().toLowerCase()
   const [openItem, setOpenItem] = useState<string | null>(null)
   const [openAugment, setOpenAugment] = useState<string | null>(null)
   useEffect(() => {
@@ -371,6 +373,7 @@ function TierList({
     // Augments with no rarity in the game data show only under "Show All".
     .filter((a) => !augRarity || a.tier === augRarity)
     .filter((a) => !augCat || (set.augmentCategories[a.id] ?? []).includes(augCat))
+    .filter((a) => !augQuery || a.name.toLowerCase().includes(augQuery))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((a) => ({ id: a.id, name: a.name, tipId: a.id, icon: <AugmentTile augment={a} /> }))
   const rankedView = (kind: 'items' | 'augments', all: RankedEntry[]) => {
@@ -445,6 +448,10 @@ function TierList({
         )}
         {tab === 'augments' && (
           <div className="tl-toolbar__end">
+            <label className="search tl-search">
+              <Search />
+              <input className="field" type="search" placeholder="Search augments" value={augQ} onChange={(e) => setAugQ(e.target.value)} />
+            </label>
             <Select
               variant="toolbar"
               label="Rarity"
@@ -588,7 +595,7 @@ function TierList({
               editing={editing}
               view={view}
               noun="augments"
-              filtered={!!(augRarity || augCat)}
+              filtered={!!(augRarity || augCat || augQuery)}
               onRank={rank('augments')}
               onReorder={reorder('augments')}
               // Dev mode: click an augment to set its categories. Users get no augment popup.

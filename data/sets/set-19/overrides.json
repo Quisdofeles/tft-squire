@@ -31,7 +31,8 @@
     "[round 2] Trait Heartsteel: Blitz also lists a prismatic version at 7 (quest/augment variant). Not added as a breakpoint.",
     "[round 2] Trait Manager (3): our style \"silver\" vs Blitz \"gold\". Kept ours.",
     "[round 2] Trait Pentakill: Blitz also lists a prismatic version at 7 (quest/augment variant). Not added as a breakpoint.",
-    "[round 2] Trait True Damage: Blitz also lists a prismatic version at 5 (quest/augment variant). Not added as a breakpoint."
+    "[round 2] Trait True Damage: Blitz also lists a prismatic version at 5 (quest/augment variant). Not added as a breakpoint.",
+    "[2026-12-12] Rarities for the 7 augments that had none (tftanalytics.com/en/augments, tft.ninja, blitz.gg, tftdesk.com, tftacademy.com, seemeta.com): Bundle o' Shrooms II gold, Jeweled Lotus gold (Jeweled Lotus II is prismatic), Management Track+ prismatic, Pandora's Items II++ gold, Pyramid Scheme prismatic (its Level 2-7 copies are silver), Tons of Stats! gold (44 Health), TONS of Stats! prismatic (88 Health)."
   ],
   "set": {
     "name": "Prismatic Tour",
@@ -3582,6 +3583,34 @@
     "DA_ZZRotAugment": {
       "_name": "Zz'Rot Portal",
       "tier": "gold"
+    },
+    "DA_BundleOShrooms": {
+      "_name": "Bundle o' Shrooms II",
+      "tier": "gold"
+    },
+    "DA_JeweledLotus_I": {
+      "_name": "Jeweled Lotus",
+      "tier": "gold"
+    },
+    "DA_Augment19_Manager_ManagementTrackPlus": {
+      "_name": "Management Track+",
+      "tier": "prismatic"
+    },
+    "DA_PandorasItemsIIPlusPlus": {
+      "_name": "Pandora's Items II++",
+      "tier": "gold"
+    },
+    "DA_19_PyramidScheme": {
+      "_name": "Pyramid Scheme",
+      "tier": "prismatic"
+    },
+    "DA_TonsOfStatsI": {
+      "_name": "Tons of Stats!",
+      "tier": "gold"
+    },
+    "DA_TonsOfStatsII": {
+      "_name": "TONS of Stats!",
+      "tier": "prismatic"
     }
   }
 }

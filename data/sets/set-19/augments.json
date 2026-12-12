@@ -345,7 +345,7 @@
   {
     "id": "DA_BundleOShrooms",
     "name": "Bundle o' Shrooms II",
-    "tier": null,
+    "tier": "gold",
     "description": "Gain 11 mushrooms, which each grant either 1 reroll, 2 XP, or 3 Tactician Health.\r\n\r\n<rules>Mushrooms have a small chance to be HUGE and grant double loot.</>",
     "iconPath": "set-19/augments/DA_BundleOShrooms.png"
   },
@@ -1234,7 +1234,7 @@
   {
     "id": "DA_JeweledLotus_I",
     "name": "Jeweled Lotus",
-    "tier": null,
+    "tier": "gold",
     "description": "Your team gains 15% Critical Strike Chance and <Keyword>Precision.</>\r\n\r\n<Rules>Precision: Ability damage can critically strike. Additional Precision grants 10% Critical Strike Damage.</>",
     "iconPath": "set-19/augments/DA_JeweledLotus_I.png"
   },
@@ -1423,7 +1423,7 @@
   {
     "id": "DA_Augment19_Manager_ManagementTrackPlus",
     "name": "Management Track+",
-    "tier": null,
+    "tier": "prismatic",
     "description": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold. \r\n\r\nAfter collecting 25 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
     "iconPath": "set-19/augments/DA_Augment19_Manager_ManagementTrackPlus.png"
   },
@@ -1570,7 +1570,7 @@
   {
     "id": "DA_PandorasItemsIIPlusPlus",
     "name": "Pandora's Items II++",
-    "tier": null,
+    "tier": "gold",
     "description": "Round start: items on your bench are randomized.\r\n\r\nGain 2 random components and 7 gold.",
     "iconPath": "set-19/augments/DA_PandorasItemsIIPlusPlus.png"
   },
@@ -1696,7 +1696,7 @@
   {
     "id": "DA_19_PyramidScheme",
     "name": "Pyramid Scheme",
-    "tier": null,
+    "tier": "prismatic",
     "description": "After fighting a player who isn't in the Pyramid Scheme, steal 3 gold from them and give them a weaker copy of this augment. \r\n\r\nRound Start: Gain 1 gold per player in the Scheme, or 10 gold if all players are in the Scheme",
     "iconPath": "set-19/augments/DA_19_PyramidScheme.png"
   },
@@ -2228,14 +2228,14 @@
   {
     "id": "DA_TonsOfStatsI",
     "name": "Tons of Stats!",
-    "tier": null,
+    "tier": "gold",
     "description": "Your team gains 44 Health, 4% Attack Damage, 4% Ability Power, 4 Armor, 4 Magic Resist, 4% Attack Speed, and 4 Mana.",
     "iconPath": "set-19/augments/DA_TonsOfStatsI.png"
   },
   {
     "id": "DA_TonsOfStatsII",
     "name": "TONS of Stats!",
-    "tier": null,
+    "tier": "prismatic",
     "description": "Your team gains 88 Health, 8% Attack Damage, 8% Ability Power, 8 Armor, 8 Magic Resist, 8% Attack Speed, and 8 Mana.",
     "iconPath": "set-19/augments/DA_TonsOfStatsII.png"
   },
