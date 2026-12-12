@@ -1,20 +1,19 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-11T02:11:51.812Z",
+  "publishedAt": "2026-12-12T00:22:19.868Z",
   "comps": [
     {
-      "format": 9,
+      "format": 10,
       "id": "imported-team-deuf",
       "name": "Choreographer Arhi",
       "origin": "meta",
       "onTierList": true,
       "setId": "set-19",
-      "patch": "19.1",
+      "patch": "19.1c",
       "tier": "S",
       "order": null,
       "playstyle": {
-        "speed": "fast8",
-        "difficulty": null
+        "speed": "fast8"
       },
       "board": [
         {
@@ -119,14 +118,25 @@
         }
       ],
       "itemPriority": [
-        "DA_JeweledGauntlet",
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_NeedlesslyLargeRod",
         "DA_SpearOfShojin",
-        "DA_RabadonsDeathcap",
-        "DA_Morellonomicon",
-        "DA_SteraksGage",
-        "DA_GargoyleStoneplate"
+        "DA_JeweledGauntlet",
+        "DA_GargoyleStoneplate",
+        "DA_SteraksGage"
       ],
-      "augments": [],
+      "flexUnits": [
+        "DA_DrMundo19",
+        "DA_Nidalee19",
+        "DA_Rakan19",
+        "DA_Sona19"
+      ],
+      "exodia": [
+        "DA_Artifact_Dawncore",
+        "DA_Artifact_BlightingJewel",
+        "DA_ChaliceOfPower",
+        "DA_JeweledGauntletRadiant"
+      ],
       "guide": {
         "whenToPlay": {
           "text": "Play this when you open strong with AP units and pick up AP items early. It's best when you can upgrade Neeko or Zoe early, or when you hit a strong Ahri or Mel collab. It's a flexible comp, so it works from most early boards. Roll aggressively at level 8.",
@@ -206,13 +216,7 @@
         "playRate": "average"
       },
       "trend": "falling",
-      "level9": [],
-      "earlyUnits": [],
-      "flexUnits": [],
-      "altBuilds": [],
-      "augmentPath": [],
-      "personalResults": [],
-      "updatedAt": "2026-12-11T02:10:45.500Z"
+      "updatedAt": "2026-12-11T23:52:12.055Z"
     },
     {
       "format": 8,
