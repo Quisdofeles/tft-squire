@@ -12,7 +12,7 @@
 // drawn; the wheel, trackpad, keyboard (it's focusable) and dragging still scroll it. A soft fade
 // cuts the grid off at the bottom (and at the top once scrolled).
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ItemIcon, UnitHex } from '../../components/game'
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Search, Trash } from '../../components/icons'
 import { Modal } from '../../components/Modal'
@@ -20,12 +20,11 @@ import { useToast } from '../../components/Toast'
 import { useTextTip } from '../../components/tooltip'
 import { isDev } from '../../lib/mode'
 import { usePatchSet, useSetData } from '../../lib/set-data'
+import { useDragScroll } from './drag-scroll'
 import { BIS_BUILD_SIZE, type Champion, type ChampionBis, type ChampionCost, type ItemKind, MAX_BIS_BUILDS } from '../../types'
 
 const COSTS: ChampionCost[] = [1, 2, 3, 4, 5, 7]
 const NO_BIS: ChampionBis = { builds: [] }
-/** A press that moves further than this (px) is a drag-scroll, not a click. */
-const DRAG_SLOP = 5
 
 export function BisTab({ search, costs, setCosts }: { search: string; costs: number[]; setCosts: (c: number[]) => void }) {
   const { set, lk } = useSetData()
@@ -56,7 +55,7 @@ export function BisTab({ search, costs, setCosts }: { search: string; costs: num
           ))}
         </div>
       </div>
-      <div ref={scroller} className="tl-bis__scroll" tabIndex={0} aria-label="Champions" data-scrolled={scrolled || undefined}>
+      <div ref={scroller} className="tl-scroll tl-bis__scroll" tabIndex={0} aria-label="Champions" data-scrolled={scrolled || undefined}>
         {shown.length === 0 ? (
           <div className="card page-state">
             <p className="page-state__text">No champions match.</p>
@@ -84,69 +83,6 @@ export function BisTab({ search, costs, setCosts }: { search: string; costs: num
       {opened && <BisDetail champion={opened} bis={bis(opened.id)} onClose={() => setOpen(null)} />}
     </div>
   )
-}
-
-/**
- * Drag to scroll (the grid has no scrollbar to grab). A press that moves more than DRAG_SLOP
- * scrolls instead of clicking the tile under it. Returns whether the area is scrolled down (for
- * the top fade).
- */
-function useDragScroll(ref: React.RefObject<HTMLDivElement | null>): boolean {
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let start: { y: number; top: number; id: number } | null = null
-    let dragged = false
-    // Moves and the release are followed on the window, so the drag keeps going when the pointer
-    // leaves the grid (above it, onto the header, or out of the window).
-    const move = (e: PointerEvent): void => {
-      if (!start || e.pointerId !== start.id) return
-      const dy = e.clientY - start.y
-      if (!dragged && Math.abs(dy) < DRAG_SLOP) return
-      if (!dragged) {
-        dragged = true
-        el.dataset.dragging = 'true'
-      }
-      el.scrollTop = start.top - dy
-    }
-    const up = (e: PointerEvent): void => {
-      if (!start || e.pointerId !== start.id) return
-      start = null
-      delete el.dataset.dragging
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-    }
-    const down = (e: PointerEvent): void => {
-      if (e.button !== 0) return
-      start = { y: e.clientY, top: el.scrollTop, id: e.pointerId }
-      dragged = false
-      window.addEventListener('pointermove', move)
-      window.addEventListener('pointerup', up)
-      window.addEventListener('pointercancel', up)
-    }
-    // A drag ends with a click on whatever is under the pointer: swallow that one.
-    const click = (e: MouseEvent): void => {
-      if (!dragged) return
-      dragged = false
-      e.preventDefault()
-      e.stopPropagation()
-    }
-    const onScroll = (): void => setScrolled(el.scrollTop > 0)
-    el.addEventListener('pointerdown', down)
-    el.addEventListener('click', click, true)
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      el.removeEventListener('pointerdown', down)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-      el.removeEventListener('click', click, true)
-      el.removeEventListener('scroll', onScroll)
-    }
-  }, [ref])
-  return scrolled
 }
 
 function BisTile({ champion, bis, onOpen }: { champion: Champion; bis: ChampionBis; onOpen: () => void }) {

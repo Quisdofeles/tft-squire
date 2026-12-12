@@ -64,6 +64,7 @@ import { applyPatches, canMove, devPatches, displayOrder, planMove } from './com
 import { AugmentCategoriesModal } from './AugmentCategoriesModal'
 import { ItemChampionsModal } from './ItemChampionsModal'
 import { BisTab } from './BisTab'
+import { useDragScroll } from './drag-scroll'
 import { CompsTab } from './CompsTab'
 import { ItemSquare, type RankedEntry, RankedTab } from './RankedTab'
 import type { View } from './TierRows'
@@ -123,7 +124,7 @@ export default function TierListPage() {
     ) : null
 
   return (
-    <div className={`page page--tier-list${tab === 'bis' ? ' page--fill' : ''}`}>
+    <div className={`page page--tier-list${tab !== 'comps' ? ' page--fill' : ''}`}>
       {body ? (
         <>
           <PageHeader first={title[0]} second={title[1]} />
@@ -212,6 +213,8 @@ function TierList({
   // ---- Moving comps between / inside tiers (drag and drop, Alt+arrows). Saved right away. ----
   // Each undo entry puts one move back (and returns whether that worked).
   const undoStack = useRef<(() => Promise<boolean>)[]>([])
+  const rankedScroller = useRef<HTMLDivElement>(null)
+  const rankedScrolled = useDragScroll(rankedScroller, '[draggable="true"]', tab)
   const [focusId, setFocusId] = useState<string | null>(null)
   const applyLocal = useCallback(
     (patches: CompTierPatch[]) =>
@@ -556,31 +559,44 @@ function TierList({
             onMove={(id, tier, index) => moveComp(id, tier, index, document.activeElement?.getAttribute('data-comp-id') === id)}
           />
         ))}
-      {tab === 'items' && (
-        <RankedTab
-          {...rankedView('items', itemEntries)}
-          editing={editing}
-          view={view}
-          noun="items"
-          openLabel="champions it's good on"
-          onRank={rank('items')}
-          onReorder={reorder('items')}
-          onOpen={setOpenItem}
-        />
-      )}
-      {tab === 'augments' && (
-        <RankedTab
-          {...rankedView('augments', augmentEntries)}
-          editing={editing}
-          view={view}
-          noun="augments"
-          filtered={!!(augRarity || augCat)}
-          onRank={rank('augments')}
-          onReorder={reorder('augments')}
-          // Dev mode: click an augment to set its categories. Users get no augment popup.
-          onOpen={dev ? setOpenAugment : undefined}
-          openLabel="set its categories"
-        />
+      {(tab === 'items' || tab === 'augments') && (
+        // Only the tier rows scroll, like Best in slot. Drag-to-scroll starts on empty space only:
+        // pressing a tile drags it (reorder).
+        <div
+          ref={rankedScroller}
+          className="tl-scroll tl-ranked__scroll"
+          tabIndex={0}
+          aria-label={tab === 'items' ? 'Item tiers' : 'Augment tiers'}
+          data-scrolled={rankedScrolled || undefined}
+        >
+          {tab === 'items' ? (
+            <RankedTab
+              key="items"
+              {...rankedView('items', itemEntries)}
+              editing={editing}
+              view={view}
+              noun="items"
+              openLabel="champions it's good on"
+              onRank={rank('items')}
+              onReorder={reorder('items')}
+              onOpen={setOpenItem}
+            />
+          ) : (
+            <RankedTab
+              key="augments"
+              {...rankedView('augments', augmentEntries)}
+              editing={editing}
+              view={view}
+              noun="augments"
+              filtered={!!(augRarity || augCat)}
+              onRank={rank('augments')}
+              onReorder={reorder('augments')}
+              // Dev mode: click an augment to set its categories. Users get no augment popup.
+              onOpen={dev ? setOpenAugment : undefined}
+              openLabel="set its categories"
+            />
+          )}
+        </div>
       )}
       {tab === 'bis' && <BisTab search={bisQ} costs={bisCosts} setCosts={setBisCosts} />}
       {openItem && <ItemChampionsModal itemId={openItem} onClose={() => setOpenItem(null)} />}

@@ -7,6 +7,8 @@
 //   SQUIRE_OUT     output folder (default: screenshots/, gitignored)
 //   SQUIRE_SIZES   e.g. "1280x720,1920x1080" (default: the five sizes in docs/redesign-plan.md)
 //   SQUIRE_ROUTES  e.g. "builder,comp-overview-stress" (default: every shot in SHOTS)
+//   SQUIRE_META_SETS  a meta.json file whose "sets" (tier lists, Best in slot...) the test copy
+//                  uses (default: none, every tier empty), e.g. a downloaded published copy
 //
 // Uses an offscreen window, so sizes bigger than the screen work. Test comps from
 // fixtures/comps/ are copied into the temporary user data folder (as the user's own comps); the
@@ -107,7 +109,9 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   const bundle = join(app.getPath('userData'), 'meta-bundle.json')
   const metaDir = resolve('scripts/harness/fixtures/meta')
   const metaComps = readdirSync(metaDir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(metaDir, f), 'utf-8')))
-  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: metaComps, sets: {} }))
+  // SQUIRE_META_SETS: take the sets part (tier lists, Best in slot, ...) from that meta.json copy.
+  const sets = process.env.SQUIRE_META_SETS ? JSON.parse(readFileSync(process.env.SQUIRE_META_SETS, 'utf-8')).sets : {}
+  writeFileSync(bundle, JSON.stringify({ metaFormat: 1, publishedAt: '2026-01-01T00:00:00.000Z', comps: metaComps, sets }))
   rmSync(join(app.getPath('userData'), 'dev'), { recursive: true, force: true })
   rmSync(join(app.getPath('userData'), 'meta'), { recursive: true, force: true })
   process.env.SQUIRE_META_BUNDLE = bundle

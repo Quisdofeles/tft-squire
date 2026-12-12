@@ -31,7 +31,12 @@ export interface GameNames {
   items: Map<string, string>
   augments: Map<string, string>
   traits: Map<string, string>
+  /** Item id -> kind (component, completed, emblem, radiant, artifact, support). */
+  itemKinds: Map<string, string>
 }
+
+/** Item kinds the Items tier list shows (Craftables, Radiants, Artifacts, Emblems). */
+const RANKED_ITEM_KINDS = ['completed', 'radiant', 'artifact', 'emblem']
 
 export type MetaPart = keyof MetaSet
 
@@ -74,7 +79,8 @@ export function loadGameNames(dataDir: string): Record<string, GameNames> {
     const dir = join(setsDir, id)
     if (!SET_ID.test(id) || !existsSync(join(dir, 'manifest.json'))) continue
     const names = (file: string): Map<string, string> => new Map((readJson(join(dir, file)) as { id: string; name: string }[]).map((x) => [x.id, x.name]))
-    out[id] = { champions: names('champions.json'), items: names('items.json'), augments: names('augments.json'), traits: names('traits.json') }
+    const itemKinds = new Map((readJson(join(dir, 'items.json')) as { id: string; kind: string }[]).map((x) => [x.id, x.kind]))
+    out[id] = { champions: names('champions.json'), items: names('items.json'), augments: names('augments.json'), traits: names('traits.json'), itemKinds }
   }
   return out
 }
@@ -287,6 +293,14 @@ export function checkBundle(bundle: Omit<MetaBundle, 'publishedAt'>, game: Recor
               seen.add(id)
             }
           }
+          // Not ranked = users never see it (they only get the ranked tiers). Not a blocker: a
+          // note, so a new or missed entry (Pyramid Scheme, a new emblem) gets noticed.
+          const shown = [...pool.keys()].filter((id) => kind === 'augments' || RANKED_ITEM_KINDS.includes(set.itemKinds.get(id) ?? ''))
+          const missing = shown.filter((id) => !seen.has(id)).map((id) => pool.get(id) ?? id)
+          if (missing.length)
+            warnings.push(
+              `Not on the ${kind === 'items' ? 'Items' : 'Augments'} tier list, so users don't see ${missing.length === 1 ? 'it' : 'them'} (${missing.length}): ${missing.sort((a, b) => a.localeCompare(b)).join(', ')}. Rank ${missing.length === 1 ? 'it' : 'them'} with Edit tiers (Unranked row, Show All).`
+            )
         }
       }
     }

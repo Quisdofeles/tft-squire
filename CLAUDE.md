@@ -341,7 +341,9 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   on the PC). It refuses to overwrite a publish the draft didn't start from (published from
   another PC meanwhile: Discard and redo). A failed publish (offline, expired token, …) keeps the
   draft and says what went wrong in plain words. **Discard draft** goes back to the published
-  copy. A realistic-looking experiment passes the junk check: read the change list.
+  copy. A realistic-looking experiment passes the junk check: read the change list. The page
+  also notes (never blocks) every augment, and every Craftable / Radiant / Artifact / Emblem,
+  that's on no tier: users only see ranked entries, so an unranked one is invisible to them.
 - **Clean data in the build:** `npm run package` / `release` run `scripts/meta/build-meta.mjs`
   after the release build: it downloads the published meta.json, checks it with the same rules
   (`meta-check.ts`, which Node runs directly, so that file stays plain: only `node:` and type
@@ -482,7 +484,10 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   build. `name` is only for reading the file; unknown ids are skipped; a champion with no builds
   shows "No builds yet". Dev mode edits builds in the champion's detail (add, edit, move,
   remove). Only the grid scrolls (no visible scrollbar; wheel, keyboard and drag), ending the
-  page margin above the window's bottom (`page--fill`).
+  page margin above the window's bottom (`page--fill`). **Items and Augments scroll the same
+  way** (only the tier rows; `.tl-scroll`, `routes/tier-list/drag-scroll.ts`); there, drag-to-
+  scroll starts only on empty space, since pressing a tile drags it to reorder. The Comps tab
+  still scrolls the whole page.
 - **Team codes** (`src/renderer/src/routes/builder/planner/share.ts`): Copy puts the in-game
   Team Planner code on the clipboard (`02` + ten 3-hex-digit champion codes, `000` = empty, +
   the set suffix such as `TFTSet19`; champions only). Right-click Copy (or its small arrow) for
@@ -512,8 +517,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   between the sidebar and the content, between cards, between tier rows and Best in slot tiles,
   and under the page header; the sidebar sits that far from the window edges too (`--edge`).
   Pages leave the same margin under their content as above it (`--page-pad-bottom` =
-  `--page-pad-top`). The pages that fill the window (Team builder, Comp overview, Best in slot:
-  `page--fill`) end that margin above the window's bottom, so not level with the sidebar's.
+  `--page-pad-top`). The pages that fill the window (Team builder, Comp overview, and the Items,
+  Augments and Best in slot tabs: `page--fill`) end that margin above the window's bottom, so not level with the sidebar's.
 - **Shell:** collapsible glass sidebar (232px, 16px from the window edges; collapsed = icon rail
   topped by the full mark, `--sidebar-mark`,
   remembered in localStorage): Team compositions, Team builder, Live game; Help and Settings at

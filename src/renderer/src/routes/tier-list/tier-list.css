@@ -691,8 +691,9 @@
 
 /* ---- Best in slot ---- */
 
-/* The page fills the window down to the sidebar's bottom edge (.page--fill, global.css); only
-   the grid scrolls, with no visible scrollbar, and fades out at its edges. */
+/* Best in slot, Items and Augments: the page fills the window (.page--fill, global.css); only
+   the grid / tier rows scroll (.tl-scroll), with no visible scrollbar, fading out at the edges.
+   Header, tabs and filters stay put. Drag to scroll: drag-scroll.ts. */
 .tl-bis {
   display: flex;
   flex-direction: column;
@@ -701,7 +702,7 @@
   min-height: 0;
 }
 
-.tl-bis__scroll {
+.tl-scroll {
   --fade-top: 0px;
   display: flex;
   flex-direction: column;
@@ -719,15 +720,15 @@
   mask-image: linear-gradient(to bottom, transparent 0, var(--mask-solid) var(--fade-top), var(--mask-solid) calc(100% - var(--bis-fade)), transparent 100%);
 }
 
-.tl-bis__scroll::-webkit-scrollbar {
+.tl-scroll::-webkit-scrollbar {
   display: none;
 }
 
-.tl-bis__scroll[data-scrolled] {
+.tl-scroll[data-scrolled] {
   --fade-top: var(--bis-fade-top);
 }
 
-.tl-bis__scroll[data-dragging] {
+.tl-scroll[data-dragging] {
   cursor: grabbing;
   user-select: none;
 }
