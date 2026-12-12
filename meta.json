@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T14:33:58.432Z",
+  "publishedAt": "2026-12-12T15:12:39.802Z",
   "comps": [
     {
       "format": 10,
@@ -11,7 +11,7 @@
       "setId": "set-19",
       "patch": "19.1c",
       "tier": "S",
-      "order": null,
+      "order": 2,
       "playstyle": {
         "speed": "fast8"
       },
@@ -216,7 +216,7 @@
         "playRate": "average"
       },
       "trend": "falling",
-      "updatedAt": "2026-12-12T14:32:22.577Z"
+      "updatedAt": "2026-12-12T14:36:30.798Z"
     },
     {
       "format": 10,
@@ -227,7 +227,7 @@
       "setId": "set-19",
       "patch": "19.1c",
       "tier": "S",
-      "order": null,
+      "order": 1,
       "playstyle": {
         "speed": "fast8"
       },
@@ -254,7 +254,7 @@
           "itemIds": [
             "DA_InfinityEdge",
             "DA_LastWhisper",
-            "DA_Mosher19_Emblem"
+            "DA_Deathblade"
           ],
           "slot": 6,
           "hex": {
@@ -268,8 +268,7 @@
           "star": 2,
           "itemIds": [
             "DA_BlueBuff",
-            "DA_Morellonomicon",
-            "DA_Mosher19_Emblem"
+            "DA_Morellonomicon"
           ],
           "slot": 7,
           "hex": {
@@ -283,7 +282,6 @@
           "star": 2,
           "itemIds": [
             "DA_Morellonomicon",
-            "DA_SpearOfShojin",
             "DA_VoidStaff"
           ],
           "slot": 4,
@@ -348,31 +346,99 @@
           }
         }
       ],
-      "itemPriority": [],
-      "flexUnits": [],
-      "exodia": [],
+      "itemPriority": [
+        "DA_Component_BFSword",
+        "DA_Component_SparringGloves",
+        "DA_Component_RecurveBow",
+        "DA_GargoyleStoneplate",
+        "DA_SpiritVisage"
+      ],
+      "flexUnits": [
+        "DA_Rell19",
+        "DA_Smeech19"
+      ],
+      "exodia": [
+        "DA_GargoyleStoneplate_Radiant",
+        "DA_SpiritVisage_Radiant",
+        "DA_Artifact_Fishbones",
+        "DA_Mosher19_Emblem"
+      ],
       "guide": {
         "whenToPlay": {
-          "text": "",
-          "championIds": []
+          "text": "Play this when you open with Classical units, especially Renata and Nasus. It's a strong pick if you can save gold early and unlock Thresh by mid Stage 3. Look for items that fit Jhin, since Samira can hold them until he shows up. ",
+          "championIds": [
+            "DA_RenataGlasc19",
+            "DA_Samira19",
+            "DA_Nasus19"
+          ]
         },
         "phase1": {
-          "text": "",
-          "championIds": []
+          "text": "Play Classical as early as you can, ideally built around Renata and Nasus. Samira can hold Jhin's items until you find him, but she's weak until she's 2-star. Until then, play your strongest board instead of forcing her in.",
+          "championIds": [
+            "DA_Lucian19",
+            "DA_Samira19",
+            "DA_RenataGlasc19",
+            "DA_Nasus19"
+          ]
         },
         "phase2": {
-          "text": "",
-          "championIds": []
+          "text": "Level up and add more frontline units to stay alive longer. Save gold heavily to build up interest. If things go well, you should unlock Thresh by the middle of Stage 3. Give him full items as soon as you get him.",
+          "championIds": [
+            "DA_RenataGlasc19",
+            "DA_Samira19",
+            "DA_Nasus19",
+            "DA_Galio19",
+            "DA_Thresh19"
+          ]
         },
         "phase3": {
-          "text": "",
-          "championIds": []
+          "text": "Once Thresh is unlocked, level to 8 around stage 4-1 or 4-2. Set up your board to unlock Vladimir. Roll for a 2-star Jhin, a 2-star Thresh, and Mel. Once you have them, level to 9 and look for Smeech and other 5 costs.",
+          "championIds": [
+            "DA_Lucian19",
+            "DA_Galio19",
+            "DA_Thresh19",
+            "DA_Jhin19",
+            "DA_Vladimir19",
+            "DA_Smeech19"
+          ]
         }
       },
       "conditions": {
-        "itemIds": [],
-        "units": [],
-        "augmentIds": []
+        "itemIds": [
+          "DA_Component_SparringGloves",
+          "DA_Component_BFSword",
+          "DA_Component_RecurveBow",
+          "DA_GargoyleStoneplate"
+        ],
+        "units": [
+          {
+            "championId": "DA_Lucian19",
+            "star": 1
+          },
+          {
+            "championId": "DA_RenataGlasc19",
+            "star": 1
+          },
+          {
+            "championId": "DA_Thresh19",
+            "star": 1
+          },
+          {
+            "championId": "DA_Jhin19",
+            "star": 1
+          }
+        ],
+        "augmentIds": [
+          "DA_SwordSmith1",
+          "DA_FocusedFire",
+          "DA_Swordsmith",
+          "DA_Classical19_CombatAugment",
+          "DA_SpiritOfRedemption",
+          "DA_EpicRolldown",
+          "DA_19_VirtuososCirclet",
+          "DA_SwordOverflow",
+          "DA_DeadlierBlades"
+        ]
       },
       "stats": {
         "avgPlace": 4.08,
@@ -381,7 +447,219 @@
         "playRate": "contested"
       },
       "trend": null,
-      "updatedAt": "2026-12-12T00:24:48.983Z"
+      "updatedAt": "2026-12-12T14:54:46.571Z"
+    },
+    {
+      "format": 10,
+      "id": "new-comp-gwvl",
+      "name": "Juggernaut Ashe",
+      "origin": "meta",
+      "onTierList": true,
+      "setId": "set-19",
+      "patch": "19.1c",
+      "tier": "S",
+      "order": 0,
+      "playstyle": {
+        "speed": "reroll2"
+      },
+      "board": [
+        {
+          "championId": "DA_Ashe19",
+          "carry": true,
+          "star": 3,
+          "itemIds": [
+            "DA_Deathblade",
+            "DA_LastWhisper",
+            "DA_InfinityEdge"
+          ],
+          "slot": 4,
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "championId": "DA_Ziggs19",
+          "carry": false,
+          "star": 3,
+          "itemIds": [],
+          "slot": 0,
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "championId": "DA_Annie19",
+          "carry": false,
+          "star": 3,
+          "itemIds": [
+            "DA_GargoyleStoneplate",
+            "DA_GargoyleStoneplate",
+            "DA_Crownguard"
+          ],
+          "slot": 2,
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "championId": "DA_Lulu19",
+          "carry": false,
+          "star": 3,
+          "itemIds": [
+            "DA_BlueBuff",
+            "DA_SpearOfShojin",
+            "DA_ArchangelsStaff"
+          ],
+          "slot": 3,
+          "hex": {
+            "row": 3,
+            "col": 1
+          }
+        },
+        {
+          "championId": "DA_Taric19",
+          "carry": false,
+          "star": 3,
+          "itemIds": [
+            "DA_SunfireCape",
+            "DA_Evenshroud"
+          ],
+          "slot": 1,
+          "hex": {
+            "row": 1,
+            "col": 1
+          }
+        },
+        {
+          "championId": "DA_Syndra19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 5,
+          "hex": {
+            "row": 2,
+            "col": 0
+          }
+        },
+        {
+          "championId": "DA_Yorick19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 6,
+          "hex": {
+            "row": 1,
+            "col": 0
+          }
+        },
+        {
+          "championId": "DA_Zac19",
+          "carry": false,
+          "star": 2,
+          "itemIds": [],
+          "slot": 7,
+          "hex": {
+            "row": 2,
+            "col": 2
+          }
+        }
+      ],
+      "itemPriority": [
+        "DA_Component_BFSword",
+        "DA_Component_SparringGloves",
+        "DA_SpearOfShojin",
+        "DA_ArchangelsStaff",
+        "DA_GargoyleStoneplate"
+      ],
+      "flexUnits": [
+        "DA_Taliyah19"
+      ],
+      "exodia": [
+        "DA_GargoyleStoneplate_Radiant",
+        "DA_DeathbladeRadiant",
+        "DA_Artifact_GoldCollector"
+      ],
+      "guide": {
+        "whenToPlay": {
+          "text": "Play this when you hit a 2-star Ziggs before stage 2-1. It's even better if you unlock Kobuko or Ashe in the Stage 1 creep rounds, and pick up items for Lulu early. It's a reroll comp, so you'll want a strong early board and the patience to save gold for 3-stars.",
+          "championIds": [
+            "DA_Ziggs19"
+          ]
+        },
+        "phase1": {
+          "text": "You can unlock Kobuko or Ashe during the Stage 1 creep rounds. Build Lulu's items first, then tank items for Ashe.",
+          "championIds": [
+            "DA_Ziggs19",
+            "DA_Kobuko19",
+            "DA_Taric19",
+            "DA_Lulu19",
+            "DA_Ashe19",
+            "DA_Annie19"
+          ]
+        },
+        "phase2": {
+          "text": "Level to 6 and roll for 2-star upgrades, so your board gets strong enough to win streak through Stage 3. Then save gold, and once you're above 50 gold, spend only the extra on rolls each round. Keep doing this until your units hit 3-star.",
+          "championIds": [
+            "DA_Ziggs19",
+            "DA_Taric19",
+            "DA_Lulu19",
+            "DA_Annie19",
+            "DA_Ashe19",
+            "DA_Syndra19"
+          ]
+        },
+        "phase3": {
+          "text": "Once your 3-star units are done, level up to fit more frontline and Beach Pop units. Put any leftover carry items on Taliyah.",
+          "championIds": [
+            "DA_Zac19",
+            "DA_Yorick19",
+            "DA_Taliyah19"
+          ]
+        }
+      },
+      "conditions": {
+        "itemIds": [
+          "DA_Component_BFSword",
+          "DA_Component_SparringGloves",
+          "DA_ArchangelsStaff"
+        ],
+        "units": [
+          {
+            "championId": "DA_Ziggs19",
+            "star": 2
+          },
+          {
+            "championId": "DA_Lulu19",
+            "star": 1
+          },
+          {
+            "championId": "DA_Ashe19",
+            "star": 1
+          },
+          {
+            "championId": "DA_Annie19",
+            "star": 1
+          }
+        ],
+        "augmentIds": [
+          "DA_Swiftstriker19_DeathByAThousandCuts",
+          "DA_SoloPlate",
+          "DA_TradeSector",
+          "DA_AllThatShimmers",
+          "DA_PrismaticTicket"
+        ]
+      },
+      "stats": {
+        "avgPlace": 4.06,
+        "top4": 60.2,
+        "win": 10.5,
+        "playRate": "uncontested"
+      },
+      "trend": "rising",
+      "updatedAt": "2026-12-12T15:12:35.386Z"
     }
   ],
   "sets": {
@@ -407,7 +685,18 @@
       },
       "bestInSlot": {
         "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
-        "champions": {}
+        "champions": {
+          "DA_Gnar19": {
+            "name": "Gnar",
+            "builds": [
+              [
+                "DA_GuinsoosRageblade",
+                "DA_KrakensFury",
+                "DA_LastWhisper"
+              ]
+            ]
+          }
+        }
       },
       "itemChampions": {
         "_about": "Which champions each item is good on: meta data, edited in the app in dev mode (Team compositions > Items, click an item) and published from the Dev mode page. Separate from Best in slot and item-tags.json. One entry per item id: champions = champion ids, best first. name is only there to make the file readable.",
