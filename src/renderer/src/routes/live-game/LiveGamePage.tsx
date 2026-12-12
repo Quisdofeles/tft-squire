@@ -1,19 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { LiveDot } from '../../components/LiveDot'
 import { PageHeader } from '../../components/PageHeader'
+import { SegPill } from '../../components/SegPill'
 import { assetUrl } from '../../lib/assets'
 import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
 import { useMode } from '../../lib/mode'
 import { useSetState } from '../../lib/set-data'
-import type { LiveFrameSave, LiveItemRead, LiveRead, LiveReadBrief, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
+import { LIVE_RATES, type LiveFrameSave, type LiveItemRead, type LiveRead, type LiveReadBrief, type LiveState, type LiveUnit, type LiveWindowInfo } from '../../types/live'
 import './live-game.css'
 
 // Live game: a plain, temporary readout of what the engine reads (the final design comes later).
 // Where the player is (closed / TFT open / lobby / match: src/main/live/index.ts), then gold,
 // the item bench, your units' and enemy units' items and augments, each with its confidence and
 // when it was last read. Reads under the engine's threshold show as uncertain instead of as a
-// value. "Live for" counts from the start of the match. Dev mode adds the window diagnostics:
+// value. "Live for" counts from the start of the match. Dev mode adds the Capture card (reads a
+// second, and live stats: real reads a second, read and copy times, dropped frames, and the CPU,
+// GPU and memory of TFT Squire's own processes, never the game's) and the window diagnostics:
 // every window of a TFT / Riot / League process, which one capture is on, and "Save last frame"
 // (two PNGs of what the engine was given: only ever on the button's click).
 
@@ -24,7 +27,10 @@ export default function LiveGamePage() {
   const patch = s.status === 'ready' ? `Patch ${s.value.set.manifest.patch}` : null
   const icons = useMemo(() => {
     const m = new Map<string, string>()
-    if (s.status === 'ready') for (const it of s.value.set.items) if (it.iconPath) m.set(it.id, it.iconPath)
+    if (s.status === 'ready') {
+      for (const it of s.value.set.items) if (it.iconPath) m.set(it.id, it.iconPath)
+      for (const a of s.value.set.augments) if (a.iconPath) m.set(a.id, a.iconPath)
+    }
     return m
   }, [s])
   const since = live?.game.phase === 'match' ? live.game.matchSince : null
@@ -48,6 +54,11 @@ export default function LiveGamePage() {
       {live && (live.game.phase === 'match' || live.fixture) && (live.reads || live.capture === 'running' || live.fixture) && (
         <section className="card live__card">
           <Reads live={live} now={now} icons={icons} />
+        </section>
+      )}
+      {dev && live && (
+        <section className="card live__card" data-testid="live-capture-stats">
+          <CaptureStats live={live} />
         </section>
       )}
       {dev && live && (
@@ -150,7 +161,7 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   const r = live.reads
   const updated = secondsAgo(live.readAt, now)
   if (!r) return <p className="live__muted">Waiting for the first read…</p>
-  const bench = r.bench.filter((b) => !b.empty)
+  const bench = r.bench.filter((b) => !b.empty || b.held)
   const yours = r.units.filter((u) => u.bar === 'green' && u.items.length > 0)
   const enemies = r.units.filter((u) => u.bar === 'red' && u.items.length > 0)
   return (
@@ -161,15 +172,15 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
       </p>
       <div className="live__row">
         <h3 className="live__label">Round</h3>
-        <ReadValue read={r.round} text={r.round.value ?? '—'} />
+        <ReadValue read={r.round} text={r.round.value ?? '—'} now={now} held={(v) => String(v)} />
       </div>
       <div className="live__row">
         <h3 className="live__label">Health</h3>
-        <ReadValue read={r.health} text={r.health.value === null ? '—' : String(r.health.value)} />
+        <ReadValue read={r.health} text={r.health.value === null ? '—' : String(r.health.value)} now={now} held={(v) => String(v)} />
       </div>
       <div className="live__row">
         <h3 className="live__label">Level</h3>
-        <ReadValue read={r.level} text={r.level.value === null ? '—' : String(r.level.value)} />
+        <ReadValue read={r.level} text={r.level.value === null ? '—' : String(r.level.value)} now={now} held={(v) => String(v)} />
         {!r.level.certain && (r.level.hud || r.level.badge) && (
           <span className="live__muted">
             "Lvl." reads <span className="mono">{brief(r.level.hud)}</span> · portrait badge reads{' '}
@@ -179,18 +190,26 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
       </div>
       <div className="live__row">
         <h3 className="live__label">XP</h3>
-        <ReadValue read={r.xp} text={r.xp.value === null ? '—' : `${r.xp.value.current}/${r.xp.value.needed}`} />
+        <ReadValue
+          read={r.xp}
+          text={r.xp.value === null ? '—' : `${r.xp.value.current}/${r.xp.value.needed}`}
+          now={now}
+          held={(v) => {
+            const x = v as { current: number; needed: number }
+            return `${x.current}/${x.needed}`
+          }}
+        />
       </div>
       <div className="live__row">
         <h3 className="live__label">Gold</h3>
-        <ReadValue read={r.gold} text={r.gold.value === null ? '—' : String(r.gold.value)} />
+        <ReadValue read={r.gold} text={r.gold.value === null ? '—' : String(r.gold.value)} now={now} held={(v) => String(v)} />
       </div>
       <div className="live__row">
         <h3 className="live__label">Item bench</h3>
         <div className="live__items">
           {bench.length === 0 && <span className="live__muted">Empty</span>}
           {bench.map((b) => (
-            <ItemRead key={b.slot} read={b} icons={icons} />
+            <ItemRead key={b.slot} read={b} icons={icons} now={now} />
           ))}
         </div>
       </div>
@@ -198,7 +217,13 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
       <UnitRows label="Enemy units' items" who="Enemy unit" units={enemies} none="No enemy units with items" icons={icons} />
       <div className="live__row">
         <h3 className="live__label">Augments</h3>
-        <span className="live__muted">{r.augments.status === 'not-built' ? `Not read yet: ${r.augments.reason ?? ''}` : ''}</span>
+        <div className="live__items">
+          {r.augments.status === 'not-built' && <span className="live__muted">Not read yet: {r.augments.reason ?? ''}</span>}
+          {r.augments.status === 'ok' && r.augments.augments.length === 0 && <span className="live__muted">None yet</span>}
+          {r.augments.augments.map((a, i) => (
+            <ItemRead key={i} read={a} icons={icons} now={now} />
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -236,7 +261,21 @@ function brief(read: LiveReadBrief | null): string {
   return read?.value == null ? '—' : `${read.value} (${Math.round(read.confidence * 100)}%)`
 }
 
-function ReadValue({ read, text }: { read: LiveRead<unknown>; text: string }) {
+/** "Unverified · 12 s ago": a remembered value shown while the read is unsure. */
+function Unverified({ at, now }: { at: number; now: number }) {
+  return <span className="live__unverified mono">Unverified · seen {secondsAgo(at, now)}</span>
+}
+
+function ReadValue({ read, text, now, held }: { read: LiveRead<unknown>; text: string; now?: number; held?: (v: unknown) => string }) {
+  // Unsure now, but seen for sure earlier in this match: show that, tagged.
+  if (!read.certain && read.held && held && now !== undefined) {
+    return (
+      <span className="live__value" data-held>
+        <span className="live__big mono">{held(read.held.value)}</span>
+        <Unverified at={read.held.at} now={now} />
+      </span>
+    )
+  }
   return (
     <span className="live__value" data-certain={read.certain || undefined}>
       <span className="live__big mono">{read.certain ? text : read.value === null ? '—' : `${text}?`}</span>
@@ -245,7 +284,20 @@ function ReadValue({ read, text }: { read: LiveRead<unknown>; text: string }) {
   )
 }
 
-function ItemRead({ read, icons }: { read: LiveItemRead; icons: Map<string, string> }) {
+function ItemRead({ read, icons, now }: { read: LiveItemRead; icons: Map<string, string>; now?: number }) {
+  if (!read.certain && read.held && now !== undefined) {
+    const id = String(read.held.value)
+    const heldIcon = icons.get(id)
+    return (
+      <span className="live__item" data-held>
+        {heldIcon ? <img className="live__icon" src={assetUrl(heldIcon)} alt="" /> : <span className="live__icon live__icon--none" />}
+        <span className="live__item-text">
+          <span className="truncate">{read.held.name ?? id}</span>
+          <Unverified at={read.held.at} now={now} />
+        </span>
+      </span>
+    )
+  }
   const icon = read.value ? icons.get(read.value) : undefined
   return (
     <span className="live__item" data-certain={read.certain || undefined}>
@@ -267,6 +319,85 @@ function Confidence({ read }: { read: LiveRead<unknown> }) {
 }
 
 /** Dev mode: every window of a TFT / Riot / League process (window list only, never pixels). */
+/** Dev mode: the capture rate, and what capture and reading really do and cost while it runs. */
+function CaptureStats({ live }: { live: LiveState }) {
+  // Sampling costs a little itself: only while this card is on screen.
+  useEffect(() => {
+    void window.squire.live.watchStats(true)
+    return () => void window.squire.live.watchStats(false)
+  }, [])
+  const st = live.stats
+  const capturing = live.capture === 'running'
+  const pct = (v: number | null): string => (v === null ? '—' : v > 0 && v < 0.05 ? '<0.1%' : `${v.toFixed(1)}%`)
+  return (
+    <div className="live__reads">
+      <h3 className="live__label">Capture (dev mode)</h3>
+      <div className="live__save">
+        <span className="live__muted">Reads a second</span>
+        <span className="seg" role="radiogroup" aria-label="Reads a second" data-testid="live-rate">
+          <SegPill />
+          {LIVE_RATES.map((r) => (
+            <button key={r} className="seg__opt mono" role="radio" aria-checked={live.rate === r} onClick={() => void window.squire.live.setRate(r)}>
+              {r}
+            </button>
+          ))}
+        </span>
+        <span className="live__muted">{capturing ? 'Changing it restarts capture.' : 'Takes effect when capture runs.'}</span>
+      </div>
+      {st ? (
+        <>
+          <dl className="live__facts">
+            <dt>Reads a second</dt>
+            <dd className="mono">
+              {st.readsPerSecond.toFixed(1)} of {live.rate}
+            </dd>
+            <dt>Read time</dt>
+            <dd className="mono">{st.readMs === null ? '—' : `${st.readMs} ms`} engine · {st.copyMs === null ? '—' : `${st.copyMs} ms`} copy off the GPU</dd>
+            <dt>Frames dropped</dt>
+            <dd className="mono">
+              {st.droppedPerSecond.toFixed(1)} a second · {st.droppedTotal} since capture started
+            </dd>
+            <dt>TFT Squire</dt>
+            <dd className="mono">
+              CPU {pct(st.cpu)} · GPU {pct(st.gpu)}
+              {st.gpuEngine ? ` (${st.gpuEngine})` : ''} · {Math.round(st.memoryMb)} MB
+            </dd>
+          </dl>
+          <p className="live__muted">
+            Over the last 10 seconds. CPU is a share of the whole processor (all cores = 100%); GPU is the busiest GPU engine, from Windows&apos;
+            own GPU counters (Task Manager&apos;s numbers). Only TFT Squire&apos;s own processes, never the game&apos;s.
+            {st.gpuNote ? ` GPU: ${st.gpuNote}` : ''}
+          </p>
+          <table className="live__usage">
+            <thead>
+              <tr>
+                <th>Process</th>
+                <th>PID</th>
+                <th>CPU</th>
+                <th>GPU</th>
+                <th>Memory</th>
+              </tr>
+            </thead>
+            <tbody className="mono">
+              {st.processes.map((p) => (
+                <tr key={p.pid}>
+                  <td className="truncate">{p.name}</td>
+                  <td>{p.pid}</td>
+                  <td>{pct(p.cpu)}</td>
+                  <td>{pct(p.gpu)}</td>
+                  <td>{Math.round(p.memoryMb)} MB</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p className="live__muted">Starting the stats…</p>
+      )}
+    </div>
+  )
+}
+
 function Windows({ live }: { live: LiveState }) {
   const g = live.game
   const rows = [...g.windows].sort((a, b) => Number(b.visible) - Number(a.visible))

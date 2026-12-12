@@ -5,6 +5,7 @@
   "xp": { "current": 0, "needed": 20 },
   "health": 3,
   "round": "1-5",
+  "augments": [["DA_BonusGift", "DA_BonusGiftPlus"]],
   "bench": [
     "DA_Consumable_GoldenItemRemover",
     "DA_Component_NegatronCloak",

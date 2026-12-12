@@ -113,6 +113,16 @@ export class CaptureWindow {
     })
   }
 
+  /** The frame sent last has been read (or dropped): the page may copy the next one. */
+  readDone(): void {
+    if (this.win && !this.win.isDestroyed()) this.win.webContents.send(CaptureChannels.readDone)
+  }
+
+  /** The capture page's webContents id (dev stats tell its process apart). */
+  get contentsId(): number | null {
+    return this.win && !this.win.isDestroyed() ? this.win.webContents.id : null
+  }
+
   stop(): void {
     if (!this.source && !this.win) return
     this.source = null

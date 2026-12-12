@@ -84,6 +84,20 @@ def test_numbers(results, name, height, key):
 
 
 @pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_augments(results, name, height):
+    """Each tile: its augment, certain; or, for a picture several augments share, one of them, uncertain."""
+    got, expected, shape = results[(name, height)]
+    if "augments" not in expected:
+        pytest.skip("this fixture doesn't list its augments")
+    augs = got["augments"]["augments"]
+    assert len(augs) == len(expected["augments"]), f"{shape}: {[(a['name'], a['confidence']) for a in augs]}"
+    for a, ids in zip(augs, expected["augments"]):
+        assert a["value"] in ids, f"{shape}: {a}"
+        assert a["certain"] == (len(ids) == 1), f"{shape}: {a}"
+
+
+@pytest.mark.parametrize("name", CASES)
 def test_speed(results, name):
     """One frame, nothing cached, well under a second (the app reads 1-2 frames a second)."""
     got, _, _ = results[(name, None)]

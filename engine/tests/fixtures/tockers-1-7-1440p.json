@@ -5,6 +5,7 @@
   "xp": { "current": 4, "needed": 20 },
   "health": 3,
   "round": "1-7",
+  "augments": [["DA_GoldDestiny", "DA_GoldDestinyPlus"], ["DA_AllThatShimmers", "DA_AllThatShimmers+"]],
   "bench": [
     "DA_Consumable_GoldenItemRemover",
     "DA_Consumable_LesserChampionDuplicator",

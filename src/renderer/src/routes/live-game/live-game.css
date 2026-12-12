@@ -160,6 +160,43 @@
   color: var(--c-alert);
 }
 
+/* A remembered value shown while its read is unsure: the value as usual, tagged in muted tan. */
+.live__unverified {
+  font-size: var(--fs-xs);
+  color: var(--c-tan);
+}
+
+.live__value[data-held] .live__big,
+.live__item[data-held] .live__item-text .truncate {
+  opacity: 0.75;
+}
+
+/* Dev mode: our own processes' usage (Capture card). */
+.live__usage {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+  color: var(--c-ink);
+}
+
+.live__usage th {
+  text-align: left;
+  color: var(--c-ink-3);
+  font-weight: var(--w-bold);
+  font-family: var(--font-body);
+}
+
+.live__usage th,
+.live__usage td {
+  padding: var(--sp-1) var(--sp-2);
+  border-top: var(--line) solid var(--glass-border);
+}
+
+.live__usage th:not(:first-child) {
+  width: var(--live-win-col-m);
+}
+
 /* Dev mode: the window list. Fixed columns; long titles and classes truncate. */
 .live__windows {
   width: 100%;

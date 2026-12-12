@@ -27,6 +27,8 @@ def test_hello_detect_read(paths):
             reply = json.loads(proc.stdout.readline())
             assert reply["id"] == msg["id"], reply
             assert "error" not in reply, reply
+            # Every answer carries the engine's own CPU time and memory (the dev stats).
+            assert reply["usage"]["cpu"] >= 0 and reply["usage"]["memory"] > 0, reply.get("usage")
             return reply["result"]
 
         hello = ask({"id": 1, "cmd": "hello"})

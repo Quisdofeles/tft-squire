@@ -23,6 +23,7 @@ import argparse
 import ctypes
 import json
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -47,6 +48,35 @@ def lower_priority() -> None:
     if sys.platform == "win32":
         BELOW_NORMAL_PRIORITY_CLASS = 0x4000
         ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS)
+
+
+def own_usage() -> dict:
+    """This process's own CPU time (seconds, all threads) and memory (working set, bytes): sent with
+    every answer, so the app's dev stats can show the engine's share. Only ever this process."""
+    out = {"cpu": time.process_time(), "memory": 0}
+    if sys.platform == "win32":
+
+        class Counters(ctypes.Structure):
+            _fields_ = [
+                ("cb", ctypes.c_ulong),
+                ("PageFaultCount", ctypes.c_ulong),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        c = Counters()
+        c.cb = ctypes.sizeof(c)
+        get = ctypes.windll.psapi.GetProcessMemoryInfo
+        get.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+        if get(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb):
+            out["memory"] = int(c.WorkingSetSize)
+    return out
 
 
 def default_cache() -> Path:
@@ -192,7 +222,7 @@ def main() -> int:
         if msg.get("cmd") == "quit":
             return 0
         try:
-            out = {"id": msg.get("id"), "result": handle(reader, msg, blobs)}
+            out = {"id": msg.get("id"), "result": handle(reader, msg, blobs), "usage": own_usage()}
         except Exception as e:
             log(traceback.format_exc())
             out = {"id": msg.get("id"), "error": str(e)}

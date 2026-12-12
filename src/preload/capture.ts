@@ -17,7 +17,10 @@ const bridge: CaptureBridge = {
   onSnapshot: (callback) => {
     ipcRenderer.on(CaptureChannels.snapshot, (_e: IpcRendererEvent, id: number) => callback(id))
   },
-  sendSnapshot: (id, result) => ipcRenderer.send(CaptureChannels.snapshotResult, id, result)
+  sendSnapshot: (id, result) => ipcRenderer.send(CaptureChannels.snapshotResult, id, result),
+  onReadDone: (callback) => {
+    ipcRenderer.on(CaptureChannels.readDone, () => callback())
+  }
 }
 
 contextBridge.exposeInMainWorld('squireCapture', bridge)

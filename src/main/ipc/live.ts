@@ -13,6 +13,9 @@ export function registerLiveIpc(): void {
   ipcMain.handle(IpcChannels.liveSaveFrame, () =>
     isUnlocked() ? live.saveFrame() : { ok: false as const, message: 'Saving frames is a dev mode tool.' }
   )
+  // Dev mode only: the capture rate (reads a second) and the live stats.
+  ipcMain.handle(IpcChannels.liveSetRate, (_event, rate: unknown) => (isUnlocked() ? live.setRate(Number(rate)) : live.getState()))
+  ipcMain.handle(IpcChannels.liveWatchStats, (_event, on: unknown) => live.watchStats(isUnlocked() && on === true))
   ipcMain.handle(IpcChannels.liveShowFrame, () => {
     if (isUnlocked()) live.showSavedFrame()
   })

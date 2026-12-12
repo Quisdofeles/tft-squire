@@ -8,7 +8,7 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
   team builder, and a comp overview page (units, augments, items, conditions, stats, stages).
 - **Live Feed**: a second-screen tracker that reads the game through screenshots of its window
   and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
-  app; first step built: in-game detection, gold, level, XP, health, round, items (see "Live game").
+  app; first step built: in-game detection, gold, level, XP, health, round, items, augments (see "Live game").
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -710,10 +710,24 @@ plain, temporary readout; the owner designs the real one later.
 - **Capture** (only with **Settings > Live capture** on; off by default, saved in
   `%APPDATA%TFT Squiresettings.json`): `src/main/live/capture.ts` opens a hidden window
   (own session) whose page (`src/renderer/src/capture/`) gets exactly the TFT window through
-  getDisplayMedia (Windows Graphics Capture; never a screen), reads ~2 frames a second off the
-  stream, crops only the engine's regions (scaled down to 1440p-equivalent on 4K) and sends
-  them; a frame arriving while the engine is busy is dropped. Stops when the window closes or is
-  minimised. The test harness never captures.
+  getDisplayMedia (Windows Graphics Capture; never a screen), keeps `rate` frames a second (2;
+  dev mode: 1 / 2 / 4 / 8 / 12 / 24, saved in settings.json `live.rate`), draws each ONCE onto one
+  GPU canvas (scaled to 1440p-equivalent on 4K there) and reads back only the engine's regions
+  (~9 ms at 1440p; a canvas per region was ~120 ms). One frame at a time: while the engine reads
+  one, newer frames are skipped before any copying and counted as dropped (the main process
+  sends `readDone`). Stops when the window closes or is minimised. The test harness never
+  captures. The whole pipeline, where frames live and what it costs: README.md "Live capture".
+- **Last sure value** (`src/main/live/memory.ts`): gold, level, XP, health, round, each item
+  bench slot and each augment slot remember their last sure read; while a read is unsure
+  (covered by a tooltip, an item dragged over it...) the page shows that value tagged
+  "Unverified · seen 12 s ago". A sure empty bench slot forgets its item. Units' items aren't
+  held (units move). Cleared when a match starts or ends.
+- **Dev stats** (dev mode, Live game page, Capture card; `src/main/live/stats.ts`): the rate,
+  real reads a second, engine and copy times, frames dropped, and CPU / GPU / memory of TFT
+  Squire's own processes only (app.getAppMetrics; the engine reports its own CPU time and memory
+  with every answer; GPU from Windows' per-process GPU counters through typeperf, asked only for
+  our own pids). Sampled only while the card is on screen. The engine tops out at ~7 reads a
+  second (finding units on the board is ~70 ms of a ~100-140 ms read).
 - **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
   game's Beaufort font; level, XP, health and round the same way (`numbers.py`; XP in Gill Sans):
@@ -723,8 +737,11 @@ plain, temporary readout; the owner designs the real one later.
   `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
   items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units' items are found under health bars
   (green bar = your unit, red = an enemy's; the page lists them apart).
-  Augments are not read yet (need screenshots). Every read has a confidence; under 0.7 it shows
-  as uncertain.
+  Augments (`augments.py`): the row of tiles above the sword standard left of the board
+  (Tocker's Trials; 0-5, centred), each matched against the app's augment icons; augments that
+  share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are
+  read as "A or B", uncertain. A normal game's arena isn't measured yet. Every read has a
+  confidence; under 0.7 it shows as uncertain.
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read). The engine tests run every reader on each at 720p-4K.
   `SQUIRE_LIVE_FIXTURE` (harness only) makes the Live game page show a fixture's reads.

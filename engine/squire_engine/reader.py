@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import layout as L
-from .augments import read_augments
+from .augments import AugmentReader
 from .confidence import read
 from .frame import Frame
 from .gold import GoldReader
@@ -43,6 +43,7 @@ class Reader:
         self.hud = HudReader()
         self.gold = GoldReader(paths.cache / "fonts" / "beaufortforlol-bold.otf")
         self.numbers = NumberReader(paths.cache)
+        self.augments = AugmentReader(paths.assets, paths.data, SET_ID)
         self.icon_count = len(self.items.bench_icons)
 
     def read(self, frame: Frame) -> dict:
@@ -71,7 +72,7 @@ class Reader:
                 round=read(None, 0.0, reason=why),
                 bench=[],
                 units=[],
-                augments=read_augments(frame),
+                augments={"status": "ok", "reason": why, "augments": []},
             )
         else:
             out.update(
@@ -82,7 +83,7 @@ class Reader:
                 round=self.numbers.round(frame),
                 bench=self.items.read_bench(frame),
                 units=self.items.read_units(frame),
-                augments=read_augments(frame),
+                augments=self.augments.read(frame),
             )
         out["ms"] = round((time.perf_counter() - t0) * 1000, 1)
         return out

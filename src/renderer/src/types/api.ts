@@ -99,6 +99,10 @@ export interface SquireApi {
     setAutoCapture: (on: boolean) => Promise<LiveState>
     /** Dev mode: saves the last frame read (clean + with the crop regions drawn) as two PNGs. */
     saveFrame: () => Promise<LiveFrameSave>
+    /** Dev mode only: capture rate, reads a second (LIVE_RATES). Saved in settings.json. */
+    setRate: (rate: number) => Promise<LiveState>
+    /** Dev mode only: sample the live stats (reads a second, drops, our processes' CPU / GPU) while shown. */
+    watchStats: (on: boolean) => Promise<LiveState>
     /** Dev mode: shows the last saved frame in Explorer. */
     showFrame: () => Promise<void>
   }
@@ -181,6 +185,8 @@ export const IpcChannels = {
   liveSetAutoCapture: 'live:set-auto-capture',
   liveSaveFrame: 'live:save-frame',
   liveShowFrame: 'live:show-frame',
+  liveSetRate: 'live:set-rate',
+  liveWatchStats: 'live:watch-stats',
   /** Main -> renderer push event. */
   liveState: 'live:state',
   devSaveTierLists: 'dev:save-tier-lists',

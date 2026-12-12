@@ -1,8 +1,8 @@
 # engine: the Live game screen reader
 
 A Python program the app runs in the background. It finds the TFT window (process list and window
-info only) and reads gold, level, XP, health, round, items and (later) augments from pictures of
-that window. Nothing else:
+info only) and reads gold, level, XP, health, round, items and augments from pictures of that
+window. Nothing else:
 no game memory, no game files, no Riot API, no Overwolf.
 
 ```
@@ -17,7 +17,7 @@ engine/
     items.py         item bench (10 slots, far left) + item icons under units' health bars
     icons.py         icon templates and matching (the app's item icons, consumables included,
                      + extra_items.json); look-alike icons grouped (reported as "A or B")
-    augments.py      not built yet: needs screenshots with augments picked
+    augments.py      the augment row above the sword standard (tests/test_augments.py)
     confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
     detect.py        is TFT running, every TFT / Riot / League window, which one to capture
                      (WindowPicker: the newest TFT window; tests/test_windows.py)
@@ -144,6 +144,20 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   light-rimmed icons such as emblems still count after rescaling.
 - **Confidence** = half "how good is the best match", half "how clearly does it beat the
   runner-up". Under 0.7 the app shows the read as uncertain.
+
+- **Augments** (`augments.py`): in Tocker's Trials the chosen augments float in one row of small
+  near-black tiles above the sword standard, left of the board, centred on x 680 (1440p): 0 at the
+  start, up to 5, the row growing both ways. A tile is 50 px, 52 px apart; the icon is drawn about
+  58 px big behind it and clipped, so the tile's inside is matched against every augment icon at
+  56-60 px (thumbnails shortlist 8 of ~345 first). Layout: the most tiles whose every slot holds
+  a dark tile with an augment in it. On the owner's frames: Deadlier Blades 0.94 (next 0.35).
+  Many augments share one picture with their "+" version or their Circlet / Crown (46 groups):
+  read as "A or B", uncertain (at most 0.6). An unchanged tile keeps its result (~0.1 ms). A
+  normal game's arena isn't measured yet. Tests: the owner's frames (0, 1, 2 augments) plus rows
+  of 0-5 drawn into a frame the way the game draws them, at 720p-4K and 125-175% scaling.
+- **Speed**: a whole read is ~100-140 ms of CPU at 1440p; finding units on the board is ~70 ms
+  of it, everything else ~10 ms. So the engine tops out at ~7 reads a second; the app skips
+  frames while it's busy. The capture pipeline and its costs: the main README, "Live capture".
 
 ## Screen shapes
 

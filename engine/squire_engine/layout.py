@@ -70,7 +70,17 @@ REGIONS: dict[str, Rect] = {
     "badge": Rect(x=2530 / 2560, y=338 / 1440, w=30 / 2560, h=30 / 1440),
     # ...and the round in the top bar, right of the person icon ("1-7"; room for "7-10").
     "round": Rect(x=944 / 2560, y=6 / 1440, w=80 / 2560, h=36 / 1440),
+    # Augments (augments.py): the row of tiles above the sword standard, left of the board, wide
+    # enough for 5 tiles around its centre.
+    "augments": Rect(x=535 / 2560, y=293 / 1440, w=291 / 2560, h=70 / 1440),
 }
+
+# The augment row: tiles 50 px (1440p), 52 px apart, centred on AUGMENT_ROW_X (window fraction),
+# their tops at AUGMENT_ROW_Y. Tocker's Trials; a normal game's arena isn't measured yet.
+AUGMENT_ROW_X = 680.5 / 2560
+AUGMENT_ROW_Y = 303 / 1440
+AUGMENT_PITCH = px(52)
+AUGMENT_MAX = 5
 
 # Item bench slots: 10 squares down the left edge. Centres in window fractions.
 BENCH_SLOTS = 10

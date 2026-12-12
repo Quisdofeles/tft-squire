@@ -47,7 +47,15 @@ export class Engine {
   /** The engine's own explanation when it fails to start (sent just before it exits). */
   private startupError: string | null = null
 
+  /** The engine's own CPU time (s) and memory (bytes), sent with every answer (dev stats). */
+  onUsage: ((usage: { cpu: number; memory: number }) => void) | null = null
+
   constructor(private readonly onExit: (message: string) => void) {}
+
+  /** The engine's process id (dev stats), or null when it isn't running. */
+  get pid(): number | null {
+    return this.proc?.pid ?? null
+  }
 
   /** Starts the engine. Throws with a plain message if it can't. */
   start(): void {
@@ -143,7 +151,7 @@ export class Engine {
       const line = this.buffer.slice(0, nl).trim()
       this.buffer = this.buffer.slice(nl + 1)
       if (!line) continue
-      let reply: { id?: number; result?: unknown; error?: string }
+      let reply: { id?: number; result?: unknown; error?: string; usage?: { cpu: number; memory: number } }
       try {
         reply = JSON.parse(line)
       } catch {
@@ -156,6 +164,7 @@ export class Engine {
         this.startupError = reply.error
         continue
       }
+      if (reply.usage) this.onUsage?.(reply.usage)
       const p = reply.id !== undefined ? this.pending.get(reply.id) : undefined
       if (!p) continue
       this.pending.delete(reply.id!)

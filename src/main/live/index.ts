@@ -2,10 +2,23 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { app, BrowserWindow, nativeImage, session, shell } from 'electron'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { CaptureConfig, CaptureFrame, LiveFrameSave, LiveGameWindow, LivePhase, LiveReads, LiveState, LiveWindowInfo } from '../../renderer/src/types/live'
+import {
+  type CaptureConfig,
+  type CaptureFrame,
+  DEFAULT_LIVE_RATE,
+  LIVE_RATES,
+  type LiveFrameSave,
+  type LiveGameWindow,
+  type LivePhase,
+  type LiveReads,
+  type LiveState,
+  type LiveWindowInfo
+} from '../../renderer/src/types/live'
 import { log } from '../log'
 import { CaptureWindow } from './capture'
 import { Engine, type EngineRegion } from './engine'
+import { ReadMemory } from './memory'
+import { LiveStatsCollector } from './stats'
 import { WindowLog, windowLogFile } from './window-log'
 
 // Live game: in-game detection, capture and reads, owned by the main process.
@@ -14,7 +27,9 @@ import { WindowLog, windowLogFile } from './window-log'
 //   list and the window list for the TFT client. Nothing inside the game is touched.
 // - Capture (only with Settings > Live capture on, off by default): while TFT's window is open
 //   and not minimised, the hidden capture window streams that one window and sends its regions
-//   about FPS times a second; each goes to the engine unless it's still busy with the last one.
+//   `rate` times a second (2 unless dev mode changed it: settings.json live.rate); one frame at a
+//   time: while the engine reads one, newer frames are skipped (counted as dropped) before the
+//   page copies anything.
 // - Which window: a match opens a NEW window next to the lobby's, so capture never locks onto one.
 //   Every detect lists all TFT / Riot / League windows and the engine picks one
 //   (engine/squire_engine/detect.py: the newest TFT window); when the pick changes, capture moves
@@ -31,7 +46,6 @@ import { WindowLog, windowLogFile } from './window-log'
 // The test harness never captures (it may show a screenshot fixture instead, below).
 
 const DETECT_MS = 2000
-const FPS = 2
 const MAX_CAPTURE_HEIGHT = 1440
 /** No HUD for this long in a row ends a match. */
 const LOBBY_AFTER_MS = 30000
@@ -74,23 +88,24 @@ const fixtureFile = (): string | null => (harness ? (process.env['SQUIRE_LIVE_FI
 
 const settingsFile = (): string => join(app.getPath('userData'), 'settings.json')
 
-function loadAutoCapture(): boolean {
+function loadLiveSettings(): { autoCapture: boolean; rate: number } {
   try {
-    const s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { live?: { autoCapture?: unknown } }
-    return s.live?.autoCapture === true
+    const s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { live?: { autoCapture?: unknown; rate?: unknown } }
+    const rate = (LIVE_RATES as readonly unknown[]).includes(s.live?.rate) ? (s.live!.rate as number) : DEFAULT_LIVE_RATE
+    return { autoCapture: s.live?.autoCapture === true, rate }
   } catch {
-    return false
+    return { autoCapture: false, rate: DEFAULT_LIVE_RATE }
   }
 }
 
-function saveAutoCapture(on: boolean): void {
+function saveLiveSetting(patch: { autoCapture?: boolean; rate?: number }): void {
   let s: Record<string, unknown> = {}
   try {
     s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as Record<string, unknown>
   } catch {
     // no settings yet
   }
-  s['live'] = { ...((s['live'] as object) ?? {}), autoCapture: on }
+  s['live'] = { ...((s['live'] as object) ?? {}), ...patch }
   mkdirSync(dirname(settingsFile()), { recursive: true })
   writeFileSync(settingsFile(), JSON.stringify(s, null, 2))
 }
@@ -118,9 +133,24 @@ class LiveService {
     reads: null,
     readAt: null,
     threshold: 0.7,
-    fixture: null
+    fixture: null,
+    rate: DEFAULT_LIVE_RATE,
+    stats: null
   }
   private engine = new Engine((message) => this.onEngineExit(message))
+  /** The last sure value of each read, shown (as unverified) while a read is unsure. */
+  private memory = new ReadMemory()
+  private stats = new LiveStatsCollector(
+    () => this.engine.pid,
+    () => this.capture?.contentsId ?? null,
+    () => this.set({ stats: this.stats.snapshot() })
+  )
+  constructor() {
+    this.engine.onUsage = (usage) => this.stats.engine(usage)
+  }
+
+  /** The window being captured, to restart capture at a new rate. */
+  private capturedWindow: NonNullable<DetectResult['window']> | null = null
   private capture: CaptureWindow | null = null
   private regions: CaptureConfig['regions'] | null = null
   private timer: NodeJS.Timeout | null = null
@@ -133,7 +163,9 @@ class LiveService {
   private windowLog = new WindowLog()
 
   init(): void {
-    this.state.autoCapture = loadAutoCapture()
+    const saved = loadLiveSettings()
+    this.state.autoCapture = saved.autoCapture
+    this.state.rate = saved.rate
     if (this.state.autoCapture) void this.ensureEngine()
   }
 
@@ -148,7 +180,7 @@ class LiveService {
 
   setAutoCapture(on: boolean): LiveState {
     this.state.autoCapture = on
-    saveAutoCapture(on)
+    saveLiveSetting({ autoCapture: on })
     log.info(`Live capture ${on ? 'on' : 'off'}`)
     if (!on) this.stopCapture('off')
     void this.ensureEngine().then(() => this.tick())
@@ -156,7 +188,26 @@ class LiveService {
     return this.state
   }
 
+  /** Dev mode: reads a second (LIVE_RATES). Saved; a running capture restarts at the new rate. */
+  setRate(rate: number): LiveState {
+    if (!(LIVE_RATES as readonly number[]).includes(rate)) return this.state
+    saveLiveSetting({ rate })
+    log.info(`Live capture rate: ${rate} a second`)
+    this.set({ rate })
+    const w = this.capturedWindow
+    if (w && this.capturing) void this.startCapture(w)
+    return this.state
+  }
+
+  /** Dev mode: sample the live stats while the dev panel shows them. */
+  watchStats(on: boolean): LiveState {
+    this.stats.watch(on)
+    this.set({ stats: this.stats.snapshot() })
+    return this.state
+  }
+
   shutdown(): void {
+    this.stats.dispose()
     if (this.timer) clearInterval(this.timer)
     this.timer = null
     this.capture?.destroy()
@@ -299,7 +350,7 @@ class LiveService {
     // The captured image is the window as drawn (its frame bounds); the game is its client area.
     // The engine works out where (detect.py client_in_frame), in real pixels at any display scaling.
     const config: CaptureConfig = {
-      fps: FPS,
+      fps: this.state.rate,
       client: w.crop,
       regions: this.regions,
       maxHeight: MAX_CAPTURE_HEIGHT
@@ -313,6 +364,8 @@ class LiveService {
       }
     )
     this.capturing = { hwnd: w.hwnd, width: w.client.width, height: w.client.height }
+    this.capturedWindow = w
+    this.stats.captureStarted()
     log.info(`Live capture: window ${w.client.width}x${w.client.height} at ${Math.round((w.dpi / 96) * 100)}% scaling, game area ${JSON.stringify(w.crop)}`)
     this.set({ capture: 'running', captureMessage: null, capturedHwnd: w.hwnd })
     try {
@@ -326,22 +379,33 @@ class LiveService {
   private stopCapture(status: 'off' | 'waiting'): void {
     if (this.capturing) log.info('Live capture: stopped')
     this.capturing = null
+    this.capturedWindow = null
     this.capture?.stop()
     if (this.state.capture !== status || this.state.captureMessage || this.state.capturedHwnd !== null)
       this.set({ capture: status, captureMessage: null, capturedHwnd: null })
   }
 
   private async onFrame(frame: CaptureFrame): Promise<void> {
-    // Busy with the last frame (or a detect): drop this one. Frames are only worth anything new.
-    if (!this.capturing || this.engine.isBusy) return
-    const regions: EngineRegion[] = frame.regions.map((r) => ({ ...r, data: new Uint8Array(r.data) }))
-    await this.read(frame.width, frame.height, regions)
+    this.stats.frame(frame.dropped)
+    try {
+      // The engine busy with a detect: drop this one. Frames are only worth anything new.
+      if (!this.capturing || this.engine.isBusy) {
+        this.stats.drop()
+        return
+      }
+      const regions: EngineRegion[] = frame.regions.map((r) => ({ ...r, data: new Uint8Array(r.data) }))
+      await this.read(frame.width, frame.height, regions, frame.copyMs)
+    } finally {
+      // The page copies nothing new until now (back-pressure: see src/renderer/src/capture/main.ts).
+      this.capture?.readDone()
+    }
   }
 
-  private async read(width: number, height: number, regions: EngineRegion[]): Promise<void> {
+  private async read(width: number, height: number, regions: EngineRegion[], copyMs = 0): Promise<void> {
     try {
-      const reads = await this.engine.request<LiveReads>('read', { width, height }, regions)
-      this.set({ reads, readAt: Date.now() })
+      const reads = this.memory.apply(await this.engine.request<LiveReads>('read', { width, height }, regions), Date.now())
+      this.stats.read(reads.ms, copyMs)
+      this.set({ reads, readAt: Date.now(), stats: this.stats.snapshot() })
       this.updatePhase(reads)
     } catch (err) {
       log.warn('Live read failed:', (err as Error).message)
@@ -392,6 +456,8 @@ class LiveService {
       this.captureWindowClosed = false
     } // null (unsure): keep what we knew
     if (phase === g.phase) return
+    // A match starting or ending: nothing remembered carries over.
+    this.memory.clear()
     log.info(`Live: ${phase === 'match' ? 'match started' : g.phase === 'match' ? 'match ended' : phase}`)
     this.set({ game: { ...g, phase, matchSince: phase === 'match' ? now : null } })
   }

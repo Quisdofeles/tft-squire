@@ -8,6 +8,16 @@ export interface LiveRead<T> {
   confidence: number
   certain: boolean
   reason?: string
+  /** Unsure now: the last sure value of this read in this match, if any (src/main/live/memory.ts). */
+  held?: LiveHeld | null
+}
+
+/** The last sure value of a read (an item / augment: its id, with its name), and when it was read. */
+export interface LiveHeld {
+  value: unknown
+  name: string | null
+  /** ms since epoch */
+  at: number
 }
 
 /** An item the engine matched: the app's item id, or an extra item (consumables). */
@@ -56,7 +66,9 @@ export interface LiveReads {
   round: LiveRead<string>
   bench: LiveBenchSlot[]
   units: LiveUnit[]
-  augments: { status: 'not-built' | 'ok'; reason?: string; augments: LiveItemRead[] }
+  /** Chosen augments, left to right (the row above the sword standard). A picture several augments
+   *  share (Gold Destiny / Gold Destiny+) is read as "A or B", uncertain. */
+  augments: { status: 'not-built' | 'ok'; reason?: string; augments: (LiveItemRead & { slot: number })[] }
   /** How long the engine took for this frame. */
   ms: number
 }
@@ -137,6 +149,51 @@ export interface LiveState {
   threshold: number
   /** Test harness only: the reads come from a screenshot fixture, not the game. */
   fixture: string | null
+  /** Reads a second asked of capture (LIVE_RATES; dev mode sets it, settings.json keeps it). */
+  rate: number
+  /** Dev mode's live stats (null until the dev panel asks for them). */
+  stats: LiveStats | null
+}
+
+/** The capture rates dev mode offers, in reads a second. */
+export const LIVE_RATES = [1, 2, 4, 8, 12, 24] as const
+export const DEFAULT_LIVE_RATE = 2
+
+/** One of TFT Squire's own processes in the dev stats (never the game's). */
+export interface LiveProcessUsage {
+  /** What it is: App (main process), Page, Capture page, GPU process, Engine, ... */
+  name: string
+  pid: number
+  /** Share of the whole CPU (all cores = 100%), since the last sample. */
+  cpu: number
+  /** Working set, MB. */
+  memoryMb: number
+  /** Busiest GPU engine's utilisation, % (Windows' GPU counters); null = no GPU work seen. */
+  gpu: number | null
+}
+
+/** Dev mode's live stats: capture and reading over the last few seconds, and what it costs. */
+export interface LiveStats {
+  /** Reads finished per second (the last STATS_WINDOW_S seconds). */
+  readsPerSecond: number
+  /** Average time the engine took per read, ms. */
+  readMs: number | null
+  /** Average time the capture page took to copy one frame's regions off the GPU, ms. */
+  copyMs: number | null
+  /** Frames skipped because the last one was still being read, per second and since capture started. */
+  droppedPerSecond: number
+  droppedTotal: number
+  /** TFT Squire's own processes: each, and the totals. */
+  processes: LiveProcessUsage[]
+  cpu: number
+  /** All our processes together on the busiest GPU engine type (3D, Copy, VideoDecode...). */
+  gpu: number | null
+  gpuEngine: string | null
+  memoryMb: number
+  /** Why GPU numbers are missing, if they are. */
+  gpuNote: string | null
+  /** When the process numbers were last sampled (ms since epoch). */
+  sampledAt: number | null
 }
 
 // ---- The hidden capture window (src/main/live/capture.ts, src/renderer/src/capture/) ----------
@@ -157,6 +214,10 @@ export interface CaptureConfig {
 export interface CaptureFrame {
   width: number
   height: number
+  /** Frames the page skipped since capture started, because the last one was still being read. */
+  dropped: number
+  /** How long the page took to copy this frame's regions off the GPU, ms. */
+  copyMs: number
   regions: { name: string; width: number; height: number; data: ArrayBuffer }[]
 }
 
@@ -167,7 +228,9 @@ export const CaptureChannels = {
   frame: 'live-capture:frame',
   error: 'live-capture:error',
   snapshot: 'live-capture:snapshot',
-  snapshotResult: 'live-capture:snapshot-result'
+  snapshotResult: 'live-capture:snapshot-result',
+  /** Main -> page: the frame sent last has been read (or dropped): the next one may be copied. */
+  readDone: 'live-capture:read-done'
 } as const
 
 /** Dev mode's "Save last frame": the last frame read, as PNGs (clean, and with the regions drawn). */
@@ -190,4 +253,6 @@ export interface CaptureBridge {
   /** Dev mode's "Save last frame": the main process asks for the last frame read. */
   onSnapshot: (callback: (id: number) => void) => void
   sendSnapshot: (id: number, result: CaptureSnapshot | { error: string }) => void
+  /** The frame sent last is done with: the page may copy the next one. */
+  onReadDone: (callback: () => void) => void
 }
