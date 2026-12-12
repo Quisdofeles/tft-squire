@@ -1,11 +1,14 @@
 """In a match or not: is the match HUD on screen?
 
 The TFT client process runs in the lobby too, so the process list alone can't tell a match from
-the lobby. In a match the HUD at the bottom is always there; the lobby has none of it. Four parts
-of it that never change during a match are matched at their fixed spots (window fractions, so any
-16:9 size): the gold coin left of the gold number, the "Buy XP" label, the XP chevrons and the
-Reroll arrows. Each is a crop of a real screenshot (squire_engine/hud/*.png, cut from the stage 1-5
-fixture at 2560x1440).
+the lobby. Six parts of the match HUD that never change are matched at their fixed spots (window
+fractions, so any 16:9 size), in three places so that no single one is needed:
+- bottom: the gold coin left of the gold number;
+- the shop's buttons: the "Buy XP" label, the XP chevrons, the Reroll arrows;
+- top right / right edge: the three square menu buttons, and the player list's two tabs.
+The Buy XP button can change (level 10, under 4 gold) and the shop may hide (knocked out and
+spectating); the coin, the menu and the tabs still make two. Each is a crop of a real screenshot
+(squire_engine/hud/*.png, cut from the stage 1-5 fixture at 2560x1440).
 
 Two or more found: in a match. None: no HUD (lobby, loading screen, alt-tab art, a black frame).
 Exactly one: unsure (the app keeps what it last knew).
@@ -47,10 +50,13 @@ ANCHORS = (
     Anchor("buyxp", "hud_shop", _r(338, 1248, 446, 1282), 0.75),
     Anchor("chevron", "hud_shop", _r(494, 1258, 558, 1312), 0.75),
     Anchor("reroll", "hud_shop", _r(494, 1352, 560, 1416), 0.75),
+    # Elsewhere best 0.52 / 0.63.
+    Anchor("menu", "hud_menu", _r(2095, 2, 2307, 48), 0.75),
+    Anchor("tabs", "hud_tabs", _r(2510, 125, 2556, 218), 0.75),
 )
 
 # found -> (in a match?, confidence)
-VERDICT = {0: (False, 0.95), 1: (None, 0.4), 2: (True, 0.8), 3: (True, 0.95), 4: (True, 0.99)}
+VERDICT = {0: (False, 0.95), 1: (None, 0.4), 2: (True, 0.8), 3: (True, 0.9), 4: (True, 0.95), 5: (True, 0.99), 6: (True, 0.99)}
 
 
 class HudReader:

@@ -4,6 +4,7 @@
 // it doesn't answer, isn't the bundled (frozen) Python, or loaded anything from outside its own
 // folder and Windows (Microsoft's C++ runtime counts as outside: a fresh Windows lacks it).
 // Then it reads the stage 1-5 screenshot fixture end to end (--selftest) and checks the reads.
+// First, a scan of every binary's imports: each C++ runtime DLL imported must be in the folder.
 //
 //   node scripts/engine/check-clean.mjs [<folder with squire-engine.exe>]
 //
@@ -18,6 +19,12 @@ import { pathToFileURL } from 'node:url'
 export function checkClean(folder) {
   const src = resolve(folder)
   if (!existsSync(join(src, 'squire-engine.exe'))) throw new Error(`No squire-engine.exe in ${src}`)
+  // Every C++ runtime DLL any of its binaries imports must ship with it (engine/scripts/pe_imports.py):
+  // this covers code paths the screenshot read below never touches.
+  const scan = spawnSync(resolve('engine/.venv/Scripts/python.exe'), ['-I', resolve('engine/scripts/pe_imports.py'), src], { encoding: 'utf8' })
+  const runtimeDlls = JSON.parse((scan.stdout ?? '').trim() || '{"missing":["(scan failed)"]}')
+  if (scan.status !== 0 || runtimeDlls.missing.length)
+    throw new Error(`engine clean-PC check failed: C++ runtime DLLs not bundled: ${runtimeDlls.missing.join(', ')} ${scan.stderr ?? ''}`)
   // A copy in a fresh temp folder: nothing near it (no engine/.venv, no repo) to fall back on.
   const tmp = mkdtempSync(join(tmpdir(), 'squire-engine-clean-'))
   try {
@@ -72,7 +79,7 @@ export function checkClean(folder) {
       if (self.runtime.outside.length) problems.push(`screenshot read loaded from outside:\n  ${self.runtime.outside.join('\n  ')}`)
     }
     if (problems.length) throw new Error(`engine clean-PC check failed:\n${problems.join('\n')}`)
-    return { icons: hello.icons, ...hello.runtime, dlls: Math.max(hello.runtime.dlls, self.runtime.dlls), home: undefined, path: env.PATH, ms: self.reads.ms }
+    return { icons: hello.icons, ...hello.runtime, dlls: Math.max(hello.runtime.dlls, self.runtime.dlls), home: undefined, path: env.PATH, ms: self.reads.ms, redist: runtimeDlls.needed }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
@@ -85,6 +92,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(`engine clean-PC check passed: ${folder}`)
     console.log(`  bundled Python ${r.python}, ${r.dlls} DLLs loaded, none from outside its folder and Windows`)
     console.log(`  ${r.icons} item icons, detect answered, read the 1-5 screenshot (match, gold, bench) in ${r.ms} ms`)
+    console.log(`  C++ runtime DLLs its binaries import, all bundled: ${r.redist.join(', ')}`)
     console.log(`  PATH was only: ${r.path}`)
   } catch (e) {
     console.error(e.message)

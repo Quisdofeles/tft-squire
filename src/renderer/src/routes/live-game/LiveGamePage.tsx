@@ -106,7 +106,7 @@ function hudText(live: LiveState): string {
   const h = live.reads?.hud
   if (!h || (live.capture !== 'running' && !live.fixture)) return live.autoCapture ? 'Not read yet' : 'Needs Live capture'
   const verdict = h.value === true ? 'On screen' : h.value === false ? 'Not on screen' : 'Unsure'
-  return `${verdict} (${h.found} of 4 parts found, ${Math.round(h.confidence * 100)}%)`
+  return `${verdict} (${h.found} of ${Object.keys(h.anchors).length} parts found, ${Math.round(h.confidence * 100)}%)`
 }
 
 function engineText(live: LiveState): string {

@@ -648,8 +648,8 @@ plain, temporary readout; the owner designs the real one later.
   starts the engine.
 - **Lobby or match** (`game.phase`: closed / open / lobby / match, `src/main/live/index.ts`): the
   lobby and a match run in the same client process, so only pixels tell. Every read says whether
-  the match HUD is on screen (`engine/squire_engine/hud.py`: four fixed HUD parts, 2+ found =
-  match, none = no HUD, and then gold / items aren't read). HUD seen: a match at once; no HUD:
+  the match HUD is on screen (`engine/squire_engine/hud.py`: six fixed HUD parts in three places, so
+  level 10, low gold or a hidden shop never hide it; 2+ found = match, none = no HUD, and then gold / items aren't read). HUD seen: a match at once; no HUD:
   the lobby, but a match only ends after 30 s without it (carousel, stray frames). **Live capture
   off = no pixels:** the phase is "open" ("TFT open", the page says to turn on capture to tell);
   capture on but paused (minimised): the last phase stays. "Live for" and the sidebar dot follow
@@ -675,7 +675,8 @@ plain, temporary readout; the owner designs the real one later.
 - **No Python needed on the user's PC:** the PyInstaller folder carries Python, numpy, OpenCV,
   Pillow and the C++ runtime. `scripts/engine/check-clean.mjs` (run by every build; also
   `node scripts/engine/check-clean.mjs dist/win-unpacked/resources/engine`) starts a copy with
-  a clean environment and fails if anything loads from outside its folder and Windows.
+  a clean environment and fails if anything loads from outside its folder and Windows, or if
+  any binary imports a C++ runtime DLL that isn't in the folder (`engine/scripts/pe_imports.py`).
 
 ## Adding a new window.squire capability
 

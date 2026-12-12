@@ -10,7 +10,7 @@ engine/
     layout.py        every screen region, as fractions of the window (measured at 16:9)
     frame.py         a captured frame: the regions, rescaled to the 1440p reference
     gold.py          gold: digit template matching (digits drawn from the game's own font)
-    hud.py           in a match or not: four fixed parts of the match HUD (hud/*.png)
+    hud.py           in a match or not: six fixed parts of the match HUD (hud/*.png)
     items.py         item bench (10 slots, far left) + item icons under units' health bars
     icons.py         icon templates and matching (the app's item icons + extra_items.json)
     augments.py      not built yet: needs screenshots with augments picked
@@ -60,6 +60,10 @@ folders, no PYTHON* variables). The engine reports which Python it runs on and e
 loaded. The check fails unless it's the bundled Python and nothing came from outside its folder
 and Windows (the C++ runtime from System32 counts as outside: a fresh Windows doesn't have it).
 Then it reads the stage 1-5 screenshot (`--selftest`) and checks the match, gold and bench reads.
+Before all that, `scripts/pe_imports.py` reads the import table of every .exe / .dll / .pyd in
+the build: each C++ runtime DLL any of them needs must be in the folder (today vcruntime140,
+vcruntime140_1 and numpy's own msvcp140; OpenCV has its C++ runtime built in). The Universal C
+Runtime (`api-ms-win-crt-*`) is part of Windows 10 and 11, which the app needs anyway.
 
 ## How the app uses it
 
@@ -94,12 +98,14 @@ shape as `stage-1-5-1440p.json`). The tests pick it up and also try it at 720p, 
 - **Units' items** are found from the health bars: a dark navy frame (always the same colour) with
   a green or red fill. Items sit at a fixed spot under the bar's right end.
 - **In a match** (`hud`): the TFT client process is the same in the lobby and in a match, so only
-  pixels tell. Four parts of the match HUD that never change (the coin left of the gold, "Buy XP",
-  the XP chevrons, the Reroll arrows) are matched in a small window around their fixed spot. Two
-  or more found = a match; none = no HUD (the other readers are then skipped); one = unsure. On
-  the fixture: 0.97-1.0 at the spot. Non-HUD images (the app's splash art, a black frame, the
-  fixture with its HUD covered) score at most 0.53 (coin, threshold 0.9) and 0.35 (the others,
-  threshold 0.75). The app ends a match only after 30 s without the HUD (src/main/live/index.ts).
+  pixels tell. Six parts of the match HUD that never change are matched in a small window around
+  their fixed spot: the coin left of the gold; "Buy XP", the XP chevrons and the Reroll arrows;
+  the three menu buttons top right and the player list's two tabs. Two or more found = a match;
+  none = no HUD (the other readers are then skipped); one = unsure. On the fixture: 0.96-1.0 at
+  the spot. Non-HUD images (the app's splash art, a black frame, the fixture with all its HUD
+  covered) score at most 0.52 (coin, threshold 0.9) and 0.59 (the others, threshold 0.75). Tests
+  imitate level 10 (Buy XP blank: 4 found), under 4 gold (buttons greyed: all 6), the shop gone
+  (3) and knocked out with the bottom HUD gone (menu + tabs: 2), each at 720p-4K. The app ends a match only after 30 s without the HUD (src/main/live/index.ts).
 - **Health bars: green = your unit, red = an enemy's.** The "is there an item" check under a bar
   looks for the item frame's dark line on its left, right and bottom (a 35 px box at 1440p), so
   light-rimmed icons such as emblems still count after rescaling.

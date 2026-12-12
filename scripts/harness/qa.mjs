@@ -107,6 +107,12 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await wait(220)
   }
   const drag = async (fromSel, fi, toSel, ti) => dragTo(await must(fromSel, fi), await must(toSel, ti))
+  /** Chip lists reorder once the pointer crosses a chip's middle (edit-chips.tsx): drop a few px
+   *  past the target's middle (to its right), so the result never hangs on pixel rounding. */
+  const dragPast = async (fromSel, fi, toSel, ti) => {
+    const to = await must(toSel, ti)
+    await dragTo(await must(fromSel, fi), { x: to.x + 6, y: to.y })
+  }
   const key = async (keyCode, modifiers = []) => {
     wc.sendInputEvent({ type: 'keyDown', keyCode, modifiers })
     wc.sendInputEvent({ type: 'keyUp', keyCode, modifiers })
@@ -491,7 +497,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     check('Clicking the × removes that item', afterX.length === 9 && !afterX.includes(prio10[1]), afterX.join(', '))
     // Reorder: drag, and Alt+arrows.
     const beforeDrag = await listNames('.prio')
-    await drag('.prio .item-list .edit-chip__body', 0, '.prio .item-list .edit-chip__body', 2)
+    await dragPast('.prio .item-list .edit-chip__body', 0, '.prio .item-list .edit-chip__body', 2)
     const afterDrag = await listNames('.prio')
     check('Dragging an item moves it (the others make room), and does not remove it', afterDrag.length === 9 && afterDrag[2] === beforeDrag[0] && afterDrag[0] === beforeDrag[1], `before: ${beforeDrag.join(', ')} | after: ${afterDrag.join(', ')}`)
     await js(`document.querySelectorAll('.prio .item-list .edit-chip__body')[0].focus()`)
@@ -804,7 +810,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await click('.modal .modal__footer .btn--primary')
     const condItems = () => js(`[...document.querySelectorAll('.conds-card .meta-chip--item')].map((c) => c.dataset.reorderId)`)
     const ci0 = await condItems()
-    await drag('.conds-card .meta-chip--item .edit-chip__body', 0, '.conds-card .meta-chip--item .edit-chip__body', 2)
+    await dragPast('.conds-card .meta-chip--item .edit-chip__body', 0, '.conds-card .meta-chip--item .edit-chip__body', 2)
     const ci1 = await condItems()
     check('Conditions chips: dragging one reorders it (like Item priority)', ci0.length === 3 && ci1.length === 3 && ci1[2] === ci0[0], ci1.join())
     await click('.conds-card .meta-chip--item .edit-chip__body', 0)

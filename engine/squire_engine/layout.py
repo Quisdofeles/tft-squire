@@ -52,10 +52,13 @@ REGIONS: dict[str, Rect] = {
     # Board + unit bench: where units (and the item icons under their health bars) can be.
     # Leaves out the trait list on the left, the HUD at the bottom and the player list right.
     "board": Rect(x=330 / 2560, y=60 / 1440, w=1960 / 2560, h=1095 / 1440),
-    # Match HUD (hud.py): the gold coin, and the Buy XP / Reroll buttons bottom left, with room
-    # for hud.SEARCH around each anchor.
+    # Match HUD (hud.py), with room for hud.SEARCH around each anchor: the gold coin, the Buy XP /
+    # Reroll buttons bottom left...
     "hud_coin": Rect(x=1160 / 2560, y=1158 / 1440, w=90 / 2560, h=86 / 1440),
     "hud_shop": Rect(x=310 / 2560, y=1222 / 1440, w=280 / 2560, h=218 / 1440),
+    # ...the three menu buttons top right, and the player list's tabs on the right edge.
+    "hud_menu": Rect(x=2075 / 2560, y=0.0, w=255 / 2560, h=70 / 1440),
+    "hud_tabs": Rect(x=2490 / 2560, y=105 / 1440, w=70 / 2560, h=135 / 1440),
 }
 
 # Item bench slots: 10 squares down the left edge. Centres in window fractions.

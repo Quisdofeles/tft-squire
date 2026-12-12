@@ -36,6 +36,22 @@ def _fit(img: np.ndarray, height: int) -> np.ndarray:
     return cv2.resize(img, (round(height * 16 / 9), height), interpolation=cv2.INTER_AREA)
 
 
+def _fixture() -> np.ndarray:
+    return cv2.resize(cv2.imread(str(FIXTURES / f"{CASES[0]}.png")), (2560, 1440), interpolation=cv2.INTER_CUBIC)
+
+
+def _flat(img: np.ndarray, x0: int, y0: int, x1: int, y1: int) -> None:
+    """Paint a box with its own average colour (a button that's gone or blank)."""
+    img[y0:y1, x0:x1] = img[y0:y1, x0:x1].reshape(-1, 3).mean(axis=0)
+
+
+def _dim(img: np.ndarray, x0: int, y0: int, x1: int, y1: int) -> None:
+    """Greyed out: half as bright, most of the colour gone (a button you can't afford)."""
+    box = img[y0:y1, x0:x1].astype(np.float32)
+    grey = box.mean(axis=2, keepdims=True)
+    img[y0:y1, x0:x1] = np.clip((0.3 * box + 0.7 * grey) * 0.45, 0, 255).astype(np.uint8)
+
+
 def _imread(path: Path) -> np.ndarray:
     img = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
     assert img is not None, path
@@ -57,9 +73,11 @@ def _not_a_match_images():
     splashes = sorted((ROOT / "assets" / "set-19" / "champions" / "splash-full").glob("*.webp"))
     for p in splashes[:: max(1, len(splashes) // 12)]:
         yield p.stem, _imread(p)
-    # The fixture with the bottom fifth (the HUD) replaced by board from higher up.
-    img = cv2.resize(cv2.imread(str(FIXTURES / f"{CASES[0]}.png")), (2560, 1440))
+    # The fixture with all of the HUD covered: the bottom fifth by board from higher up, the menu
+    # buttons and the player list by the arena around them.
+    img = _fixture()
     img[1150:] = img[400 : 400 + 290]
+    img[:250, 2060:] = img[300:550, 2060:]
     yield "hud-covered", img
 
 
@@ -74,3 +92,35 @@ def test_no_hud_skips_the_readers(paths):
     got = Reader(paths).read(Frame.from_screenshot(np.zeros((1080, 1920, 3), np.uint8)))
     assert got["hud"]["value"] is False
     assert got["gold"]["value"] is None and got["bench"] == [] and got["units"] == []
+
+
+# How the HUD may change, imitated on the 1-5 screenshot (no real screenshots of these yet):
+# 2560x1440 boxes of the Buy XP and Reroll buttons.
+BUY_XP, REROLL = (322, 1238, 580, 1330), (322, 1336, 580, 1430)
+
+
+def _level_10(img):  # can't buy XP: the button's label and chevrons gone (or replaced)
+    _flat(img, *BUY_XP)
+
+
+def _under_4_gold(img):  # Buy XP greyed out (and Reroll too, as at 0-1 gold)
+    _dim(img, *BUY_XP)
+    _dim(img, *REROLL)
+
+
+def _shop_gone(img):  # both buttons gone, the coin stays
+    _flat(img, *BUY_XP)
+    _flat(img, *REROLL)
+
+
+def _knocked_out(img):  # spectating after being knocked out: the whole bottom HUD gone
+    img[1150:] = img[400 : 400 + 290]
+
+
+@pytest.mark.parametrize("change", [_level_10, _under_4_gold, _shop_gone, _knocked_out], ids=lambda f: f.__name__.strip("_"))
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_still_a_match(change, height):
+    img = _fixture()
+    change(img)
+    got = HudReader().read(Frame.from_screenshot(_fit(img, height)))
+    assert got["value"] is True and got["certain"], f"{height}p: {got}"

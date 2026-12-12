@@ -34,7 +34,7 @@ export interface LiveUnit {
 export interface LiveReads {
   window: { width: number; height: number; aspectSupported: boolean }
   /** Is the match HUD on screen (true = a match, false = none: lobby, loading; null = unsure).
-   *  found = how many of its four fixed parts were matched; anchors = each one's score. */
+   *  found = how many of its six fixed parts were matched; anchors = each one's score. */
   hud: LiveRead<boolean> & { found: number; anchors: Record<string, number | null> }
   gold: LiveRead<number>
   bench: LiveBenchSlot[]
