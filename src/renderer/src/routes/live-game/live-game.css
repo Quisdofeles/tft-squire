@@ -184,14 +184,29 @@
 .live__windows th:nth-child(1),
 .live__windows th:nth-child(3),
 .live__windows th:nth-child(6),
-.live__windows th:nth-child(8) {
+.live__windows th:nth-child(7),
+.live__windows th:nth-child(9) {
   width: var(--live-win-col-s);
 }
 
 .live__windows th:nth-child(2),
 .live__windows th:nth-child(5),
-.live__windows th:nth-child(7) {
+.live__windows th:nth-child(8) {
   width: var(--live-win-col-m);
+}
+
+.live__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.live__files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
 }
 
 .live__windows tr[data-hidden] td {

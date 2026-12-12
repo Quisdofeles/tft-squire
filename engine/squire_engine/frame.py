@@ -40,6 +40,10 @@ class Frame:
     height: int
     regions: dict[str, Region]
 
+    def brightness(self) -> float:
+        """The brightest region's mean (0-255): near 0 only when every crop is black."""
+        return max((float(r.image.mean()) for r in self.regions.values()), default=0.0)
+
     @property
     def aspect_supported(self) -> bool:
         return is_supported_aspect(self.width, self.height)

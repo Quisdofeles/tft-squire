@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { LiveDot } from '../../components/LiveDot'
 import { PageHeader } from '../../components/PageHeader'
@@ -6,7 +6,7 @@ import { assetUrl } from '../../lib/assets'
 import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
 import { useMode } from '../../lib/mode'
 import { useSetState } from '../../lib/set-data'
-import type { LiveItemRead, LiveRead, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
+import type { LiveFrameSave, LiveItemRead, LiveRead, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
 import './live-game.css'
 
 // Live game: a plain, temporary readout of what the engine reads (the final design comes later).
@@ -14,7 +14,8 @@ import './live-game.css'
 // the item bench, your units' and enemy units' items and augments, each with its confidence and
 // when it was last read. Reads under the engine's threshold show as uncertain instead of as a
 // value. "Live for" counts from the start of the match. Dev mode adds the window diagnostics:
-// every window of a TFT / Riot / League process and which one capture is on.
+// every window of a TFT / Riot / League process, which one capture is on, and "Save last frame"
+// (two PNGs of what the engine was given: only ever on the button's click).
 
 export default function LiveGamePage() {
   const s = useSetState()
@@ -113,6 +114,7 @@ const PHASE_TEXT: Record<LiveState['game']['phase'], string> = {
 function hudText(live: LiveState): string {
   const h = live.reads?.hud
   if (!h || (live.capture !== 'running' && !live.fixture)) return live.autoCapture ? 'Not read yet' : 'Needs Live capture'
+  if (live.reads?.frame?.black) return "Can't tell: the captured picture is black (Windows sent an empty frame)"
   const verdict = h.value === true ? 'On screen' : h.value === false ? 'Not on screen' : 'Unsure'
   return `${verdict} (${h.found} of ${Object.keys(h.anchors).length} parts found, ${Math.round(h.confidence * 100)}%)`
 }
@@ -241,9 +243,49 @@ function Confidence({ read }: { read: LiveRead<unknown> }) {
 function Windows({ live }: { live: LiveState }) {
   const g = live.game
   const rows = [...g.windows].sort((a, b) => Number(b.visible) - Number(a.visible))
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState<LiveFrameSave | null>(null)
+  const save = async (): Promise<void> => {
+    setSaving(true)
+    try {
+      setSaved(await window.squire.live.saveFrame())
+    } catch (err) {
+      setSaved({ ok: false, message: (err as Error).message })
+    } finally {
+      setSaving(false)
+    }
+  }
   return (
     <div className="live__reads">
       <h3 className="live__label">Windows (dev mode)</h3>
+      <div className="live__save">
+        <button className="btn btn--sm" onClick={() => void save()} disabled={saving || live.capture !== 'running'} data-testid="live-save-frame">
+          {saving ? 'Saving…' : 'Save last frame'}
+        </button>
+        {saved?.ok && (
+          <button className="btn btn--sm" onClick={() => void window.squire.live.showFrame()}>
+            Show in folder
+          </button>
+        )}
+        <span className="live__muted">
+          {saved
+            ? saved.ok
+              ? 'Saved the frame as captured and with the crop regions drawn:'
+              : `Not saved: ${saved.message}`
+            : live.capture === 'running'
+              ? 'The latest frame sent for reading, as captured and with the crop regions drawn on it.'
+              : 'Needs capture running.'}
+        </span>
+      </div>
+      {saved?.ok && (
+        <ul className="live__files">
+          {saved.files.map((f) => (
+            <li key={f} className="mono live__path">
+              {f}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="live__muted">
         Capturing: {live.capturedHwnd ? hwndText(live.capturedHwnd) : 'no window'}. Picked:{' '}
         {g.pickedHwnd ? `${hwndText(g.pickedHwnd)} (${g.pickReason})` : g.pickReason || 'none'}. Processes:{' '}
@@ -264,6 +306,7 @@ function Windows({ live }: { live: LiveState }) {
               <th>Title</th>
               <th>Class</th>
               <th>Size</th>
+              <th>Scale</th>
               <th>State</th>
               <th>Handle</th>
             </tr>
@@ -279,6 +322,7 @@ function Windows({ live }: { live: LiveState }) {
                 <td className="mono">
                   {w.width} × {w.height}
                 </td>
+                <td className="mono">{Math.round((w.dpi / 96) * 100)}%</td>
                 <td>{windowState(w)}</td>
                 <td className="mono">{hwndText(w.hwnd)}</td>
               </tr>

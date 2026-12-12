@@ -1,6 +1,6 @@
 import type { Comp, CompDraft, CompEntry, CompList, CompOrigin, CompTierPatch } from './comp'
 import type { AugmentCategory, SetData, SetManifest } from './game'
-import type { LiveState } from './live'
+import type { LiveFrameSave, LiveState } from './live'
 import type { DevAccessStatus, DevResult, DraftStatus, PublishResult } from './meta'
 import type { OrderPart, TierLists, UserOrdering } from './tier-list'
 
@@ -97,6 +97,10 @@ export interface SquireApi {
     onState: (callback: (state: LiveState) => void) => () => void
     /** Settings > Live capture: capture by itself whenever a TFT game is detected (off by default). */
     setAutoCapture: (on: boolean) => Promise<LiveState>
+    /** Dev mode: saves the last frame read (clean + with the crop regions drawn) as two PNGs. */
+    saveFrame: () => Promise<LiveFrameSave>
+    /** Dev mode: shows the last saved frame in Explorer. */
+    showFrame: () => Promise<void>
   }
   updates: {
     /** Version of an update that has finished downloading, or null if none yet. */
@@ -175,6 +179,8 @@ export const IpcChannels = {
   liveGetState: 'live:get-state',
   liveStart: 'live:start',
   liveSetAutoCapture: 'live:set-auto-capture',
+  liveSaveFrame: 'live:save-frame',
+  liveShowFrame: 'live:show-frame',
   /** Main -> renderer push event. */
   liveState: 'live:state',
   devSaveTierLists: 'dev:save-tier-lists',

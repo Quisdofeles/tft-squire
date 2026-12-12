@@ -28,7 +28,7 @@ function describe(w: LiveWindowInfo): string {
   const state = [w.visible ? 'visible' : 'hidden', w.minimized && 'minimised', w.cloaked && 'cloaked', w.owned && 'owned']
     .filter(Boolean)
     .join(', ')
-  return `hwnd ${hex(w.hwnd)}  ${w.process} (pid ${w.pid})  title "${w.title}"  class "${w.className}"  ${w.width}x${w.height}  ${state}`
+  return `hwnd ${hex(w.hwnd)}  ${w.process} (pid ${w.pid})  title "${w.title}"  class "${w.className}"  ${w.width}x${w.height}  dpi ${w.dpi}  ${state}`
 }
 
 export class WindowLog {

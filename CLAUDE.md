@@ -664,6 +664,22 @@ plain, temporary readout; the owner designs the real one later.
   `%APPDATA%\TFT Squire\logs\live-windows.log` (`src/main/live/window-log.ts`; over 5 MB it
   becomes live-windows.old.log); dev mode shows it on the Live game page (Windows card, with
   which window is captured). The harness shows a fake list (`fixtures/live-windows.json`).
+- **Display scaling: real pixels only.** The engine makes itself per-monitor DPI aware
+  (`make_dpi_aware` in detect.py, first thing in `__main__`). Without it Windows scales window
+  sizes down for it (2560 x 1440 at 125% reads as 2048 x 1152) while the frame bounds and the
+  captured video stay real: v0.1.8-0.1.10 cropped the top-left 80% of every frame and never
+  found the HUD (the owner's live test, 125%). The engine also works out where the game sits in
+  the captured image (`client_in_frame`, sent as the window's `crop`). Tests:
+  `engine/tests/test_scaling.py` (100-175%, fullscreen and windowed, the old bug, DPI awareness).
+  The windows table shows each window's scale.
+- **Black frames:** when every crop is nearly black (`reads.frame.black`, e.g. a game Windows
+  can't capture), the HUD read is unsure rather than "not on screen", so a match never ends on
+  it; the page says the picture is black.
+- **Save last frame** (dev mode, Windows card): only on the button's click, the capture page turns
+  the last frame it sent for reading into two PNGs, as captured and with the game's area and
+  every crop region drawn, in `%APPDATA%\TFT Squire\live-frames\` (`frame-<time>.png`,
+  `-regions.png`; never deleted automatically); the page lists both paths and has Show in folder.
+  The clean one can become a test fixture.
 - **Lobby or match** (`game.phase`: closed / open / lobby / match, `src/main/live/index.ts`): the
   lobby and a match run in the same client process, so only pixels tell. Every read says whether
   the match HUD is on screen (`engine/squire_engine/hud.py`: six fixed HUD parts in three places, so

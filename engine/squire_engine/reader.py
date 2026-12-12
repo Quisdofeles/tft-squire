@@ -17,6 +17,9 @@ from .items import ItemReader
 
 SET_ID = "set-19"
 REF = L.REF_H
+#: Every crop darker than this on average (0-255) = a black frame. The game's darkest HUD crops
+#: are far brighter (its panels, text and icons).
+BLACK_BELOW = 4.0
 
 
 @dataclass
@@ -42,12 +45,21 @@ class Reader:
 
     def read(self, frame: Frame) -> dict:
         t0 = time.perf_counter()
+        brightness = frame.brightness()
+        black = brightness < BLACK_BELOW
         hud = self.hud.read(frame)
+        if black:
+            # A black capture (e.g. a game in exclusive fullscreen Windows can't capture) isn't the
+            # lobby: say we can't tell, so the phase stays what it was.
+            hud = {**hud, **read(None, 0.0, reason="the captured frame is black")}
         out = {
             "window": {"width": frame.width, "height": frame.height, "aspectSupported": frame.aspect_supported},
+            "frame": {"black": black, "brightness": round(brightness, 1)},
             "hud": hud,
         }
-        if hud["value"] is False:
+        if black:
+            out.update(gold=read(None, 0.0, reason="black frame"), bench=[], units=[], augments=read_augments(frame))
+        elif hud["value"] is False:
             # No match HUD (lobby, loading screen): nothing to read, and no work for the readers.
             out.update(gold=read(None, 0.0, reason="not in a match"), bench=[], units=[], augments=read_augments(frame))
         else:

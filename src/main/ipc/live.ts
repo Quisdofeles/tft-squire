@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { isUnlocked } from '../dev-access'
 import { IpcChannels } from '../../renderer/src/types/api'
 import { live } from '../live'
 
@@ -8,4 +9,11 @@ export function registerLiveIpc(): void {
   ipcMain.handle(IpcChannels.liveGetState, () => live.getState())
   ipcMain.handle(IpcChannels.liveStart, () => live.start())
   ipcMain.handle(IpcChannels.liveSetAutoCapture, (_event, on: unknown) => live.setAutoCapture(on === true))
+  // Dev mode only: save the last frame the engine read (only ever on the button's click).
+  ipcMain.handle(IpcChannels.liveSaveFrame, () =>
+    isUnlocked() ? live.saveFrame() : { ok: false as const, message: 'Saving frames is a dev mode tool.' }
+  )
+  ipcMain.handle(IpcChannels.liveShowFrame, () => {
+    if (isUnlocked()) live.showSavedFrame()
+  })
 }

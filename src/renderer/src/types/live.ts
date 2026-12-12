@@ -33,6 +33,8 @@ export interface LiveUnit {
 
 export interface LiveReads {
   window: { width: number; height: number; aspectSupported: boolean }
+  /** black = every crop is (nearly) black: Windows sent an empty picture. The HUD is then unsure. */
+  frame: { black: boolean; brightness: number }
   /** Is the match HUD on screen (true = a match, false = none: lobby, loading; null = unsure).
    *  found = how many of its six fixed parts were matched; anchors = each one's score. */
   hud: LiveRead<boolean> & { found: number; anchors: Record<string, number | null> }
@@ -65,6 +67,8 @@ export interface LiveWindowInfo {
   height: number
   visible: boolean
   minimized: boolean
+  /** The window's DPI (96 = 100% display scaling, 120 = 125%, 144 = 150%, 168 = 175%). */
+  dpi: number
   /** Hidden by Windows itself (DWM cloaked), though "visible". */
   cloaked: boolean
   /** Has an owner window (dialogs, popups). */
@@ -146,8 +150,21 @@ export const CaptureChannels = {
   start: 'live-capture:start',
   stop: 'live-capture:stop',
   frame: 'live-capture:frame',
-  error: 'live-capture:error'
+  error: 'live-capture:error',
+  snapshot: 'live-capture:snapshot',
+  snapshotResult: 'live-capture:snapshot-result'
 } as const
+
+/** Dev mode's "Save last frame": the last frame read, as PNGs (clean, and with the regions drawn). */
+export interface CaptureSnapshot {
+  clean: ArrayBuffer
+  regions: ArrayBuffer
+  width: number
+  height: number
+}
+
+/** The Live game page's "Save last frame" answer: the files written, or why nothing was. */
+export type LiveFrameSave = { ok: true; files: string[] } | { ok: false; message: string }
 
 /** What the capture preload (src/preload/capture.ts) gives the capture page, as window.squireCapture. */
 export interface CaptureBridge {
@@ -155,4 +172,7 @@ export interface CaptureBridge {
   onStop: (callback: () => void) => void
   sendFrame: (frame: CaptureFrame) => void
   sendError: (message: string) => void
+  /** Dev mode's "Save last frame": the main process asks for the last frame read. */
+  onSnapshot: (callback: (id: number) => void) => void
+  sendSnapshot: (id: number, result: CaptureSnapshot | { error: string }) => void
 }

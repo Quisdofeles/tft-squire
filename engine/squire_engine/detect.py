@@ -23,6 +23,12 @@ and the app's live-windows.log show them), and `WindowPicker` picks the one to c
 - Windows already open when the engine starts were first seen together: then the process that
   appears later in the process list (normally the newer one) wins, then the biggest window.
 
+Real pixels, always: the engine makes itself per-monitor DPI aware (`make_dpi_aware`) before its
+first window call. A DPI-unaware process gets window sizes scaled down by Windows' display
+scaling (2560 x 1440 at 125% reads as 2048 x 1152) while the window's frame bounds and the
+captured video stay in real pixels; mixing the two cropped the top-left 80% of every frame
+(v0.1.8-0.1.10). `client_in_frame` then places the game inside the captured image.
+
 PROVISIONAL: newest-first is a stand-in until a real match's live-windows.log shows how the match
 window differs (process, title, class); then `MATCH_HINTS` names it for certain.
 """
@@ -94,6 +100,56 @@ if sys.platform == "win32":
     user32.MonitorFromWindow.restype = wintypes.HANDLE
     user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
     user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
+    user32.GetDpiForWindow.argtypes = [wintypes.HWND]
+    user32.GetDpiForWindow.restype = wintypes.UINT
+
+_dpi_mode: str | None = None
+
+
+def make_dpi_aware() -> str:
+    """Per-monitor DPI aware (once, before any window call): window sizes in real pixels.
+
+    Returns the mode that worked: "per-monitor-v2", "per-monitor", "system" or "unaware"."""
+    global _dpi_mode
+    if _dpi_mode is not None:
+        return _dpi_mode
+    _dpi_mode = "unaware"
+    if sys.platform != "win32":
+        return _dpi_mode
+    try:
+        # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4 (Windows 10 1703+).
+        if ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)):
+            _dpi_mode = "per-monitor-v2"
+            return _dpi_mode
+    except (AttributeError, OSError):
+        pass
+    try:
+        if ctypes.windll.shcore.SetProcessDpiAwareness(2) == 0:  # PROCESS_PER_MONITOR_DPI_AWARE
+            _dpi_mode = "per-monitor"
+            return _dpi_mode
+    except (AttributeError, OSError):
+        pass
+    if ctypes.windll.user32.SetProcessDPIAware():
+        _dpi_mode = "system"
+    return _dpi_mode
+
+
+def client_in_frame(client: dict, frame: dict) -> dict:
+    """Where the game (the window's client area) sits in the captured image, as fractions.
+
+    The capture is the window as drawn (its frame bounds); a windowed game has a border and a
+    title bar around the client area. Both rects must be in the same (real) pixels."""
+    fw, fh = frame["width"], frame["height"]
+    cw, ch = client["width"], client["height"]
+    if fw <= 0 or fh <= 0 or cw <= 0 or ch <= 0 or cw > fw + 2 or ch > fh + 2:
+        return {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}
+
+    def clamp(v: float) -> float:
+        return min(1.0, max(0.0, v))
+
+    x = clamp((client["x"] - frame["x"]) / fw)
+    y = clamp((client["y"] - frame["y"]) / fh)
+    return {"x": x, "y": y, "w": clamp(cw / fw), "h": clamp(ch / fh)}
 
 
 def watched(name: str) -> bool:
@@ -138,6 +194,7 @@ def list_windows(procs: list[dict]) -> list[dict]:
     """Every top-level window of these processes (visible or not), in Z-order (top first)."""
     if sys.platform != "win32" or not procs:
         return []
+    make_dpi_aware()
     by_pid = {p["pid"]: p for p in procs}
     found: list[dict] = []
 
@@ -176,6 +233,7 @@ def list_windows(procs: list[dict]) -> list[dict]:
                 "visible": bool(user32.IsWindowVisible(hwnd)),
                 "cloaked": bool(cloaked.value),
                 "minimized": bool(user32.IsIconic(hwnd)),
+                "dpi": int(user32.GetDpiForWindow(hwnd)),
                 "owned": bool(user32.GetWindow(hwnd, GW_OWNER)),
                 "client": client_rect,
                 "frame": _rect(bounds),
@@ -247,7 +305,10 @@ def detect() -> dict:
     procs = process_list()
     windows = list_windows(procs)
     window, reason = _picker.pick(windows)
+    if window is not None:
+        window = {**window, "crop": client_in_frame(window["client"], window["frame"])}
     return {
+        "dpiAware": make_dpi_aware(),
         "running": any(is_client(p["name"]) for p in procs),
         "window": window,
         "reason": reason,

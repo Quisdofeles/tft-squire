@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { app, BrowserWindow, nativeImage, session } from 'electron'
+import { app, BrowserWindow, nativeImage, session, shell } from 'electron'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { CaptureConfig, CaptureFrame, LiveGameWindow, LivePhase, LiveReads, LiveState, LiveWindowInfo } from '../../renderer/src/types/live'
+import type { CaptureConfig, CaptureFrame, LiveFrameSave, LiveGameWindow, LivePhase, LiveReads, LiveState, LiveWindowInfo } from '../../renderer/src/types/live'
 import { log } from '../log'
 import { CaptureWindow } from './capture'
 import { Engine, type EngineRegion } from './engine'
@@ -46,6 +46,7 @@ interface EngineWindow {
   cloaked: boolean
   minimized: boolean
   owned: boolean
+  dpi: number
   client: { x: number; y: number; width: number; height: number }
   frame: { x: number; y: number; width: number; height: number }
   fillsMonitor: boolean
@@ -53,8 +54,8 @@ interface EngineWindow {
 
 interface DetectResult {
   running: boolean
-  /** The window to capture, or null. */
-  window: EngineWindow | null
+  /** The window to capture, or null; crop = the game's place in the captured image (fractions). */
+  window: (EngineWindow & { crop: CaptureConfig['client'] }) | null
   reason: string
   windows: EngineWindow[]
   processes: { pid: number; name: string }[]
@@ -234,6 +235,7 @@ class LiveService {
       height: x.client.height,
       visible: x.visible,
       minimized: x.minimized,
+      dpi: x.dpi,
       cloaked: x.cloaked,
       owned: x.owned
     }))
@@ -295,16 +297,10 @@ class LiveService {
       return
     }
     // The captured image is the window as drawn (its frame bounds); the game is its client area.
-    const f = w.frame.width > 0 ? w.frame : { ...w.client }
-    const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+    // The engine works out where (detect.py client_in_frame), in real pixels at any display scaling.
     const config: CaptureConfig = {
       fps: FPS,
-      client: {
-        x: clamp((w.client.x - f.x) / f.width),
-        y: clamp((w.client.y - f.y) / f.height),
-        w: clamp(w.client.width / f.width),
-        h: clamp(w.client.height / f.height)
-      },
+      client: w.crop,
       regions: this.regions,
       maxHeight: MAX_CAPTURE_HEIGHT
     }
@@ -317,6 +313,7 @@ class LiveService {
       }
     )
     this.capturing = { hwnd: w.hwnd, width: w.client.width, height: w.client.height }
+    log.info(`Live capture: window ${w.client.width}x${w.client.height} at ${Math.round((w.dpi / 96) * 100)}% scaling, game area ${JSON.stringify(w.crop)}`)
     this.set({ capture: 'running', captureMessage: null, capturedHwnd: w.hwnd })
     try {
       await this.capture.start(source, config)
@@ -349,6 +346,32 @@ class LiveService {
     } catch (err) {
       log.warn('Live read failed:', (err as Error).message)
     }
+  }
+
+  private lastSaved: string | null = null
+
+  /** Dev mode's "Save last frame": two PNGs of the last frame read, in %APPDATA%\TFT Squire\live-frames. */
+  async saveFrame(): Promise<LiveFrameSave> {
+    if (!this.capture || !this.capturing) return { ok: false, message: 'Nothing is being captured: start TFT with Live capture on.' }
+    try {
+      const shot = await this.capture.snapshot()
+      const dir = join(app.getPath('userData'), 'live-frames')
+      mkdirSync(dir, { recursive: true })
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19)
+      const clean = join(dir, `frame-${stamp}.png`)
+      const regions = join(dir, `frame-${stamp}-regions.png`)
+      writeFileSync(clean, Buffer.from(shot.clean))
+      writeFileSync(regions, Buffer.from(shot.regions))
+      this.lastSaved = regions
+      log.info(`Live: saved frame ${shot.width}x${shot.height} to ${clean}`)
+      return { ok: true, files: [clean, regions] }
+    } catch (err) {
+      return { ok: false, message: (err as Error).message }
+    }
+  }
+
+  showSavedFrame(): void {
+    if (this.lastSaved) shell.showItemInFolder(this.lastSaved)
   }
 
   /** Lobby or match from one read's HUD verdict (see the top of this file). */

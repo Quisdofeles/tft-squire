@@ -31,7 +31,7 @@ import numpy as np
 
 from . import __version__
 from .confidence import THRESHOLD
-from .detect import detect
+from .detect import detect, make_dpi_aware
 from .frame import Frame
 from .layout import REGIONS
 from .reader import Paths, Reader
@@ -135,6 +135,7 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             "threshold": THRESHOLD,
             "icons": reader.icon_count,
             "runtime": runtime(),
+            "dpiAware": make_dpi_aware(),
         }
     if cmd == "detect":
         return detect()
@@ -158,6 +159,8 @@ def main() -> int:
     # how the engine runs as one JSON line, exit. The app never uses it.
     ap.add_argument("--selftest", type=Path, help=argparse.SUPPRESS)
     args = ap.parse_args()
+    # Before any window call: window sizes in real pixels at any display scaling (detect.py).
+    make_dpi_aware()
     lower_priority()
     try:
         reader = Reader(Paths(args.assets, args.data, args.cache))

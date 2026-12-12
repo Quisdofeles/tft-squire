@@ -89,8 +89,17 @@ def test_not_a_match(name, img):
 
 
 def test_no_hud_skips_the_readers(paths):
+    img = _fit(_imread(ROOT / "assets" / "backgrounds" / "concert-stage.jpg"), 1080)
+    got = Reader(paths).read(Frame.from_screenshot(img))
+    assert got["hud"]["value"] is False and got["frame"]["black"] is False
+    assert got["gold"]["value"] is None and got["bench"] == [] and got["units"] == []
+
+
+def test_black_frame_is_unsure_not_the_lobby(paths):
+    """A black capture (Windows couldn't capture the window) must not end a match."""
     got = Reader(paths).read(Frame.from_screenshot(np.zeros((1080, 1920, 3), np.uint8)))
-    assert got["hud"]["value"] is False
+    assert got["frame"]["black"] is True
+    assert got["hud"]["value"] is None and not got["hud"]["certain"]
     assert got["gold"]["value"] is None and got["bench"] == [] and got["units"] == []
 
 

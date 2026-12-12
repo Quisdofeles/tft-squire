@@ -88,6 +88,12 @@ over the moment it appears (its loading screen too) and the lobby's comes back w
 This rule is provisional until a real match's `live-windows.log` shows what tells the match
 window apart (process, title, class); `MATCH_HINTS` in detect.py is where that goes.
 
+Real pixels: the engine is per-monitor DPI aware (`make_dpi_aware`, before any window call), so
+window sizes are real pixels at any Windows display scaling, matching the frame bounds and the
+captured video. `client_in_frame` gives the capture page the game's place in the captured image.
+`tests/test_scaling.py` covers 100-175%. A frame whose crops are all black reports
+`frame.black` and an unsure HUD.
+
 ## Adding a fixture
 
 Put the screenshot in `tests/fixtures/<name>.png` and what must be read in `<name>.json` (same

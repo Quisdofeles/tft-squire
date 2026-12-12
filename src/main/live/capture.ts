@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, desktopCapturer, type DesktopCapturerSource, ipcMain, session } from 'electron'
-import { CaptureChannels, type CaptureConfig, type CaptureFrame } from '../../renderer/src/types/live'
+import { CaptureChannels, type CaptureConfig, type CaptureFrame, type CaptureSnapshot } from '../../renderer/src/types/live'
 import { log } from '../log'
 
 // The hidden capture window: a never-shown window whose page receives the TFT window's video
@@ -21,6 +21,8 @@ export class CaptureWindow {
   private win: BrowserWindow | null = null
   private source: DesktopCapturerSource | null = null
   private ready: Promise<void> | null = null
+  private snapshots = new Map<number, (result: CaptureSnapshot | { error: string }) => void>()
+  private nextSnapshot = 1
 
   constructor(
     private readonly onFrame: (frame: CaptureFrame) => void,
@@ -31,6 +33,11 @@ export class CaptureWindow {
     })
     ipcMain.on(CaptureChannels.error, (event, message: string) => {
       if (this.win && event.sender === this.win.webContents) this.onError(String(message))
+    })
+    ipcMain.on(CaptureChannels.snapshotResult, (event, id: number, result: CaptureSnapshot | { error: string }) => {
+      if (!this.win || event.sender !== this.win.webContents) return
+      this.snapshots.get(id)?.(result)
+      this.snapshots.delete(id)
     })
     const ses = session.fromPartition(PARTITION)
     // getDisplayMedia from the capture page: only ever the TFT window picked in start().
@@ -85,6 +92,25 @@ export class CaptureWindow {
     await this.ensureWindow()
     log.info(`Live capture: starting on "${source.name}" at ${config.fps} fps`)
     this.win?.webContents.send(CaptureChannels.start, config)
+  }
+
+  /** Dev mode's "Save last frame": the last frame the page read, as two PNGs. */
+  snapshot(): Promise<CaptureSnapshot> {
+    const win = this.win
+    if (!win || win.isDestroyed() || !this.source) return Promise.reject(new Error("Capture isn't running."))
+    const id = this.nextSnapshot++
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.snapshots.delete(id)
+        reject(new Error("The capture window didn't answer."))
+      }, 10000)
+      this.snapshots.set(id, (result) => {
+        clearTimeout(timer)
+        if ('error' in result) reject(new Error(result.error))
+        else resolve(result)
+      })
+      win.webContents.send(CaptureChannels.snapshot, id)
+    })
   }
 
   stop(): void {
