@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T00:25:09.534Z",
+  "publishedAt": "2026-12-12T14:33:58.432Z",
   "comps": [
     {
       "format": 10,
@@ -210,13 +210,13 @@
         ]
       },
       "stats": {
-        "avgPlace": 4.24,
-        "top4": 55.4,
-        "win": 13.7,
+        "avgPlace": 4.25,
+        "top4": 55.2,
+        "win": 13.6,
         "playRate": "average"
       },
       "trend": "falling",
-      "updatedAt": "2026-12-12T00:24:06.725Z"
+      "updatedAt": "2026-12-12T14:32:22.577Z"
     },
     {
       "format": 10,
