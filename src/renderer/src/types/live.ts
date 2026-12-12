@@ -31,6 +31,12 @@ export interface LiveUnit {
   items: (LiveItemRead & { spot: number })[]
 }
 
+/** One of the two level reads, without the rest. */
+export interface LiveReadBrief {
+  value: number | null
+  confidence: number
+}
+
 export interface LiveReads {
   window: { width: number; height: number; aspectSupported: boolean }
   /** black = every crop is (nearly) black: Windows sent an empty picture. The HUD is then unsure. */
@@ -39,6 +45,15 @@ export interface LiveReads {
    *  found = how many of its six fixed parts were matched; anchors = each one's score. */
   hud: LiveRead<boolean> & { found: number; anchors: Record<string, number | null> }
   gold: LiveRead<number>
+  /** The level, read twice: "Lvl. N" bottom left (hud) and the badge on my portrait (badge). Both
+   *  agree = sure; they disagree = uncertain, value = the "Lvl." one, and both are kept here. */
+  level: LiveRead<number> & { hud: LiveReadBrief | null; badge: LiveReadBrief | null }
+  /** XP progress, "4/20". */
+  xp: LiveRead<{ current: number; needed: number }>
+  /** My health, on the plate left of my portrait (Tocker's Trials layout). */
+  health: LiveRead<number>
+  /** Stage-round from the top bar, "1-7". */
+  round: LiveRead<string>
   bench: LiveBenchSlot[]
   units: LiveUnit[]
   augments: { status: 'not-built' | 'ok'; reason?: string; augments: LiveItemRead[] }

@@ -6,7 +6,7 @@ import { assetUrl } from '../../lib/assets'
 import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
 import { useMode } from '../../lib/mode'
 import { useSetState } from '../../lib/set-data'
-import type { LiveFrameSave, LiveItemRead, LiveRead, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
+import type { LiveFrameSave, LiveItemRead, LiveRead, LiveReadBrief, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
 import './live-game.css'
 
 // Live game: a plain, temporary readout of what the engine reads (the final design comes later).
@@ -160,6 +160,28 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
         {!r.window.aspectSupported && ' · not 16:9: reads are uncertain'} · threshold {Math.round(live.threshold * 100)}%
       </p>
       <div className="live__row">
+        <h3 className="live__label">Round</h3>
+        <ReadValue read={r.round} text={r.round.value ?? '—'} />
+      </div>
+      <div className="live__row">
+        <h3 className="live__label">Health</h3>
+        <ReadValue read={r.health} text={r.health.value === null ? '—' : String(r.health.value)} />
+      </div>
+      <div className="live__row">
+        <h3 className="live__label">Level</h3>
+        <ReadValue read={r.level} text={r.level.value === null ? '—' : String(r.level.value)} />
+        {!r.level.certain && (r.level.hud || r.level.badge) && (
+          <span className="live__muted">
+            "Lvl." reads <span className="mono">{brief(r.level.hud)}</span> · portrait badge reads{' '}
+            <span className="mono">{brief(r.level.badge)}</span>
+          </span>
+        )}
+      </div>
+      <div className="live__row">
+        <h3 className="live__label">XP</h3>
+        <ReadValue read={r.xp} text={r.xp.value === null ? '—' : `${r.xp.value.current}/${r.xp.value.needed}`} />
+      </div>
+      <div className="live__row">
         <h3 className="live__label">Gold</h3>
         <ReadValue read={r.gold} text={r.gold.value === null ? '—' : String(r.gold.value)} />
       </div>
@@ -207,6 +229,11 @@ function UnitRows({ label, who, units, none, icons }: { label: string; who: stri
       </div>
     </div>
   )
+}
+
+/** One of the two level reads: "5 (88%)", or "—" when it saw nothing. */
+function brief(read: LiveReadBrief | null): string {
+  return read?.value == null ? '—' : `${read.value} (${Math.round(read.confidence * 100)}%)`
 }
 
 function ReadValue({ read, text }: { read: LiveRead<unknown>; text: string }) {

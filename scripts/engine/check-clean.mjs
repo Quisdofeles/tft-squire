@@ -74,6 +74,10 @@ export function checkClean(folder) {
       const got = self.reads
       if (got.hud.value !== true) problems.push(`screenshot read: not seen as a match: ${JSON.stringify(got.hud)}`)
       if (got.gold.value !== expected.gold) problems.push(`screenshot read: gold ${got.gold.value}, expected ${expected.gold}`)
+      // Level, XP, health and round need both fonts in the build (Beaufort and Gill Sans).
+      for (const key of ['level', 'xp', 'health', 'round']) {
+        if (JSON.stringify(got[key].value) !== JSON.stringify(expected[key])) problems.push(`screenshot read: ${key} ${JSON.stringify(got[key].value)}, expected ${JSON.stringify(expected[key])}`)
+      }
       const bench = got.bench.map((s) => s.value)
       if (JSON.stringify(bench) !== JSON.stringify(expected.bench)) problems.push(`screenshot read: bench ${bench.join()}`)
       if (self.runtime.outside.length) problems.push(`screenshot read loaded from outside:\n  ${self.runtime.outside.join('\n  ')}`)
@@ -91,7 +95,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const r = checkClean(folder)
     console.log(`engine clean-PC check passed: ${folder}`)
     console.log(`  bundled Python ${r.python}, ${r.dlls} DLLs loaded, none from outside its folder and Windows`)
-    console.log(`  ${r.icons} item icons, detect answered, read the 1-5 screenshot (match, gold, bench) in ${r.ms} ms`)
+    console.log(`  ${r.icons} item icons, detect answered, read the 1-5 screenshot (match, gold, level, XP, health, round, bench) in ${r.ms} ms`)
     console.log(`  C++ runtime DLLs its binaries import, all bundled: ${r.redist.join(', ')}`)
     console.log(`  PATH was only: ${r.path}`)
   } catch (e) {

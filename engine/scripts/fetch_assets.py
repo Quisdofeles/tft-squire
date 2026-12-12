@@ -4,7 +4,8 @@
 
 What it fetches (listed in squire_engine/extra_items.json):
 - icons of items the app's set data doesn't have (consumables), into cache/icons/;
-- the game's Beaufort for LoL Bold font (gold digits are drawn from it), into cache/fonts/.
+- the game fonts the number readers draw digits from (Beaufort for LoL Bold: gold, level, health,
+  round; Gill Sans MT Pro Medium: XP), into cache/fonts/.
 
 The app's own item and augment icons (assets/set-19/) are used as they are; this only adds what's
 missing. Riot assets: never commit cache/.
@@ -43,9 +44,10 @@ def fetch(force: bool = False) -> None:
     got = 0
     for it in manifest["items"]:
         got += download(manifest["base"] + it["source"], CACHE / "icons" / it["file"], force)
-    font = manifest["font"]
-    got += download(font["url"], CACHE / "fonts" / font["file"], force)
-    print(f"engine assets: {got} downloaded, {len(manifest['items']) + 1 - got} already cached ({CACHE})")
+    for font in manifest["fonts"]:
+        got += download(font["url"], CACHE / "fonts" / font["file"], force)
+    total = len(manifest["items"]) + len(manifest["fonts"])
+    print(f"engine assets: {got} downloaded, {total - got} already cached ({CACHE})")
 
 
 def main() -> int:

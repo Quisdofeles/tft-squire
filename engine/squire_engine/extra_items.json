@@ -1,10 +1,17 @@
 {
-  "_comment": "Items the app's set data doesn't have, so the engine can still recognise them on the item bench (none now: the consumables are in data/sets/set-19/items.json since scripts/data/consumables.mjs). scripts/fetch_assets.py downloads each icon from CommunityDragon's Set 19 export (source = path under base) into engine/cache/icons/<file>, and the font.",
+  "_comment": "Items the app's set data doesn't have, so the engine can still recognise them on the item bench (none now: the consumables are in data/sets/set-19/items.json since scripts/data/consumables.mjs). scripts/fetch_assets.py downloads each icon from CommunityDragon's Set 19 export (source = path under base) into engine/cache/icons/<file>, and the game fonts the number readers draw their digits from.",
   "base": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/item_shared/content/item/",
   "items": [],
-  "font": {
-    "_comment": "The game's Beaufort for LoL Bold, used to draw the gold digit templates.",
-    "file": "beaufortforlol-bold.otf",
-    "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/ui_shared/content/fonts/beaufort/font_beaufort/beaufortforlol-bold.otf"
-  }
+  "fonts": [
+    {
+      "_comment": "Beaufort for LoL Bold: gold, level, health, the portrait's level badge, the round.",
+      "file": "beaufortforlol-bold.otf",
+      "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/ui_shared/content/fonts/beaufort/font_beaufort/beaufortforlol-bold.otf"
+    },
+    {
+      "_comment": "Gill Sans MT Pro Medium (in the game's font_spiegel folder): the XP progress next to the level.",
+      "file": "gillsansmtpro-medium.otf",
+      "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/ui_shared/content/fonts/gillsans/font_spiegel/gillsansmtpro-medium.otf"
+    }
+  ]
 }

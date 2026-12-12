@@ -1,0 +1,20 @@
+{
+  "_comment": "What the readers must find in tockers-1-7-1440p.png (the owner's own 'Save last frame' PNG, Tocker's Trials round 1-7, 2560x1440). Reforger shows a '2' stack badge. No units key: the board isn't checked on this one.",
+  "gold": 30,
+  "level": 5,
+  "xp": { "current": 4, "needed": 20 },
+  "health": 3,
+  "round": "1-7",
+  "bench": [
+    "DA_Consumable_GoldenItemRemover",
+    "DA_Consumable_LesserChampionDuplicator",
+    "TFT_Consumable_ChampionDuplicator_I",
+    "DA_Reforger",
+    "DA_Component_ChainVest",
+    "DA_Component_Spatula",
+    "DA_Swiftstriker19_Emblem",
+    null,
+    null,
+    null
+  ]
+}

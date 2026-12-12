@@ -19,7 +19,7 @@ FIXTURES = ENGINE / "tests" / "fixtures"
 @pytest.fixture(scope="session")
 def paths() -> Paths:
     cache = ENGINE / "cache"
-    if not (cache / "fonts" / "beaufortforlol-bold.otf").is_file():
+    if not all((cache / "fonts" / f).is_file() for f in ("beaufortforlol-bold.otf", "gillsansmtpro-medium.otf")):
         # The extra icons and the font come from CommunityDragon (not in git): fetch them once.
         sys.path.insert(0, str(ENGINE / "scripts"))
         import fetch_assets

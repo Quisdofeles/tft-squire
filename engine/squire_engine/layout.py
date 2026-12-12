@@ -59,6 +59,17 @@ REGIONS: dict[str, Rect] = {
     # ...the three menu buttons top right, and the player list's tabs on the right edge.
     "hud_menu": Rect(x=2075 / 2560, y=0.0, w=255 / 2560, h=70 / 1440),
     "hud_tabs": Rect(x=2490 / 2560, y=105 / 1440, w=70 / 2560, h=135 / 1440),
+    # Numbers (numbers.py), measured on the owner's Tocker's Trials frames (tests/fixtures/tockers-*):
+    # the level after "Lvl." bottom left (room for "10")...
+    "level": Rect(x=372 / 2560, y=1172 / 1440, w=58 / 2560, h=42 / 1440),
+    # ...the XP progress right of it ("4/20", right-aligned at x ~536; room for "48/84")...
+    "xp": Rect(x=462 / 2560, y=1176 / 1440, w=86 / 2560, h=36 / 1440),
+    # ...my health on the plate left of my portrait, top right (Tocker's Trials; room for "100")...
+    "health": Rect(x=2390 / 2560, y=290 / 1440, w=60 / 2560, h=38 / 1440),
+    # ...the level badge on my portrait (it touches the window's right edge)...
+    "badge": Rect(x=2530 / 2560, y=338 / 1440, w=30 / 2560, h=30 / 1440),
+    # ...and the round in the top bar, right of the person icon ("1-7"; room for "7-10").
+    "round": Rect(x=944 / 2560, y=6 / 1440, w=80 / 2560, h=36 / 1440),
 }
 
 # Item bench slots: 10 squares down the left edge. Centres in window fractions.
@@ -88,6 +99,13 @@ UNIT_ICON_SIZE = px(31)  # the art
 
 # Gold digits: white text, about 21px tall at 1440p.
 GOLD_DIGIT_H = px(21)
+# The other numbers' digit heights (1440p): level, health and round in Beaufort, XP in Gill Sans,
+# the portrait badge smaller.
+LEVEL_DIGIT_H = px(21)
+XP_DIGIT_H = px(16)
+HEALTH_DIGIT_H = px(21)
+BADGE_DIGIT_H = px(14)
+ROUND_DIGIT_H = px(20)
 
 
 def is_supported_aspect(width: int, height: int) -> bool:

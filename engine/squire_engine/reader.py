@@ -14,6 +14,7 @@ from .gold import GoldReader
 from .hud import HudReader
 from .icons import IconLibrary, item_icons
 from .items import ItemReader
+from .numbers import NumberReader
 
 SET_ID = "set-19"
 REF = L.REF_H
@@ -41,6 +42,7 @@ class Reader:
         )
         self.hud = HudReader()
         self.gold = GoldReader(paths.cache / "fonts" / "beaufortforlol-bold.otf")
+        self.numbers = NumberReader(paths.cache)
         self.icon_count = len(self.items.bench_icons)
 
     def read(self, frame: Frame) -> dict:
@@ -57,14 +59,27 @@ class Reader:
             "frame": {"black": black, "brightness": round(brightness, 1)},
             "hud": hud,
         }
-        if black:
-            out.update(gold=read(None, 0.0, reason="black frame"), bench=[], units=[], augments=read_augments(frame))
-        elif hud["value"] is False:
-            # No match HUD (lobby, loading screen): nothing to read, and no work for the readers.
-            out.update(gold=read(None, 0.0, reason="not in a match"), bench=[], units=[], augments=read_augments(frame))
+        if black or hud["value"] is False:
+            # A black frame, or no match HUD (lobby, loading screen): nothing to read, and no work
+            # for the readers.
+            why = "black frame" if black else "not in a match"
+            out.update(
+                gold=read(None, 0.0, reason=why),
+                level=read(None, 0.0, reason=why, hud=None, badge=None),
+                xp=read(None, 0.0, reason=why),
+                health=read(None, 0.0, reason=why),
+                round=read(None, 0.0, reason=why),
+                bench=[],
+                units=[],
+                augments=read_augments(frame),
+            )
         else:
             out.update(
                 gold=self.gold.read(frame),
+                level=self.numbers.level(frame),
+                xp=self.numbers.xp(frame),
+                health=self.numbers.health(frame),
+                round=self.numbers.round(frame),
                 bench=self.items.read_bench(frame),
                 units=self.items.read_units(frame),
                 augments=read_augments(frame),

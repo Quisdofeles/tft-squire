@@ -1,6 +1,10 @@
 {
   "_comment": "What the readers must find in stage-1-5-1440p.png (the owner's own screenshot, stage 1-5, ~2560x1440, cropped 3px by Snipping Tool). Units are in reading order (top to bottom); x / y = the bar's right end and top as window fractions.",
   "gold": 11,
+  "level": 5,
+  "xp": { "current": 0, "needed": 20 },
+  "health": 3,
+  "round": "1-5",
   "bench": [
     "DA_Consumable_GoldenItemRemover",
     "DA_Component_NegatronCloak",

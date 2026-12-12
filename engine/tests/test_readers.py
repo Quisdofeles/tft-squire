@@ -60,6 +60,8 @@ def test_bench(results, name, height):
 @pytest.mark.parametrize("height", HEIGHTS)
 def test_units(results, name, height):
     got, expected, shape = results[(name, height)]
+    if "units" not in expected:
+        pytest.skip("this fixture doesn't list its units")
     units = got["units"]
     assert len(units) == len(expected["units"]), f"{shape}: found {[(u['bar'], u['x'], u['y']) for u in units]}"
     for u, e in zip(units, expected["units"]):
@@ -68,6 +70,17 @@ def test_units(results, name, height):
         assert abs(u["x"] - e["x"]) < 0.002 and abs(u["y"] - e["y"]) < 0.003, f"{shape}: {u} vs {e}"
         assert [i["value"] for i in u["items"]] == e["items"], f"{shape}: {u['items']}"
         assert all(i["certain"] for i in u["items"]), f"{shape}: uncertain item: {u['items']}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+@pytest.mark.parametrize("key", ["level", "xp", "health", "round"])
+def test_numbers(results, name, height, key):
+    got, expected, shape = results[(name, height)]
+    if key not in expected:
+        pytest.skip(f"this fixture doesn't list its {key}")
+    assert got[key]["value"] == expected[key], f"{shape}: {got[key]}"
+    assert got[key]["certain"], f"{shape}: {key} read but not certain: {got[key]}"
 
 
 @pytest.mark.parametrize("name", CASES)

@@ -1,7 +1,8 @@
 # engine: the Live game screen reader
 
 A Python program the app runs in the background. It finds the TFT window (process list and window
-info only) and reads gold, items and (later) augments from pictures of that window. Nothing else:
+info only) and reads gold, level, XP, health, round, items and (later) augments from pictures of
+that window. Nothing else:
 no game memory, no game files, no Riot API, no Overwolf.
 
 ```
@@ -10,6 +11,8 @@ engine/
     layout.py        every screen region, as fractions of the window (measured at 16:9)
     frame.py         a captured frame: the regions, rescaled to the 1440p reference
     gold.py          gold: digit template matching (digits drawn from the game's own font)
+    numbers.py       level ("Lvl." + the portrait badge, compared), XP, health, round: the same
+                     method, Beaufort and Gill Sans (tests/test_numbers.py)
     hud.py           in a match or not: six fixed parts of the match HUD (hud/*.png)
     items.py         item bench (10 slots, far left) + item icons under units' health bars
     icons.py         icon templates and matching (the app's item icons, consumables included,
@@ -20,9 +23,9 @@ engine/
                      (WindowPicker: the newest TFT window; tests/test_windows.py)
     reader.py        all readers together, one call per frame
     __main__.py      the process the app talks to (stdin / stdout, see below)
-    extra_items.json items the app's set data lacks (none now) + the font, from CommunityDragon
+    extra_items.json items the app's set data lacks (none now) + the fonts, from CommunityDragon
     hud/             the HUD anchors: crops of the stage 1-5 fixture (the owner's screenshot)
-  scripts/fetch_assets.py   downloads extra_items.json's icons and the font into cache/
+  scripts/fetch_assets.py   downloads extra_items.json's icons and the fonts into cache/
   tests/                    pytest: every reader against every fixture, at several resolutions
   tests/fixtures/           the owner's own screenshots + what must be read from each (.json)
   run_engine.py             entry point for the packaged build
@@ -98,7 +101,7 @@ captured video. `client_in_frame` gives the capture page the game's place in the
 ## Adding a fixture
 
 Put the screenshot in `tests/fixtures/<name>.png` and what must be read in `<name>.json` (same
-shape as `stage-1-5-1440p.json`). The tests pick it up and also try it at 720p, 1080p, 1440p and
+shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked). The tests pick it up and also try it at 720p, 1080p, 1440p and
 4K. Only the owner's own screenshots; they are fine to commit.
 
 ## Methods, and why
@@ -107,6 +110,21 @@ shape as `stage-1-5-1440p.json`). The tests pick it up and also try it at 720p, 
   LoL Bold, which the game ships; fetched from CommunityDragon) on the same plate, so each digit
   is cut out and compared with the 10 digits drawn from that font. A few milliseconds, no OCR
   dependency, and it can only answer with digits.
+- **Level, XP, health, round** (`numbers.py`): the same method on their own plates. Beaufort for
+  "Lvl. 5", the portrait badge, health and the round ("1-7", the dash found by its shape); XP
+  ("4/20") is Gill Sans MT Pro Medium (`ui_shared/content/fonts/gillsans/font_spiegel/` on
+  CommunityDragon, the closest of the game's fonts: 0.86-0.97). The level is read twice, bottom
+  left and on my portrait's badge: same number = sure; different = uncertain, the "Lvl." one shown
+  and both reads kept; only one = at most 0.75. Small windows: Gill Sans's "1" is a plain bar and
+  its "/" a thin stroke, a pixel wide at 720p, so XP also looks at a fainter brightness for
+  characters the normal cut lost, tells "1" from "/" by slant (a slash leans), and finds a slash
+  too dim to see by the one gap with ink in it. Narrow glyphs are padded before matching (a bar
+  stretched to the grid is a flat block). Health is read where Tocker's Trials puts it (the plate
+  left of my portrait); a normal game's player list isn't measured yet. The badge touches the
+  window's right edge: a 2-digit "10" may be cut off (not seen yet). Tests: the owner's frames
+  (1-1, 1-7, 1-5) plus numbers drawn into the 1-7 frame in the game's fonts (health 3, 9, 47, 61,
+  88, 100; XP 0/2, 1/2, 10/20, 12/36, 71/84; levels; a disagreeing badge; rounds), each at
+  720p-4K and at 2560 x 1440's 125-175% sizes.
 - **Items: colour template matching** against every item icon at a few sizes (the game draws some
   icons' art smaller in their frame), after a quick thumbnail pass narrows ~150 icons to 16. A
   slot that hasn't changed since the last frame keeps its result.

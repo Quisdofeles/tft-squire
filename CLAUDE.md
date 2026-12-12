@@ -8,7 +8,7 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
   team builder, and a comp overview page (units, augments, items, conditions, stats, stages).
 - **Live Feed**: a second-screen tracker that reads the game through screenshots of its window
   and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
-  app; first step built: in-game detection, gold, items (see "Live game").
+  app; first step built: in-game detection, gold, level, XP, health, round, items (see "Live game").
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -657,7 +657,8 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 
 ## Live game
 
-The first Live Feed step: is a TFT game running, and what are my gold and items. The page is a
+The first Live Feed step: is a TFT game running, and what are my gold, level, XP, health, round
+and items. The page is a
 plain, temporary readout; the owner designs the real one later.
 
 - **Engine** (`engine/`, Python, README there): a child process of the main process
@@ -715,7 +716,10 @@ plain, temporary readout; the owner designs the real one later.
   minimised. The test harness never captures.
 - **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
-  game's Beaufort font; items = colour template matching against the app's
+  game's Beaufort font; level, XP, health and round the same way (`numbers.py`; XP in Gill Sans):
+  the level is read twice ("Lvl." bottom left and the portrait badge), sure only when both agree,
+  else uncertain with both reads shown; health is where Tocker's Trials puts it (a normal game's
+  player list isn't measured yet); items = colour template matching against the app's
   `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
   items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units' items are found under health bars
   (green bar = your unit, red = an enemy's; the page lists them apart).
