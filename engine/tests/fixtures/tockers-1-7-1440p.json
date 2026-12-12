@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in tockers-1-7-1440p.png (the owner's own 'Save last frame' PNG, Tocker's Trials round 1-7, 2560x1440). Reforger shows a '2' stack badge. No units key: the board isn't checked on this one.",
+  "_comment": "What the readers must find in tockers-1-7-1440p.png (the owner's own 'Save last frame' PNG, Tocker's Trials round 1-7, 2560x1440). Reforger shows a '2' stack badge. No units key: the board isn't checked on this one. shop: the champion on each card (null = empty). unitStars: each health bar's star level, in the bar finder's order (top to bottom). unitPlaces: where each unit stands (planning frames only).",
   "gold": 30,
   "level": 5,
   "xp": { "current": 4, "needed": 20 },
@@ -17,5 +17,7 @@
     null,
     null,
     null
-  ]
+  ],
+  "shop": ["DA_Varus19", "DA_Annie19", "DA_Renekton19", "DA_Neeko19", "DA_Neeko19"],
+  "unitStars": [2, 1, 1, 2, 2, 2, 1, 1, 1]
 }

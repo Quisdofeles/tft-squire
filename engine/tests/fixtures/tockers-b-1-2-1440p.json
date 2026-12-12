@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in tockers-b-1-2-1440p.png (the owner's own 'Save last frame' PNG, a second Tocker's Trials run, round 1-2, 2560x1440). No augments yet. augments: one list per tile, of the ids it may be (several = the same picture, read as 'A or B').",
+  "_comment": "What the readers must find in tockers-b-1-2-1440p.png (the owner's own 'Save last frame' PNG, a second Tocker's Trials run, round 1-2, 2560x1440). No augments yet. augments: one list per tile, of the ids it may be (several = the same picture, read as 'A or B'). shop: the champion on each card (null = empty). unitStars: each health bar's star level, in the bar finder's order (top to bottom). unitPlaces: where each unit stands (planning frames only).",
   "gold": 0,
   "level": 2,
   "xp": {
@@ -20,5 +20,19 @@
     null,
     null,
     null
+  ],
+  "shop": [null, null, "DA_Lillia19", "DA_Katarina19", "DA_Zoe19"],
+  "unitStars": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  "unitPlaces": [
+    {"side": "enemy"},
+    {"side": "enemy"},
+    {"side": "enemy"},
+    {"side": "enemy"},
+    {"side": "mine", "zone": "board", "hex": [0, 3]},
+    {"side": "mine", "zone": "board", "hex": [3, 0]},
+    {"side": "mine", "zone": "bench", "benchSlot": 1},
+    {"side": "mine", "zone": "bench", "benchSlot": 3},
+    {"side": "mine", "zone": "bench", "benchSlot": 4},
+    {"side": "mine", "zone": "bench", "benchSlot": 2}
   ]
 }

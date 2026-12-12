@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in tockers-b-1-7-1440p.png (the owner's own 'Save last frame' PNG, a second Tocker's Trials run, round 1-7, 2560x1440): one augment, Deadlier Blades, above the sword standard. augments: one list per tile, of the ids it may be.",
+  "_comment": "What the readers must find in tockers-b-1-7-1440p.png (the owner's own 'Save last frame' PNG, a second Tocker's Trials run, round 1-7, 2560x1440): one augment, Deadlier Blades, above the sword standard. augments: one list per tile, of the ids it may be. shop: the champion on each card (null = empty). unitStars: each health bar's star level, in the bar finder's order (top to bottom). unitPlaces: where each unit stands (planning frames only).",
   "gold": 34,
   "level": 4,
   "xp": {
@@ -24,5 +24,7 @@
     null,
     null,
     null
-  ]
+  ],
+  "shop": ["DA_Karthus19", "DA_Sett19", "DA_Senna19", "DA_Viego19", "DA_Qiyana19"],
+  "unitStars": [2, 1, 1, 2, 2, 2, 1, 2]
 }

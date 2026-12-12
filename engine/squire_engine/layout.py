@@ -73,7 +73,42 @@ REGIONS: dict[str, Rect] = {
     # Augments (augments.py): the row of tiles above the sword standard, left of the board, wide
     # enough for 5 tiles around its centre.
     "augments": Rect(x=535 / 2560, y=293 / 1440, w=291 / 2560, h=70 / 1440),
+    # The shop (shop.py): the art of the 5 champion cards, bottom middle, right of Buy XP / Reroll.
+    "shop": Rect(x=590 / 2560, y=1236 / 1440, w=1346 / 2560, h=152 / 1440),
 }
+
+# Shop cards: art 255 x 145 px (1440p), 269 px apart. The left edge of the first card's art and
+# the art's top, as window fractions. Measured on the owner's frames (tests/fixtures/tockers-*,
+# stage-1-5). The right 150 x 145 of each card's art is the champion's Team Planner card
+# (assets/<set>/champions/planner-cards) at 150 px, give or take ~10 px sideways.
+SHOP_SLOTS = 5
+SHOP_X0 = 595 / 2560
+SHOP_Y = 1240 / 1440
+SHOP_PITCH = 269 / 2560
+SHOP_ART_W = px(255)
+SHOP_ART_H = px(145)
+
+# My half of the board: 4 rows of 7 hexes, centres measured on the owner's screenshot with every
+# hex outlined (a unit being dragged), 1440p. Row 0 is the far row (nearest the enemy), row 3
+# the near one. The camera's perspective makes near rows wider: each row has its own pitch.
+# (y, x of the first hex, pitch), all window fractions.
+BOARD_ROWS = (
+    (595.9 / 1440, 748.0 / 2560, 153.3 / 2560),
+    (690.4 / 1440, 808.8 / 2560, 158.55 / 2560),
+    (791.8 / 1440, 710.1 / 2560, 164.2 / 2560),
+    (900.5 / 1440, 774.1 / 2560, 170.3 / 2560),
+)
+BOARD_COLS = 7
+# The unit bench: 9 squares in a row under the board.
+UNIT_BENCH_SLOTS = 9
+UNIT_BENCH_Y = 1049.3 / 1440
+UNIT_BENCH_X0 = 572.7 / 2560
+UNIT_BENCH_PITCH = 155.3 / 2560
+# Where a unit stands relative to its health bar: the bar's right end is ~20-45 px right of the
+# unit, its top ~85-110 px above the unit's spot (taller champions have higher bars). Measured on
+# tests/fixtures/tockers-b-1-2 (5 units on the bench and the board, planning).
+UNIT_FROM_BAR_RIGHT = px(33)
+UNIT_BELOW_BAR_TOP = px(97)
 
 # The augment row: tiles 50 px (1440p), 52 px apart, centred on AUGMENT_ROW_X (window fraction),
 # their tops at AUGMENT_ROW_Y. Tocker's Trials; a normal game's arena isn't measured yet.

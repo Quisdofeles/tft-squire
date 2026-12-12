@@ -1,10 +1,16 @@
 {
-  "_comment": "What the readers must find in tockers-1-1-1440p.png (the owner's own 'Save last frame' PNG, Tocker's Trials round 1-1, 2560x1440). No units key: the board isn't checked on this one.",
+  "_comment": "What the readers must find in tockers-1-1-1440p.png (the owner's own 'Save last frame' PNG, Tocker's Trials round 1-1, 2560x1440). No units key: the board isn't checked on this one. shop: the champion on each card (null = empty). unitStars: each health bar's star level, in the bar finder's order (top to bottom). unitPlaces: where each unit stands (planning frames only).",
   "gold": 3,
   "level": 1,
   "xp": { "current": 0, "needed": 2 },
   "health": 3,
   "round": "1-1",
   "augments": [],
-  "bench": [null, null, null, null, null, null, null, null, null, null]
+  "bench": [null, null, null, null, null, null, null, null, null, null],
+  "shop": ["DA_Ziggs19", "DA_Neeko19", "DA_Sett19", "DA_Ziggs19", "DA_Kayn19"],
+  "unitStars": [1, 1],
+  "unitPlaces": [
+    {"side": "enemy"},
+    {"side": "enemy"}
+  ]
 }

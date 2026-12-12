@@ -44,6 +44,7 @@ run(
     '--add-data', `cache${process.platform === 'win32' ? ';' : ':'}cache`,
     '--add-data', `squire_engine/extra_items.json${process.platform === 'win32' ? ';' : ':'}squire_engine`,
     '--add-data', `squire_engine/hud${process.platform === 'win32' ? ';' : ':'}squire_engine/hud`,
+    '--add-data', `squire_engine/stars${process.platform === 'win32' ? ';' : ':'}squire_engine/stars`,
     '--exclude-module', 'tkinter',
     '--exclude-module', 'pytest',
     'run_engine.py'

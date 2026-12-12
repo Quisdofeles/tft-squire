@@ -247,10 +247,11 @@ the Team builder's item lists, the Best in slot editor or the item popup; the It
 Consumables category). Ids and in-game names come from Data Dragon's tft-item.json (the version in
 manifest.json), icons from CommunityDragon's Unreal export where it has them (`ICONS` in the
 script), else Data Dragon; never from a local TFT install. CommunityDragon's Set 19 string file
-has the names too, but nothing links a string to an item. Set 19: 19 from Data Dragon (Champion,
+has the names too, but nothing links a string to an item. Set 19: 20 from Data Dragon (Champion,
 Lesser and Tiny Champion Duplicator, Item Remover, Golden Item Remover, Reforger, Salvager, Lucky
 Item Chest, Radiant Lucky Item Chest, Masterwork Upgrade, Ionic Spark's five charms and four Large
-snacks) + 3 only CommunityDragon has (`EXTRAS`: Lesser Encore, Greater Encore, Sona Consumable,
+snacks, and Bard's Horn of the Traveler: his passive's item, `DA_Bard19_UniqueItem`, filed as a
+consumable since only Bard holds it, so it stays out of the item pickers) + 3 only CommunityDragon has (`EXTRAS`: Lesser Encore, Greater Encore, Sona Consumable,
 names from the file names, `"unconfirmed": true`). Look-alikes: each small charm has its large
 snack's picture, and Fearless Charm's is Lucky Charm's (byte-identical in Data Dragon): the live
 reader reports those as "A or B", uncertain. There is no Gwen's Scissors in Set 19 (Salvager has
@@ -735,8 +736,15 @@ plain, temporary readout; the owner designs the real one later.
   else uncertain with both reads shown; health is where Tocker's Trials puts it (a normal game's
   player list isn't measured yet); items = colour template matching against the app's
   `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
-  items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units' items are found under health bars
-  (green bar = your unit, red = an enemy's; the page lists them apart).
+  items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units are found by their health bars
+  (green bar = your unit, red = an enemy's), with their items under the bar, their star level
+  from the bar's left marker (bronze chevron 1, silver diamond 2, gold double chevron 3;
+  `units.py`, `stars/*.png`) and where they stand: my bench (9 squares) or my half of the board
+  (4 x 7 hexes, measured in `layout.py`; the hex is a best guess, bars sit higher on tall
+  champions); the page lists your board, your bench and enemy units. Which champion a unit is
+  isn't read yet (next: a trained classifier). Shop (`shop.py`): each of the 5 cards' art
+  matched against the champions' Team Planner cards (the right part of the card art is that
+  picture), in grey so unaffordable cards read too; empty slots are flat.
   Augments (`augments.py`): the row of tiles above the sword standard left of the board
   (Tocker's Trials; 0-5, centred), each matched against the app's augment icons; augments that
   share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are

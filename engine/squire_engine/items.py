@@ -14,6 +14,7 @@ from . import layout as L
 from .confidence import match_confidence, read
 from .frame import Frame
 from .icons import IconLibrary, Match
+from .units import StarReader, place
 
 REF = L.REF_H
 
@@ -58,6 +59,7 @@ class ItemReader:
     def __init__(self, bench_icons: IconLibrary, unit_icons: IconLibrary):
         self.bench_icons = bench_icons
         self.unit_icons = unit_icons
+        self.stars = StarReader()
 
     # ---- item bench -------------------------------------------------------------------------
     def read_bench(self, frame: Frame) -> list[dict]:
@@ -176,7 +178,17 @@ class ItemReader:
                 crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
                 items.append(_item_read(self.unit_icons.rank(crop, top=TOP), frame.aspect_supported, self.unit_icons.lookalikes, spot=k))
             wx, wy = bar["window"]
-            units.append({"bar": bar["colour"], "x": round(wx, 4), "y": round(wy, 4), "items": items})
+            sx, sy = region.to_window(bar["right"] - L.UNIT_FROM_BAR_RIGHT * REF, bar["top"] + L.UNIT_BELOW_BAR_TOP * REF)
+            units.append(
+                {
+                    "bar": bar["colour"],
+                    "x": round(wx, 4),
+                    "y": round(wy, 4),
+                    "items": items,
+                    "stars": self.stars.read(region.image, bar["right"], bar["top"]),
+                    **place(sx, sy, bar["colour"]),
+                }
+            )
         return units
 
 

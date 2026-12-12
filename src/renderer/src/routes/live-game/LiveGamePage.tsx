@@ -30,6 +30,7 @@ export default function LiveGamePage() {
     if (s.status === 'ready') {
       for (const it of s.value.set.items) if (it.iconPath) m.set(it.id, it.iconPath)
       for (const a of s.value.set.augments) if (a.iconPath) m.set(a.id, a.iconPath)
+      for (const c of s.value.set.champions) if (c.iconPath) m.set(c.id, c.iconPath)
     }
     return m
   }, [s])
@@ -162,8 +163,11 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   const updated = secondsAgo(live.readAt, now)
   if (!r) return <p className="live__muted">Waiting for the first read…</p>
   const bench = r.bench.filter((b) => !b.empty || b.held)
-  const yours = r.units.filter((u) => u.bar === 'green' && u.items.length > 0)
-  const enemies = r.units.filter((u) => u.bar === 'red' && u.items.length > 0)
+  const units = r.units ?? []
+  const board = units.filter((u) => u.side === 'mine' && u.zone === 'board')
+  const benchUnits = units.filter((u) => u.side === 'mine' && u.zone === 'bench').sort((a, b) => (a.benchSlot ?? 0) - (b.benchSlot ?? 0))
+  const enemies = units.filter((u) => u.side !== 'mine')
+  const shop = r.shop?.slots ?? []
   return (
     <div className="live__reads">
       <p className="live__muted">
@@ -213,8 +217,24 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
           ))}
         </div>
       </div>
-      <UnitRows label="Your units' items" who="Your unit" units={yours} none="No items on your units" icons={icons} />
-      <UnitRows label="Enemy units' items" who="Enemy unit" units={enemies} none="No enemy units with items" icons={icons} />
+      <div className="live__row">
+        <h3 className="live__label">Shop</h3>
+        <div className="live__items">
+          {shop.length === 0 && <span className="live__muted">Not read</span>}
+          {shop.map((c) =>
+            c.empty && !c.held ? (
+              <span key={c.slot} className="live__item live__muted">
+                Empty
+              </span>
+            ) : (
+              <ItemRead key={c.slot} read={c} icons={icons} now={now} />
+            )
+          )}
+        </div>
+      </div>
+      <UnitRows label="Your board" units={board} none="No units on your board" icons={icons} />
+      <UnitRows label="Your bench" units={benchUnits} none="No units on your bench" icons={icons} />
+      <UnitRows label="Enemy units" units={enemies} none="No enemy units" icons={icons} />
       <div className="live__row">
         <h3 className="live__label">Augments</h3>
         <div className="live__items">
@@ -229,8 +249,17 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   )
 }
 
-/** Units with items (green health bar = yours, red = an enemy's), where on screen, and their items. */
-function UnitRows({ label, who, units, none, icons }: { label: string; who: string; units: LiveUnit[]; none: string; icons: Map<string, string> }) {
+/** "2★ · hex 1-4", "1★ · bench 3", "3★?": star level and where the unit stands. Which champion it
+ *  is isn't read yet. */
+function unitText(u: LiveUnit): string {
+  const stars = u.stars?.value == null ? '?★' : `${u.stars.value}★${u.stars.certain ? '' : '?'}`
+  const where =
+    u.side !== 'mine' ? null : u.zone === 'bench' ? `bench ${(u.benchSlot ?? 0) + 1}` : u.hex ? `hex ${u.hex[0] + 1}-${u.hex[1] + 1}` : 'board'
+  return where ? `${stars} · ${where}` : stars
+}
+
+/** Units (green health bar = yours, red = an enemy's): star level, where they stand, their items. */
+function UnitRows({ label, units, none, icons }: { label: string; units: LiveUnit[]; none: string; icons: Map<string, string> }) {
   return (
     <div className="live__row">
       <h3 className="live__label">{label}</h3>
@@ -239,10 +268,7 @@ function UnitRows({ label, who, units, none, icons }: { label: string; who: stri
         {units.map((u, i) => (
           <div key={i} className="live__unit">
             <span className="live__muted">
-              {who} at{' '}
-              <span className="mono">
-                {Math.round(u.x * 100)}%, {Math.round(u.y * 100)}%
-              </span>
+              <span className="mono">{unitText(u)}</span> · champion not read yet
             </span>
             <div className="live__items">
               {u.items.map((it) => (

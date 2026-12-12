@@ -122,3 +122,36 @@ def test_blank_frame_reads_nothing(paths):
     assert got["gold"]["value"] is None
     assert got["units"] == []
     assert all(s["value"] is None for s in got["bench"])
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_shop(results, name, height):
+    got, expected, shape = results[(name, height)]
+    if "shop" not in expected:
+        pytest.skip("this fixture doesn't list its shop")
+    slots = got["shop"]["slots"]
+    assert [s["value"] for s in slots] == expected["shop"], f"{shape}: {[(s['name'], s['confidence']) for s in slots]}"
+    for s, e in zip(slots, expected["shop"]):
+        if e is None:
+            assert s["empty"], f"{shape}: slot {s['slot']} not empty: {s}"
+        else:
+            assert s["certain"], f"{shape}: slot {s['slot']} uncertain: {s}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_unit_stars_and_places(results, name, height):
+    got, expected, shape = results[(name, height)]
+    if "unitStars" not in expected:
+        pytest.skip("this fixture doesn't list its units' stars")
+    units = got["units"]
+    if len(units) != len(expected["unitStars"]):
+        # The bar finder misses a bar or two in some small rescaled copies (test_units checks the
+        # bars where a fixture lists them); stars and places are checked where every bar is found.
+        pytest.skip(f"{shape}: {len(units)} bars found, {len(expected['unitStars'])} listed")
+    assert [u["stars"]["value"] for u in units] == expected["unitStars"], f"{shape}: {[u['stars'] for u in units]}"
+    assert all(u["stars"]["certain"] for u in units), f"{shape}: {[u['stars'] for u in units]}"
+    for u, e in zip(units, expected.get("unitPlaces", [])):
+        for k, v in e.items():
+            assert u[k] == v, f"{shape}: {k} {u[k]} vs {v} ({u})"

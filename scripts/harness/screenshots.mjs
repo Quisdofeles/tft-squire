@@ -119,7 +119,8 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   process.env.SQUIRE_META_BUNDLE = bundle
   delete process.env.SQUIRE_META_URL
   // The Live game page reads this screenshot instead of the game (the harness never captures).
-  process.env.SQUIRE_LIVE_FIXTURE = resolve('engine/tests/fixtures/stage-1-5-1440p.png')
+  // (Default: the 1-5 fixture; set SQUIRE_LIVE_FIXTURE to show another.)
+  process.env.SQUIRE_LIVE_FIXTURE ??= resolve('engine/tests/fixtures/stage-1-5-1440p.png')
   process.env.SQUIRE_LIVE_WINDOWS = resolve('scripts/harness/fixtures/live-windows.json')
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))

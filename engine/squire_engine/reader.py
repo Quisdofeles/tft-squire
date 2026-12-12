@@ -15,6 +15,7 @@ from .hud import HudReader
 from .icons import IconLibrary, item_icons
 from .items import ItemReader
 from .numbers import NumberReader
+from .shop import ShopReader
 
 SET_ID = "set-19"
 REF = L.REF_H
@@ -44,6 +45,7 @@ class Reader:
         self.gold = GoldReader(paths.cache / "fonts" / "beaufortforlol-bold.otf")
         self.numbers = NumberReader(paths.cache)
         self.augments = AugmentReader(paths.assets, paths.data, SET_ID)
+        self.shop = ShopReader(paths.assets, paths.data, SET_ID)
         self.icon_count = len(self.items.bench_icons)
 
     def read(self, frame: Frame) -> dict:
@@ -73,6 +75,7 @@ class Reader:
                 bench=[],
                 units=[],
                 augments={"status": "ok", "reason": why, "augments": []},
+                shop={"status": "ok", "reason": why, "slots": []},
             )
         else:
             out.update(
@@ -84,6 +87,7 @@ class Reader:
                 bench=self.items.read_bench(frame),
                 units=self.items.read_units(frame),
                 augments=self.augments.read(frame),
+                shop=self.shop.read(frame),
             )
         out["ms"] = round((time.perf_counter() - t0) * 1000, 1)
         return out

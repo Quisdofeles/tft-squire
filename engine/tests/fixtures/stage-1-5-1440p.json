@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in stage-1-5-1440p.png (the owner's own screenshot, stage 1-5, ~2560x1440, cropped 3px by Snipping Tool). Units are in reading order (top to bottom); x / y = the bar's right end and top as window fractions.",
+  "_comment": "What the readers must find in stage-1-5-1440p.png (the owner's own screenshot, stage 1-5, ~2560x1440, cropped 3px by Snipping Tool). Units are in reading order (top to bottom); x / y = the bar's right end and top as window fractions. shop: the champion on each card (null = empty). unitStars: each health bar's star level, in the bar finder's order (top to bottom). unitPlaces: where each unit stands (planning frames only).",
   "gold": 11,
   "level": 5,
   "xp": { "current": 0, "needed": 20 },
@@ -26,5 +26,7 @@
     { "bar": "green", "x": 0.4868, "y": 0.4563, "items": ["DA_Component_NegatronCloak", "DA_RedBuff", "DA_ThiefsGloves"] },
     { "bar": "green", "x": 0.7316, "y": 0.5479, "items": [] },
     { "bar": "green", "x": 0.2284, "y": 0.6465, "items": [] }
-  ]
+  ],
+  "shop": ["DA_Syndra19", "DA_Draven19", "DA_Elise19", "DA_Katarina19", "DA_Gnar19"],
+  "unitStars": [3, 1, 1, 1, 1, 1, 1]
 }

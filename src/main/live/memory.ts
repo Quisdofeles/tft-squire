@@ -1,7 +1,7 @@
 import type { LiveHeld, LiveRead, LiveReads } from '../../renderer/src/types/live'
 
 // The last sure value of every read that has a fixed place on screen: gold, level, XP, health,
-// round, each item bench slot and each augment slot. When a read comes back unsure (the number
+// round, each item bench slot, each shop card and each augment slot. When a read comes back unsure (the number
 // covered by a tooltip, an item dragged over the bench...), it carries the last sure value as
 // `held`, with when it was read, and the page shows that, tagged as unverified, instead of
 // nothing. Units' items aren't held: units move, so a spot on the board isn't the same unit.
@@ -38,6 +38,7 @@ export class ReadMemory {
       if (r) this.one(key, r, now)
     }
     for (const slot of reads.bench ?? []) this.one(`bench:${slot.slot}`, slot, now)
+    for (const card of reads.shop?.slots ?? []) this.one(`shop:${card.slot}`, card, now)
     const augs = reads.augments?.augments ?? []
     for (const a of augs) this.one(`augment:${a.slot}`, a, now)
     // Augments are only ever added: slots past the ones seen now, once sure, are shown as held.

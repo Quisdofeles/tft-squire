@@ -39,6 +39,22 @@ export interface LiveUnit {
   x: number
   y: number
   items: (LiveItemRead & { spot: number })[]
+  /** Star level, from the marker at the bar's left end (bronze chevron 1, silver diamond 2, gold 3). */
+  stars: LiveRead<number>
+  /** Whose unit: green bar = mine, red = an enemy's. */
+  side: 'mine' | 'enemy' | 'unknown'
+  /** Where it stands. My units only: the hex on my half ([row, col], row 0 = the far row; a best
+   *  guess, null in combat when it stands elsewhere) or the bench square (0-8, from the left). */
+  zone: 'board' | 'bench'
+  hex: [number, number] | null
+  benchSlot: number | null
+}
+
+/** One shop card: the champion on it (empty = bought, or the Sell panel while dragging a unit). */
+export interface LiveShopSlot extends LiveItemRead {
+  slot: number
+  empty: boolean
+  cost: number | null
 }
 
 /** One of the two level reads, without the rest. */
@@ -69,6 +85,8 @@ export interface LiveReads {
   /** Chosen augments, left to right (the row above the sword standard). A picture several augments
    *  share (Gold Destiny / Gold Destiny+) is read as "A or B", uncertain. */
   augments: { status: 'not-built' | 'ok'; reason?: string; augments: (LiveItemRead & { slot: number })[] }
+  /** The shop's 5 cards, left to right. */
+  shop: { status: 'ok' | 'missing'; reason?: string; slots: LiveShopSlot[] }
   /** How long the engine took for this frame. */
   ms: number
 }

@@ -18,6 +18,10 @@ engine/
     icons.py         icon templates and matching (the app's item icons, consumables included,
                      + extra_items.json); look-alike icons grouped (reported as "A or B")
     augments.py      the augment row above the sword standard (tests/test_augments.py)
+    shop.py          the shop's 5 cards: art matched against the champions' Team Planner cards
+    units.py         units' star level (the marker on their health bar) and where they stand
+                     (bench square or board hex)
+    stars/           the three star markers (1-3.png): crops of the owner's frames
     confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
     detect.py        is TFT running, every TFT / Riot / League window, which one to capture
                      (WindowPicker: the newest TFT window; tests/test_windows.py)
@@ -155,6 +159,22 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   read as "A or B", uncertain (at most 0.6). An unchanged tile keeps its result (~0.1 ms). A
   normal game's arena isn't measured yet. Tests: the owner's frames (0, 1, 2 augments) plus rows
   of 0-5 drawn into a frame the way the game draws them, at 720p-4K and 125-175% scaling.
+- **Shop** (`shop.py`): the 5 cards at the bottom, art 255 x 145 px (1440p), 269 px apart. The
+  right 150 px of a card's art is the champion's Team Planner card (the app's
+  `champions/planner-cards`) at 150 px, give or take ~10 px sideways, so that part is matched
+  against all 94, in grey (unaffordable cards are drawn grey) at half scale: ~3 ms a card. On the
+  owner's frames the right champion scores 0.71-0.93, the runner-up at most 0.65; no two
+  champions' cards look alike (0.69 at most). Empty slots are flat (std ~6). An unchanged card
+  keeps its result. Tests: 4 shops (one greyed, two slots bought) at 720p-4K.
+- **Star level** (`units.py`): the marker at a health bar's left end: bronze chevron (1), silver
+  diamond (2), gold double chevron (3). Matched by shape (brightness, so the floor's colour
+  behind it doesn't matter) against one example of each (`stars/`, cut from the fixtures). All
+  36 bars in the fixtures right at 720p-4K, the right shape 0.15+ ahead.
+- **Where a unit stands** (`units.py`, `layout.BOARD_ROWS` / `UNIT_BENCH_*`): my half of the
+  board is 4 rows of 7 hexes, each row with its own pitch (perspective), measured on the owner's
+  screenshot with every hex outlined; the bench is 9 squares under it. A unit stands ~33 px left
+  of its bar's right end and ~97 px below its top (taller champions have higher bars, so the
+  hex is a best guess; bench vs board is clear). Red bars are enemies (no hex).
 - **Speed**: a whole read is ~100-140 ms of CPU at 1440p; finding units on the board is ~70 ms
   of it, everything else ~10 ms. So the engine tops out at ~7 reads a second; the app skips
   frames while it's busy. The capture pipeline and its costs: the main README, "Live capture".
