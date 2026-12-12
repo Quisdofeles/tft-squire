@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T17:16:03.297Z",
+  "publishedAt": "2026-12-12T17:30:31.991Z",
   "comps": [
     {
       "format": 10,
@@ -823,6 +823,7 @@
             "DA_ArcaneViktory",
             "DA_BeltSmith2",
             "DA_Swiftstriker19_DeathByAThousandCuts",
+            "DA_JeweledLotus_I",
             "DA_AllThatShimmers",
             "DA_AllThatShimmers+",
             "DA_EarlyLearnings",
@@ -855,7 +856,8 @@
             "DA_LivingForge",
             "DA_TacticiansKitchen",
             "DA_HoldTheLine",
-            "DA_RadiantRelic"
+            "DA_RadiantRelic",
+            "DA_19_PyramidScheme"
           ],
           "A": [
             "DA_FeelingLucky",
@@ -1007,6 +1009,7 @@
             "DA_ZekesHeraldAugment",
             "DA_WovenMagic",
             "DA_ZZRotAugment",
+            "DA_TonsOfStatsI",
             "DA_TrueDamage19_PainIntoPassion",
             "DA_19_ArcanistCirclet",
             "DA_19_ArcanistCrown",
@@ -1058,7 +1061,8 @@
             "DA_UrfsGrabBag",
             "DA_UpwardMobility",
             "DA_SwordOverflow",
-            "DA_SweetTreats"
+            "DA_SweetTreats",
+            "DA_TonsOfStatsII"
           ],
           "B": [
             "DA_Olaf19_HeroAugment",
@@ -1100,8 +1104,10 @@
             "DA_HealingOrbsII",
             "DA_ThatsThatEspresso",
             "DA_InfinityProtection",
+            "DA_BundleOShrooms",
             "DA_Omelas",
             "DA_CelestialBlessingII",
+            "DA_PandorasItemsIIPlusPlus",
             "DA_19_RenegadeCrown",
             "DA_19_RenegadeCirclet",
             "DA_19_HitmakerCrown",
@@ -1142,7 +1148,8 @@
             "DA_CelestialBlessingIII",
             "DA_19_TrueDamagePrismaticTour",
             "DA_19_PentakillPrismaticTourPlus",
-            "DA_19_PentakillPrismaticTour"
+            "DA_19_PentakillPrismaticTour",
+            "DA_Augment19_Manager_ManagementTrackPlus"
           ],
           "C": [
             "DA_Jazz19_DigOnThis",
@@ -1150,9 +1157,9 @@
             "DA_GoldenEgg"
           ]
         },
-        "updatedAt": "2026-12-12T17:01:49.874Z",
+        "updatedAt": "2026-12-12T17:29:18.433Z",
         "itemsUpdatedAt": "2026-12-12T16:02:15.930Z",
-        "augmentsUpdatedAt": "2026-12-12T17:01:49.874Z"
+        "augmentsUpdatedAt": "2026-12-12T17:29:18.433Z"
       },
       "bestInSlot": {
         "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
@@ -3195,6 +3202,37 @@
             "categories": [
               "combat",
               "econ",
+              "item"
+            ]
+          },
+          "DA_JeweledLotus_I": {
+            "name": "Jeweled Lotus",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_PyramidScheme": {
+            "name": "Pyramid Scheme",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_TonsOfStatsII": {
+            "name": "TONS of Stats!",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_TonsOfStatsI": {
+            "name": "Tons of Stats!",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Augment19_Manager_ManagementTrackPlus": {
+            "name": "Management Track+",
+            "categories": [
+              "combat",
               "item"
             ]
           }
