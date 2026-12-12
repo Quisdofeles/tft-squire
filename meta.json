@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T16:02:26.351Z",
+  "publishedAt": "2026-12-12T16:37:57.860Z",
   "comps": [
     {
       "format": 10,
@@ -803,14 +803,240 @@
           ]
         },
         "augments": {
-          "S": [],
-          "A": [],
-          "B": [],
-          "C": []
+          "S": [
+            "DA_SmallGrabBag",
+            "DA_FlowingTears",
+            "DA_CheatCode",
+            "DA_CarveAPath",
+            "DA_LatentForge",
+            "DA_BranchingOutPlus",
+            "DA_BranchingOut",
+            "DA_SilverDestinyPlusPlus",
+            "DA_SilverDestinyPlus",
+            "DA_SilverDestiny",
+            "DA_MissedConnections",
+            "DA_BigGrabBag",
+            "DA_PortableForge",
+            "DA_PromisedProtection",
+            "DA_VIPAccessII",
+            "DA_VIPAccessIIPlus",
+            "DA_ArcaneViktory",
+            "DA_BeltSmith2",
+            "DA_Swiftstriker19_DeathByAThousandCuts",
+            "DA_AllThatShimmers",
+            "DA_AllThatShimmers+",
+            "DA_EarlyLearnings",
+            "DA_DuoQueue",
+            "DA_Swordsmith",
+            "DA_KDA19_StarPower",
+            "DA_Staffsmith",
+            "DA_SpreadingRoots",
+            "DA_SpreadingRootsPlus",
+            "DA_GoldDestiny",
+            "DA_GoldDestinyPlus"
+          ],
+          "A": [
+            "DA_FeelingLucky",
+            "DA_Kennen19_HeroAugment",
+            "DA_PandorasBench",
+            "DA_StaffSmith1",
+            "DA_SwordSmith1",
+            "DA_YoungAndWildAndFree",
+            "DA_BackupBows",
+            "DA_BandOfThieves",
+            "DA_BeltSmith1",
+            "DA_VIPAccess",
+            "DA_BoxingLessons",
+            "DA_CapitalGainsI",
+            "DA_CelestialBlessingI",
+            "DA_CaretakersAlly",
+            "DA_CasterApprentice",
+            "DA_ChampDelivery",
+            "DA_ChampDeliveryPlus",
+            "DA_ChampDeliveryPlusPlus",
+            "DA_Corrosion",
+            "DA_ElectrochargeI",
+            "DA_Expedition",
+            "DA_ExtraBuckles",
+            "DA_FighterApprentice",
+            "DA_FighterFlight",
+            "DA_FindYourCenter",
+            "DA_FocusedFire",
+            "DA_ForgeAFriend",
+            "DA_FutureFocused",
+            "DA_GlassCannon_Silver",
+            "DA_GroupHugI",
+            "DA_ItemGrabBag",
+            "DA_Kingslayer",
+            "DA_KnowledgeDownload",
+            "DA_LateGameSpecialist",
+            "DA_MakeshiftArmorI",
+            "DA_MarksmanApprentice",
+            "DA_OneTwoFive",
+            "DA_PandorasItemsI",
+            "DA_PartialAscension",
+            "DA_PatienceIsAVirtue",
+            "DA_Sett19_HeroAugment",
+            "DA_QuickStreaks",
+            "DA_RollingForDays",
+            "DA_SilverSpoon",
+            "DA_SliceOfLife",
+            "DA_StatsOnStats",
+            "DA_WorldTour",
+            "DA_TwinGuardians",
+            "DA_VerticalityI",
+            "DA_TheDrop",
+            "DA_TeamBuilding",
+            "DA_TankApprentice",
+            "DA_DangerousDuet",
+            "DA_SlightlyMagicRoll",
+            "DA_AdvancedLoan",
+            "DA_AdvancedLoanPlus",
+            "DA_ArmedAndGenerous",
+            "DA_ArmorStand",
+            "DA_BacklineBlueprint",
+            "DA_BattleOfTheBands",
+            "DA_Augment19_Heartsteel_BigSolo",
+            "DA_BirthdayReunion",
+            "DA_BodyguardTraining",
+            "DA_BoosterPack",
+            "DA_BoosterPackPlus",
+            "DA_BoosterPackPlusPlus",
+            "DA_CalculatedLoss",
+            "DA_CapitalGainsII",
+            "DA_CaretakersFavor",
+            "DA_ChaliceOfPowerAugment",
+            "DA_ChampionAirdrop",
+            "DA_CheatCodeGold",
+            "DA_ClearMind",
+            "DA_ClutteredMind",
+            "DA_Ascension",
+            "DA_CognitiveOverload",
+            "DA_ConstructACompanion",
+            "DA_CookingPot",
+            "DA_CryMeARiver",
+            "DA_CyberneticImplants_Gold",
+            "DA_CyberneticUplink_Gold",
+            "DA_Choreographer19_DanceParty",
+            "DA_DemonVision19_Deathbringer",
+            "DA_DoubleTrouble",
+            "DA_ElectrochargeII",
+            "DA_EpicRolldown",
+            "DA_Epoch",
+            "DA_EpochPlus",
+            "DA_ExclusiveCustomization",
+            "DA_FighterFlightII",
+            "DA_IonicSpark19_ForeverBurningBrighter",
+            "DA_18_FOURcing",
+            "DA_FrontlineFoundation",
+            "DA_Pentakill19_GatheringStorm",
+            "DA_GildedSteel",
+            "DA_GlassCannon_Gold",
+            "DA_GoodFOURtune",
+            "DA_GroupHugII",
+            "DA_HardBargain",
+            "DA_HeartOfSteel",
+            "DA_HeroicGrabBag",
+            "DA_HeroicGrabBagPlus",
+            "DA_HeroicGrabBagPlusPlus",
+            "DA_Renegade19_HighRolling",
+            "DA_Hustler",
+            "DA_Classical19_CombatAugment",
+            "DA_ItsMeBaby",
+            "DA_GainGold",
+            "DA_LateGameScaling",
+            "DA_LegionOfThrees",
+            "DA_Renekton19_HeroAugment",
+            "DA_IonicSpark19_LightUpTheSky",
+            "DA_MagicRoll",
+            "DA_MoneyHungryPlus",
+            "DA_Pinata",
+            "DA_Replication",
+            "DA_ReunionShowII",
+            "DA_KDA19_RunningWild",
+            "DA_SeraphimsStaff",
+            "DA_SlamminPlus",
+            "DA_SoloLeveling",
+            "DA_SpeedyDoubleKill",
+            "DA_SoloPlate",
+            "DA_MakeshiftArmorII",
+            "DA_MaxBuild",
+            "DA_MoneyHungry_NotBroken",
+            "DA_NoScoutNoPivot",
+            "DA_IonicSpark19_OurHeartsAligned",
+            "DA_PatientStudy",
+            "DA_Pilfer",
+            "DA_PlotArmor",
+            "DA_RanduinsOmenAugment",
+            "DA_Glitterbomb19_RerollExe",
+            "DA_DemonVision19_RockAllNite",
+            "DA_SalvageBin",
+            "DA_Slammin",
+            "DA_SpiritOfRedemption",
+            "DA_DangerousDuetII",
+            "DA_TimeSkip",
+            "DA_TradeSector",
+            "DA_SalvageBinPlus",
+            "DA_TradeSectorPlus",
+            "DA_TheDropGold",
+            "DA_Augment19_Heartsteel_SmallSquad",
+            "DA_Warpath",
+            "DA_URF",
+            "DA_ZekesHeraldAugment",
+            "DA_WovenMagic",
+            "DA_ZZRotAugment"
+          ],
+          "B": [
+            "DA_Olaf19_HeroAugment",
+            "DA_Elise19_HeroAugment",
+            "DA_Dummify",
+            "DA_TheTower",
+            "DA_VIPAccessPlus",
+            "DA_VIPAccessPlusPlus",
+            "DA_KickStart",
+            "DA_Recombobulator",
+            "DA_AugmentedPower",
+            "DA_OneTwosThree",
+            "DA_GoodForSomethingI",
+            "DA_Lillia19_HeroAugment",
+            "DA_ThreeFourTime",
+            "DA_FourFourTime",
+            "DA_CraftedCrafting",
+            "DA_HealingOrbsI",
+            "DA_IronAssets",
+            "DA_ReunionShowI",
+            "DA_CritQuintessence",
+            "DA_CalledShot",
+            "DA_Steamroll",
+            "DA_18_WeightTheWorth",
+            "DA_WorththeWait",
+            "DA_Augment19_Manager_StakeholderMeetingLate",
+            "DA_Augment19_Manager_StakeholderMeeting",
+            "DA_TheGoldenDragon",
+            "DA_Annie19_HeroAugment",
+            "DA_BonusGift",
+            "DA_BonusGiftPlus",
+            "DA_InvestmentStrategyI",
+            "DA_SubmitToThePit",
+            "DA_PandorasItemsIIMinus",
+            "DA_PandorasItemsIIPlus",
+            "DA_VerticalityII",
+            "DA_StatsOnStatsII",
+            "DA_19_AimHigh",
+            "DA_HealingOrbsII",
+            "DA_ThatsThatEspresso",
+            "DA_InfinityProtection",
+            "DA_Omelas",
+            "DA_CelestialBlessingII"
+          ],
+          "C": [
+            "DA_Jazz19_DigOnThis",
+            "DA_19_RareCollection"
+          ]
         },
-        "updatedAt": "2026-12-12T16:02:15.930Z",
+        "updatedAt": "2026-12-12T16:37:50.268Z",
         "itemsUpdatedAt": "2026-12-12T16:02:15.930Z",
-        "augmentsUpdatedAt": null
+        "augmentsUpdatedAt": "2026-12-12T16:37:50.268Z"
       },
       "bestInSlot": {
         "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
@@ -845,7 +1071,479 @@
           }
         }
       },
-      "augmentCategories": null
+      "augmentCategories": {
+        "_about": "What each augment is for (Combat, Econ, Item; any combination): meta data, set in the app in dev mode (Team compositions > Augments, click an augment) and published from the Dev mode page. Drives the Category filter. name is only there to make the file readable.",
+        "augments": {
+          "DA_SmallGrabBag": {
+            "name": "Small Grab Bag",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_FlowingTears": {
+            "name": "Flowing Tears",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_CheatCode": {
+            "name": "Cheat Code",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CarveAPath": {
+            "name": "Carve a Path",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_LatentForge": {
+            "name": "Latent Forge",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BranchingOutPlus": {
+            "name": "Branching Out+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BranchingOut": {
+            "name": "Branching Out",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_MissedConnections": {
+            "name": "Missed Connections",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_FeelingLucky": {
+            "name": "Feeling Lucky+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Kennen19_HeroAugment": {
+            "name": "He's Electric",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_PandorasBench": {
+            "name": "Pandora's Bench",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_StaffSmith1": {
+            "name": "Staffsmith",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_SwordSmith1": {
+            "name": "Swordsmith",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_YoungAndWildAndFree": {
+            "name": "Young and Wild and Free",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BackupBows": {
+            "name": "Backup Bows",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BandOfThieves": {
+            "name": "Band of Thieves",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BeltSmith1": {
+            "name": "Beltsmith",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BoxingLessons": {
+            "name": "Boxing Lessons",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_CapitalGainsI": {
+            "name": "Capital Gains",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CelestialBlessingI": {
+            "name": "Celestial Blessing",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_CaretakersAlly": {
+            "name": "Caretaker's Ally",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CasterApprentice": {
+            "name": "Caster Apprentice",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ChampDelivery": {
+            "name": "Champ Delivery",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ChampDeliveryPlus": {
+            "name": "Champ Delivery+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ChampDeliveryPlusPlus": {
+            "name": "Champ Delivery++",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Corrosion": {
+            "name": "Corrosion",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ElectrochargeI": {
+            "name": "Electrocharge",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Expedition": {
+            "name": "Expedition",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ExtraBuckles": {
+            "name": "Extra Buckles",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_FighterApprentice": {
+            "name": "Fighter Apprentice",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_FighterFlight": {
+            "name": "Fighter Flight",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_FindYourCenter": {
+            "name": "Find Your Center",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_FocusedFire": {
+            "name": "Focused Fire",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ForgeAFriend": {
+            "name": "Forge A Friend",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GlassCannon_Silver": {
+            "name": "Glass Cannon",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_GroupHugI": {
+            "name": "Group Hug",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ItemGrabBag": {
+            "name": "Item Grab Bag",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_Kingslayer": {
+            "name": "Kingslayer",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_KnowledgeDownload": {
+            "name": "Knowledge Download",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_LateGameSpecialist": {
+            "name": "Late Game Specialist",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_MakeshiftArmorI": {
+            "name": "Makeshift Armor",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_MarksmanApprentice": {
+            "name": "Marksman Apprentice",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_OneTwoFive": {
+            "name": "One, Two, Five!",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_PandorasItemsI": {
+            "name": "Pandora's Items",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PartialAscension": {
+            "name": "Partial Ascension",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Sett19_HeroAugment": {
+            "name": "Punch Line",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_QuickStreaks": {
+            "name": "Quick Streaks",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_RollingForDays": {
+            "name": "Rolling For Days",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SliceOfLife": {
+            "name": "Slice of Life",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SilverSpoon": {
+            "name": "Silver Spoon",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_StatsOnStats": {
+            "name": "Stats On Stats",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_WorldTour": {
+            "name": "World Tour",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_TheDrop": {
+            "name": "The Drop",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_TeamBuilding": {
+            "name": "Team Building",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_TankApprentice": {
+            "name": "Tank Apprentice",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_DangerousDuet": {
+            "name": "Strange Duet",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_SlightlyMagicRoll": {
+            "name": "Slightly Magic Roll",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Olaf19_HeroAugment": {
+            "name": "Axe Crescendo",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Elise19_HeroAugment": {
+            "name": "Bite Marks",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Dummify": {
+            "name": "Dummify",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_TheTower": {
+            "name": "The Tower",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_VIPAccessPlus": {
+            "name": "Blind Box",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_VIPAccessPlusPlus": {
+            "name": "Blind Box",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_KickStart": {
+            "name": "Kick Start",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_AugmentedPower": {
+            "name": "Augmented Power",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_OneTwosThree": {
+            "name": "One Twos Three",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GoodForSomethingI": {
+            "name": "Good For Something",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Lillia19_HeroAugment": {
+            "name": "Dancin' n' Prancin'",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ThreeFourTime": {
+            "name": "3/4 Time",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_FourFourTime": {
+            "name": "4/4 Time",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CraftedCrafting": {
+            "name": "Crafted Crafting",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_HealingOrbsI": {
+            "name": "Healing Orbs",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_IronAssets": {
+            "name": "Iron Assets",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_ReunionShowI": {
+            "name": "Reunion Show",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CritQuintessence": {
+            "name": "Crit Rune+",
+            "categories": [
+              "combat",
+              "econ"
+            ]
+          },
+          "DA_CalledShot": {
+            "name": "Called Shot",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Steamroll": {
+            "name": "Keeping Tempo",
+            "categories": [
+              "econ"
+            ]
+          }
+        }
+      }
     }
   }
 }
