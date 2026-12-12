@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T00:23:12.837Z",
+  "publishedAt": "2026-12-12T00:24:15.019Z",
   "comps": [
     {
       "format": 10,
@@ -118,10 +118,10 @@
         }
       ],
       "itemPriority": [
-        "DA_Component_TearOfTheGoddess",
         "DA_Component_NeedlesslyLargeRod",
-        "DA_SpearOfShojin",
+        "DA_Component_TearOfTheGoddess",
         "DA_JeweledGauntlet",
+        "DA_SpearOfShojin",
         "DA_GargoyleStoneplate",
         "DA_SteraksGage"
       ],
@@ -216,7 +216,7 @@
         "playRate": "average"
       },
       "trend": "falling",
-      "updatedAt": "2026-12-12T00:23:06.957Z"
+      "updatedAt": "2026-12-12T00:24:06.725Z"
     },
     {
       "format": 8,
