@@ -1,7 +1,7 @@
 /*
  * Team builder (Layout rounds 2-3; look: docs/reference/redesign/2-team-builder.png). Tokens only.
- * Three columns: pool and traits fixed, the board column takes the rest; the whole builder is
- * --tb-h tall. Every card's size comes from this grid, never from its content:
+ * Three columns: pool and traits fixed, the board column takes the rest; the whole builder fills
+ * the page down to its bottom margin (page--fill), the same as the Comp overview. Every card's size comes from this grid, never from its content:
  *   row 1 (--tb-top-h, one height):  Champions / Items | Board + (Item priority, Exodia) | Traits
  *   row 2 (the rest):                Comp stats        | Guide                  | Conditions
  *   (row 2 is meta-only: shown for a meta comp, so only in dev mode)
@@ -16,7 +16,8 @@
     'pool mid traits'
     'stats guide conds';
   gap: var(--tb-gap);
-  height: var(--tb-h);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .builder > .pool {
@@ -1093,7 +1094,9 @@ button.unit-flags__flag[data-flag='carry']::before {
   padding-bottom: var(--sp-3);
 }
 
+/* As tall as the + button, so the heading doesn't move when a full list hides it. */
 .item-list-card__head {
+  min-height: var(--btn-sm-h);
   margin-bottom: 0;
 }
 
@@ -1130,46 +1133,9 @@ button.unit-flags__flag[data-flag='carry']::before {
   column-gap: var(--sp-2);
 }
 
+/* The items are editable chips (game.css .edit-chip): click removes, drag reorders, × on hover. */
 .item-list__step {
   flex: none;
-}
-
-.item-list__chip {
-  position: relative;
-  display: inline-flex;
-}
-
-/* Click removes it, drag reorders it: show that on hover (like the Guide's champions). */
-.item-list__item {
-  display: block;
-  padding: 0;
-  cursor: grab;
-  transition:
-    filter var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
-}
-
-.item-list__item:hover {
-  filter: var(--dim-filter);
-  box-shadow: var(--carry-ring);
-}
-
-.item-list__step[data-dragging] .item-list__item {
-  filter: none;
-  box-shadow: var(--carry-ring), var(--lift-shadow);
-  transform: translateY(var(--lift));
-  cursor: grabbing;
-}
-
-.item-list__chip:hover .item-list__x,
-.item-list__x:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.item-list__step[data-dragging] .item-list__x {
-  opacity: 0;
 }
 
 /* ---------------------------------------------------------------------------------------------

@@ -213,6 +213,7 @@
 }
 
 .item-path__item {
+  display: block;
   width: var(--item-path-size);
   height: var(--item-path-size);
   flex: none;
@@ -710,6 +711,21 @@ button.augment-tile:hover {
   border-left: var(--line) solid var(--hairline-color);
 }
 
+/* Title on the left; in edit mode "n / 10" and the + on the right (like Item priority's heading). */
+.guide__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: var(--btn-sm-h);
+}
+
+.guide__count {
+  margin-left: auto;
+  color: var(--c-mute);
+  font-size: var(--fs-xs);
+}
+
 .guide__title {
   color: var(--c-ink-2);
   font-size: var(--fs-sm);
@@ -748,7 +764,8 @@ textarea.guide__text {
 }
 
 .guide__units .meta-unit__art,
-.guide__units .meta-add {
+.guide__units .edit-chip,
+.guide__units .edit-chip__body {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -757,18 +774,6 @@ textarea.guide__text {
 .meta-unit--guide {
   display: block;
   border-radius: var(--r-item);
-}
-
-button.meta-unit--guide {
-  transition:
-    filter var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-
-/* Clicking removes it: show that on hover. */
-button.meta-unit--guide:hover {
-  filter: var(--dim-filter);
-  box-shadow: var(--carry-ring);
 }
 
 .meta-add {
@@ -846,6 +851,11 @@ button.meta-unit--guide:hover {
   border-radius: var(--r-item);
 }
 
+.edit-chip.meta-chip--item .edit-chip__body {
+  width: 100%;
+  height: 100%;
+}
+
 /* A condition unit: portrait with its star level under it. */
 .meta-chip.meta-unit {
   flex-direction: column;
@@ -877,6 +887,51 @@ button.meta-unit__star:hover {
   transform: scale(1.25);
 }
 
+/* An editable chip (components/edit-chips.tsx): the chip is a button (click removes, drag
+   reorders), the small × in its corner shows on hover. The same in Item priority, Exodia, the
+   Guide's champions and every Conditions row. */
+.edit-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--line-2);
+  flex: none;
+}
+
+.edit-chip__body {
+  display: block;
+  padding: 0;
+  border-radius: var(--r-item);
+  cursor: grab;
+  transition:
+    filter var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.edit-chip__body:hover {
+  filter: var(--dim-filter);
+  box-shadow: var(--carry-ring);
+}
+
+.edit-chip[data-dragging] .edit-chip__body {
+  filter: none;
+  box-shadow: var(--carry-ring), var(--lift-shadow);
+  transform: translateY(var(--lift));
+  cursor: grabbing;
+}
+
+.edit-chip:hover .edit-chip__x,
+.edit-chip__x:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edit-chip[data-dragging] .edit-chip__x {
+  opacity: 0;
+}
+
 /* The small × to remove a chip: only on hover or keyboard focus. */
 .meta-chip__x {
   position: absolute;
@@ -899,7 +954,6 @@ button.meta-unit__star:hover {
   height: 75%;
 }
 
-.meta-chip--edit:hover .meta-chip__x,
 .meta-chip__x:focus-visible {
   opacity: 1;
   pointer-events: auto;

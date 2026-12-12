@@ -53,7 +53,7 @@ const SHOTS = [
   { name: 'builder-user-flex', route: '/builder?comp=user-full-test', run: FLEX },
   { name: 'builder-empty-flex', route: '/builder?comp=jazz-zeri-test', run: NEW_COMP + '; setTimeout(() => ' + 'document.querySelectorAll(".board__foot .seg__opt")[2].click()' + ', 600)' },
   { name: 'builder-prio-picker', route: '/builder?comp=user-full-test', run: "document.querySelector('.prio [aria-label=\"Add items to Item priority\"]').click()" },
-  { name: 'builder-prio-hover', route: '/builder?comp=user-full-test', run: "document.querySelector('.prio .item-list__x').focus()" },
+  { name: 'builder-prio-hover', route: '/builder?comp=user-full-test', run: "document.querySelector('.prio .item-list .edit-chip__x').focus()" },
   { name: 'builder', route: '/builder?comp=jazz-zeri-test' },
   { name: 'builder-traits-panel', route: '/builder?comp=jazz-zeri-test', run: "document.querySelector('.pool__chips [aria-controls=\"pool-trait-filter\"]').click(); setTimeout(() => document.querySelectorAll('.trait-filter .trait-option')[7].click(), 200)" },
   // A synthetic mouseover reaches React's onMouseEnter (the trait row's board highlight).
@@ -64,7 +64,7 @@ const SHOTS = [
   { name: 'builder-my-comps', route: '/builder?comp=stress-test', run: "document.querySelector('.board__actions [aria-label=\"My comps\"]').click()" },
   { name: 'builder-meta', route: '/builder?comp=meta-guide-test', dev: true },
   { name: 'builder-meta-flex', route: '/builder?comp=meta-guide-test', dev: true, run: FLEX },
-  { name: 'builder-meta-chip-hover', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds .meta-chip--edit .meta-chip__x').focus()" },
+  { name: 'builder-meta-chip-hover', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds .edit-chip__x').focus()" },
   { name: 'builder-meta-item-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.conds [aria-label=\"Add items\"]').click()" },
   { name: 'builder-meta-champion-picker', route: '/builder?comp=meta-guide-test', dev: true, run: "document.querySelector('.guide [aria-label=\"Add a champion to Phase 1\"]').click()" },
   { name: 'comp-overview-meta', route: '/comp-overview/meta-guide-test' },

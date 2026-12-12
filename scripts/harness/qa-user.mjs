@@ -338,7 +338,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await wait(600)
     check('"Open in Team builder" opens the copy, editable', /#\/builder/.test(wc.getURL()) && (await text('.board__name')) === 'Jazz Zeri high cap (copy)' && (await count('.stats')) === 0)
     check('No Guide or Conditions card for user comps in the Team builder', (await count('.guide-card, .conds-card')) === 0)
-    check('Users get Item priority, Exodia (with their + pickers) and the Flex view', (await count('.prio [aria-label="Add items to Item priority"]')) === 1 && (await count('.exodia .item-list__item')) === 6 && (await count('.board__foot .seg__opt')) === 3)
+    check('Users get Item priority, Exodia (with their + pickers) and the Flex view', (await count('.prio [aria-label="Add items to Item priority"]')) === 1 && (await count('.exodia .item-list .edit-chip__body')) === 6 && (await count('.board__foot .seg__opt')) === 3)
     await click('.prio [aria-label="Add items to Item priority"]')
     await click('.modal .picker__pick', 0)
     await click('.modal .modal__footer .btn--primary')

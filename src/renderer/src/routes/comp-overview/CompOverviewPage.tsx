@@ -134,10 +134,11 @@ function Overview({ comp, editable }: { comp: Comp; editable: boolean }) {
     }
   }
   const updated = timeAgo(comp.updatedAt)
+  // Flex units, Item priority and Exodia are always shown (an empty one says so).
   const rows = placeRows({
-    flex: comp.flexUnits.some((id) => lk.champions.has(id)),
-    prio: comp.itemPriority.some((id) => lk.items.has(id)),
-    exodia: comp.exodia.some((id) => lk.items.has(id)),
+    flex: true,
+    prio: true,
+    exodia: true,
     stats: meta,
     guide: meta && !isGuideEmpty(comp.guide),
     conds: meta && !isConditionsEmpty(comp.conditions)
@@ -363,50 +364,44 @@ function HeroTraits({ statuses }: { statuses: TraitStatus[] }) {
   )
 }
 
-/** The same fields as the Team builder's Comp stats: tier, playstyle, trend, the stats, play rate. */
+/**
+ * The same fields as the Team builder's Comp stats: tier, playstyle, trend, the three stats and
+ * play rate. One line each (label on the left, value on the right), spread evenly over the card.
+ */
 function Stats({ comp }: { comp: Comp }) {
   const { avgPlace, top4, win, playRate } = comp.stats
   const speed = comp.playstyle.speed
-  const tiles = [
-    { label: 'Avg place', value: avgPlace === null ? null : avgPlace.toFixed(2) },
-    { label: 'Top 4', value: top4 === null ? null : `${top4}%` },
-    { label: 'Win', value: win === null ? null : `${win}%` }
+  const notSet = <span className="ov-line__value" data-empty>Not set</span>
+  const stat = (v: string | null): ReactNode => (v === null ? <span className="ov-line__value mono" data-empty>–</span> : <span className="ov-line__value ov-line__stat mono">{v}</span>)
+  const lines: [string, ReactNode][] = [
+    ['Tier', <TierTile key="t" tier={comp.tier} />],
+    ['Playstyle', speed ? <span className="ov-line__pill">{SPEED_LABEL[speed]}</span> : notSet],
+    [
+      'Trend',
+      comp.trend ? (
+        <span className="ov-line__trend" data-trend={comp.trend}>
+          <StatusHex trend={comp.trend} bare />
+          {TREND_LABEL[comp.trend]}
+        </span>
+      ) : (
+        notSet
+      )
+    ],
+    ['Avg place', stat(avgPlace === null ? null : avgPlace.toFixed(2))],
+    ['Top 4', stat(top4 === null ? null : `${top4}%`)],
+    ['Win', stat(win === null ? null : `${win}%`)],
+    ['Play rate', playRate ? <span className="ov-line__pill">{PLAY_RATE_LABEL[playRate]}</span> : notSet]
   ]
   return (
     <section className="card ov-stats" aria-label="Stats">
       <h2 className="card__title card__title--sm">Stats</h2>
-      <div className="ov-line">
-        <span>Tier</span>
-        <TierTile tier={comp.tier} />
-      </div>
-      <div className="ov-line">
-        <span>Playstyle</span>
-        {speed ? <span className="ov-line__pill">{SPEED_LABEL[speed]}</span> : <span className="ov-line__value">Not set</span>}
-      </div>
-      <div className="ov-line">
-        <span>Trend</span>
-        {comp.trend ? (
-          <span className="ov-line__trend" data-trend={comp.trend}>
-            <StatusHex trend={comp.trend} bare />
-            {TREND_LABEL[comp.trend]}
-          </span>
-        ) : (
-          <span className="ov-line__value">Not set</span>
-        )}
-      </div>
-      <div className="ov-stats__tiles">
-        {tiles.map((t) => (
-          <div key={t.label} className="ov-stat">
-            <span className="ov-stat__label">{t.label}</span>
-            <span className="ov-stat__value mono" data-empty={t.value === null || undefined}>
-              {t.value ?? '–'}
-            </span>
+      <div className="ov-lines">
+        {lines.map(([label, value]) => (
+          <div key={label} className="ov-line">
+            <span>{label}</span>
+            {value}
           </div>
         ))}
-      </div>
-      <div className="ov-line">
-        <span>Play rate</span>
-        {playRate ? <span className="ov-line__pill">{PLAY_RATE_LABEL[playRate]}</span> : <span className="ov-line__value">Not set</span>}
       </div>
     </section>
   )
@@ -445,9 +440,7 @@ function FlexUnits({ comp }: { comp: Comp }) {
     <section className="card ov-strip ov-flex" aria-label="Flex units">
       <h2 className="card__title card__title--sm">Flex units</h2>
       <div className="ov-strip__row">
-        {flex.map((c) => (
-          <Unit key={c.id} champion={c} size="md" />
-        ))}
+        {flex.length === 0 ? <p className="empty-note">No flex units yet.</p> : flex.map((c) => <Unit key={c.id} champion={c} size="md" />)}
       </div>
     </section>
   )
@@ -460,16 +453,20 @@ function ItemRow({ title, className, ids, arrows }: { title: string; className: 
   return (
     <section className={`card ov-items ${className}`} aria-label={title}>
       <h2 className="card__title card__title--sm">{title}</h2>
-      <ol className="item-path ov-items__row" data-arrows={arrows || undefined} aria-label={`${title}, in order`}>
-        {items.map((item, i) => (
-          <li key={item.id} className="item-path__step">
-            {arrows && i > 0 && <ItemArrow />}
-            <span className="item-path__item" role="img" aria-label={item.name}>
-              <ItemIcon item={item} />
-            </span>
-          </li>
-        ))}
-      </ol>
+      {items.length === 0 ? (
+        <p className="empty-note">No items yet.</p>
+      ) : (
+        <ol className="item-path ov-items__row" data-arrows={arrows || undefined} aria-label={`${title}, in order`}>
+          {items.map((item, i) => (
+            <li key={item.id} className="item-path__step">
+              {arrows && i > 0 && <ItemArrow />}
+              <span className="item-path__item" role="img" aria-label={item.name}>
+                <ItemIcon item={item} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

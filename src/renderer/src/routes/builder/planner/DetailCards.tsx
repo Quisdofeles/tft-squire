@@ -4,15 +4,17 @@
 // Item priority and Exodia are hand-picked item lists (comp format 10), for every comp: the
 // title with a + on the right (it opens the item picker: every kind of item, components,
 // completed items and artifacts first), the items in one row below. Drag an item to reorder it
-// (Alt+Left / Alt+Right on the keyboard), click it (or its small × on hover) to remove it.
+// (Alt+Left / Alt+Right on the keyboard), click it (or its small × on hover) to remove it: the
+// same as every editable chip list (components/edit-chips.tsx: the Guide, Conditions).
 // Item priority holds MAX_ITEM_PRIORITY items with small arrows between them; Exodia holds
 // MAX_EXODIA. The icons shrink to fit the row, the card never grows. Items equipped on the board
 // have nothing to do with either list. The Guide and Conditions cards (meta comps) are in
 // MetaCards.tsx.
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { ItemIcon, StatusHex } from '../../../components/game'
-import { Plus, X } from '../../../components/icons'
+import { EditChip, useReorder } from '../../../components/edit-chips'
+import { Plus } from '../../../components/icons'
 import { SegPill } from '../../../components/SegPill'
 import { useTextTip } from '../../../components/tooltip'
 import { MAX_EXODIA, MAX_ITEM_PRIORITY, PLAY_RATE_LABEL, PLAY_RATES, SPEED_LABEL, SPEEDS, TREND_LABEL } from '../../../lib/comp-format'
@@ -22,52 +24,6 @@ import { usePlanner } from './context'
 import { ItemPicker } from './Pickers'
 
 // ---------- Item priority / Exodia ----------
-
-const DRAG_THRESHOLD = 5
-
-/**
- * Live drag to reorder inside one row: while dragging, the item moves to the spot under the
- * pointer (the others make room); releasing keeps the new order. A press that never moved is a
- * click (remove). Pointer events only, like the board's drag and drop (dnd.tsx).
- */
-function useRowReorder(ids: string[], onChange: (next: string[]) => void) {
-  const row = useRef<HTMLOListElement>(null)
-  const [preview, setPreview] = useState<{ ids: string[]; id: string } | null>(null)
-  const begin = (e: React.PointerEvent, id: string, onClick: () => void): void => {
-    if (e.button !== 0) return
-    e.preventDefault()
-    const startX = e.clientX
-    const startY = e.clientY
-    let order: string[] | null = null
-    const move = (ev: PointerEvent): void => {
-      if (!order && Math.hypot(ev.clientX - startX, ev.clientY - startY) < DRAG_THRESHOLD) return
-      // The other items' centers decide the new spot (the dragged one is left out).
-      const els = [...(row.current?.querySelectorAll<HTMLElement>('[data-reorder-id]') ?? [])].filter((el) => el.dataset.reorderId !== id)
-      const at = els.filter((el) => {
-        const r = el.getBoundingClientRect()
-        return ev.clientX > r.left + r.width / 2
-      }).length
-      const rest = ids.filter((x) => x !== id)
-      order = [...rest.slice(0, at), id, ...rest.slice(at)]
-      setPreview({ ids: order, id })
-    }
-    const stop = (): void => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', stop)
-      setPreview(null)
-    }
-    const up = (): void => {
-      stop()
-      if (!order) onClick()
-      else if (order.join() !== ids.join()) onChange(order)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', stop)
-  }
-  return { row, shown: preview?.ids ?? ids, dragging: preview?.id ?? null, begin }
-}
 
 function ItemListCard({
   title,
@@ -90,16 +46,8 @@ function ItemListCard({
   const { lk } = usePlanner()
   const textTip = useTextTip()
   const [picking, setPicking] = useState(false)
-  const { row, shown, dragging, begin } = useRowReorder(ids, onChange)
+  const list = useReorder<HTMLOListElement>(ids, onChange)
   const remove = (id: string): void => onChange(ids.filter((x) => x !== id))
-  const nudge = (id: string, by: number): void => {
-    const i = ids.indexOf(id)
-    const j = i + by
-    if (i < 0 || j < 0 || j >= ids.length) return
-    const next = [...ids]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    onChange(next)
-  }
   const full = ids.length >= max
   return (
     <section className={`card item-list-card ${className}`} aria-label={title}>
@@ -117,35 +65,17 @@ function ItemListCard({
       {ids.length === 0 ? (
         <p className="empty-note item-list-card__empty truncate">{empty}</p>
       ) : (
-        <ol ref={row} className="item-path item-list" data-arrows={arrows || undefined} data-max={max} aria-label={`${title}, in order`}>
-          {shown.map((id, i) => {
+        <ol ref={list.ref} className="item-path item-list" data-arrows={arrows || undefined} data-max={max} aria-label={`${title}, in order`}>
+          {list.shown.map((id, i) => {
             const item = lk.items.get(id)
-            const name = item?.name ?? id
             return (
-              <li key={id} className="item-path__step item-list__step" data-reorder-id={id} data-dragging={dragging === id || undefined}>
+              <li key={id} className="item-path__step item-list__step">
                 {arrows && i > 0 && <ItemArrow />}
-                <span className="item-list__chip">
-                  <button
-                    type="button"
-                    className="item-path__item item-list__item"
-                    aria-label={`${name}, ${i + 1} of ${ids.length}. Click to remove, drag to reorder`}
-                    onPointerDown={(e) => begin(e, id, () => remove(id))}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        remove(id)
-                      } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-                        e.preventDefault()
-                        nudge(id, e.key === 'ArrowLeft' ? -1 : 1)
-                      }
-                    }}
-                  >
+                <EditChip id={id} label={item?.name ?? id} className="item-list__chip" list={list} onRemove={() => remove(id)}>
+                  <span className="item-path__item">
                     <ItemIcon item={item} />
-                  </button>
-                  <button type="button" className="meta-chip__x item-list__x" aria-label={`Remove ${name}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => remove(id)}>
-                    <X />
-                  </button>
-                </span>
+                  </span>
+                </EditChip>
               </li>
             )
           })}

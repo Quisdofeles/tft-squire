@@ -242,14 +242,11 @@ textarea {
   animation: page-in var(--dur) var(--ease) both;
 }
 
-/* A page that fills the window instead of scrolling (Best in slot): its bottom lines up with the
-   sidebar card's (both var(--edge) from the window's bottom); an inner area scrolls instead. */
+/* A page that fills the window instead of scrolling (Team builder, Comp overview, Best in slot):
+   it ends --page-pad-bottom above the window's bottom, the same margin as above it; an inner
+   area scrolls instead. */
 .page--fill {
-  height: calc(100vh - var(--page-pad-top) - var(--edge));
-}
-
-.app__page:has(> .page--fill) {
-  padding-bottom: 0;
+  height: calc(100vh - var(--page-pad-top) - var(--page-pad-bottom));
 }
 
 @keyframes page-in {

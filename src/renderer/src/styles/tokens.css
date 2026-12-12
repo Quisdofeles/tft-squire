@@ -300,7 +300,8 @@ html {
   --cost-bar: 3px;
 
   /* ---- Shell ---- */
-  --edge: 1rem; /* sidebar inset from the window edges */
+  --panel-gap: 1rem; /* THE gap between panels: sidebar and content, card and card, title and content (every page) */
+  --edge: var(--panel-gap); /* sidebar inset from the window edges */
   --sidebar-w: 14.5rem; /* 232px */
   --sidebar-rail: 4.5rem; /* collapsed: icon-only rail */
   --sidebar-mark: 2.75rem; /* collapsed: the logo mark (the rail minus its side padding) */
@@ -308,10 +309,10 @@ html {
   --sidebar-gap: 1.625rem; /* between the lockup, the links and the bottom group */
   --lockup-w: 11.5rem; /* 184px */
   --nav-item-h: 2.75rem;
-  --main-gap: 2.5rem; /* between the sidebar and the content */
+  --main-gap: var(--panel-gap); /* between the sidebar and the content */
   --page-pad-top: 2.125rem;
-  --page-pad-bottom: 2.5rem;
-  --page-gap: 1.25rem;
+  --page-pad-bottom: var(--page-pad-top); /* the same margin under the content as above it */
+  --page-gap: var(--panel-gap); /* page header to content */
   /* Share of the window width taken by the sidebar + page content, on every page (tune here).
      The page's right edge sits at this share of a 16:9 window's width (120rem = 1920px at
      1920×1080), so it is exactly 85% at 16:9 and narrower, and keeps its proportions on
@@ -337,8 +338,7 @@ html {
      rest. Every card's size comes from here, never from its content. */
   --tb-col-pool: 23.5rem;
   --tb-col-traits: 12.5rem;
-  --tb-gap: 1rem;
-  --tb-h: 55.25rem; /* the whole builder: fits a 1920×1080 window */
+  --tb-gap: var(--panel-gap);
   --tb-top-h: 33rem; /* top row: pool = board + item priority / exodia = traits */
   --tb-prio-h: 5.625rem; /* Item priority + Exodia row (title over the icons; the board card gets the rest of the top row) */
   --tb-prio-fr: 2fr; /* that row's width: Item priority (10 items + arrows) : Exodia (6 items) */
@@ -377,6 +377,7 @@ html {
   --guide-gap: 1.5rem; /* between the Guide's four sections (a line in the middle) */
   --ov-guide-min-h: 14rem; /* Comp overview: the Guide row never gets shorter than this */
   --ov-side-w: 18.75rem; /* Comp overview: left column (hero, Stats) */
+  --ov-card-pad: 1.125rem 1.25rem; /* Comp overview: every card's padding */
   --ov-mid-w: 41.5rem; /* Comp overview: middle column (Characters, Item priority, Positioning): 10 final-board hexes + gaps + padding, with a little slack */
   --ov-item: 2.25rem; /* Comp overview: Item priority / Exodia icons (6 Exodia items fit the right column at 16:9) */
   --ov-hex-w: 3.375rem; /* Comp overview: Positioning hexes (meta comps: kept small so the Guide gets the height) */
@@ -404,10 +405,10 @@ html {
 
   /* ---- Tier list ---- */
   --tier-block: 7.75rem; /* 124px */
-  --tier-row-gap: 0.875rem;
+  --tier-row-gap: var(--panel-gap);
   /* Row view (TFT Academy style, docs/reference/round-2/6-tft-academy-rows.png). */
   --tl-row-h: 5.125rem;
-  --tl-row-gap: 0.625rem;
+  --tl-row-gap: var(--panel-gap);
   --tl-row-carry: 3.5rem;
   --tl-row-unit: 2.625rem;
   --tl-row-badge: 1.75rem;

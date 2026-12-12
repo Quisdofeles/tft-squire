@@ -88,7 +88,7 @@ src/renderer/src/
                             Modal, Dialog (branded confirm / alert / prompt / choose), Select,
                             Slider, ContextMenu, tooltip (portal), tips (tooltip bodies), game
                             (hexes, chips, tiles, status badges, HexBoard, board star rule), CompGuide
-                            (a meta comp's Guide + Conditions, builder and overview), icons, SegPill (sliding pill of segmented controls), Floating
+                            (a meta comp's Guide + Conditions, builder and overview), edit-chips (editable chip lists: click / × removes, drag reorders), icons, SegPill (sliding pill of segmented controls), Floating
                             (anchored dropdowns / popovers on <body>)
   lib/                      helpers: assets (assetUrl), backgrounds (THEME_SPLASH + framing),
                             set-data (loaded set, shared), comp-format (normalizeComp, labels,
@@ -251,8 +251,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   comp-info card). Comp overview: meta comps show every card (Guide and Conditions read only)
   plus "Copy to my comps" (an editable user copy without the Guide or Conditions; the meta
   comp never changes; the copy keeps flex units, Item priority and Exodia); user comps show the
-  hero card, Characters, Flex units, Item priority, Exodia and Positioning (empty ones hidden;
-  Positioning takes the full width; every comp-info card is meta-only). Team compositions: meta comps open the overview and reorder
+  hero card, Characters, Flex units, Item priority, Exodia and Positioning (Flex units, Item
+  priority and Exodia show even when empty; Positioning takes the full width; every comp-info card is meta-only). Team compositions: meta comps open the overview and reorder
   only inside their tier; the user's own comps join with "Show on tier list" in My comps, carry
   a person badge (paper hex, top-right; "Your comp" in the legend) and move to any tier. Items /
   Augments: the dev's tiers, reorder inside a tier only, no Edit tiers; clicking an item opens
@@ -383,7 +383,14 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   Team compositions filter), trend, the stats (typed by hand) and play rate; Playstyle (two rows
   of three, one control), Trend and Play rate are segmented controls with a sliding pill
   (`components/SegPill.tsx`); clicking the active option clears it. The Comp overview's Stats
-  card shows the same fields.
+  card shows the same fields, one line each (label left, value right), spread evenly with
+  hairlines between them.
+- **Editing chip lists** (`components/edit-chips.tsx`: `useReorder`, `EditChip`): Item
+  priority, Exodia, the Guide's champions and every Conditions row work the same way: the + (in
+  the heading, hidden when the list is full) opens the picker; click a chip or its hover × to
+  remove it; drag it to reorder (Alt+Left / Alt+Right on the keyboard, Enter / Space removes).
+  Lists with a cap show "n / max" in the heading. Board and Flex cards follow the board's own
+  rules (click removes, drag moves or swaps).
 - **Guide and Conditions** (format 9; meta comps only: `normalizeComp` empties both on user
   comps, so a user comp never has them). Builder: row 2 under Item priority + Exodia (Guide) and under
   Traits (Conditions), the same height as Comp stats, bottoms in one line (`'stats guide conds'`
@@ -393,14 +400,15 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   - **Guide** (`guide`): four sections side by side, `whenToPlay`, `phase1`, `phase2`, `phase3`
     ("When to play", "Phase 1-3"), each `{ text, championIds }` (no star levels, at most 10
     champions, `MAX_GUIDE_UNITS`; older files keep their first 10. Builder: two rows of
-    `--guide-row-units` (6); the + hides when full). + opens the champion picker; clicking a
-    champion removes it. All four sections are exactly as wide. On the Comp overview the
+    `--guide-row-units` (6); "n / 10" and the + in the section heading, the + hidden when full;
+    edited like every chip list, see "Editing chip lists"). All four sections are exactly as wide. On the Comp overview the
     champions sit on one row across the section (`--guide-row-units-overview`, shrinking a
-    little in a narrow section), and the text scrolls inside its section;
-    title and champions stay put. **Display only: never read by comp suggestions.**
+    little in a narrow section) at the bottom of the card, level across the sections, and the text
+    scrolls inside its section; title and champions stay put. **Display only: never read by comp suggestions.**
   - **Conditions** (`conditions`): `{ itemIds, units: [{ championId, star: 1 | 2 | 3 }],
-    augmentIds }`, three stacked rows (Items, Units, Augments), each with a + picker; a chip's
-    small × (on hover) removes it, a unit's stars set its level. Items can be any kind (the
+    augmentIds }`, three stacked rows (Items, Units, Augments), each with a + picker in its heading;
+    chips are edited like every chip list ("Editing chip lists"), a unit's stars set its level.
+    On the Comp overview the card's spare height is shared equally by the rows. Items can be any kind (the
     picker lists components, completed items and artifacts first). This is the structured data a
     future comp suggestion algorithm will read; guide champions and condition units are separate
     fields on purpose. No algorithm exists yet.
@@ -424,8 +432,9 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   board (`.builder__items`, Item priority 2fr | Exodia 1fr, `--tb-prio-h`), each a card with
   title, "n / max" and a + (hidden when full) that opens the item picker (every kind: components,
   completed items and artifacts first). Drag to reorder (Alt+Left / Alt+Right on the keyboard);
-  click an item or its hover × to remove (`ItemListCard` in DetailCards.tsx). Item priority shows
-  arrows between items. The Comp overview shows both in exactly that order (row 2).
+  click an item or its hover × to remove (`ItemListCard` in DetailCards.tsx; see "Editing chip
+  lists"). Item priority shows arrows between items. The Comp overview shows both in exactly that
+  order (row 2), and "No items yet." while empty (the cards are always there).
   `data/sets/<set-id>/item-tags.json` (tank / damage / utility) is still loaded into `item.tag`
   by `src/main/ipc/sets.ts`, but no UI reads it now.
 - **Item / augment tier lists** (Team compositions > Items / Augments) are meta data, ranked in
@@ -449,8 +458,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   "builds": [[3 item ids], …] } } }`, builds best first, at most 8; the grid shows the first
   build. `name` is only for reading the file; unknown ids are skipped; a champion with no builds
   shows "No builds yet". Dev mode edits builds in the champion's detail (add, edit, move,
-  remove). Only the grid scrolls (no visible scrollbar; wheel, keyboard and drag), ending level
-  with the sidebar's bottom.
+  remove). Only the grid scrolls (no visible scrollbar; wheel, keyboard and drag), ending the
+  page margin above the window's bottom (`page--fill`).
 - **Team codes** (`src/renderer/src/routes/builder/planner/share.ts`): Copy puts the in-game
   Team Planner code on the clipboard (`02` + ten 3-hex-digit champion codes, `000` = empty, +
   the set suffix such as `TFTSet19`; champions only). Right-click Copy (or its small arrow) for
@@ -476,6 +485,12 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   native resize, Aero Snap and double-click to maximize; size and position are remembered.
   The window buttons sit on a small glass pill so they read on light splash art.
   Launch screen: black with the lockup (`index.html` #boot) until the set data loads.
+- **One gap, one margin** (2026-12-11, the owner's call): `--panel-gap` (1rem) is the space
+  between the sidebar and the content, between cards, between tier rows and Best in slot tiles,
+  and under the page header; the sidebar sits that far from the window edges too (`--edge`).
+  Pages leave the same margin under their content as above it (`--page-pad-bottom` =
+  `--page-pad-top`). The pages that fill the window (Team builder, Comp overview, Best in slot:
+  `page--fill`) end that margin above the window's bottom, so not level with the sidebar's.
 - **Shell:** collapsible glass sidebar (232px, 16px from the window edges; collapsed = icon rail
   topped by the full mark, `--sidebar-mark`,
   remembered in localStorage): Team compositions, Team builder, Live game; Help and Settings at
@@ -493,13 +508,16 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
   units | the rest) on shared rows (`placeRows` in CompOverviewPage.tsx), so card edges meet.
   Row 1: hero | Characters | Flex units. Row 2: the hero continues | Item priority | Exodia.
   Row 3: Stats | Positioning | Conditions. Row 4: the Guide, full width. A missing card's
-  neighbour takes its column; empty cards are hidden. User comps (no Stats, Conditions, Guide):
+  neighbour takes its column. Flex units, Item priority and Exodia are always shown ("No flex
+  units yet." / "No items yet."); Guide and Conditions only when they have something. Every card
+  has the same padding (`--ov-card-pad`) and title gap. User comps (no Stats, Conditions, Guide):
   the hero runs down beside rows 1-3, ending level with Positioning, which keeps its meta
   height and only widens into the Conditions spot; nothing below (the owner's call,
   2026-12-11). **The page never scrolls** (`page--fill`): every row takes its content's height
   and the Guide's row the rest; the Guide's text scrolls inside it only when it's very long.
 - **Fixed card sizes:** cards get their size from the layout, never from their content (Team
-  builder: `--tb-*` tokens; pool and traits fixed, the board column takes the rest). Content
+  builder: `--tb-*` tokens, the builder fills the page (`page--fill`); pool and traits fixed, the
+  board column takes the rest). Content
   adapts: board cards and hexes scale with the board card (container query units), Item
   priority icons shrink to fit 9 on one row, lists scroll inside their card.
 - **Champions menu filters** (Team builder): search, cost, trait and Unlockables all remove the

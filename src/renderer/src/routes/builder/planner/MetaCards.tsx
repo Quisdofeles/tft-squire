@@ -28,7 +28,7 @@ export function GuideCard({ details, setDetails }: { details: Details; setDetail
           text: details.guideText,
           onText: (k, text) => setDetails({ ...details, guideText: { ...details.guideText, [k]: text } }),
           onAdd: (k) => setPicking(k),
-          onRemove: (k, id) => setUnits(k, doc.guideUnits[k].filter((x) => x !== id))
+          onUnits: (k, ids) => setUnits(k, ids)
         }}
       />
       {picking && (
