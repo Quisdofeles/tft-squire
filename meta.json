@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T18:31:18.351Z",
+  "publishedAt": "2026-12-12T21:52:50.171Z",
   "comps": [
     {
       "format": 10,
@@ -709,7 +709,12 @@
             "DA_Swiftstriker19_Emblem",
             "DA_KDA19_Emblem",
             "DA_Bodyguard19_Emblem",
-            "DA_Renegade19_Emblem"
+            "DA_Renegade19_Emblem",
+            "DA_Consumable_ChampionDuplicator",
+            "DA_Consumable_GoldenItemRemover",
+            "DA_RadiantLuckyItemChest",
+            "DA_MasterworkUpgrade",
+            "DA_ScissorSalvager"
           ],
           "A": [
             "DA_SunfireCape",
@@ -757,7 +762,11 @@
             "DA_Pentakill19_Emblem",
             "DA_Oceansong19_Emblem",
             "DA_DemonVision19_Emblem",
-            "DA_Hitmaker19_Emblem"
+            "DA_Hitmaker19_Emblem",
+            "DA_Consumable_ItemRemover",
+            "DA_LuckyItemChest",
+            "DA_Consumable_LesserChampionDuplicator",
+            "DA_Reforger"
           ],
           "B": [
             "DA_BrambleVest",
@@ -799,7 +808,8 @@
             "DA_Artifact_SeekersArmguard",
             "DA_Artifact_ZhonyasParadox",
             "DA_Artifact_RapidFireCannon",
-            "DA_Virtuosos19_Emblem"
+            "DA_Virtuosos19_Emblem",
+            "TFT_Consumable_ChampionDuplicator_I"
           ]
         },
         "augments": {
@@ -1157,8 +1167,8 @@
             "DA_GoldenEgg"
           ]
         },
-        "updatedAt": "2026-12-12T17:29:18.433Z",
-        "itemsUpdatedAt": "2026-12-12T16:02:15.930Z",
+        "updatedAt": "2026-12-12T21:52:35.723Z",
+        "itemsUpdatedAt": "2026-12-12T21:52:35.723Z",
         "augmentsUpdatedAt": "2026-12-12T17:29:18.433Z"
       },
       "bestInSlot": {
