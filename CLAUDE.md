@@ -736,11 +736,11 @@ plain, temporary readout; the owner designs the real one later.
 Prompts are planned in a separate chat and brought here. Each prompt is one focused task.
 
 - When a task works, commit with a clear message.
-- **Before every push, ask the owner first** with a simple yes / no / other question (e.g.
-  "Push commit `abc123` 'Message' to origin/main?"). Only push on a yes, every time; an earlier
-  yes does not cover later pushes.
+- **Commit and push on your own** when a task works (the owner's call, 2026-12-12): no need to
+  ask before a push. Say what was pushed (commit and message) in the reply.
 - **Always ask the owner before a QA run** (`scripts/harness/qa.mjs`, `qa-user.mjs`,
   `qa-dev-access.mjs`; about 25 minutes together), every time, even when the prompt says to run
   QA. Typecheck, build and hidden renders (`screenshots.mjs`) need no asking. When a change
   breaks a QA check, still update the check so the next run passes.
-- **Never run `npm run release` unless the owner asks for a release in the prompt.**
+- **Never run `npm run release` unless the owner asks for a release in the prompt.** Releases still
+  ask first: when one seems needed, ask with a yes / no question.
