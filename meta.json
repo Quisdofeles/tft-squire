@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T18:01:11.007Z",
+  "publishedAt": "2026-12-12T18:31:18.351Z",
   "comps": [
     {
       "format": 10,
@@ -1364,6 +1364,245 @@
               "DA_Leona19",
               "DA_Alune19",
               "DA_Yorick19"
+            ]
+          },
+          "DA_DragonsClaw": {
+            "name": "Dragon's Claw",
+            "champions": [
+              "DA_DrMundo19",
+              "DA_Yorick19",
+              "DA_Swain19",
+              "DA_Leona19",
+              "DA_Zac19",
+              "DA_Shyvana19"
+            ]
+          },
+          "DA_HextechGunblade": {
+            "name": "Hextech Gunblade",
+            "champions": [
+              "DA_Mel19",
+              "DA_RenataGlasc19",
+              "DA_Seraphine19_Indie",
+              "DA_TwistedFate19",
+              "DA_Alune19",
+              "DA_Vladimir19"
+            ]
+          },
+          "DA_Bloodthirster": {
+            "name": "Bloodthirster",
+            "champions": [
+              "DA_Jax19",
+              "DA_Pyke19",
+              "DA_Smeech19",
+              "DA_Mordekaiser19",
+              "DA_LeeSin19",
+              "DA_Vi19"
+            ]
+          },
+          "DA_Quicksilver": {
+            "name": "Quicksilver",
+            "champions": [
+              "DA_Pyke19",
+              "DA_Vi19",
+              "DA_Smeech19",
+              "DA_Yone19",
+              "DA_Graves19",
+              "DA_Mordekaiser19"
+            ]
+          },
+          "DA_KrakensFury": {
+            "name": "Kraken's Fury",
+            "champions": [
+              "DA_Kaisa19",
+              "DA_Jinx19",
+              "DA_Ashe19",
+              "DA_Vayne19",
+              "DA_Aphelios19",
+              "DA_MissFortune19"
+            ]
+          },
+          "DA_NashorsTooth": {
+            "name": "Nashor's Tooth",
+            "champions": [
+              "DA_Evelynn19",
+              "DA_Teemo19",
+              "DA_Mel19",
+              "DA_Aurora19",
+              "DA_Vladimir19",
+              "DA_TwistedFate19",
+              "DA_19_Ahri"
+            ]
+          },
+          "DA_ProtectorsVow": {
+            "name": "Protector's Vow",
+            "champions": [
+              "DA_Alistar19",
+              "DA_Yorick19",
+              "DA_Leona19",
+              "DA_DrMundo19",
+              "DA_Zac19",
+              "DA_Swain19"
+            ]
+          },
+          "DA_BrambleVest": {
+            "name": "Bramble Vest",
+            "champions": [
+              "DA_Swain19",
+              "DA_Yorick19",
+              "DA_DrMundo19",
+              "DA_Leona19",
+              "DA_Garen19",
+              "DA_Zac19"
+            ]
+          },
+          "DA_IonicSpark": {
+            "name": "Ionic Spark",
+            "champions": [
+              "DA_Leona19",
+              "DA_Swain19",
+              "DA_Gragas19",
+              "DA_Ekko19",
+              "DA_Nasus19",
+              "DA_Yorick19"
+            ]
+          },
+          "DA_VoidStaff": {
+            "name": "Void Staff",
+            "champions": [
+              "DA_Seraphine19_Indie",
+              "DA_Mel19",
+              "DA_Alune19",
+              "DA_Vladimir19",
+              "DA_Kayle19",
+              "DA_TwistedFate19",
+              "DA_Yuumi19",
+              "DA_Aurora19"
+            ]
+          },
+          "DA_Evenshroud": {
+            "name": "Evenshroud",
+            "champions": [
+              "DA_Ekko19",
+              "DA_Gragas19",
+              "DA_Yorick19",
+              "DA_Leona19",
+              "DA_Zac19",
+              "DA_DrMundo19"
+            ]
+          },
+          "DA_GuinsoosRageblade": {
+            "name": "Guinsoo's Rageblade",
+            "champions": [
+              "DA_Jinx19",
+              "DA_Kaisa19",
+              "DA_Mordekaiser19",
+              "DA_Ziggs19",
+              "DA_Kayle19",
+              "DA_Vayne19"
+            ]
+          },
+          "DA_BlueBuff": {
+            "name": "Blue Buff",
+            "champions": [
+              "DA_Vladimir19",
+              "DA_Lulu19",
+              "DA_Seraphine19_Indie",
+              "DA_Teemo19",
+              "DA_Mel19",
+              "DA_Sona19"
+            ]
+          },
+          "DA_Deathblade": {
+            "name": "Deathblade",
+            "champions": [
+              "DA_Ashe19",
+              "DA_Qiyana19",
+              "DA_Jhin19",
+              "DA_Pyke19",
+              "DA_Graves19",
+              "DA_Draven19"
+            ]
+          },
+          "DA_TitansResolve": {
+            "name": "Titan's Resolve",
+            "champions": [
+              "DA_Jax19",
+              "DA_Briar19",
+              "DA_Smeech19",
+              "DA_Vi19",
+              "DA_Pyke19",
+              "DA_Graves19",
+              "DA_Yone19",
+              "DA_Yasuo19"
+            ]
+          },
+          "DA_RabadonsDeathcap": {
+            "name": "Rabadon's Deathcap",
+            "champions": [
+              "DA_Evelynn19",
+              "DA_Teemo19",
+              "DA_Mel19",
+              "DA_19_Ahri",
+              "DA_Taliyah19",
+              "DA_Lulu19"
+            ]
+          },
+          "DA_SteraksGage": {
+            "name": "Sterak's Gage",
+            "champions": [
+              "DA_Briar19",
+              "DA_Pyke19",
+              "DA_Smeech19",
+              "DA_Vi19",
+              "DA_Garen19",
+              "DA_Graves19",
+              "DA_LeeSin19"
+            ]
+          },
+          "DA_HandOfJustice": {
+            "name": "Hand Of Justice",
+            "champions": [
+              "DA_Qiyana19",
+              "DA_Pyke19",
+              "DA_Evelynn19",
+              "DA_Graves19",
+              "DA_Vi19",
+              "DA_Smeech19"
+            ]
+          },
+          "DA_EdgeOfNight": {
+            "name": "Edge of Night",
+            "champions": [
+              "DA_Qiyana19",
+              "DA_Pyke19",
+              "DA_Mordekaiser19",
+              "DA_Smeech19",
+              "DA_Vi19",
+              "DA_Graves19",
+              "DA_LeeSin19",
+              "DA_Locke19"
+            ]
+          },
+          "DA_ArchangelsStaff": {
+            "name": "Archangel's Staff",
+            "champions": [
+              "DA_Lulu19",
+              "DA_RenataGlasc19",
+              "DA_Seraphine19_Indie",
+              "DA_Vladimir19",
+              "DA_Mel19",
+              "DA_Alune19"
+            ]
+          },
+          "DA_SteadfastHeart": {
+            "name": "Steadfast Heart",
+            "champions": [
+              "DA_DrMundo19",
+              "DA_Leona19",
+              "DA_Yorick19",
+              "DA_Swain19",
+              "DA_Braum19",
+              "DA_Nasus19"
             ]
           }
         }
