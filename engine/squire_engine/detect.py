@@ -1,23 +1,52 @@
-"""Is TFT running, and where is its window? Process list and window info only.
+"""Is TFT running, which windows does it have, and which one should be captured?
 
-Uses two plain Windows lists, nothing inside the game:
+Process list and window info only. Uses two plain Windows lists, nothing inside the game:
 - the process list (a snapshot of process names and ids, CreateToolhelp32Snapshot): no handle to
-  the game process is ever opened;
-- the list of top-level windows (EnumWindows) with each window's owner id, title, size and
-  whether it's minimised.
+  any process is ever opened;
+- the list of top-level windows (EnumWindows) with each window's owner id, title, class, size and
+  whether it's visible / minimised.
 
 TFT runs on Unreal Engine since Set 18. Riot's patch manifest for the live client lists the game
 as TFT/Binaries/Win64/TFTClient-Win64-Shipping.exe, started by a small TFTClient.exe launcher.
-Both names count as "running"; the game window belongs to the Shipping one.
+
+A match opens a NEW window next to the lobby's (found in live testing). So the engine doesn't lock
+onto one window: every detect lists all windows of TFT / Riot / League processes (the dev panel
+and the app's live-windows.log show them), and `WindowPicker` picks the one to capture:
+
+- Candidates: visible windows of a TFT client process (name starts with "tftclient"), at least
+  MIN_SIDE pixels each way (skips hidden helper windows). Minimised windows stay candidates: a
+  minimised match window pauses capture instead of falling back to the lobby.
+- The newest candidate wins (the order windows were first seen): a match window appearing next
+  to the lobby's takes over at once, loading screen included (no HUD needed), and when it closes
+  the lobby window is the newest left, so capture goes back to it.
+- The launcher (TFTClient.exe) only counts when the game has no window.
+- Windows already open when the engine starts were first seen together: then the process that
+  appears later in the process list (normally the newer one) wins, then the biggest window.
+
+PROVISIONAL: newest-first is a stand-in until a real match's live-windows.log shows how the match
+window differs (process, title, class); then `MATCH_HINTS` names it for certain.
 """
 
 from __future__ import annotations
 
 import ctypes
+import os
 import sys
 from ctypes import wintypes
 
 GAME_EXES = ("tftclient-win64-shipping.exe", "tftclient.exe")
+LAUNCHER_EXE = "tftclient.exe"
+#: Processes whose windows are listed for diagnostics (lower-case name prefixes).
+WATCH_PREFIXES = ("tft", "riot", "league")
+#: Our own app ("TFT Squire.exe") starts with "tft" too: never listed, never captured.
+OWN_PREFIXES = ("tft squire", "squire-engine")
+#: Capture candidates: a TFT client process (not e.g. tftpd64.exe, a TFTP server).
+CLIENT_PREFIX = "tftclient"
+#: Smaller windows are helper / message windows, never the game.
+MIN_SIDE = 200
+#: Once the log shows how the match window looks: (process, title, class) fragments, lower case,
+#: "" = any. A window matching one is the match window, whatever its age.
+MATCH_HINTS: tuple[tuple[str, str, str], ...] = ()
 
 if sys.platform == "win32":
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -27,7 +56,9 @@ if sys.platform == "win32":
     TH32CS_SNAPPROCESS = 0x2
     INVALID_HANDLE = wintypes.HANDLE(-1).value
     DWMWA_EXTENDED_FRAME_BOUNDS = 9
+    DWMWA_CLOAKED = 14
     MONITOR_DEFAULTTONEAREST = 2
+    GW_OWNER = 4
 
     class PROCESSENTRY32W(ctypes.Structure):
         _fields_ = [
@@ -55,54 +86,71 @@ if sys.platform == "win32":
     user32.EnumWindows.argtypes = [WNDENUMPROC, wintypes.LPARAM]
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
     user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
     user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
     user32.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    user32.GetWindow.restype = wintypes.HWND
+    user32.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
     user32.MonitorFromWindow.restype = wintypes.HANDLE
     user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
     user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.POINTER(MONITORINFO)]
 
 
-def game_pids() -> list[int]:
-    """Process ids whose executable is one of GAME_EXES (from the process list only)."""
+def watched(name: str) -> bool:
+    """A TFT / Riot / League process (by its executable name), never our own app."""
+    n = name.lower()
+    return n.startswith(WATCH_PREFIXES) and not n.startswith(OWN_PREFIXES)
+
+
+def is_client(name: str) -> bool:
+    return name.lower().startswith(CLIENT_PREFIX)
+
+
+def process_list() -> list[dict]:
+    """Watched processes, in process-list order: [{"pid", "name", "order"}] (names only)."""
     if sys.platform != "win32":
         return []
     snap = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
     if not snap or snap == INVALID_HANDLE:
         return []
-    pids: list[int] = []
+    own = os.getpid()
+    procs: list[dict] = []
     try:
         entry = PROCESSENTRY32W()
         entry.dwSize = ctypes.sizeof(PROCESSENTRY32W)
         ok = kernel32.Process32FirstW(snap, ctypes.byref(entry))
+        order = 0
         while ok:
-            if entry.szExeFile.lower() in GAME_EXES:
-                pids.append(int(entry.th32ProcessID))
+            order += 1
+            if watched(entry.szExeFile) and entry.th32ProcessID != own:
+                procs.append({"pid": int(entry.th32ProcessID), "name": entry.szExeFile, "order": order})
             ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
     finally:
         kernel32.CloseHandle(snap)
-    return pids
+    return procs
 
 
 def _rect(r) -> dict:
     return {"x": r.left, "y": r.top, "width": r.right - r.left, "height": r.bottom - r.top}
 
 
-def game_window(pids: list[int]) -> dict | None:
-    """The game's biggest visible top-level window, or None."""
-    if sys.platform != "win32" or not pids:
-        return None
-    wanted = set(pids)
+def list_windows(procs: list[dict]) -> list[dict]:
+    """Every top-level window of these processes (visible or not), in Z-order (top first)."""
+    if sys.platform != "win32" or not procs:
+        return []
+    by_pid = {p["pid"]: p for p in procs}
     found: list[dict] = []
 
     def visit(hwnd, _lparam):
-        if not user32.IsWindowVisible(hwnd):
-            return True
         pid = wintypes.DWORD()
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-        if pid.value not in wanted:
+        proc = by_pid.get(pid.value)
+        if proc is None:
             return True
         title = ctypes.create_unicode_buffer(256)
         user32.GetWindowTextW(hwnd, title, 256)
+        cls = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(hwnd, cls, 256)
         client = wintypes.RECT()
         user32.GetClientRect(hwnd, ctypes.byref(client))
         origin = wintypes.POINT(0, 0)
@@ -110,6 +158,8 @@ def game_window(pids: list[int]) -> dict | None:
         bounds = wintypes.RECT()
         # The window as it's drawn (without Windows' invisible resize borders).
         dwmapi.DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, ctypes.byref(bounds), ctypes.sizeof(bounds))
+        cloaked = wintypes.DWORD(0)
+        dwmapi.DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, ctypes.byref(cloaked), ctypes.sizeof(cloaked))
         mon = MONITORINFO()
         mon.cbSize = ctypes.sizeof(MONITORINFO)
         user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), ctypes.byref(mon))
@@ -119,8 +169,14 @@ def game_window(pids: list[int]) -> dict | None:
             {
                 "hwnd": int(hwnd or 0),
                 "pid": pid.value,
+                "process": proc["name"],
+                "processOrder": proc["order"],
                 "title": title.value,
+                "className": cls.value,
+                "visible": bool(user32.IsWindowVisible(hwnd)),
+                "cloaked": bool(cloaked.value),
                 "minimized": bool(user32.IsIconic(hwnd)),
+                "owned": bool(user32.GetWindow(hwnd, GW_OWNER)),
                 "client": client_rect,
                 "frame": _rect(bounds),
                 "monitor": monitor,
@@ -131,12 +187,70 @@ def game_window(pids: list[int]) -> dict | None:
         return True
 
     user32.EnumWindows(WNDENUMPROC(visit), 0)
-    if not found:
-        return None
-    return max(found, key=lambda w: w["client"]["width"] * w["client"]["height"])
+    return found
+
+
+def _hint(w: dict) -> bool:
+    p, t, c = w["process"].lower(), w["title"].lower(), w["className"].lower()
+    return any(hp in p and ht in t and hc in c for hp, ht, hc in MATCH_HINTS)
+
+
+def candidate(w: dict) -> bool:
+    """Could this window be the game? Visible, a TFT client process, big enough."""
+    if not is_client(w["process"]) or not w["visible"] or w.get("cloaked"):
+        return False
+    if w["minimized"]:
+        return True  # a minimised window reports a tiny client area; it's still the game
+    return w["client"]["width"] >= MIN_SIDE and w["client"]["height"] >= MIN_SIDE
+
+
+class WindowPicker:
+    """Picks the window to capture from each window list (see the top of this file).
+
+    Keeps when each window was first seen, so it must live as long as the engine does."""
+
+    def __init__(self) -> None:
+        self.seen: dict[int, int] = {}
+        self.tick = 0
+
+    def pick(self, windows: list[dict]) -> tuple[dict | None, str]:
+        self.tick += 1
+        live = {w["hwnd"] for w in windows}
+        self.seen = {h: t for h, t in self.seen.items() if h in live}  # closed windows forgotten
+        for w in windows:
+            self.seen.setdefault(w["hwnd"], self.tick)
+        cands = [w for w in windows if candidate(w)]
+        if not cands:
+            return None, "no TFT window"
+        game = [w for w in cands if w["process"].lower() != LAUNCHER_EXE] or cands
+
+        def rank(w: dict):
+            area = w["client"]["width"] * w["client"]["height"]
+            return (_hint(w), self.seen[w["hwnd"]], w.get("processOrder", 0), area)
+
+        best = max(game, key=rank)
+        if len(game) == 1:
+            reason = "the only TFT window"
+        elif _hint(best):
+            reason = "matches the match window's description"
+        elif self.seen[best["hwnd"]] > min(self.seen[w["hwnd"]] for w in game):
+            reason = "the newest of the TFT windows"
+        else:
+            reason = "TFT windows opened together: the newest process, then the biggest"
+        return best, reason
+
+
+_picker = WindowPicker()
 
 
 def detect() -> dict:
-    pids = game_pids()
-    window = game_window(pids)
-    return {"running": bool(pids), "window": window}
+    procs = process_list()
+    windows = list_windows(procs)
+    window, reason = _picker.pick(windows)
+    return {
+        "running": any(is_client(p["name"]) for p in procs),
+        "window": window,
+        "reason": reason,
+        "windows": windows,
+        "processes": [{"pid": p["pid"], "name": p["name"]} for p in procs],
+    }

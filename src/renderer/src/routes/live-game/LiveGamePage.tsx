@@ -4,15 +4,17 @@ import { LiveDot } from '../../components/LiveDot'
 import { PageHeader } from '../../components/PageHeader'
 import { assetUrl } from '../../lib/assets'
 import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
+import { useMode } from '../../lib/mode'
 import { useSetState } from '../../lib/set-data'
-import type { LiveItemRead, LiveRead, LiveState, LiveUnit } from '../../types/live'
+import type { LiveItemRead, LiveRead, LiveState, LiveUnit, LiveWindowInfo } from '../../types/live'
 import './live-game.css'
 
 // Live game: a plain, temporary readout of what the engine reads (the final design comes later).
 // Where the player is (closed / TFT open / lobby / match: src/main/live/index.ts), then gold,
 // the item bench, your units' and enemy units' items and augments, each with its confidence and
 // when it was last read. Reads under the engine's threshold show as uncertain instead of as a
-// value. "Live for" counts from the start of the match.
+// value. "Live for" counts from the start of the match. Dev mode adds the window diagnostics:
+// every window of a TFT / Riot / League process and which one capture is on.
 
 export default function LiveGamePage() {
   const s = useSetState()
@@ -25,6 +27,7 @@ export default function LiveGamePage() {
     return m
   }, [s])
   const since = live?.game.phase === 'match' ? live.game.matchSince : null
+  const dev = useMode() === 'dev'
 
   return (
     <div className="page page--live">
@@ -44,6 +47,11 @@ export default function LiveGamePage() {
       {live && (live.game.phase === 'match' || live.fixture) && (live.reads || live.capture === 'running' || live.fixture) && (
         <section className="card live__card">
           <Reads live={live} now={now} icons={icons} />
+        </section>
+      )}
+      {dev && live && (
+        <section className="card live__card" data-testid="live-windows">
+          <Windows live={live} />
         </section>
       )}
     </div>
@@ -227,4 +235,63 @@ function Confidence({ read }: { read: LiveRead<unknown> }) {
       {Math.round(read.confidence * 100)}%{read.certain ? '' : ' · uncertain'}
     </span>
   )
+}
+
+/** Dev mode: every window of a TFT / Riot / League process (window list only, never pixels). */
+function Windows({ live }: { live: LiveState }) {
+  const g = live.game
+  const rows = [...g.windows].sort((a, b) => Number(b.visible) - Number(a.visible))
+  return (
+    <div className="live__reads">
+      <h3 className="live__label">Windows (dev mode)</h3>
+      <p className="live__muted">
+        Capturing: {live.capturedHwnd ? hwndText(live.capturedHwnd) : 'no window'}. Picked:{' '}
+        {g.pickedHwnd ? `${hwndText(g.pickedHwnd)} (${g.pickReason})` : g.pickReason || 'none'}. Processes:{' '}
+        {g.processes.map((p) => `${p.name} (${p.pid})`).join(', ') || 'none'}.
+      </p>
+      <p className="live__muted">
+        Logged on every change to <span className="mono live__path">{live.windowLog}</span>
+      </p>
+      {rows.length === 0 ? (
+        <p className="live__muted">No TFT, Riot or League windows.</p>
+      ) : (
+        <table className="live__windows">
+          <thead>
+            <tr>
+              <th>Capture</th>
+              <th>Process</th>
+              <th>PID</th>
+              <th>Title</th>
+              <th>Class</th>
+              <th>Size</th>
+              <th>State</th>
+              <th>Handle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((w) => (
+              <tr key={w.hwnd} data-hidden={!w.visible || undefined} data-captured={w.hwnd === live.capturedHwnd || undefined}>
+                <td>{w.hwnd === live.capturedHwnd ? 'Captured' : w.hwnd === g.pickedHwnd ? 'Picked' : ''}</td>
+                <td className="truncate">{w.process}</td>
+                <td className="mono">{w.pid}</td>
+                <td className="truncate">{w.title || '(no title)'}</td>
+                <td className="truncate">{w.className}</td>
+                <td className="mono">
+                  {w.width} × {w.height}
+                </td>
+                <td>{windowState(w)}</td>
+                <td className="mono">{hwndText(w.hwnd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  )
+}
+
+const hwndText = (h: number): string => `0x${h.toString(16).toUpperCase()}`
+
+function windowState(w: LiveWindowInfo): string {
+  return [w.visible ? 'Visible' : 'Hidden', w.minimized && 'minimised', w.cloaked && 'cloaked', w.owned && 'owned'].filter(Boolean).join(', ')
 }

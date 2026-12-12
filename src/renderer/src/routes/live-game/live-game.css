@@ -159,3 +159,51 @@
 .live__conf:not([data-certain]) {
   color: var(--c-alert);
 }
+
+/* Dev mode: the window list. Fixed columns; long titles and classes truncate. */
+.live__windows {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+  color: var(--c-ink);
+}
+
+.live__windows th {
+  text-align: left;
+  color: var(--c-ink-3);
+  font-weight: var(--w-bold);
+}
+
+.live__windows th,
+.live__windows td {
+  padding: var(--sp-1) var(--sp-2);
+  border-top: var(--line) solid var(--glass-border);
+}
+
+.live__windows th:nth-child(1),
+.live__windows th:nth-child(3),
+.live__windows th:nth-child(6),
+.live__windows th:nth-child(8) {
+  width: var(--live-win-col-s);
+}
+
+.live__windows th:nth-child(2),
+.live__windows th:nth-child(5),
+.live__windows th:nth-child(7) {
+  width: var(--live-win-col-m);
+}
+
+.live__windows tr[data-hidden] td {
+  color: var(--c-ink-3);
+}
+
+.live__windows tr[data-captured] td {
+  color: var(--c-ink-bright);
+  font-weight: var(--w-bold);
+}
+
+.live__path {
+  color: var(--c-ink);
+  user-select: text;
+}

@@ -15,7 +15,8 @@ engine/
     icons.py         icon templates and matching (the app's item icons + extra_items.json)
     augments.py      not built yet: needs screenshots with augments picked
     confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
-    detect.py        is TFT running, where is its window (process list + window list)
+    detect.py        is TFT running, every TFT / Riot / League window, which one to capture
+                     (WindowPicker: the newest TFT window; tests/test_windows.py)
     reader.py        all readers together, one call per frame
     __main__.py      the process the app talks to (stdin / stdout, see below)
     extra_items.json items the app's set data lacks (consumables) + the font, from CommunityDragon
@@ -74,11 +75,18 @@ It runs at below-normal priority on one thread, so it never competes with the ga
 Protocol, one request at a time: the app writes a JSON line; for frames, the raw RGBA pixels of
 each region follow it (their sizes in `"blobs"`). The engine answers with one JSON line on stdout
 (logs go to stderr). Commands: `hello` (version, the regions to crop, the threshold), `detect`
-(running, window), `read` (hud, gold, bench, units, augments), `quit`. Details at the top of
+(running, every watched window, the one to capture and why), `read` (hud, gold, bench, units, augments), `quit`. Details at the top of
 `squire_engine/__main__.py`.
 
 Capture is done by the app, not here: a hidden window streams the TFT window only (Windows
 Graphics Capture), crops `layout.REGIONS` about 2 times a second and sends just those crops.
+
+Which window: a match opens a NEW window next to the lobby's, so the engine never locks onto
+one. Each `detect` lists every top-level window of a TFT / Riot / League process (names only,
+never pixels) and `WindowPicker` picks the newest visible TFT client window: a match window takes
+over the moment it appears (its loading screen too) and the lobby's comes back when it closes.
+This rule is provisional until a real match's `live-windows.log` shows what tells the match
+window apart (process, title, class); `MATCH_HINTS` in detect.py is where that goes.
 
 ## Adding a fixture
 

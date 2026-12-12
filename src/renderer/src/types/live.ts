@@ -53,7 +53,25 @@ export interface LiveGameWindow {
   fillsMonitor: boolean
 }
 
-export type LiveEngineStatus = 'off' | 'starting' | 'ready' | 'unavailable' | 'error'
+/** One top-level window of a TFT / Riot / League process (window list only; the dev panel). */
+export interface LiveWindowInfo {
+  hwnd: number
+  pid: number
+  process: string
+  title: string
+  className: string
+  /** Client area size. */
+  width: number
+  height: number
+  visible: boolean
+  minimized: boolean
+  /** Hidden by Windows itself (DWM cloaked), though "visible". */
+  cloaked: boolean
+  /** Has an owner window (dialogs, popups). */
+  owned: boolean
+}
+
+export type LiveEngineStatus ='off' | 'starting' | 'ready' | 'unavailable' | 'error'
 export type LiveCaptureStatus = 'off' | 'waiting' | 'running' | 'error'
 
 /**
@@ -80,7 +98,17 @@ export interface LiveState {
     phase: LivePhase
     /** When the current match was first seen (ms since epoch), for "Live for 00:00". */
     matchSince: number | null
+    /** Diagnostics (dev panel, live-windows.log): watched processes and all their windows. */
+    processes: { pid: number; name: string }[]
+    windows: LiveWindowInfo[]
+    /** The window picked for capture (engine/squire_engine/detect.py) and why. */
+    pickedHwnd: number | null
+    pickReason: string
   }
+  /** The window the capture stream is on right now (null: not capturing). */
+  capturedHwnd: number | null
+  /** Where the window list is logged (shown in the dev panel). */
+  windowLog: string
   capture: LiveCaptureStatus
   captureMessage: string | null
   reads: LiveReads | null

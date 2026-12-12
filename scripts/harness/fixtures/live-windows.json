@@ -1,0 +1,16 @@
+{
+  "processes": [
+    { "pid": 4120, "name": "TFTClient-Win64-Shipping.exe" },
+    { "pid": 9876, "name": "TFTClient-Win64-Shipping.exe" },
+    { "pid": 32708, "name": "RiotClientServices.exe" },
+    { "pid": 5432, "name": "RiotClientCrashHandler.exe" }
+  ],
+  "windows": [
+    { "hwnd": 4458812, "pid": 9876, "process": "TFTClient-Win64-Shipping.exe", "title": "Teamfight Tactics (Match)", "className": "UnrealWindow", "width": 2560, "height": 1440, "visible": true, "minimized": false, "cloaked": false, "owned": false },
+    { "hwnd": 1050722, "pid": 4120, "process": "TFTClient-Win64-Shipping.exe", "title": "Teamfight Tactics", "className": "UnrealWindow", "width": 2560, "height": 1440, "visible": true, "minimized": false, "cloaked": false, "owned": false },
+    { "hwnd": 657454, "pid": 32708, "process": "RiotClientServices.exe", "title": "", "className": "Chrome_WidgetWin_0 with a very long class name that has to truncate in its column", "width": 0, "height": 0, "visible": false, "minimized": false, "cloaked": false, "owned": false },
+    { "hwnd": 657460, "pid": 5432, "process": "RiotClientCrashHandler.exe", "title": "A very long hidden window title that should be cut off with an ellipsis instead of wrapping the row", "className": "CrashpadWnd", "width": 1, "height": 1, "visible": false, "minimized": false, "cloaked": false, "owned": true }
+  ],
+  "pickedHwnd": 4458812,
+  "pickReason": "the newest of the TFT windows"
+}

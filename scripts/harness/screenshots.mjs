@@ -79,6 +79,8 @@ const SHOTS = [
   { name: 'comp-overview-hover', route: '/comp-overview/half-board-test', run: "setTimeout(() => document.querySelectorAll('.hex-board--overview .hex-cell__art')[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })), 400)" },
   // The Live game readout of the 1-5 fixture screenshot (SQUIRE_LIVE_FIXTURE: never a capture).
   { name: 'live-game', route: '/live-game', run: 'new Promise((r) => setTimeout(r, 1500))' },
+  // Dev mode adds the window list (a fake one: fixtures/live-windows.json, SQUIRE_LIVE_WINDOWS).
+  { name: 'live-game-dev', route: '/live-game', dev: true, run: 'new Promise((r) => setTimeout(r, 1500))' },
   { name: 'help', route: '/help' },
   { name: 'settings', route: '/settings' },
   { name: 'settings-live-on', route: '/settings', run: "document.querySelectorAll('[data-testid=live-capture-toggle] .seg__opt')[1].click()" }
@@ -118,6 +120,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
   delete process.env.SQUIRE_META_URL
   // The Live game page reads this screenshot instead of the game (the harness never captures).
   process.env.SQUIRE_LIVE_FIXTURE = resolve('engine/tests/fixtures/stage-1-5-1440p.png')
+  process.env.SQUIRE_LIVE_WINDOWS = resolve('scripts/harness/fixtures/live-windows.json')
 
   const sizes = (process.env.SQUIRE_SIZES ?? DEFAULT_SIZES).split(',').map((s) => s.split('x').map(Number))
   const only = process.env.SQUIRE_ROUTES?.split(',')

@@ -2,10 +2,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { app, BrowserWindow, nativeImage, session } from 'electron'
 import { IpcChannels } from '../../renderer/src/types/api'
-import type { CaptureConfig, CaptureFrame, LiveGameWindow, LivePhase, LiveReads, LiveState } from '../../renderer/src/types/live'
+import type { CaptureConfig, CaptureFrame, LiveGameWindow, LivePhase, LiveReads, LiveState, LiveWindowInfo } from '../../renderer/src/types/live'
 import { log } from '../log'
 import { CaptureWindow } from './capture'
 import { Engine, type EngineRegion } from './engine'
+import { WindowLog, windowLogFile } from './window-log'
 
 // Live game: in-game detection, capture and reads, owned by the main process.
 //
@@ -14,6 +15,11 @@ import { Engine, type EngineRegion } from './engine'
 // - Capture (only with Settings > Live capture on, off by default): while TFT's window is open
 //   and not minimised, the hidden capture window streams that one window and sends its regions
 //   about FPS times a second; each goes to the engine unless it's still busy with the last one.
+// - Which window: a match opens a NEW window next to the lobby's, so capture never locks onto one.
+//   Every detect lists all TFT / Riot / League windows and the engine picks one
+//   (engine/squire_engine/detect.py: the newest TFT window); when the pick changes, capture moves
+//   to it (a match window on its loading screen included), and back when it closes. The list is
+//   written to logs/live-windows.log on every change (window-log.ts) and shown in dev mode.
 // - Lobby or match (game.phase): the client process is the same in both, so only pixels can
 //   tell. Each read says whether the match HUD is on screen (engine/squire_engine/hud.py). The
 //   HUD seen: a match, at once. No HUD: the lobby, but a match only ends after LOBBY_AFTER_MS of
@@ -30,16 +36,28 @@ const MAX_CAPTURE_HEIGHT = 1440
 /** No HUD for this long in a row ends a match. */
 const LOBBY_AFTER_MS = 30000
 
+interface EngineWindow {
+  hwnd: number
+  pid: number
+  process: string
+  title: string
+  className: string
+  visible: boolean
+  cloaked: boolean
+  minimized: boolean
+  owned: boolean
+  client: { x: number; y: number; width: number; height: number }
+  frame: { x: number; y: number; width: number; height: number }
+  fillsMonitor: boolean
+}
+
 interface DetectResult {
   running: boolean
-  window: {
-    hwnd: number
-    title: string
-    minimized: boolean
-    client: { x: number; y: number; width: number; height: number }
-    frame: { x: number; y: number; width: number; height: number }
-    fillsMonitor: boolean
-  } | null
+  /** The window to capture, or null. */
+  window: EngineWindow | null
+  reason: string
+  windows: EngineWindow[]
+  processes: { pid: number; name: string }[]
 }
 
 interface Hello {
@@ -81,7 +99,19 @@ class LiveService {
     engine: 'off',
     engineMessage: null,
     autoCapture: false,
-    game: { running: false, window: null, since: null, phase: 'closed', matchSince: null },
+    game: {
+      running: false,
+      window: null,
+      since: null,
+      phase: 'closed',
+      matchSince: null,
+      processes: [],
+      windows: [],
+      pickedHwnd: null,
+      pickReason: ''
+    },
+    capturedHwnd: null,
+    windowLog: '',
     capture: 'off',
     captureMessage: null,
     reads: null,
@@ -97,6 +127,9 @@ class LiveService {
   private lastPushed = ''
   /** When the HUD was last missing with no HUD seen since (start of the current no-HUD run). */
   private noHudSince: number | null = null
+  /** The captured window closed and capture moved on: the next no-HUD read ends a match at once. */
+  private captureWindowClosed = false
+  private windowLog = new WindowLog()
 
   init(): void {
     this.state.autoCapture = loadAutoCapture()
@@ -142,7 +175,7 @@ class LiveService {
   }
 
   private async startEngine(): Promise<void> {
-    this.set({ engine: 'starting', engineMessage: null })
+    this.set({ engine: 'starting', engineMessage: null, windowLog: windowLogFile() })
     try {
       this.engine.start()
       // The first answer waits for the engine to load its icons (a second or two).
@@ -191,7 +224,32 @@ class LiveService {
     if (!det.running) phase = 'closed'
     else if (!this.state.autoCapture || harness) phase = this.state.fixture ? g.phase : 'open'
     else if (phase === 'closed') phase = 'open' // capture on: lobby / match once frames arrive
-    this.set({ game: { running: det.running, window, since, phase, matchSince: phase === 'match' ? g.matchSince : null } })
+    const windows: LiveWindowInfo[] = (det.windows ?? []).map((x) => ({
+      hwnd: x.hwnd,
+      pid: x.pid,
+      process: x.process,
+      title: x.title,
+      className: x.className,
+      width: x.client.width,
+      height: x.client.height,
+      visible: x.visible,
+      minimized: x.minimized,
+      cloaked: x.cloaked,
+      owned: x.owned
+    }))
+    this.set({
+      game: {
+        running: det.running,
+        window,
+        since,
+        phase,
+        matchSince: phase === 'match' ? g.matchSince : null,
+        processes: det.processes ?? [],
+        windows,
+        pickedHwnd: w?.hwnd ?? null,
+        pickReason: det.reason ?? ''
+      }
+    })
     if (!det.running) {
       this.noHudSince = null
       this.set({ reads: null, readAt: null })
@@ -200,11 +258,33 @@ class LiveService {
     const want = this.state.autoCapture && !harness && w !== null && !w.minimized && w.client.width > 0
     if (!want) {
       this.stopCapture(this.state.autoCapture && det.running ? 'waiting' : 'off')
-      return
+    } else {
+      const c = this.capturing
+      const same = c && c.hwnd === w.hwnd && c.width === w.client.width && c.height === w.client.height
+      if (!same || this.state.capture !== 'running') {
+        if (c && c.hwnd !== w.hwnd) {
+          // Moving to another window (a match window opened, or the one captured closed).
+          const closed = !windows.some((x) => x.hwnd === c.hwnd)
+          log.info(`Live capture: moving to window ${w.hwnd} (${w.process}, "${w.title}"): ${det.reason}${closed ? '; the last one closed' : ''}`)
+          this.noHudSince = null
+          this.captureWindowClosed = closed
+        }
+        await this.startCapture(w)
+      }
     }
-    const c = this.capturing
-    if (c && c.hwnd === w.hwnd && c.width === w.client.width && c.height === w.client.height && this.state.capture === 'running') return
-    await this.startCapture(w)
+    this.logWindows()
+  }
+
+  private logWindows(): void {
+    const g = this.state.game
+    this.windowLog.write({
+      phase: g.phase,
+      processes: g.processes,
+      windows: g.windows,
+      pickedHwnd: g.pickedHwnd,
+      pickReason: g.pickReason,
+      capturedHwnd: this.state.capturedHwnd
+    })
   }
 
   private async startCapture(w: NonNullable<DetectResult['window']>): Promise<void> {
@@ -233,16 +313,16 @@ class LiveService {
       (message) => {
         log.warn('Live capture:', message)
         this.capturing = null
-        this.set({ capture: 'error', captureMessage: message })
+        this.set({ capture: 'error', captureMessage: message, capturedHwnd: null })
       }
     )
     this.capturing = { hwnd: w.hwnd, width: w.client.width, height: w.client.height }
-    this.set({ capture: 'running', captureMessage: null })
+    this.set({ capture: 'running', captureMessage: null, capturedHwnd: w.hwnd })
     try {
       await this.capture.start(source, config)
     } catch (err) {
       this.capturing = null
-      this.set({ capture: 'error', captureMessage: (err as Error).message })
+      this.set({ capture: 'error', captureMessage: (err as Error).message, capturedHwnd: null })
     }
   }
 
@@ -250,7 +330,8 @@ class LiveService {
     if (this.capturing) log.info('Live capture: stopped')
     this.capturing = null
     this.capture?.stop()
-    if (this.state.capture !== status || this.state.captureMessage) this.set({ capture: status, captureMessage: null })
+    if (this.state.capture !== status || this.state.captureMessage || this.state.capturedHwnd !== null)
+      this.set({ capture: status, captureMessage: null, capturedHwnd: null })
   }
 
   private async onFrame(frame: CaptureFrame): Promise<void> {
@@ -279,10 +360,13 @@ class LiveService {
     let phase = g.phase
     if (hud === true) {
       this.noHudSince = null
+      this.captureWindowClosed = false
       phase = 'match'
     } else if (hud === false) {
       this.noHudSince ??= now
-      if (phase !== 'match' || now - this.noHudSince >= LOBBY_AFTER_MS) phase = 'lobby'
+      // The match's own window closing ends it at once; otherwise wait out carousels and stray frames.
+      if (phase !== 'match' || this.captureWindowClosed || now - this.noHudSince >= LOBBY_AFTER_MS) phase = 'lobby'
+      this.captureWindowClosed = false
     } // null (unsure): keep what we knew
     if (phase === g.phase) return
     log.info(`Live: ${phase === 'match' ? 'match started' : g.phase === 'match' ? 'match ended' : phase}`)
@@ -314,6 +398,12 @@ class LiveService {
       regions.push({ name, width: size.width, height: size.height, data })
     }
     this.set({ fixture: basename(file) })
+    // A fake window list for the dev panel (scripts/harness/fixtures/live-windows.json).
+    const fake = process.env['SQUIRE_LIVE_WINDOWS']
+    if (fake) {
+      const d = JSON.parse(readFileSync(fake, 'utf8')) as Pick<LiveState['game'], 'processes' | 'windows' | 'pickedHwnd' | 'pickReason'>
+      this.set({ game: { ...this.state.game, ...d }, capturedHwnd: d.pickedHwnd })
+    }
     await this.read(width, height, regions)
   }
 

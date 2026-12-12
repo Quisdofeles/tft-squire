@@ -651,6 +651,18 @@ plain, temporary readout; the owner designs the real one later.
   ids; no handle to the game is ever opened) and the window list for `TFTClient-Win64-Shipping.exe`
   (TFT on Unreal; `TFTClient.exe` is its launcher). The sidebar dot only listens; it never
   starts the engine.
+- **Which window is captured** (`engine/squire_engine/detect.py`, `WindowPicker`): a match opens a
+  NEW window next to the lobby's (found in live testing, v0.1.8), so capture never locks onto one.
+  Every detect lists all top-level windows of TFT / Riot / League processes (our own app
+  excluded); the newest visible TFT client window (`tftclient*` process, 200 px+) is captured,
+  so a match window takes over at once, loading screen included, and the lobby's comes back when
+  it closes (a match whose window closed ends at the next no-HUD read, not after 30 s). Minimised
+  windows stay picked (capture pauses). **Provisional** until the owner's match log shows the
+  match window's process / title / class (`MATCH_HINTS`). Tests: `engine/tests/test_windows.py`
+  (fake window lists). Every change to the list is written to
+  `%APPDATA%\TFT Squire\logs\live-windows.log` (`src/main/live/window-log.ts`; over 5 MB it
+  becomes live-windows.old.log); dev mode shows it on the Live game page (Windows card, with
+  which window is captured). The harness shows a fake list (`fixtures/live-windows.json`).
 - **Lobby or match** (`game.phase`: closed / open / lobby / match, `src/main/live/index.ts`): the
   lobby and a match run in the same client process, so only pixels tell. Every read says whether
   the match HUD is on screen (`engine/squire_engine/hud.py`: six fixed HUD parts in three places, so
