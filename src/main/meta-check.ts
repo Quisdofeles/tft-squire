@@ -36,7 +36,7 @@ export interface GameNames {
 }
 
 /** Item kinds the Items tier list shows (Craftables, Radiants, Artifacts, Emblems). */
-const RANKED_ITEM_KINDS = ['completed', 'radiant', 'artifact', 'emblem']
+const RANKED_ITEM_KINDS = ['completed', 'radiant', 'artifact', 'emblem', 'consumable']
 
 export type MetaPart = keyof MetaSet
 

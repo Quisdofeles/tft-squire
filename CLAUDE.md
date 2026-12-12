@@ -149,7 +149,8 @@ src/main/live/              Live game in the main process: index.ts (detection l
                             (the hidden capture window)
 scripts/engine/             build-engine.mjs (npm run package: fetch assets, engine tests, PyInstaller,
                             check-clean.mjs: runs without Python)
-scripts/data/               emblems.mjs (every trait's emblem vs the game files; run after a harvest)
+scripts/data/               emblems.mjs (every trait's emblem vs the game files), consumables.mjs
+                            (every consumable vs Data Dragon + CommunityDragon); run both after a harvest
 build/                      electron-builder resources (icon.ico + icon.png: the app icon, made by
                             scripts/icon/build-icon.mjs: the full Icon.svg mark on an opaque tile
                             that looks like a card (--app-icon-fill, a solid --app-icon-border edge,
@@ -238,6 +239,22 @@ files (CommunityDragon's Unreal export, `set_<n>/content/traits/_traiticons/icon
 any emblem item that's missing (item entry + icon, `DA_<Name>19_Emblem`, e.g.
 `DA_Hyperpop19_Emblem`, added 2026-12-12). Set 19's traits with no emblem in the game: Collab,
 EDM, Encore, Gu Feng, R&B, Trickshot (plus unique traits and Seraphine's forms).
+
+**Consumables: run `node scripts/data/consumables.mjs` after every harvest** (`--write` adds
+what's missing; exit 1 when something is missing or a texture is unaccounted for). The harvest
+skipped consumables (kind `consumable` in items.json since 2026-12-12: never equipped, so never in
+the Team builder's item lists, the Best in slot editor or the item popup; the Items tab has a
+Consumables category). Ids and in-game names come from Data Dragon's tft-item.json (the version in
+manifest.json), icons from CommunityDragon's Unreal export where it has them (`ICONS` in the
+script), else Data Dragon; never from a local TFT install. CommunityDragon's Set 19 string file
+has the names too, but nothing links a string to an item. Set 19: 19 from Data Dragon (Champion,
+Lesser and Tiny Champion Duplicator, Item Remover, Golden Item Remover, Reforger, Salvager, Lucky
+Item Chest, Radiant Lucky Item Chest, Masterwork Upgrade, Ionic Spark's five charms and four Large
+snacks) + 3 only CommunityDragon has (`EXTRAS`: Lesser Encore, Greater Encore, Sona Consumable,
+names from the file names, `"unconfirmed": true`). Look-alikes: each small charm has its large
+snack's picture, and Fearless Charm's is Lucky Charm's (byte-identical in Data Dragon): the live
+reader reports those as "A or B", uncertain. There is no Gwen's Scissors in Set 19 (Salvager has
+the scissors icon).
 
 The app reads sets via `window.squire.sets` and shows images through the `squire-asset://`
 scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/assets.ts`).
@@ -343,7 +360,8 @@ scheme (`src/main/asset-protocol.ts`, `assetUrl()` in `src/renderer/src/lib/asse
   another PC meanwhile: Discard and redo). A failed publish (offline, expired token, …) keeps the
   draft and says what went wrong in plain words. **Discard draft** goes back to the published
   copy. A realistic-looking experiment passes the junk check: read the change list. The page
-  also notes (never blocks) every augment, and every Craftable / Radiant / Artifact / Emblem,
+  also notes (never blocks) every augment, and every Craftable / Radiant / Artifact / Emblem /
+  Consumable,
   that's on no tier: users only see ranked entries, so an unranked one is invisible to them.
 - **Clean data in the build:** `npm run package` / `release` run `scripts/meta/build-meta.mjs`
   after the release build: it downloads the published meta.json, checks it with the same rules
@@ -698,8 +716,8 @@ plain, temporary readout; the owner designs the real one later.
 - **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
   game's Beaufort font; items = colour template matching against the app's
-  `assets/set-19/items` icons plus consumables (`extra_items.json`, downloaded from
-  CommunityDragon into `engine/cache/`, gitignored). Units' items are found under health bars
+  `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
+  items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units' items are found under health bars
   (green bar = your unit, red = an enemy's; the page lists them apart).
   Augments are not read yet (need screenshots). Every read has a confidence; under 0.7 it shows
   as uncertain.

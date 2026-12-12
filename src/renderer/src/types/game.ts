@@ -118,8 +118,10 @@ export interface Trait {
  * - radiant: upgraded version of a completed item
  * - artifact: Ornn / artifact items
  * - support: support items (Zeke's Herald, Chalice of Power...)
+ * - consumable: used from the item bench, never equipped (Champion Duplicators, Item Removers,
+ *   Reforger...; scripts/data/consumables.mjs). Kept out of every Team builder item list.
  */
-export type ItemKind = 'component' | 'completed' | 'emblem' | 'radiant' | 'artifact' | 'support'
+export type ItemKind = 'component' | 'completed' | 'emblem' | 'radiant' | 'artifact' | 'support' | 'consumable'
 
 export interface Item {
   id: string
@@ -131,6 +133,8 @@ export interface Item {
   components: string[]
   /** Emblems only: the trait id it gives its holder. */
   trait?: string
+  /** The name is provisional (from a file name: no in-game name linked to it in the data yet). */
+  unconfirmed?: boolean
   /** True when a champion can hold only one copy ("Unique - only 1 per champion"). */
   unique?: boolean
   /** Item slots it uses on its holder. Absent = 1 (Thief's Gloves uses all 3). */

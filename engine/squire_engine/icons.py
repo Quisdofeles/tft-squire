@@ -1,11 +1,15 @@
 """Icon templates (items, later augments) and matching them against small screen crops.
 
 Icons come from two places:
-- the app's own Set 19 icons (assets/set-19/items/*.png, from the harvest, already in the repo),
-  named by the ids in data/sets/set-19/items.json;
-- extra items the app doesn't have (consumables such as Champion Duplicators and Magnetic
-  Removers), downloaded from CommunityDragon by scripts/fetch_assets.py into engine/cache/ (never
-  committed), listed in extra_items.json.
+- the app's own Set 19 icons (assets/set-19/items/*.png, already in the repo), named by the ids in
+  data/sets/set-19/items.json: every kind, consumables included (scripts/data/consumables.mjs);
+- extra items the app doesn't have, downloaded from CommunityDragon by scripts/fetch_assets.py
+  into engine/cache/ (never committed), listed in extra_items.json (empty since the consumables
+  joined the app's items).
+
+Look-alikes: some icons are the same picture in the game data (Set 19: each small Ionic Spark
+charm and its large snack; Fearless Charm and Lucky Charm). No match can tell them apart, so
+`lookalikes` groups them and the item reader reports "A or B" as uncertain instead of guessing.
 
 The game draws icons smaller or larger inside their frame depending on the art, so each icon is
 tried at a few sizes. Matching uses colour (radiant items and duplicator tiers differ mostly by
@@ -24,6 +28,9 @@ import numpy as np
 # Share of the icon texture trimmed off each edge before matching: the textures' outer edge is
 # hidden under the in-game frame.
 INSET = 0.08
+# Two icons whose art differs less than this (mean absolute difference of a 16 px thumbnail,
+# 0-255) are the same picture.
+LOOKALIKE = 6.0
 
 
 @dataclass(frozen=True)
@@ -113,6 +120,14 @@ class IconLibrary:
         self.thumbs = np.stack(thumbs) if thumbs else np.zeros((0, THUMB, THUMB, 3), np.float32)
         self.sizes = sizes
         self._cache: dict[str, tuple[np.ndarray, list[Match]]] = {}
+        # icon id -> the other icons with the same picture.
+        self.lookalikes: dict[str, list[Icon]] = {}
+        small = [cv2.resize(t[-1], (16, 16), interpolation=cv2.INTER_AREA).astype(np.float32) for t in self.templates]
+        for a in range(len(self.icons)):
+            for b in range(a + 1, len(self.icons)):
+                if float(np.abs(small[a] - small[b]).mean()) < LOOKALIKE:
+                    self.lookalikes.setdefault(self.icons[a].id, []).append(self.icons[b])
+                    self.lookalikes.setdefault(self.icons[b].id, []).append(self.icons[a])
 
     def __len__(self) -> int:
         return len(self.icons)

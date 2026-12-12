@@ -19,6 +19,7 @@ export function itemRefusal(unit: { championId: string; itemIds: string[] }, ite
   const item = lk.items.get(itemId)
   const champion = lk.champions.get(unit.championId)
   if (!item || !champion) return 'Unknown item.'
+  if (item.kind === 'consumable') return `${item.name} is used from the bench, not held.`
   const need = itemSlots(item)
   if (slotsUsed(unit, lk) + need > MAX_ITEMS) {
     return need > 1 ? `${item.name} needs an empty unit (it uses all ${MAX_ITEMS} item slots).` : `A unit holds ${MAX_ITEMS} items.`
@@ -40,5 +41,6 @@ export const ITEM_KIND_LABEL: Record<Item['kind'], string> = {
   emblem: 'Emblem',
   radiant: 'Radiant item',
   artifact: 'Artifact',
-  support: 'Support item'
+  support: 'Support item',
+  consumable: 'Consumable'
 }

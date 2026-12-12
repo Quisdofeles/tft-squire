@@ -44,6 +44,12 @@
       "url": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/",
       "used": "emblems the item list was missing, from the game's emblem icons (Hyperpop): scripts/data/emblems.mjs",
       "version": "19.1.0"
+    },
+    {
+      "name": "Consumables (Data Dragon + CommunityDragon)",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-item.json",
+      "used": "consumables (22): ids and names from Data Dragon 16.23.1, icons from CommunityDragon 19.1.0 where it has them, else Data Dragon; scripts/data/consumables.mjs",
+      "version": "16.23.1"
     }
   ],
   "harvestedAt": "2026-12-05T20:19:45.862Z",

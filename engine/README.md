@@ -12,14 +12,15 @@ engine/
     gold.py          gold: digit template matching (digits drawn from the game's own font)
     hud.py           in a match or not: six fixed parts of the match HUD (hud/*.png)
     items.py         item bench (10 slots, far left) + item icons under units' health bars
-    icons.py         icon templates and matching (the app's item icons + extra_items.json)
+    icons.py         icon templates and matching (the app's item icons, consumables included,
+                     + extra_items.json); look-alike icons grouped (reported as "A or B")
     augments.py      not built yet: needs screenshots with augments picked
     confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
     detect.py        is TFT running, every TFT / Riot / League window, which one to capture
                      (WindowPicker: the newest TFT window; tests/test_windows.py)
     reader.py        all readers together, one call per frame
     __main__.py      the process the app talks to (stdin / stdout, see below)
-    extra_items.json items the app's set data lacks (consumables) + the font, from CommunityDragon
+    extra_items.json items the app's set data lacks (none now) + the font, from CommunityDragon
     hud/             the HUD anchors: crops of the stage 1-5 fixture (the owner's screenshot)
   scripts/fetch_assets.py   downloads extra_items.json's icons and the font into cache/
   tests/                    pytest: every reader against every fixture, at several resolutions

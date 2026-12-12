@@ -18,26 +18,34 @@ from .icons import IconLibrary, Match
 REF = L.REF_H
 
 
-def _confidence(matches: list[Match]) -> float:
-    if not matches:
-        return 0.0
-    best = matches[0].score
-    second = matches[1].score if len(matches) > 1 else -1.0
+#: How many matches to rank per crop: enough to see past an icon's look-alikes.
+TOP = 4
+#: A match that can only be narrowed down to a group of look-alike icons stays below the threshold.
+LOOKALIKE_CONF = 0.6
+
+
+def _confidence(best: float, second: float) -> float:
     return match_confidence(best, second, floor=0.45, good=0.8, margin_full=0.2)
 
 
-def _item_read(matches: list[Match], aspect_ok: bool, **extra) -> dict:
-    conf = _confidence(matches)
+def _item_read(matches: list[Match], aspect_ok: bool, lookalikes: dict | None = None, **extra) -> dict:
+    if not matches:
+        return read(None, 0.0, name=None, alternative=None, **extra)
+    m = matches[0]
+    twins = {i.id for i in (lookalikes or {}).get(m.icon.id, [])}
+    if twins:
+        # Same picture as other icons: sure it's one of the group (margin over the best icon outside
+        # it), never which one.
+        others = [x for x in matches[1:] if x.icon.id not in twins]
+        conf = min(LOOKALIKE_CONF, _confidence(m.score, others[0].score if others else -1.0))
+        group = [m.icon.name] + sorted(i.name for i in lookalikes[m.icon.id])
+        name, alternative = " or ".join(group), group[1]
+    else:
+        conf = _confidence(m.score, matches[1].score if len(matches) > 1 else -1.0)
+        name, alternative = m.icon.name, matches[1].icon.name if len(matches) > 1 else None
     if not aspect_ok:
         conf = min(conf, 0.5)
-    m = matches[0] if matches else None
-    return read(
-        m.icon.id if m else None,
-        conf,
-        name=m.icon.name if m else None,
-        alternative=matches[1].icon.name if len(matches) > 1 else None,
-        **extra,
-    )
+    return read(m.icon.id, conf, name=name, alternative=alternative, **extra)
 
 
 def _looks_empty(square: np.ndarray) -> bool:
@@ -71,7 +79,8 @@ class ItemReader:
             if _looks_empty(inner):
                 out.append(read(None, 0.95, slot=i, empty=True))
                 continue
-            out.append(_item_read(self.bench_icons.rank(crop, key=f"bench{i}"), frame.aspect_supported, slot=i, empty=False))
+            matches = self.bench_icons.rank(crop, top=TOP, key=f"bench{i}")
+            out.append(_item_read(matches, frame.aspect_supported, self.bench_icons.lookalikes, slot=i, empty=False))
         return out
 
     # ---- units' items -----------------------------------------------------------------------
@@ -165,7 +174,7 @@ class ItemReader:
                     break  # items fill from the left: the first empty spot ends the row
                 pad = 0.2 * size
                 crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
-                items.append(_item_read(self.unit_icons.rank(crop), frame.aspect_supported, spot=k))
+                items.append(_item_read(self.unit_icons.rank(crop, top=TOP), frame.aspect_supported, self.unit_icons.lookalikes, spot=k))
             wx, wy = bar["window"]
             units.append({"bar": bar["colour"], "x": round(wx, 4), "y": round(wy, 4), "items": items})
         return units

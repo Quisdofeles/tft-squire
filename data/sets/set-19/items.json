@@ -1289,5 +1289,184 @@
     "description": "",
     "components": [],
     "iconPath": "set-19/items/DA_ZZRotPortal.png"
+  },
+  {
+    "id": "DA_Consumable_ChampionDuplicator",
+    "name": "Champion Duplicator",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Consumable_ChampionDuplicator.png"
+  },
+  {
+    "id": "DA_IonicSpark19_SmallASConsumable",
+    "name": "Energetic Charm",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_SmallASConsumable.png"
+  },
+  {
+    "id": "DA_IonicSpark19_SmallADConsumable",
+    "name": "Fearless Charm",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_SmallADConsumable.png"
+  },
+  {
+    "id": "DA_Consumable_GoldenItemRemover",
+    "name": "Golden Item Remover",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Consumable_GoldenItemRemover.png"
+  },
+  {
+    "id": "CD_IonicSpark19_GreaterEncore",
+    "name": "Greater Encore",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/CD_IonicSpark19_GreaterEncore.png",
+    "unconfirmed": true
+  },
+  {
+    "id": "DA_Consumable_ItemRemover",
+    "name": "Item Remover",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Consumable_ItemRemover.png"
+  },
+  {
+    "id": "DA_IonicSpark19_SmallHPConsumable",
+    "name": "Joyous Charm",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_SmallHPConsumable.png"
+  },
+  {
+    "id": "DA_IonicSpark19_LargeAPConsumable",
+    "name": "Large Hex Mix",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_LargeAPConsumable.png"
+  },
+  {
+    "id": "DA_IonicSpark19_LargeCritConsumable",
+    "name": "Large Purritos Bag",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_LargeCritConsumable.png"
+  },
+  {
+    "id": "DA_IonicSpark19_LargeASConsumable",
+    "name": "Large Shark Chips",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_LargeASConsumable.png"
+  },
+  {
+    "id": "DA_IonicSpark19_LargeHPConsumable",
+    "name": "Large SHREDDED Celery",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_LargeHPConsumable.png"
+  },
+  {
+    "id": "DA_Consumable_LesserChampionDuplicator",
+    "name": "Lesser Champion Duplicator",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Consumable_LesserChampionDuplicator.png"
+  },
+  {
+    "id": "CD_IonicSpark19_LesserEncore",
+    "name": "Lesser Encore",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/CD_IonicSpark19_LesserEncore.png",
+    "unconfirmed": true
+  },
+  {
+    "id": "DA_IonicSpark19_SmallCritConsumable",
+    "name": "Lucky Charm",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_SmallCritConsumable.png"
+  },
+  {
+    "id": "DA_LuckyItemChest",
+    "name": "Lucky Item Chest",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_LuckyItemChest.png"
+  },
+  {
+    "id": "DA_MasterworkUpgrade",
+    "name": "Masterwork Upgrade",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_MasterworkUpgrade.png"
+  },
+  {
+    "id": "DA_IonicSpark19_SmallAPConsumable",
+    "name": "Passion Charm",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_IonicSpark19_SmallAPConsumable.png"
+  },
+  {
+    "id": "DA_RadiantLuckyItemChest",
+    "name": "Radiant Lucky Item Chest",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_RadiantLuckyItemChest.png"
+  },
+  {
+    "id": "DA_Reforger",
+    "name": "Reforger",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Reforger.png"
+  },
+  {
+    "id": "DA_ScissorSalvager",
+    "name": "Salvager",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_ScissorSalvager.png"
+  },
+  {
+    "id": "CD_IonicSpark19_SonaConsumable",
+    "name": "Sona Consumable",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/CD_IonicSpark19_SonaConsumable.png",
+    "unconfirmed": true
+  },
+  {
+    "id": "TFT_Consumable_ChampionDuplicator_I",
+    "name": "Tiny Champion Duplicator",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/TFT_Consumable_ChampionDuplicator_I.png"
   }
 ]

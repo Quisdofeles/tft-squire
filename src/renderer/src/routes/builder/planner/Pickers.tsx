@@ -55,10 +55,10 @@ export function ItemPicker({ title, selected, onToggle, onClose, max }: { title:
   const [q, setQ] = useState('')
   const full = max !== undefined && selected.length >= max
   const known = new Set(ITEM_GROUPS.map((g) => g.kind))
-  // Any kind the game data adds later still shows, last.
+  // Any kind the game data adds later still shows, last. Consumables never: they can't be held.
   const groups: { label: string; items: Item[] }[] = [
     ...ITEM_GROUPS.map((g) => ({ label: g.label, items: set.items.filter((i) => i.kind === g.kind) })),
-    { label: 'Other items', items: set.items.filter((i) => !known.has(i.kind)) }
+    { label: 'Other items', items: set.items.filter((i) => !known.has(i.kind) && i.kind !== 'consumable') }
   ]
     .map((g) => ({ ...g, items: g.items.filter((i) => matches(i.name, q)).sort(byName) }))
     .filter((g) => g.items.length)

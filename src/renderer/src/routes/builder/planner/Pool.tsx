@@ -274,7 +274,7 @@ function ItemsTab({ onPick }: { onPick: (id: string) => void }) {
   let groups: { label: string | null; items: Item[] }[]
   if (q) {
     // Searching looks through every category (never components).
-    groups = [{ label: null, items: sorted(set.items.filter((i) => i.kind !== 'component' && i.name.toLowerCase().includes(q))) }]
+    groups = [{ label: null, items: sorted(set.items.filter((i) => i.kind !== 'component' && i.kind !== 'consumable' && i.name.toLowerCase().includes(q))) }]
   } else if (category === 'emblem') {
     const type = (i: Item): Trait['type'] => (i.trait ? lk.traits.get(i.trait)?.type : undefined)
     const emblems = set.items.filter((i) => i.kind === 'emblem')

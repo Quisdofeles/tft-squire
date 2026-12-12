@@ -1111,7 +1111,7 @@ export default async function run({ app, BrowserWindow, windowOptions, loadApp, 
     await go('/tier-list')
     await click('.tl-tabs__tab', 1)
     await wait(300)
-    check('Items tab: sub-tabs + tier rows', (await count('.tl-subtabs .chip')) === 4 && (await count('.tl-row')) === 4)
+    check('Items tab: sub-tabs (Craftables, Radiants, Artifacts, Emblems, Consumables) + tier rows', (await count('.tl-subtabs .chip')) === 5 && (await count('.tl-row')) === 4)
     check('Items tab title: "ITEMS ▸ TIER LIST"', (await text('.page-title')) === 'ItemsTier list')
     check('Items tab has its own chip ("Not ranked yet" until edited)', (await chip()) === 'Not ranked yet', await chip())
     await click('.tl-edit')

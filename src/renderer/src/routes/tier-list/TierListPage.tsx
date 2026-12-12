@@ -7,8 +7,8 @@
 //                 (person badge), with a Rising/Falling/New legend. Tiled (carry hexes in tier
 //                 blocks) or rows (one full-width row per comp, like TFT Academy). Drag (or
 //                 Alt+arrows) moves a comp; Ctrl+Z undoes. A plain click opens the Comp overview.
-//   Items:        Craftables / Radiants / Artifacts / Emblems. Click an item: the champions it's
-//                 good on (ItemChampionsModal).
+//   Items:        Craftables / Radiants / Artifacts / Emblems / Consumables. Click an item (not a
+//                 consumable): the champions it's good on (ItemChampionsModal).
 //   Augments:     search (by name), Rarity (Silver / Gold / Prismatic) and Category (Combat / Econ /
 //                 Item) filters, combined; an augment in several categories shows under each. Dev mode: click an
 //                 augment to set its categories (AugmentCategoriesModal).
@@ -92,7 +92,8 @@ const ITEM_CATEGORIES: { key: ItemKind; label: string }[] = [
   { key: 'completed', label: 'Craftables' },
   { key: 'radiant', label: 'Radiants' },
   { key: 'artifact', label: 'Artifacts' },
-  { key: 'emblem', label: 'Emblems' }
+  { key: 'emblem', label: 'Emblems' },
+  { key: 'consumable', label: 'Consumables' }
 ]
 
 const AUGMENT_TIERS: { key: AugmentTier; label: string }[] = [
@@ -586,7 +587,8 @@ function TierList({
               openLabel="champions it's good on"
               onRank={rank('items')}
               onReorder={reorder('items')}
-              onOpen={setOpenItem}
+              // Consumables are never held, so they have no "champions it's good on".
+              onOpen={itemCat === 'consumable' ? undefined : setOpenItem}
             />
           ) : (
             <RankedTab
