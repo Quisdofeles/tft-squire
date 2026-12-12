@@ -48,7 +48,7 @@
     {
       "name": "Consumables (Data Dragon + CommunityDragon)",
       "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-item.json",
-      "used": "consumables (22): ids and names from Data Dragon 16.23.1, icons from CommunityDragon 19.1.0 where it has them, else Data Dragon; scripts/data/consumables.mjs",
+      "used": "consumables (23): ids and names from Data Dragon 16.23.1, icons from CommunityDragon 19.1.0 where it has them, else Data Dragon; scripts/data/consumables.mjs",
       "version": "16.23.1"
     }
   ],

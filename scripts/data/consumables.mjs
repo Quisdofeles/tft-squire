@@ -49,8 +49,10 @@ const DD = `https://ddragon.leagueoflegends.com/cdn/${ddVersion}`
 const CD = `https://explore.communitydragon.org/tft/${cdVersion}/tft/plugins/gamefeatures`
 const setNo = manifest.setNumber
 
-/** Data Dragon ids that are consumables (emblems never are, even DA_IonicSpark19_Emblem). */
-const CONSUMABLE = /Consumable|Reforger|Salvager|LuckyItemChest|MasterworkUpgrade/
+/** Data Dragon ids that are consumables (emblems never are, even DA_IonicSpark19_Emblem). Champions' unique
+ * items (Bard's Horn of the Traveler, from his passive) count too: they sit on the bench and only
+ * their champion can hold them, so they stay out of the Team builder's item pickers. */
+const CONSUMABLE = /Consumable|Reforger|Salvager|LuckyItemChest|MasterworkUpgrade|_UniqueItem$/
 const isEmblem = (id, name) => /_Emblem/.test(id) || / Emblem$/.test(name)
 
 /** Data Dragon id -> the game's texture in CommunityDragon's export (path under CD). */
@@ -68,6 +70,7 @@ const ICONS = {
   DA_IonicSpark19_LargeAPConsumable: `set_${setNo}/content/traits/ionicspark/trait/consumables/apitems/t_ionicspark19_apitem_large.png`,
   DA_IonicSpark19_LargeASConsumable: `set_${setNo}/content/traits/ionicspark/trait/consumables/asitems/t_ionicspark19_asitem_large.png`,
   DA_IonicSpark19_LargeCritConsumable: `set_${setNo}/content/traits/ionicspark/trait/consumables/crititems/t_ionicspark19_critem_large.png`,
+  DA_Bard19_UniqueItem: `set_${setNo}/content/champions/bard/bard19_uniqueitem/t_bard19_uniqueitemicon.png`,
   DA_IonicSpark19_LargeHPConsumable: `set_${setNo}/content/traits/ionicspark/trait/consumables/hpitems/t_ionicspark19_hpitemicon_large.png`
 }
 
@@ -86,7 +89,8 @@ const WATCH = [
   'item_shared/content/item/salvageritem/',
   'item_shared/content/item/luckyitemchest/',
   'item_shared/content/item/masterworkupgrade/',
-  `set_${setNo}/content/traits/ionicspark/trait/consumables/`
+  `set_${setNo}/content/traits/ionicspark/trait/consumables/`,
+  `set_${setNo}/content/champions/bard/bard19_uniqueitem/`
 ]
 
 async function getJson(url) {
@@ -121,8 +125,10 @@ const wanted = [
   ...EXTRAS.map((e) => ({ ...e, ddImage: null, unconfirmed: true }))
 ]
 const missing = wanted.filter((w) => !have.has(w.id))
+/** Textures in WATCH that are another look of a listed icon, not an item of their own. */
+const ALTERNATES = new Set([`set_${setNo}/content/champions/bard/bard19_uniqueitem/t_bard19_uniqueitemicon_disabled.png`])
 const known = new Set([...Object.values(ICONS), ...EXTRAS.map((e) => e.path)])
-const unknownTextures = [...textures].filter((t) => !known.has(t))
+const unknownTextures = [...textures].filter((t) => !known.has(t) && !ALTERNATES.has(t))
 const missingTextures = [...known].filter((t) => !textures.has(t))
 const stale = items.filter((i) => i.kind === 'consumable' && !wanted.some((w) => w.id === i.id))
 
@@ -149,7 +155,7 @@ if (missing.length && args.write) {
   items.sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || a.name.localeCompare(b.name))
   writeJson('items.json', items)
 
-  const used = `consumables (${missing.length}): ids and names from Data Dragon ${ddVersion}, icons from CommunityDragon ${cdVersion} where it has them, else Data Dragon; scripts/data/consumables.mjs`
+  const used = `consumables (${items.filter((i) => i.kind === 'consumable').length}): ids and names from Data Dragon ${ddVersion}, icons from CommunityDragon ${cdVersion} where it has them, else Data Dragon; scripts/data/consumables.mjs`
   const src = { name: 'Consumables (Data Dragon + CommunityDragon)', url: `${DD}/data/en_US/tft-item.json`, used, version: ddVersion }
   manifest.sources = manifest.sources.filter((s) => s.name !== src.name).concat(src)
   writeJson('manifest.json', manifest)

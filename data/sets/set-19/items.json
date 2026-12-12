@@ -1291,6 +1291,14 @@
     "iconPath": "set-19/items/DA_ZZRotPortal.png"
   },
   {
+    "id": "DA_Bard19_UniqueItem",
+    "name": "Bard's Horn of the Traveler",
+    "kind": "consumable",
+    "description": "",
+    "components": [],
+    "iconPath": "set-19/items/DA_Bard19_UniqueItem.png"
+  },
+  {
     "id": "DA_Consumable_ChampionDuplicator",
     "name": "Champion Duplicator",
     "kind": "consumable",
