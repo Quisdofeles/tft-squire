@@ -1,6 +1,6 @@
 {
   "metaFormat": 1,
-  "publishedAt": "2026-12-12T16:37:57.860Z",
+  "publishedAt": "2026-12-12T17:16:03.297Z",
   "comps": [
     {
       "format": 10,
@@ -833,7 +833,29 @@
             "DA_SpreadingRoots",
             "DA_SpreadingRootsPlus",
             "DA_GoldDestiny",
-            "DA_GoldDestinyPlus"
+            "DA_GoldDestinyPlus",
+            "DA_Cloning",
+            "DA_JeweledLotus_II",
+            "DA_19_SwiftstrikerCrown",
+            "DA_19_SwiftstrikerCirclet",
+            "DA_19_TrueDamageCirclet",
+            "DA_19_TrueDamageCrown",
+            "DA_19_ChoreographerCrown",
+            "DA_BuriedTreasuresIII",
+            "DA_WorththeWaitII",
+            "DA_ShimmerscaleEssence",
+            "DA_StarOfTheShow",
+            "DA_TheTraitTree",
+            "DA_TheTraitTreePlus",
+            "DA_WeStickTogether",
+            "DA_CommerceCore",
+            "DA_19_ChoreographerCirclet",
+            "DA_19_IllBeatsCirclet",
+            "DA_19_IllBeatsCrown",
+            "DA_LivingForge",
+            "DA_TacticiansKitchen",
+            "DA_HoldTheLine",
+            "DA_RadiantRelic"
           ],
           "A": [
             "DA_FeelingLucky",
@@ -984,7 +1006,59 @@
             "DA_URF",
             "DA_ZekesHeraldAugment",
             "DA_WovenMagic",
-            "DA_ZZRotAugment"
+            "DA_ZZRotAugment",
+            "DA_TrueDamage19_PainIntoPassion",
+            "DA_19_ArcanistCirclet",
+            "DA_19_ArcanistCrown",
+            "DA_BaronsLair",
+            "DA_PrismaticTicket",
+            "DA_BeltOverflow",
+            "DA_BoosterBox",
+            "DA_CallToChaos",
+            "DA_CheatCodePrismatic",
+            "DA_ComebackStory",
+            "DA_ComponentQuest",
+            "DA_CursedCrown",
+            "DA_DeadlierBlades",
+            "DA_DeadlierCaps",
+            "DA_ExpectedUnexpectedness",
+            "DA_Flexible",
+            "DA_ForgedInStrength",
+            "DA_GiantAndMighty",
+            "DA_GoldenGamble",
+            "DA_GoldenGamblePlus",
+            "DA_GoldenGamblePlusPlus",
+            "DA_HedgeFund",
+            "DA_InvestedPlus",
+            "DA_InvestedPlusPlus",
+            "DA_InvestmentStrategy",
+            "DA_19_KDACirclet",
+            "DA_19_KDACrown",
+            "DA_LevelUp",
+            "DA_DangerousDuetIII",
+            "DA_SoulAwakening",
+            "DA_MoneyMonsoon",
+            "DA_Min_Max",
+            "DA_MadScience",
+            "DA_NestingAnvilsPlus",
+            "DA_PandorasBox",
+            "DA_NestingAnvils",
+            "DA_OneBuffTwoBuff",
+            "DA_PandorasItemsIII",
+            "DA_PrismaticDestiny",
+            "DA_PrismaticDestinyPlus",
+            "DA_RadiantRascal",
+            "DA_19_DemonVisionCrown",
+            "DA_19_DemonVisionCirclet",
+            "DA_ShoppingSpree",
+            "DA_Royalties",
+            "DA_TraitLadder",
+            "DA_VerticalityIII",
+            "DA_WandOverflow",
+            "DA_UrfsGrabBag",
+            "DA_UpwardMobility",
+            "DA_SwordOverflow",
+            "DA_SweetTreats"
           ],
           "B": [
             "DA_Olaf19_HeroAugment",
@@ -1027,16 +1101,58 @@
             "DA_ThatsThatEspresso",
             "DA_InfinityProtection",
             "DA_Omelas",
-            "DA_CelestialBlessingII"
+            "DA_CelestialBlessingII",
+            "DA_19_RenegadeCrown",
+            "DA_19_RenegadeCirclet",
+            "DA_19_HitmakerCrown",
+            "DA_19_HitmakerCirclet",
+            "DA_19_OceanSongCrown",
+            "DA_19_OceanSongCirclet",
+            "DA_19_JazzCirclet",
+            "DA_19_JazzCrown",
+            "DA_19_HeartsteelCirclet",
+            "DA_19_HeartsteelCrown",
+            "DA_19_PentakillCrown",
+            "DA_19_PentakillCirclet",
+            "DA_19_MosherCirclet",
+            "DA_19_MosherCrown",
+            "DA_Heavenscale19_TheImmortalJourney",
+            "DA_BuildABud",
+            "DA_BirthdayPresent",
+            "DA_19_KDAPrismaticTourPlus",
+            "DA_19_KDAPrismaticTour",
+            "DA_19_IonicSparkPrismaticTourPlus",
+            "DA_19_IonicSparkPrismaticTour",
+            "DA_19_IonicSparkCrown",
+            "DA_19_IonicSparkCirclet",
+            "DA_BandOfThievesII",
+            "DA_BandOfThievesIIPlus",
+            "DA_BandOfThievesIIPlusPlus",
+            "DA_LuckyGloves",
+            "DA_LuckyGlovesPlus",
+            "DA_Augment19_Manager_ManagementTrack",
+            "DA_19_VirtuososCirclet",
+            "DA_19_VirtuososCrown",
+            "DA_LuxurySubscription",
+            "DA_Oceansong19_EconAugment",
+            "DA_19_HeartsteelPrismaticTourPlus",
+            "DA_19_HeartsteelPrismaticTour",
+            "DA_ThreeStepsAhead",
+            "DA_DuplicatorDeal",
+            "DA_CelestialBlessingIII",
+            "DA_19_TrueDamagePrismaticTour",
+            "DA_19_PentakillPrismaticTourPlus",
+            "DA_19_PentakillPrismaticTour"
           ],
           "C": [
             "DA_Jazz19_DigOnThis",
-            "DA_19_RareCollection"
+            "DA_19_RareCollection",
+            "DA_GoldenEgg"
           ]
         },
-        "updatedAt": "2026-12-12T16:37:50.268Z",
+        "updatedAt": "2026-12-12T17:01:49.874Z",
         "itemsUpdatedAt": "2026-12-12T16:02:15.930Z",
-        "augmentsUpdatedAt": "2026-12-12T16:37:50.268Z"
+        "augmentsUpdatedAt": "2026-12-12T17:01:49.874Z"
       },
       "bestInSlot": {
         "_about": "Best in slot for this set: meta data, edited in the app in dev mode (Team compositions > Best in slot) and published from the Dev mode page. One entry per champion id: builds = full 3-item builds, best first (at most 8; the grid shows the first). name is only there to make the file readable.",
@@ -1540,6 +1656,1546 @@
             "name": "Keeping Tempo",
             "categories": [
               "econ"
+            ]
+          },
+          "DA_BigGrabBag": {
+            "name": "Big Grab Bag",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PortableForge": {
+            "name": "Portable Forge",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PromisedProtection": {
+            "name": "Promised Protection",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_VIPAccessII": {
+            "name": "Blind Box II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_VIPAccessIIPlus": {
+            "name": "Blind Box II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ArcaneViktory": {
+            "name": "Arcane Viktor-y",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_BeltSmith2": {
+            "name": "Beltsmith II",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_Swiftstriker19_DeathByAThousandCuts": {
+            "name": "Death by a Thousand Cuts",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_AllThatShimmers": {
+            "name": "All That Shimmers",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_AllThatShimmers+": {
+            "name": "All That Shimmers+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_EarlyLearnings": {
+            "name": "Early Learnings",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_DuoQueue": {
+            "name": "Duo Queue",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Swordsmith": {
+            "name": "Swordsmith II",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_KDA19_StarPower": {
+            "name": "Star Power",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Staffsmith": {
+            "name": "Staffsmith II",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_SpreadingRoots": {
+            "name": "Spreading Roots",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_SpreadingRootsPlus": {
+            "name": "Spreading Roots+",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_GoldDestiny": {
+            "name": "Gold Destiny",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GoldDestinyPlus": {
+            "name": "Gold Destiny+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Jazz19_DigOnThis": {
+            "name": "Dig on This",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_RareCollection": {
+            "name": "Rare Collection",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_18_WeightTheWorth": {
+            "name": "Weight The Worth",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_WorththeWait": {
+            "name": "Worth the Wait",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Augment19_Manager_StakeholderMeetingLate": {
+            "name": "Stakeholder Management+",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Augment19_Manager_StakeholderMeeting": {
+            "name": "Stakeholder Management",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_TheGoldenDragon": {
+            "name": "The Golden Dragon",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_Annie19_HeroAugment": {
+            "name": "Tibbers! I Can't See the Stage",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_BonusGift": {
+            "name": "Bonus Gifts",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BonusGiftPlus": {
+            "name": "Bonus Gifts+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_InvestmentStrategyI": {
+            "name": "Investment Strategy",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_SubmitToThePit": {
+            "name": "Submit to the Pit",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_PandorasItemsIIMinus": {
+            "name": "Pandora's Items II",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PandorasItemsIIPlus": {
+            "name": "Pandora's Items II+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_VerticalityII": {
+            "name": "Verticality II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_StatsOnStatsII": {
+            "name": "Stats On Stats II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_AimHigh": {
+            "name": "Aim High",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_HealingOrbsII": {
+            "name": "Healing Orbs II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ThatsThatEspresso": {
+            "name": "Espresso",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_InfinityProtection": {
+            "name": "Infinity Protection",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_Omelas": {
+            "name": "Sacrificial Dummy",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_CelestialBlessingII": {
+            "name": "Celestial Blessing II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_AdvancedLoan": {
+            "name": "Advanced Loan",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_AdvancedLoanPlus": {
+            "name": "Advanced Loan+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ArmedAndGenerous": {
+            "name": "Armed and Generous",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_ArmorStand": {
+            "name": "Armor Stand",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_BacklineBlueprint": {
+            "name": "Backline Blueprint",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BattleOfTheBands": {
+            "name": "Battle of the Bands",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Augment19_Heartsteel_BigSolo": {
+            "name": "Big Solo",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_BirthdayReunion": {
+            "name": "Birthday Reunion",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BodyguardTraining": {
+            "name": "Bodyguard Training",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_BoosterPack": {
+            "name": "Booster Pack",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BoosterPackPlusPlus": {
+            "name": "Booster Pack++",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CalculatedLoss": {
+            "name": "Calculated Loss",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CapitalGainsII": {
+            "name": "Capital Gains II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CaretakersFavor": {
+            "name": "Caretaker's Favor",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ChaliceOfPowerAugment": {
+            "name": "Chalice of Power",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ChampionAirdrop": {
+            "name": "Champion Airdrop",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CheatCodeGold": {
+            "name": "Cheat Code II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ClearMind": {
+            "name": "Clear Mind",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Ascension": {
+            "name": "Ascension",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_CognitiveOverload": {
+            "name": "Cognitive Overload",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ClutteredMind": {
+            "name": "Cluttered Mind",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ConstructACompanion": {
+            "name": "Construct a Companion",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CookingPot": {
+            "name": "Cooking Pot",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_CryMeARiver": {
+            "name": "Cry Me A River",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_CyberneticImplants_Gold": {
+            "name": "Cybernetic Implants",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_CyberneticUplink_Gold": {
+            "name": "Cybernetic Uplink",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Choreographer19_DanceParty": {
+            "name": "Dance Party",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_DemonVision19_Deathbringer": {
+            "name": "Deathbringer",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_DoubleTrouble": {
+            "name": "Double Trouble",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ElectrochargeII": {
+            "name": "Electrocharge II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_EpicRolldown": {
+            "name": "Epic Rolldown",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Epoch": {
+            "name": "Epoch",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_EpochPlus": {
+            "name": "Epoch+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ExclusiveCustomization": {
+            "name": "Exclusive Customization",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_FighterFlightII": {
+            "name": "Fighter Flight II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_IonicSpark19_ForeverBurningBrighter": {
+            "name": "Forever Burning Brighter",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_18_FOURcing": {
+            "name": "FOURcing",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_FrontlineFoundation": {
+            "name": "Frontline Foundation",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_Pentakill19_GatheringStorm": {
+            "name": "Gathering Storm",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_GildedSteel": {
+            "name": "Gilded Steel",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_GlassCannon_Gold": {
+            "name": "Glass Cannon II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_GoodFOURtune": {
+            "name": "Good FOURtune",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GroupHugII": {
+            "name": "Group Hug II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_HardBargain": {
+            "name": "Hard Bargain",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_HeartOfSteel": {
+            "name": "Heart of Steel",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_HeroicGrabBag": {
+            "name": "Heroic Grab Bag",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_HeroicGrabBagPlus": {
+            "name": "Heroic Grab Bag+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_HeroicGrabBagPlusPlus": {
+            "name": "Heroic Grab Bag++",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Renegade19_HighRolling": {
+            "name": "High Rolling",
+            "categories": [
+              "combat",
+              "econ"
+            ]
+          },
+          "DA_Hustler": {
+            "name": "Hustler",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Classical19_CombatAugment": {
+            "name": "Immortalized in Theater",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ItsMeBaby": {
+            "name": "It's Me, Baby",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_GainGold": {
+            "name": "Knowledge Download II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_LateGameScaling": {
+            "name": "Late Game Scaling",
+            "categories": [
+              "combat",
+              "econ"
+            ]
+          },
+          "DA_LegionOfThrees": {
+            "name": "Legion Of Threes",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_Renekton19_HeroAugment": {
+            "name": "Lifeguard on Duty",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_IonicSpark19_LightUpTheSky": {
+            "name": "Light up the Sky",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_MagicRoll": {
+            "name": "Magic Roll",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_MoneyHungryPlus": {
+            "name": "Money Hungry+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Pinata": {
+            "name": "Piñata",
+            "categories": [
+              "combat",
+              "econ"
+            ]
+          },
+          "DA_Replication": {
+            "name": "Replication",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ReunionShowII": {
+            "name": "Reunion Show II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_KDA19_RunningWild": {
+            "name": "Running Wild",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_SeraphimsStaff": {
+            "name": "Seraphim's Staff",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_SlamminPlus": {
+            "name": "Slammin'+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SoloLeveling": {
+            "name": "Solo Leveling",
+            "categories": [
+              "combat",
+              "econ",
+              "item"
+            ]
+          },
+          "DA_SpeedyDoubleKill": {
+            "name": "Speedy Double Kill",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_SoloPlate": {
+            "name": "Solo Plate",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_MakeshiftArmorII": {
+            "name": "Makeshift Armor II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_MaxBuild": {
+            "name": "Max Build",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_MoneyHungry_NotBroken": {
+            "name": "Money Hungry",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_NoScoutNoPivot": {
+            "name": "NO SCOUT NO PIVOT",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_IonicSpark19_OurHeartsAligned": {
+            "name": "Our Hearts Aligned",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_PatientStudy": {
+            "name": "Patient Study",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Pilfer": {
+            "name": "Pilfer",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_PlotArmor": {
+            "name": "Plot Armor",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_RanduinsOmenAugment": {
+            "name": "Randuin's Omen",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Glitterbomb19_RerollExe": {
+            "name": "reroll.exe",
+            "categories": [
+              "combat",
+              "econ"
+            ]
+          },
+          "DA_DemonVision19_RockAllNite": {
+            "name": "Rock All Nite",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_SalvageBin": {
+            "name": "Salvage Bin",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_Slammin": {
+            "name": "Slammin'",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SpiritOfRedemption": {
+            "name": "Spirit Of Redemption",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_DangerousDuetII": {
+            "name": "Strange Duet II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_TimeSkip": {
+            "name": "Time Skip",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_TradeSector": {
+            "name": "Trade Sector",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SalvageBinPlus": {
+            "name": "Salvage Bin+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_TradeSectorPlus": {
+            "name": "Trade Sector+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_TheDropGold": {
+            "name": "The Drop II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Augment19_Heartsteel_SmallSquad": {
+            "name": "Small Squad",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_Warpath": {
+            "name": "Warpath",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_URF": {
+            "name": "U.R.F",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_ZekesHeraldAugment": {
+            "name": "Zeke's Herald",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_WovenMagic": {
+            "name": "Woven Magic",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ZZRotAugment": {
+            "name": "Zz'Rot Portal",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_GoldenEgg": {
+            "name": "The Golden Egg",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Cloning": {
+            "name": "Cloning",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_JeweledLotus_II": {
+            "name": "Jeweled Lotus II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_SwiftstrikerCrown": {
+            "name": "Swiftstriker Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_SwiftstrikerCirclet": {
+            "name": "Swiftstriker Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_TrueDamageCirclet": {
+            "name": "True Damage Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_TrueDamageCrown": {
+            "name": "True Damage Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_ChoreographerCrown": {
+            "name": "Choreographer Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BuriedTreasuresIII": {
+            "name": "Buried Treasures III",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_WorththeWaitII": {
+            "name": "Worth the Wait II",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ShimmerscaleEssence": {
+            "name": "Shimmerscale Essence",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_StarOfTheShow": {
+            "name": "Star of the Show",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_TheTraitTree": {
+            "name": "The Trait Tree",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_TheTraitTreePlus": {
+            "name": "The Trait Tree+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_WeStickTogether": {
+            "name": "We Stick Together",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_CommerceCore": {
+            "name": "Commerce Core",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_19_ChoreographerCirclet": {
+            "name": "Choreographer Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_IllBeatsCirclet": {
+            "name": "Illbeats Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_IllBeatsCrown": {
+            "name": "Illbeats Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_LivingForge": {
+            "name": "Living Forge",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_TacticiansKitchen": {
+            "name": "Tactician's Kitchen",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_HoldTheLine": {
+            "name": "Hold the Line",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_RadiantRelic": {
+            "name": "Radiant Relics",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_TrueDamage19_PainIntoPassion": {
+            "name": "Pain into Passion",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_ArcanistCirclet": {
+            "name": "Arcanist Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_ArcanistCrown": {
+            "name": "Arcanist Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BaronsLair": {
+            "name": "Baron's Lair",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_PrismaticTicket": {
+            "name": "Prismatic Ticket",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BeltOverflow": {
+            "name": "Belt Overflow",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BoosterBox": {
+            "name": "Booster Box",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CallToChaos": {
+            "name": "Call To Chaos",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CheatCodePrismatic": {
+            "name": "Cheat Code III",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ComebackStory": {
+            "name": "Comeback Story",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ComponentQuest": {
+            "name": "Component Quest",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_DeadlierBlades": {
+            "name": "Deadlier Blades",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_DeadlierCaps": {
+            "name": "Deadlier Caps",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_ExpectedUnexpectedness": {
+            "name": "Expected Unexpectedness",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_ForgedInStrength": {
+            "name": "Forged In Strength",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_GiantAndMighty": {
+            "name": "Giant and Mighty",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_SweetTreats": {
+            "name": "Sweet Treats",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_GoldenGamble": {
+            "name": "Golden Gamble",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GoldenGamblePlus": {
+            "name": "Golden Gamble+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_GoldenGamblePlusPlus": {
+            "name": "Golden Gamble++",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_HedgeFund": {
+            "name": "Hedge Fund",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_InvestedPlus": {
+            "name": "Invested+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_InvestedPlusPlus": {
+            "name": "Invested++",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_InvestmentStrategy": {
+            "name": "Investment Strategy II",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_KDACirclet": {
+            "name": "K/DA Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_KDACrown": {
+            "name": "K/DA Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_DangerousDuetIII": {
+            "name": "Strange Duet III",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_LevelUp": {
+            "name": "Level Up!",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SoulAwakening": {
+            "name": "Soul Awakening",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_MoneyMonsoon": {
+            "name": "Money Monsoon",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Min_Max": {
+            "name": "Min-Max",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_MadScience": {
+            "name": "Mad Science",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_NestingAnvilsPlus": {
+            "name": "Nesting Anvils+",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_PandorasBox": {
+            "name": "Pandora's Box",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_NestingAnvils": {
+            "name": "Nesting Anvils",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_OneBuffTwoBuff": {
+            "name": "One Buff Two Buff",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PandorasItemsIII": {
+            "name": "Pandora's Items III",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_PrismaticDestiny": {
+            "name": "Prismatic Destiny",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_PrismaticDestinyPlus": {
+            "name": "Prismatic Destiny+",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_RadiantRascal": {
+            "name": "Radiant Rascal",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_DemonVisionCrown": {
+            "name": "Rock Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_DemonVisionCirclet": {
+            "name": "Rock Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_ShoppingSpree": {
+            "name": "Shopping Spree",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Royalties": {
+            "name": "Royalties",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_TraitLadder": {
+            "name": "Trait Ladder",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_VerticalityIII": {
+            "name": "Verticality III",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_WandOverflow": {
+            "name": "Wand Overflow",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_UrfsGrabBag": {
+            "name": "Urf's Grab Bag",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_UpwardMobility": {
+            "name": "Upward Mobility",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_SwordOverflow": {
+            "name": "Sword Overflow",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_19_RenegadeCrown": {
+            "name": "Renegade Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_RenegadeCirclet": {
+            "name": "Renegade Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_HitmakerCrown": {
+            "name": "Hitmaker Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_HitmakerCirclet": {
+            "name": "Hitmaker Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_OceanSongCrown": {
+            "name": "Beach Pop Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_OceanSongCirclet": {
+            "name": "Beach Pop Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_JazzCirclet": {
+            "name": "Jazz Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_JazzCrown": {
+            "name": "Jazz Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_HeartsteelCirclet": {
+            "name": "Heartsteel Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_HeartsteelCrown": {
+            "name": "Heartsteel Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_PentakillCrown": {
+            "name": "Pentakill Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_PentakillCirclet": {
+            "name": "Pentakill Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_MosherCirclet": {
+            "name": "Slayer Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_MosherCrown": {
+            "name": "Slayer Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_Heavenscale19_TheImmortalJourney": {
+            "name": "The Immortal Journey",
+            "categories": [
+              "econ",
+              "item"
+            ]
+          },
+          "DA_BuildABud": {
+            "name": "Build A Bud",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_BirthdayPresent": {
+            "name": "Birthday Present",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_19_KDAPrismaticTourPlus": {
+            "name": "K/DA Prismatic Tour+",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_KDAPrismaticTour": {
+            "name": "K/DA Prismatic Tour",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_IonicSparkPrismaticTourPlus": {
+            "name": "Ionic Spark Prismatic Tour+",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_IonicSparkPrismaticTour": {
+            "name": "Ionic Spark Prismatic Tour",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_IonicSparkCrown": {
+            "name": "Ionic Spark Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_IonicSparkCirclet": {
+            "name": "Ionic Spark Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BandOfThievesII": {
+            "name": "Band of Thieves II",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BandOfThievesIIPlus": {
+            "name": "Band of Thieves II+",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_BandOfThievesIIPlusPlus": {
+            "name": "Band of Thieves II++",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_LuckyGloves": {
+            "name": "Lucky Gloves",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_LuckyGlovesPlus": {
+            "name": "Lucky Gloves+",
+            "categories": [
+              "combat",
+              "item"
+            ]
+          },
+          "DA_Augment19_Manager_ManagementTrack": {
+            "name": "Management Track",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_19_VirtuososCirclet": {
+            "name": "Classical Circlet",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_19_VirtuososCrown": {
+            "name": "Classical Crown",
+            "categories": [
+              "item"
+            ]
+          },
+          "DA_LuxurySubscription": {
+            "name": "Luxury Subscription",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_Oceansong19_EconAugment": {
+            "name": "Unearthed Treasure",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_HeartsteelPrismaticTourPlus": {
+            "name": "Heartsteel Prismatic Tour+",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_HeartsteelPrismaticTour": {
+            "name": "Heartsteel Prismatic Tour",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_ThreeStepsAhead": {
+            "name": "Three Steps Ahead",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_DuplicatorDeal": {
+            "name": "Duplicator Deal",
+            "categories": [
+              "econ"
+            ]
+          },
+          "DA_CelestialBlessingIII": {
+            "name": "Celestial Blessing III",
+            "categories": [
+              "combat"
+            ]
+          },
+          "DA_19_TrueDamagePrismaticTour": {
+            "name": "True Damage Prismatic Tour",
+            "categories": [
+              "combat",
+              "econ",
+              "item"
+            ]
+          },
+          "DA_19_PentakillPrismaticTourPlus": {
+            "name": "Pentakill Prismatic Tour+",
+            "categories": [
+              "combat",
+              "econ",
+              "item"
+            ]
+          },
+          "DA_19_PentakillPrismaticTour": {
+            "name": "Pentakill Prismatic Tour",
+            "categories": [
+              "combat",
+              "econ",
+              "item"
             ]
           }
         }
