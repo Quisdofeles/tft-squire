@@ -86,12 +86,14 @@ class ItemReader:
         return out
 
     # ---- units' items -----------------------------------------------------------------------
-    def find_bars(self, frame: Frame, compressed: bool = False) -> list[dict]:
+    def find_bars(self, frame: Frame, compressed: bool = False, purple: bool = False) -> list[dict]:
         """Health bars on the board: their right end, top, and whether the fill is green or red.
 
         compressed: the frame comes from a lossy video (YouTube, 1080p): colour bleeds into the
         frame's 1 px lines (the top line turns dark green), so any very dark pixel counts as frame.
-        Offline training only; live capture is lossless and keeps the strict test."""
+        purple: the player picked purple health bars for their own units (a game setting some
+        streamers use): a purple fill counts as green. Both are for offline training only; live
+        capture is lossless and keeps the strict test."""
         region = frame.regions.get("board")
         if region is None:
             return []
@@ -105,6 +107,8 @@ class ItemReader:
             navy |= (r < 40) & (g < 70) & (b < 70)
         green = (g > 110) & (g > r + 60) & (g > b + 60)
         red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
+        if purple:
+            green = green | ((b > 140) & (g < 60) & (r > 50) & (b > r + 50))
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
         # and without this test merged every bar into the floor (Game 3, blue arena).
         blue = (b > 140) & (b > r + 90) & (g > r + 45)
@@ -174,6 +178,8 @@ class ItemReader:
             fill = img[fy, int(right - bar_w * 0.6) : int(right - bar_w * 0.1)].reshape(-1, 3).astype(int)
             b, g, r = fill[:, 0].mean(), fill[:, 1].mean(), fill[:, 2].mean()
             colour = "green" if g > r + 40 and g > b + 40 else "red" if r > g + 40 and r > b + 40 else "other"
+            if purple and b > r + 50 and r > g + 30:
+                colour = "green"
             bars.append({"right": right, "top": top, "colour": colour})
         bars.sort(key=lambda b: (b["top"], b["right"]))
         # One bar can show up as two candidates (its top and bottom halves): keep one.
