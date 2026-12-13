@@ -8,10 +8,10 @@ At one frame a second, several buys land in the same frame (two Elises in one se
 units on the bench at once), so a buy can't be told from its neighbours. Here, every second in
 which a shop card went empty is cut again from the video at 15 fps. In those frames each click
 is its own step: a card turns into a flat empty slot, and within ~0.4 s the bought unit lands
-on the bench in a bright yellow flash at its feet (process_video.glow). Buys and flashes are
-paired in order. Bench slots aren't used to find the unit: the bought card's tooltip covers
-most of the bench while the mouse rests on it. A buy that makes a 2-star has no new unit and
-no flash, and is skipped.
+on the bench in a bright yellow flash at its feet (process_video.glow). Each flash goes to the
+most recent buy before it (0-1 frames in practice). Bench slots aren't used to find the unit:
+the bought card's tooltip covers most of the bench while the mouse rests on it. A buy that
+makes a 2-star has no new unit and no flash, and is skipped.
 
 The unit is then followed in the 15 fps frames, and afterwards in the 1 fps frames, while it
 stays in its bench slot and looks the same. Writes <work>/labels.jsonl (every labelled crop,
@@ -38,6 +38,7 @@ STAY = 3  # a bought card stays a flat empty slot for at least this many frames
 APPEAR = 6  # frames (0.4 s) after the card empties for the landing flash to start
 GLOW_ON = 0.05  # landing-flash share under a unit (training.process_video.glow); idle units ~0-0.04
 GLOW_GAP = 12  # one landing flash lasts ~0.5 s: no second onset in the same slot within this
+AMBIGUOUS = 2  # frames: a skipped buy this close to a landing makes its owner a guess
 GAP = 20  # frames (1.3 s) a followed unit may be hidden (tooltip, drag) before following ends
 
 
@@ -132,14 +133,35 @@ def main() -> None:
                 if u["glow"] >= GLOW_ON and not (was and was["glow"] >= GLOW_ON):
                     if not any(s == slot and m - o <= GLOW_GAP for o, s in onsets):
                         onsets.append((m, slot))
-        used: set[int] = set()
-        for j, champ in events:
-            match = next((n for n, (m, slot) in enumerate(onsets)
-                          if n not in used and j - 1 <= m <= j + APPEAR), None)
+        # Each landing goes to the most recent buy before it, not the oldest one still waiting:
+        # a buy that merged into a 2-star never lands, and pairing in order would hand it the
+        # NEXT buy's landing (game 1: 14 buys labelled as the champion bought just before).
+        # Real landings come 0-1 frames after the buy at 15 fps.
+        # Landings in the same frame go to the buys in order, leftmost slot first (the game fills
+        # the leftmost free slot). When a buy that didn't get a landing sits within AMBIGUOUS
+        # frames of one that did, either could own it: both are dropped rather than guessed
+        # (game 1: Ahri then Aurora 2 frames apart, one landing, and it was Ahri).
+        owner: dict[int, int] = {}  # event index -> onset index
+        unsure: set[int] = set()
+        frames_on = sorted({m for m, _ in onsets})
+        for m in frames_on:
+            group = sorted((n for n, (o, _) in enumerate(onsets) if o == m), key=lambda n: onsets[n][1])
+            cands = sorted((e for e, (j, _) in enumerate(events)
+                            if e not in owner and e not in unsure and j <= m <= j + APPEAR),
+                           key=lambda e: events[e][0])
+            take = cands[-len(group):] if cands else []
+            rest = cands[: len(cands) - len(take)]
+            if rest and take and m - events[rest[-1]][0] <= AMBIGUOUS:
+                unsure.update(take + rest[-1:])
+                continue
+            for e, n in zip(take, group):
+                owner[e] = n
+        for e, (j, champ) in enumerate(events):
+            match = owner.get(e)
             if match is None:
-                skipped.append({"champion": champ, "window": w, "frame": j, "why": "no landing glow"})
+                why = "unsure which buy landed" if e in unsure else "no landing glow"
+                skipped.append({"champion": champ, "window": w, "frame": j, "why": why})
                 continue  # merged into a 2-star (no new unit), or the bench was covered
-            used.add(match)
             land, slot = onsets[match]
             buys += 1
             bought.append({"champion": champ, "window": w, "frame": j, "slot": slot, "land": land, "buy": buys})

@@ -194,13 +194,19 @@ packed into the app:
 3. `python -m training.purchases <work> [--mode ranked|tockers]` (engine venv; needs the
    video in `<work>`): every stretch of seconds where a shop card went flat-empty is cut again
    from the video at 15 fps and re-read. A buy (a card flat-empty for 3+ frames, shop open)
-   is paired, in order, with a landing flash: a bought unit lands with a yellow-white glow at
-   its feet for ~0.5 s (`glow` in process_video.py; idle units read 0-0.04, a landing 0.06+).
+   is paired with a landing flash: a bought unit lands with a yellow-white glow at its feet
+   for ~0.5 s (`glow` in process_video.py; idle units read 0-0.04, a landing 0.06+). Each
+   flash goes to the most recent buy before it (real landings come 0-1 frames after; a buy
+   that merges into a 2-star never lands, and pairing in order handed it the next buy's
+   unit); flashes in the same frame go to buys in order, leftmost slot first; a flash two
+   buys could own (2 frames apart or less) is dropped, not guessed.
    Bench slots aren't trusted (a hovered shop card's tooltip covers slots 3-7). The unit is
    then followed in its slot while it looks the same, through the window and on at 1 fps.
    Writes `<work>\labels.jsonl`, `buys.jsonl` and `buys_skipped.jsonl` (with reasons); the
-   15 fps crops go to `crops\units\<game>_hf\`. About 1 label in 10 is wrong (look-alikes
-   side by side).
+   15 fps crops go to `crops\units\<game>_hf\`.
+   **Check every game before training:** `python -m training.review_sheets <work>` draws
+   each buy (grouped by champion) beside the champion's splash art in
+   `reports\review\<game>\`; a row that doesn't match its splash is a wrong label.
 4. `python -m training.label_purchases <work> [<work> ...]`: the per-champion report
    `reports\champions.md` / `.json` (in shop / bought / labelled, characters recognized and
    memorized = 30+ labels). Uses purchases.py's labels when `buys.jsonl` exists, else its own
