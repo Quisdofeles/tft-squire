@@ -741,8 +741,12 @@ plain, temporary readout; the owner designs the real one later.
   from the bar's left marker (bronze chevron 1, silver diamond 2, gold double chevron 3;
   `units.py`, `stars/*.png`) and where they stand: my bench (9 squares) or my half of the board
   (4 x 7 hexes, measured in `layout.py`; the hex is a best guess, bars sit higher on tall
-  champions); the page lists your board, your bench and enemy units. Which champion a unit is
-  isn't read yet (next: a trained classifier). Shop (`shop.py`): each of the 5 cards' art
+  champions); the page lists your board, your bench and enemy units. Which champion a unit is:
+  a trained model (`champions.py`, `models/set-19/champions.onnx` + `.json`, 8.7 MB, onnxruntime
+  on the CPU, one thread, ~3 ms a unit) looks at the 200 x 200 crop under the bar (the same cut
+  as the training crops); sure from 40% (`certainAt`, picked on games it never trained on:
+  every wrong answer there was 25% or less). Trained in `engine/training` (dataset, train,
+  export; engine/README.md "Champion model"); a new set needs its own model. Shop (`shop.py`): each of the 5 cards' art
   matched against the champions' Team Planner cards (the right part of the card art is that
   picture), in grey so unaffordable cards read too; empty slots are flat.
   Augments (`augments.py`): the row of tiles above the sword standard left of the board

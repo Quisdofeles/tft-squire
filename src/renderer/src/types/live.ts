@@ -41,6 +41,9 @@ export interface LiveUnit {
   items: (LiveItemRead & { spot: number })[]
   /** Star level, from the marker at the bar's left end (bronze chevron 1, silver diamond 2, gold 3). */
   stars: LiveRead<number>
+  /** Which champion it is (the engine's trained model, engine/squire_engine/champions.py): value =
+   *  champion id, name, the runner-up's name. Missing from engines older than the model. */
+  champion?: LiveItemRead
   /** Whose unit: green bar = mine, red = an enemy's. */
   side: 'mine' | 'enemy' | 'unknown'
   /** Where it stands. My units only: the hex on my half ([row, col], row 0 = the far row; a best

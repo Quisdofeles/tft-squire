@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import layout as L
 from .augments import AugmentReader
+from .champions import ChampionReader
 from .confidence import read
 from .frame import Frame
 from .gold import GoldReader
@@ -46,6 +47,7 @@ class Reader:
         self.numbers = NumberReader(paths.cache)
         self.augments = AugmentReader(paths.assets, paths.data, SET_ID)
         self.shop = ShopReader(paths.assets, paths.data, SET_ID)
+        self.champions = ChampionReader(SET_ID, paths.data)
         self.icon_count = len(self.items.bench_icons)
 
     def read(self, frame: Frame) -> dict:
@@ -85,7 +87,7 @@ class Reader:
                 health=self.numbers.health(frame),
                 round=self.numbers.round(frame),
                 bench=self.items.read_bench(frame),
-                units=self.items.read_units(frame),
+                units=self.items.read_units(frame, self.champions),
                 augments=self.augments.read(frame),
                 shop=self.shop.read(frame),
             )

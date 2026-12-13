@@ -223,6 +223,32 @@ a fight nothing until the blank before units return to their spots; every unit o
 the unit being dragged left out), and it follows units spot to spot. Following moves alone
 named no board unit in game 1 (several moves at once, bar heights shifting after fights).
 
+### Champion model
+
+The engine names each unit with a small image model (`squire_engine/champions.py`); these
+three steps make it, from `engine/`:
+
+1. `.venv\Scripts\python.exe -m training.dataset`: every checked label (purchases with
+   `manual\relabel.jsonl` applied, plus `manual\labels.jsonl`) into
+   `C:\TFTSquireData\train\manifest.json`, split by game: a champion seen in 2+ games has one
+   whole game held out for testing; one seen in one game only has its latest batches (else the
+   last 20% of its crops) held out.
+2. `C:\TFTSquireData\venv-train\Scripts\python.exe -m training.train [--epochs 20] [--all]`
+   (GPU): MobileNetV3 (ImageNet weights, timm) on the 200 x 200 crops at 160 px, ~2 min on the
+   RTX 5070. Writes `train\run-<time>\` (model.pt, report.json: accuracy per champion on the held-
+   out crops, mix-ups, every wrong crop). `--bgmix` (0.6 used): the share of crops whose
+   surroundings are swapped for another crop's, keeping a soft ellipse around the unit. Without
+   it the model learned arenas and bench spots (89% on held-out crops, 87% on unseen games: Karthus
+   on Jhin's spot read Jhin); with it 99.2% (99.4% on unseen games). `--all` trains the
+   shipped model on every crop (its report's accuracy then means nothing).
+3. `venv-train\Scripts\python.exe -m training.export <run folder>`: float16 ONNX +
+   `champions.json` (classes, input size, crop offset, `certainAt`) into
+   `squire_engine/models/<set>/`, checked against PyTorch on the CPU. Commit both files.
+
+`tests/test_champions.py` checks the owner's Tocker's screenshot (units checked by eye against
+the card art); `scripts/engine/check-clean.mjs` checks the packaged engine names a champion.
+User data is never used: only the labelled recordings and public videos above.
+
 ## Screen shapes
 
 Everything is measured on 16:9 and stored as fractions of the window, so any 16:9 size works

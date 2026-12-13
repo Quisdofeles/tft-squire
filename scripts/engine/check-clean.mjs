@@ -80,6 +80,11 @@ export function checkClean(folder) {
       }
       const bench = got.bench.map((s) => s.value)
       if (JSON.stringify(bench) !== JSON.stringify(expected.bench)) problems.push(`screenshot read: bench ${bench.join()}`)
+      // The champion model (onnxruntime + squire_engine/models): a missing one only reads None, so
+      // check it really answers: the fixture's Kayn reads sure (85%).
+      const named = got.units.filter((u) => u.champion?.certain).map((u) => u.champion.value)
+      const why = got.units.find((u) => u.champion?.reason)?.champion.reason
+      if (!named.includes('DA_Kayn19')) problems.push(`screenshot read: champions ${named.join() || 'none'}${why ? ` (${why})` : ''}, expected Kayn among them`)
       if (self.runtime.outside.length) problems.push(`screenshot read loaded from outside:\n  ${self.runtime.outside.join('\n  ')}`)
     }
     if (problems.length) throw new Error(`engine clean-PC check failed:\n${problems.join('\n')}`)
@@ -95,7 +100,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const r = checkClean(folder)
     console.log(`engine clean-PC check passed: ${folder}`)
     console.log(`  bundled Python ${r.python}, ${r.dlls} DLLs loaded, none from outside its folder and Windows`)
-    console.log(`  ${r.icons} item icons, detect answered, read the 1-5 screenshot (match, gold, level, XP, health, round, bench) in ${r.ms} ms`)
+    console.log(`  ${r.icons} item icons, detect answered, read the 1-5 screenshot (match, gold, level, XP, health, round, bench, champions) in ${r.ms} ms`)
     console.log(`  C++ runtime DLLs its binaries import, all bundled: ${r.redist.join(', ')}`)
     console.log(`  PATH was only: ${r.path}`)
   } catch (e) {

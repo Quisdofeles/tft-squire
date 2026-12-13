@@ -129,9 +129,14 @@ def runtime() -> dict:
 
     redist = re.compile(r"^(vcruntime|msvcp|concrt|vcomp|vccorlib)\d", re.IGNORECASE)
 
+    # Windows Defender loads its own scanner (MpOav.dll) into processes from its platform folder
+    # under ProgramData (seen once onnxruntime came in): part of Windows, never shipped by us, and
+    # absent where Defender is off, which is fine.
+    defender = Path(os.environ.get("ProgramData", r"C:\ProgramData")).resolve() / "Microsoft" / "Windows Defender" / "Platform"
+
     def allowed(d: str) -> bool:
         p = Path(d).resolve()
-        if inside(p, home) or p == exe:
+        if inside(p, home) or p == exe or inside(p, defender):
             return True
         return inside(p, windows) and not redist.match(p.name)
 

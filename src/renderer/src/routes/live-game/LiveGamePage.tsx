@@ -249,8 +249,7 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   )
 }
 
-/** "2★ · hex 1-4", "1★ · bench 3", "3★?": star level and where the unit stands. Which champion it
- *  is isn't read yet. */
+/** "2★ · hex 1-4", "1★ · bench 3", "3★?": star level and where the unit stands. */
 function unitText(u: LiveUnit): string {
   const stars = u.stars?.value == null ? '?★' : `${u.stars.value}★${u.stars.certain ? '' : '?'}`
   const where =
@@ -258,7 +257,8 @@ function unitText(u: LiveUnit): string {
   return where ? `${stars} · ${where}` : stars
 }
 
-/** Units (green health bar = yours, red = an enemy's): star level, where they stand, their items. */
+/** Units (green health bar = yours, red = an enemy's): which champion, star level, where they
+ *  stand, their items. */
 function UnitRows({ label, units, none, icons }: { label: string; units: LiveUnit[]; none: string; icons: Map<string, string> }) {
   return (
     <div className="live__row">
@@ -267,9 +267,12 @@ function UnitRows({ label, units, none, icons }: { label: string; units: LiveUni
         {units.length === 0 && <span className="live__muted">{none}</span>}
         {units.map((u, i) => (
           <div key={i} className="live__unit">
-            <span className="live__muted">
-              <span className="mono">{unitText(u)}</span> · champion not read yet
-            </span>
+            {u.champion ? (
+              <ItemRead read={u.champion} icons={icons} />
+            ) : (
+              <span className="live__muted">Champion not read (older engine)</span>
+            )}
+            <span className="live__muted mono">{unitText(u)}</span>
             <div className="live__items">
               {u.items.map((it) => (
                 <ItemRead key={it.spot} read={it} icons={icons} />

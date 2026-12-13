@@ -190,13 +190,16 @@ class ItemReader:
         bars = unique
         return [dict(b, **{"window": region.to_window(b["right"], b["top"])}) for b in bars]
 
-    def read_units(self, frame: Frame) -> list[dict]:
+    def read_units(self, frame: Frame, champions=None) -> list[dict]:
+        """champions: a ChampionReader (champions.py); without one, `champion` is left out."""
         region = frame.regions.get("board")
         if region is None:
             return []
         units = []
         size = L.UNIT_ITEM_SIZE * REF
-        for bar in self.find_bars(frame):
+        bars = self.find_bars(frame)
+        names = champions.read(region.image, bars) if champions is not None else None
+        for n, bar in enumerate(bars):
             left0 = bar["right"] - L.UNIT_ITEM_LEFT_FROM_BAR_RIGHT * REF
             top = bar["top"] + L.UNIT_ITEM_TOP_FROM_BAR_TOP * REF
             items = []
@@ -217,6 +220,7 @@ class ItemReader:
                     "y": round(wy, 4),
                     "items": items,
                     "stars": self.stars.read(region.image, bar["right"], bar["top"]),
+                    **({"champion": names[n]} if names is not None else {}),
                     **place(sx, sy, bar["colour"]),
                 }
             )

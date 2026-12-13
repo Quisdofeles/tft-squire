@@ -45,6 +45,8 @@ run(
     '--add-data', `squire_engine/extra_items.json${process.platform === 'win32' ? ';' : ':'}squire_engine`,
     '--add-data', `squire_engine/hud${process.platform === 'win32' ? ';' : ':'}squire_engine/hud`,
     '--add-data', `squire_engine/stars${process.platform === 'win32' ? ';' : ':'}squire_engine/stars`,
+    // The champion recognizer (engine/training): champions.onnx + champions.json per set.
+    '--add-data', `squire_engine/models${process.platform === 'win32' ? ';' : ':'}squire_engine/models`,
     '--exclude-module', 'tkinter',
     '--exclude-module', 'pytest',
     'run_engine.py'
