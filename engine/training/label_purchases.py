@@ -117,9 +117,14 @@ def main(works: list[str]) -> None:
         work = Path(w)
         frames = load(work)
         labels, offered, bought = label_game(frames, DATA / "crops/units" / work.name)
-        with open(work / "labels.jsonl", "w", encoding="utf-8") as f:
-            for l in labels:
-                f.write(json.dumps({**l, "game": work.name}) + "\n")
+        if (work / "buys.jsonl").exists():
+            # training.purchases (15 fps re-read) has run: its buys and labels replace the 1 fps ones
+            bought = Counter(json.loads(l)["champion"] for l in open(work / "buys.jsonl", encoding="utf-8"))
+            labels = [json.loads(l) for l in open(work / "labels.jsonl", encoding="utf-8")]
+        else:
+            with open(work / "labels.jsonl", "w", encoding="utf-8") as f:
+                for l in labels:
+                    f.write(json.dumps({**l, "game": work.name}) + "\n")
         tot_off.update(offered)
         tot_buy.update(bought)
         tot_lab.update(l["champion"] for l in labels)

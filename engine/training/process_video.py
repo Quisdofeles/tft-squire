@@ -71,6 +71,64 @@ def read_shop(shop: ShopReader, gray: np.ndarray, shift: int) -> list[dict] | No
     return out
 
 
+#: The landing glow: a bought unit lands on the bench in a bright yellow-white flash at its feet
+#: (~0.5 s). Measured in a box under the bar, 1440p px from the bar's right end / top.
+GLOW_X = (-150, -10)
+GLOW_Y = (70, 175)
+
+
+def glow(img: np.ndarray, right: int, top: int) -> float:
+    """Share of the box under a unit that is landing-glow yellow."""
+    box = img[max(0, top + GLOW_Y[0]) : top + GLOW_Y[1], max(0, right + GLOW_X[0]) : right + GLOW_X[1]]
+    if box.size == 0:
+        return 0.0
+    b, g, r = (box[..., c].astype(np.int16) for c in range(3))
+    return float(((r > 215) & (g > 195) & (r - b > 35)).mean())
+
+
+def read_frame(img, shop: ShopReader, items: ItemReader, shift: int, crops_dir: Path, stem: str) -> dict:
+    """One frame's shop and units; unit crops are written to crops_dir as <stem>_<k>.png."""
+    if img.shape[0] != 1440:
+        img = cv2.resize(img, (round(img.shape[1] * 1440 / img.shape[0]), 1440), interpolation=cv2.INTER_AREA)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    cards = read_shop(shop, gray, shift)
+    frame = Frame.from_screenshot(img)
+    region = frame.regions["board"]
+    units = []
+    for k, bar in enumerate(items.find_bars(frame)):
+        stars = items.stars.read(region.image, bar["right"], bar["top"])
+        wx, wy = bar["window"]
+        R, T = round(wx * img.shape[1]), round(wy * 1440)
+        x0, x1, y0, y1 = R + CROP_X[0], R + CROP_X[1], T + CROP_Y[0], T + CROP_Y[1]
+        crop_file = None
+        if x0 >= 0 and y0 >= 0 and x1 <= img.shape[1] and y1 <= img.shape[0]:
+            crop_file = f"{stem}_{k}.png"
+            cv2.imwrite(str(crops_dir / crop_file), img[y0:y1, x0:x1])
+        sx = (R - L.UNIT_FROM_BAR_RIGHT * 1440) / img.shape[1]
+        sy = (T + L.UNIT_BELOW_BAR_TOP * 1440) / 1440
+        units.append(
+            {
+                "bar": bar["colour"],
+                "right": R,
+                "top": T,
+                "stars": stars["value"],
+                "starsSure": stars["certain"],
+                "crop": crop_file,
+                "glow": round(glow(img, R, T), 3),
+                **place(sx, sy, bar["colour"]),
+            }
+        )
+    return {
+        "shopOpen": cards is not None,
+        # flat = a really empty slot (bought); empty but not flat = no card matched (hover glow...)
+        "shop": [{"id": c["value"], "sure": c["certain"], "empty": c["empty"],
+                  "flat": c["empty"] and c["confidence"] >= 0.9} for c in cards]
+        if cards is not None
+        else [{"id": None, "sure": False, "empty": False, "flat": False}] * L.SHOP_SLOTS,
+        "units": units,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("work", type=Path)
@@ -87,44 +145,8 @@ def main() -> None:
         img = cv2.imread(str(path))
         if img is None:
             continue
-        if img.shape[0] != 1440:
-            img = cv2.resize(img, (round(img.shape[1] * 1440 / img.shape[0]), 1440), interpolation=cv2.INTER_AREA)
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        cards = read_shop(shop, gray, SHOP_SHIFT[args.mode])
-        frame = Frame.from_screenshot(img)
-        region = frame.regions["board"]
-        units = []
-        for k, bar in enumerate(items.find_bars(frame)):
-            stars = items.stars.read(region.image, bar["right"], bar["top"])
-            wx, wy = bar["window"]
-            R, T = round(wx * img.shape[1]), round(wy * 1440)
-            x0, x1, y0, y1 = R + CROP_X[0], R + CROP_X[1], T + CROP_Y[0], T + CROP_Y[1]
-            crop_file = None
-            if x0 >= 0 and y0 >= 0 and x1 <= img.shape[1] and y1 <= img.shape[0]:
-                crop_file = f"{path.stem}_{k}.png"
-                cv2.imwrite(str(crops_dir / crop_file), img[y0:y1, x0:x1])
-            sx = (R - L.UNIT_FROM_BAR_RIGHT * 1440) / img.shape[1]
-            sy = (T + L.UNIT_BELOW_BAR_TOP * 1440) / 1440
-            units.append(
-                {
-                    "bar": bar["colour"],
-                    "right": R,
-                    "top": T,
-                    "stars": stars["value"],
-                    "starsSure": stars["certain"],
-                    "crop": crop_file,
-                    **place(sx, sy, bar["colour"]),
-                }
-            )
-        line = {
-            "frame": path.stem,
-            "t": n,
-            "shopOpen": cards is not None,
-            "shop": [{"id": c["value"], "sure": c["certain"], "empty": c["empty"]} for c in cards]
-            if cards is not None
-            else [{"id": None, "sure": False, "empty": False}] * L.SHOP_SLOTS,
-            "units": units,
-        }
+        line = read_frame(img, shop, items, SHOP_SHIFT[args.mode], crops_dir, path.stem)
+        line = {"frame": path.stem, "t": n, **line}
         out.write(json.dumps(line) + "\n")
         if n % 100 == 0:
             print(f"{n}/{len(frames)}", flush=True)

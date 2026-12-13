@@ -191,11 +191,21 @@ packed into the app:
    frame's shop, health bars, star levels and places; unit crops go to `crops\units\<game>\`,
    the reads to `<work>\reads.jsonl`. Ranked / Hyper Roll's bottom HUD sits 137 px (1440p)
    right of Tocker's Trials'.
-3. `python -m training.label_purchases <work> [<work> ...]`: a shop card that goes empty
-   while my unit count rises by one and a new unit lands on the bench labels that unit; it is
-   followed while it stays in its bench slot and looks the same. Writes `<work>\labels.jsonl`
-   and the per-champion report `reports\champions.md` (in shop / bought / labelled).
-4. `python -m training.embed_crops <work>` (training venv, `C:\TFTSquireData\venv-train`:
+3. `python -m training.purchases <work> [--mode ranked|tockers]` (engine venv; needs the
+   video in `<work>`): every stretch of seconds where a shop card went flat-empty is cut again
+   from the video at 15 fps and re-read. A buy (a card flat-empty for 3+ frames, shop open)
+   is paired, in order, with a landing flash: a bought unit lands with a yellow-white glow at
+   its feet for ~0.5 s (`glow` in process_video.py; idle units read 0-0.04, a landing 0.06+).
+   Bench slots aren't trusted (a hovered shop card's tooltip covers slots 3-7). The unit is
+   then followed in its slot while it looks the same, through the window and on at 1 fps.
+   Writes `<work>\labels.jsonl`, `buys.jsonl` and `buys_skipped.jsonl` (with reasons); the
+   15 fps crops go to `crops\units\<game>_hf\`. About 1 label in 10 is wrong (look-alikes
+   side by side).
+4. `python -m training.label_purchases <work> [<work> ...]`: the per-champion report
+   `reports\champions.md` / `.json` (in shop / bought / labelled, characters recognized and
+   memorized = 30+ labels). Uses purchases.py's labels when `buys.jsonl` exists, else its own
+   1 fps rule (one card gone + one new bench unit in the same second; misses most buys).
+5. `python -m training.embed_crops <work>` (training venv, `C:\TFTSquireData\venv-train`:
    PyTorch + timm, GPU): DINOv2 features for every crop and label candidates spread from the
    purchase labels (`propagated.jsonl`), for review only: look-alike units still get mixed up.
 
