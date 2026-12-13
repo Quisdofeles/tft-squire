@@ -30,6 +30,7 @@ from squire_engine import layout as L  # noqa: E402
 from squire_engine.frame import Frame  # noqa: E402
 from squire_engine.items import ItemReader  # noqa: E402
 from squire_engine.shop import ART_H, ART_W, ShopReader  # noqa: E402
+from squire_engine.units import place  # noqa: E402
 
 REPO = HERE.parent.parent
 DATA = Path("C:/TFTSquireData")
@@ -38,12 +39,27 @@ SHOP_SHIFT = {"ranked": 137, "tockers": 0}
 #: A unit's crop, relative to its bar's right end (x) and top (y), 1440p: the bar's own width
 #: and the body under it (tall champions reach above the bar's left part; small ones end ~110 px
 #: below its top).
+#: The shop is open only while its Reroll button shows: dragging a unit turns the shop into
+#: "Sell for Ng" and scouting / combat can close it, and Braum's card art matched those flat
+#: panels (~0.7) in game01. Template: the Reroll arrow (owner's ranked recording, 1440p),
+#: searched at x 473..593 (+ the mode's shift), y 1330..1440. Open frames score 0.6+, closed 0.5-.
+REROLL = cv2.imread(str(HERE / "reroll.png"), cv2.IMREAD_GRAYSCALE)
+REROLL_X = (473, 593)
+REROLL_Y = (1330, 1440)
+REROLL_OPEN = 0.58
 CROP_X = (-170, 30)
 CROP_Y = (-40, 160)
 
 
-def read_shop(shop: ShopReader, gray: np.ndarray, shift: int) -> list[dict]:
-    """The 5 shop cards of a full 1440p grey frame."""
+def shop_open(gray: np.ndarray, shift: int) -> bool:
+    win = gray[REROLL_Y[0] : REROLL_Y[1], REROLL_X[0] + shift : REROLL_X[1] + shift]
+    return float(cv2.matchTemplate(win, REROLL, cv2.TM_CCOEFF_NORMED).max()) >= REROLL_OPEN
+
+
+def read_shop(shop: ShopReader, gray: np.ndarray, shift: int) -> list[dict] | None:
+    """The 5 shop cards of a full 1440p grey frame; None while the shop isn't open."""
+    if not shop_open(gray, shift):
+        return None
     out = []
     W = gray.shape[1]
     for i in range(L.SHOP_SLOTS):
@@ -89,8 +105,6 @@ def main() -> None:
                 cv2.imwrite(str(crops_dir / crop_file), img[y0:y1, x0:x1])
             sx = (R - L.UNIT_FROM_BAR_RIGHT * 1440) / img.shape[1]
             sy = (T + L.UNIT_BELOW_BAR_TOP * 1440) / 1440
-            from squire_engine.units import place
-
             units.append(
                 {
                     "bar": bar["colour"],
@@ -105,7 +119,10 @@ def main() -> None:
         line = {
             "frame": path.stem,
             "t": n,
-            "shop": [{"id": c["value"], "sure": c["certain"], "empty": c["empty"]} for c in cards],
+            "shopOpen": cards is not None,
+            "shop": [{"id": c["value"], "sure": c["certain"], "empty": c["empty"]} for c in cards]
+            if cards is not None
+            else [{"id": None, "sure": False, "empty": False}] * L.SHOP_SLOTS,
             "units": units,
         }
         out.write(json.dumps(line) + "\n")
