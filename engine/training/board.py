@@ -273,6 +273,11 @@ def main() -> None:
                                 "stars": t["stars"], "first": t["first"], "last": t["last"],
                                 "frames": len(t["obs"]), "from": prev.get(t["id"]),
                                 "champion": sorted(names.get(t["id"], set()))}) + "\n")
+    # Every track's crops, named or not (for labelling by hand: one name covers the whole track).
+    with open(work / "track_crops.jsonl", "w", encoding="utf-8") as f:
+        for t in tracks:
+            for i, crop in t["obs"]:
+                f.write(json.dumps({"track": t["id"], "frame": i, "crop": crop}) + "\n")
     board = sum(1 for l in out if l["zone"] == "board")
     print(f"{sum(s is not None for s in still)} of {len(reads)} frames still; {len(tracks)} tracks, "
           f"{kept} named ({len(out)} crops: {board} board, {len(out) - board} bench); "

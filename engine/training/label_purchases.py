@@ -125,10 +125,23 @@ def main(works: list[str]) -> None:
             with open(work / "labels.jsonl", "w", encoding="utf-8") as f:
                 for l in labels:
                     f.write(json.dumps({**l, "game": work.name}) + "\n")
+        # Corrections found on review (a shop card misread, so its buy was named wrong).
+        relabel = DATA / "manual/relabel.jsonl"
+        if relabel.exists():
+            fix = {(r["dir"], r["crop"]): r["champion"] for r in map(json.loads, open(relabel, encoding="utf-8"))
+                   if r["game"] == work.name}
+            labels = [{**l, "champion": fix.get((l.get("dir", work.name), l["crop"]), l["champion"])} for l in labels]
         tot_off.update(offered)
         tot_buy.update(bought)
         tot_lab.update(l["champion"] for l in labels)
         labelled = {l["crop"] for l in labels}
+        # Labels made by hand (units followed on their spot, checked on review sheets).
+        manual = DATA / "manual/labels.jsonl"
+        if manual.exists():
+            mine = [l for l in map(json.loads, open(manual, encoding="utf-8"))
+                    if l["game"] == work.name and l["crop"] not in labelled]
+            tot_lab.update(l["champion"] for l in mine)
+            labelled |= {l["crop"] for l in mine}
         for fr in frames:
             for u in fr["units"]:
                 if u["crop"] not in labelled and u["side"] in unlabelled:
