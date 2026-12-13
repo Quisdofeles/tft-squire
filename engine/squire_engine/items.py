@@ -86,8 +86,12 @@ class ItemReader:
         return out
 
     # ---- units' items -----------------------------------------------------------------------
-    def find_bars(self, frame: Frame) -> list[dict]:
-        """Health bars on the board: their right end, top, and whether the fill is green or red."""
+    def find_bars(self, frame: Frame, compressed: bool = False) -> list[dict]:
+        """Health bars on the board: their right end, top, and whether the fill is green or red.
+
+        compressed: the frame comes from a lossy video (YouTube, 1080p): colour bleeds into the
+        frame's 1 px lines (the top line turns dark green), so any very dark pixel counts as frame.
+        Offline training only; live capture is lossless and keeps the strict test."""
         region = frame.regions.get("board")
         if region is None:
             return []
@@ -97,6 +101,8 @@ class ItemReader:
         # The navy frame, loosened: rescaled screenshots blend its thin lines with what's next to
         # them. Plus the fill (green, red) and the mana line (blue), so a bar is one solid blob.
         navy = (r <= hi[0] + 2) & (g <= hi[1] + 14) & (b >= lo[2] - 12) & (b <= hi[2] + 20) & (b >= r + 18)
+        if compressed:
+            navy |= (r < 40) & (g < 70) & (b < 70)
         green = (g > 110) & (g > r + 60) & (g > b + 60)
         red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)

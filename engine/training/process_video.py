@@ -86,7 +86,8 @@ def glow(img: np.ndarray, right: int, top: int) -> float:
     return float(((r > 215) & (g > 195) & (r - b > 35)).mean())
 
 
-def read_frame(img, shop: ShopReader, items: ItemReader, shift: int, crops_dir: Path, stem: str) -> dict:
+def read_frame(img, shop: ShopReader, items: ItemReader, shift: int, crops_dir: Path, stem: str,
+               compressed: bool = False) -> dict:
     """One frame's shop and units; unit crops are written to crops_dir as <stem>_<k>.png."""
     if img.shape[0] != 1440:
         img = cv2.resize(img, (round(img.shape[1] * 1440 / img.shape[0]), 1440), interpolation=cv2.INTER_AREA)
@@ -95,7 +96,7 @@ def read_frame(img, shop: ShopReader, items: ItemReader, shift: int, crops_dir: 
     frame = Frame.from_screenshot(img)
     region = frame.regions["board"]
     units = []
-    for k, bar in enumerate(items.find_bars(frame)):
+    for k, bar in enumerate(items.find_bars(frame, compressed)):
         stars = items.stars.read(region.image, bar["right"], bar["top"])
         wx, wy = bar["window"]
         R, T = round(wx * img.shape[1]), round(wy * 1440)
@@ -133,6 +134,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("work", type=Path)
     ap.add_argument("--mode", default="ranked", choices=sorted(SHOP_SHIFT))
+    # Public videos (YouTube) are lossy: bars' thin frame lines lose their navy colour.
+    ap.add_argument("--compressed", action="store_true")
     args = ap.parse_args()
     game = args.work.name
     crops_dir = DATA / "crops" / "units" / game
@@ -145,7 +148,7 @@ def main() -> None:
         img = cv2.imread(str(path))
         if img is None:
             continue
-        line = read_frame(img, shop, items, SHOP_SHIFT[args.mode], crops_dir, path.stem)
+        line = read_frame(img, shop, items, SHOP_SHIFT[args.mode], crops_dir, path.stem, args.compressed)
         line = {"frame": path.stem, "t": n, **line}
         out.write(json.dumps(line) + "\n")
         if n % 100 == 0:
