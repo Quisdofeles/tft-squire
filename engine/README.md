@@ -179,6 +179,26 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   of it, everything else ~10 ms. So the engine tops out at ~7 reads a second; the app skips
   frames while it's busy. The capture pipeline and its costs: the main README, "Live capture".
 
+## Training data (recorded games)
+
+Recorded games live outside the repo in `C:\TFTSquireData` (its README.txt has the layout);
+nothing from there goes in git. The training scripts are in `training/` and are never
+packed into the app:
+
+1. Frames: `ffmpeg -hwaccel cuda -i <video> -vf fps=1 -q:v 2 <work>\frames\f%05d.jpg`
+   (`C:\TFTSquireData\work\<game>\`).
+2. `python -m training.process_video <work> [--mode ranked|tockers]` (engine venv): every
+   frame's shop, health bars, star levels and places; unit crops go to `crops\units\<game>\`,
+   the reads to `<work>\reads.jsonl`. Ranked / Hyper Roll's bottom HUD sits 137 px (1440p)
+   right of Tocker's Trials'.
+3. `python -m training.label_purchases <work> [<work> ...]`: a shop card that goes empty
+   while my unit count rises by one and a new unit lands on the bench labels that unit; it is
+   followed while it stays in its bench slot and looks the same. Writes `<work>\labels.jsonl`
+   and the per-champion report `reports\champions.md` (in shop / bought / labelled).
+4. `python -m training.embed_crops <work>` (training venv, `C:\TFTSquireData\venv-train`:
+   PyTorch + timm, GPU): DINOv2 features for every crop and label candidates spread from the
+   purchase labels (`propagated.jsonl`), for review only: look-alike units still get mixed up.
+
 ## Screen shapes
 
 Everything is measured on 16:9 and stored as fractions of the window, so any 16:9 size works

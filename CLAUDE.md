@@ -759,6 +759,53 @@ plain, temporary readout; the owner designs the real one later.
   a clean environment and fails if anything loads from outside its folder and Windows, or if
   any binary imports a C++ runtime DLL that isn't in the folder (`engine/scripts/pe_imports.py`).
 
+### What the Live game viewer must track (the owner's list, 2026-12-12)
+
+The goal: for me and for every opponent, name, health, level, gold, board (with positions),
+bench, traits, items and augments, so later algorithms can work out the shop pool (how many
+copies of each unit are left, roll-down odds, who is going for a 3-star). Only meta data and
+these live reads feed those algorithms (never user data). Modes: Ranked / Normal and Hyper Roll
+share one layout; Double Up (2v2) and Tocker's Trials each have their own. The engine must tell
+the mode from pixels and use that mode's zones. Everything below was measured so far only in
+Tocker's Trials (the readers in "Readers" above) and is being re-measured per mode.
+
+1. **Round and phase** (top bar): the stage-round ("3-2") and the row of round icons: card =
+   augment round, crossed swords = combat, round gear / star = carousel, creature face (usually
+   last) = PvE. An arrow marks the current one. Track the round, every round's type and where we are.
+2. **Left side: item bench and traits.** Items not on any unit, and the traits my units make,
+   with counts and benchmarks ("3 Prodigy"; traits below their first benchmark are greyed, "1/2").
+   Emblems on units add +1 to their trait. When scouting, the same panel shows THAT opponent's
+   item bench and traits: record them under that opponent.
+3. **Right side: the player list.** Every player (8 in Ranked; 4 teams of 2 in Double Up): their
+   in-game name, health and level. A champion overview often covers it: keep the last values
+   until it's visible again (memory, "Unverified"). The scouted player's portrait is drawn larger
+   than the rest: that's how a scouted board is matched to its owner.
+4. **Champion overview** (opens on click / hold, over the player list): the unit's name, cost,
+   traits, items and star level. Record it, and use it as a free label for the unit it describes.
+   Its other stats (AD, AP, armour...) aren't needed.
+5. **Bottom: the shop panel.** My level, XP ("4/20"; at level 10 show "Max", except with Gu
+   Feng's Scroll of The Beast on the board: max level 11), gold, win / loss streak, shop odds per
+   cost at my level, and the 5 shop cards.
+6. **The bench** (9 squares under the board): which unit is in each square (units face the
+   camera, idle). Mine always; an opponent's when scouting, matched to the scouted player.
+7. **The board** (my half: 4 rows of 7 hexes): units and positions during planning (idle, facing
+   the camera). A scouted board shows the opponent's units on a mirrored 4 x 7 grid. In combat
+   units move: don't update opponents' boards or positions from combat frames.
+8. **Augments**: mine are icons above the floating sword on the left; when scouting or in combat,
+   the opponent's are above a similar sword on the right. Track both. Look-alikes (an augment and
+   its "+" version share a picture) are told apart by the round they were offered (e.g. Pandora's
+   2-1, Pandora's+ 3-2) and by the names on the augment choice screen.
+9. **Opponent gold** (when scouting): up to 5 objects behind their augments on the right, each =
+   10 gold (3 objects = 30-39; 5 = 50+). The objects depend on the opponent's board skin.
+10. **Health bar colours**: Ranked / Hyper Roll / Tocker's: green = mine, red = everyone else's.
+   Double Up: team colours assigned per match: mine from my bench units, my teammate's from
+   their board, the rest are opponents.
+
+Training data for all of this: the owner's recorded games (all modes, constant scouting, varied
+arenas) in `C:\TFTSquireData` (outside the repo; see engine/README.md), plus public videos.
+Per-champion counts of how often each champion was seen and recognized go to
+`C:\TFTSquireData\reports\`, so the owner knows which champions and comps to play next.
+
 ## Adding a new window.squire capability
 
 1. Add the method to `SquireApi` and a channel name to `IpcChannels` in `src/renderer/src/types/api.ts`.

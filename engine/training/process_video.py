@@ -1,0 +1,119 @@
+"""Training data from a recorded game: read every sampled frame, cut out every unit.
+
+    python -m training.process_video <work folder>      (run from engine/)
+
+The work folder (C:\\TFTSquireData\\work\\<game>) holds frames/fNNNNN.jpg, one a second, made by
+ffmpeg from the owner's recording. For each frame this writes one line to reads.jsonl:
+the shop (5 cards), and every health bar found (colour, star level, place, crop file), and
+saves a crop of each unit to C:\\TFTSquireData\\crops\\units\\<game>\\. Nothing here goes into
+the repo or the app: it is offline tooling for building training data.
+
+Layout: the shop panel's position depends on the game mode (Ranked / Hyper Roll: 137 px further
+right at 1440p than Tocker's Trials, measured on the owner's first ranked recording). Pass
+--mode tockers for Tocker's Trials recordings.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from squire_engine import layout as L  # noqa: E402
+from squire_engine.frame import Frame  # noqa: E402
+from squire_engine.items import ItemReader  # noqa: E402
+from squire_engine.shop import ART_H, ART_W, ShopReader  # noqa: E402
+
+REPO = HERE.parent.parent
+DATA = Path("C:/TFTSquireData")
+#: The shop's sideways shift from the Tocker's Trials layout, 1440p pixels, per mode.
+SHOP_SHIFT = {"ranked": 137, "tockers": 0}
+#: A unit's crop, relative to its bar's right end (x) and top (y), 1440p: the bar's own width
+#: and the body under it (tall champions reach above the bar's left part; small ones end ~110 px
+#: below its top).
+CROP_X = (-170, 30)
+CROP_Y = (-40, 160)
+
+
+def read_shop(shop: ShopReader, gray: np.ndarray, shift: int) -> list[dict]:
+    """The 5 shop cards of a full 1440p grey frame."""
+    out = []
+    W = gray.shape[1]
+    for i in range(L.SHOP_SLOTS):
+        x0 = int(round(L.SHOP_X0 * W + i * L.SHOP_PITCH * W)) + shift
+        y0 = int(round(L.SHOP_Y * 1440))
+        art = gray[y0 : y0 + round(L.SHOP_ART_H * 1440), x0 : x0 + round(L.SHOP_ART_W * 1440)]
+        small = cv2.resize(art, (ART_W, ART_H), interpolation=cv2.INTER_AREA)
+        out.append(shop._slot(i, small, True))
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("work", type=Path)
+    ap.add_argument("--mode", default="ranked", choices=sorted(SHOP_SHIFT))
+    args = ap.parse_args()
+    game = args.work.name
+    crops_dir = DATA / "crops" / "units" / game
+    crops_dir.mkdir(parents=True, exist_ok=True)
+    shop = ShopReader(REPO / "assets", REPO / "data", "set-19")
+    items = ItemReader(None, None)  # only its bar finder and star reader are used
+    frames = sorted((args.work / "frames").glob("f*.jpg"))
+    out = (args.work / "reads.jsonl").open("w", encoding="utf-8")
+    for n, path in enumerate(frames):
+        img = cv2.imread(str(path))
+        if img is None:
+            continue
+        if img.shape[0] != 1440:
+            img = cv2.resize(img, (round(img.shape[1] * 1440 / img.shape[0]), 1440), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        cards = read_shop(shop, gray, SHOP_SHIFT[args.mode])
+        frame = Frame.from_screenshot(img)
+        region = frame.regions["board"]
+        units = []
+        for k, bar in enumerate(items.find_bars(frame)):
+            stars = items.stars.read(region.image, bar["right"], bar["top"])
+            wx, wy = bar["window"]
+            R, T = round(wx * img.shape[1]), round(wy * 1440)
+            x0, x1, y0, y1 = R + CROP_X[0], R + CROP_X[1], T + CROP_Y[0], T + CROP_Y[1]
+            crop_file = None
+            if x0 >= 0 and y0 >= 0 and x1 <= img.shape[1] and y1 <= img.shape[0]:
+                crop_file = f"{path.stem}_{k}.png"
+                cv2.imwrite(str(crops_dir / crop_file), img[y0:y1, x0:x1])
+            sx = (R - L.UNIT_FROM_BAR_RIGHT * 1440) / img.shape[1]
+            sy = (T + L.UNIT_BELOW_BAR_TOP * 1440) / 1440
+            from squire_engine.units import place
+
+            units.append(
+                {
+                    "bar": bar["colour"],
+                    "right": R,
+                    "top": T,
+                    "stars": stars["value"],
+                    "starsSure": stars["certain"],
+                    "crop": crop_file,
+                    **place(sx, sy, bar["colour"]),
+                }
+            )
+        line = {
+            "frame": path.stem,
+            "t": n,
+            "shop": [{"id": c["value"], "sure": c["certain"], "empty": c["empty"]} for c in cards],
+            "units": units,
+        }
+        out.write(json.dumps(line) + "\n")
+        if n % 100 == 0:
+            print(f"{n}/{len(frames)}", flush=True)
+    out.close()
+    print("done", len(frames))
+
+
+if __name__ == "__main__":
+    main()
