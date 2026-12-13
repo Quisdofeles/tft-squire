@@ -149,6 +149,8 @@ def main(works: list[str]) -> None:
     }, indent=1), encoding="utf-8")
     need = [r for r in rows if r["labelled"] < GOAL]
     md = [f"# Champions seen ({len(works)} game(s): {', '.join(Path(w).name for w in works)})", "",
+          f"**Characters recognized: {sum(r['labelled'] > 0 for r in rows)} / {len(rows)}** (at least one labelled crop)",
+          f"**Characters memorized: {sum(r['labelled'] >= GOAL for r in rows)} / {len(rows)}** ({GOAL}+ labelled crops)", "",
           f"Goal: {GOAL}+ labelled crops per champion (a purchase gives ~5-15).",
           f"Unit crops with no label yet: mine {unlabelled['mine']}, enemy {unlabelled['enemy']}", "",
           f"## Need more ({len(need)} of {len(rows)})", ""]
