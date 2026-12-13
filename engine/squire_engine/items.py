@@ -99,7 +99,9 @@ class ItemReader:
         navy = (r <= hi[0] + 2) & (g <= hi[1] + 14) & (b >= lo[2] - 12) & (b <= hi[2] + 20) & (b >= r + 18)
         green = (g > 110) & (g > r + 60) & (g > b + 60)
         red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
-        blue = (b > 140) & (b > r + 90)
+        # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
+        # and without this test merged every bar into the floor (Game 3, blue arena).
+        blue = (b > 140) & (b > r + 90) & (g > r + 45)
         solid = cv2.morphologyEx((navy | green | red | blue).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         bar_w, bar_h = L.BAR_W * REF, L.BAR_H * REF
         # Candidates: a bar is wide in every row; units' bodies (which share the fill colours)
