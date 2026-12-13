@@ -51,12 +51,21 @@ def bench(line: dict) -> dict[int, dict]:
 
 
 def windows(reads: list[dict]) -> list[tuple[int, int]]:
-    """(first, last) 1 fps frame index of each run of seconds in which a card went empty."""
+    """(first, last) 1 fps frame index of each run of seconds in which a card went empty.
+
+    Also every second in which the shop changed (reroll, new round) and a slot ends up empty:
+    a card bought within a second of a reroll is never seen at 1 fps (Game 3: every Lulu)."""
+
+    def rerolled(a: dict, b: dict) -> bool:
+        # A new card in a slot (bought slots stay empty until a reroll or a new round).
+        return any(b["shop"][k]["id"] and a["shop"][k]["id"] != b["shop"][k]["id"] for k in range(5))
+
     hits = [
         i for i in range(1, len(reads))
         if reads[i - 1]["shopOpen"] and reads[i]["shopOpen"]
-        and any(reads[i - 1]["shop"][k]["sure"] and reads[i - 1]["shop"][k]["id"]
-                and reads[i]["shop"][k]["empty"] for k in range(5))
+        and (any(reads[i - 1]["shop"][k]["sure"] and reads[i - 1]["shop"][k]["id"]
+                 and reads[i]["shop"][k]["empty"] for k in range(5))
+             or (rerolled(reads[i - 1], reads[i]) and any(s["empty"] for s in reads[i]["shop"])))
     ]
     out: list[tuple[int, int]] = []
     for i in hits:

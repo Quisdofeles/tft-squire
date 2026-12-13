@@ -132,8 +132,17 @@ class ItemReader:
             if on.size == 0:
                 continue
             top, bottom = y0 + int(on[0]), y0 + int(on[-1])
-            if not (0.6 * bar_h <= bottom - top + 1 <= 1.4 * bar_h):
+            if bottom - top + 1 > 1.4 * bar_h:
                 continue
+            if bottom - top + 1 < 0.6 * bar_h:
+                # A champion with no mana (Jhin) has a dark, empty mana slot: only the fill counts
+                # as bar, about half its height. Its frame's right end still runs the full height.
+                if bottom - top + 1 < 0.4 * bar_h:
+                    continue
+                full = navy[top : top + round(bar_h), max(0, right - 3) : right + 1].any(axis=1).mean()
+                if full < 0.7:
+                    continue
+                bottom = top + round(bar_h) - 1
             # A real bar has its navy frame along the top or bottom edge (one of the two thin lines
             # can blur into the fill in a rescaled image) and down its right end. Lava grates and
             # other wide red or green shapes don't.
