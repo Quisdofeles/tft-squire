@@ -215,6 +215,14 @@ packed into the app:
    PyTorch + timm, GPU): DINOv2 features for every crop and label candidates spread from the
    purchase labels (`propagated.jsonl`), for review only: look-alike units still get mixed up.
 
+Board units come later: first a champion model is trained on the bench labels, then it
+suggests board units, checked on review sheets before they count. `training/board.py` is the
+groundwork, not run in the pipeline yet: `still_frames` picks the buy phase with units
+standing idle (no damaged bar = no fight, 6 s before a fight's first damage dropped; after
+a fight nothing until the blank before units return to their spots; every unit on my half;
+the unit being dragged left out), and it follows units spot to spot. Following moves alone
+named no board unit in game 1 (several moves at once, bar heights shifting after fights).
+
 ## Screen shapes
 
 Everything is measured on 16:9 and stored as fractions of the window, so any 16:9 size works
