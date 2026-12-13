@@ -138,6 +138,14 @@ class ItemReader:
             if on.size == 0:
                 continue
             top, bottom = y0 + int(on[0]), y0 + int(on[-1])
+            if bottom - top + 1 > 1.4 * bar_h and compressed:
+                # The loose frame test also takes the dark shadow next to the bar: anchor on the
+                # fill instead (it starts ~2 px under the frame's top line at 1440p).
+                fill = (green | red)[y0:y1, x0 : right + 1].mean(axis=1)
+                rows = np.nonzero(fill >= 0.5)[0]
+                if rows.size:
+                    top = y0 + int(rows[0]) - round(0.12 * bar_h)
+                    bottom = top + round(bar_h) - 1
             if bottom - top + 1 > 1.4 * bar_h:
                 continue
             if bottom - top + 1 < 0.6 * bar_h:
