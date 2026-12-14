@@ -76,6 +76,15 @@ def test_combat_from_units_never_the_timer():
     near = mine + [unit("DA_Jinx19", hex=[1, 1], side="enemy")]
     t.update(frame("2-7", 20, units=near))
     assert t.update(frame("2-7", 20, units=near))["phase"] == "combat"
+    # PvE: one unit dragged over the board (no hex) while another stands on its hex: still planning.
+    t = Tracker()
+    drag = mine + [unit("DA_Vi19")] + [unit("DA_Garen19", side="enemy")]
+    for _ in range(5):
+        assert t.update(frame("1-3", 20, units=drag))["phase"] == "planning"
+    # Both walk over to the minions: a fight.
+    walk = [unit("DA_Jinx19"), unit("DA_Vi19"), unit("DA_Garen19", side="enemy")]
+    t.update(frame("1-3", 20, units=walk))
+    assert t.update(frame("1-3", 20, units=walk))["phase"] == "combat"
 
 
 def test_choice_and_carousel():

@@ -6,7 +6,8 @@ frame may change it, so the page shows a steady picture that still follows every
 - Phase: planning starts when the round number changes. Combat starts when units show it, never
   from the timer (the game speeds it up, slows it down and restarts it: it's only shown): in a
   PvP round any enemy bar on screen next to my units (nobody else's units are on my screen in
-  planning); in a PvE round a minion on my half or one of my units out on the far half.
+  planning); in a PvE round a minion on my half, or two of my units off it (or my only one: a
+  single unit off it beside others on their hexes is being dragged).
   COMBAT_SEEN frames in a row are needed (one odd bar colour isn't combat). Carousel rounds (1-1
   and every x-4 from stage 2) are "carousel"; a "Choose One" overlay is "choice".
 - My board: only in planning, while my units are on screen. My bench: in planning AND combat;
@@ -330,7 +331,12 @@ class Tracker:
         enemies = [u for u in bars if u["side"] == "enemy"]
         if self.planning and mine:
             if kind == "pve":
-                sign = any(u.get("hex") for u in enemies) or any(u.get("zone") == "board" and not u.get("hex") for u in mine)
+                # A minion on my half, or my units off it. One unit off it alone isn't a fight
+                # while others stand on their hexes: that's a unit being dragged (it hangs above
+                # the board), and a false combat would freeze the board for the rest of planning.
+                away = sum(1 for u in mine if u.get("zone") == "board" and not u.get("hex"))
+                home = sum(1 for u in mine if u.get("hex"))
+                sign = any(u.get("hex") for u in enemies) or away >= 2 or (away == 1 and home == 0)
             else:
                 sign = bool(enemies)
             self.combat_seen = self.combat_seen + 1 if sign else 0

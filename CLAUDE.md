@@ -764,7 +764,8 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   app sends `reset` when a match starts or ends). **The game's timer is never used for anything**
   (it speeds up, slows down and restarts; the owner's call, 2026-12-14): it's only shown. Phase:
   planning from a new round number; combat once the units show it 2 frames in a row (PvP: any
-  enemy bar next to my units; PvE: a minion on my half or my unit out on the far half); carousel
+  enemy bar next to my units; PvE: a minion on my half, or two of my units off it, or my only unit: one unit off it while
+  others stand on their hexes is being dragged, and must not freeze the board); carousel
   at 1-1 and every x-4 from stage 2; "choice" while a "Choose One" overlay is up (`choice.py`).
   My board changes only in planning; **my bench in planning and combat**: combat hides the
   bench's health bars, so the engine then reads each bench square with the champion model at

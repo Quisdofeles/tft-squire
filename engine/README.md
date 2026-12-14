@@ -154,7 +154,8 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   - Phase: a new round number starts planning. The game's timer is never used (it speeds up,
     slows down and restarts): combat starts once the units show it two frames in a row (PvP:
     any enemy bar next to my units, which never happens in planning; PvE: a minion on my half,
-    or one of my units out on the far half). Carousel rounds (1-1 and every x-4 from stage 2)
+    or two of my units off it, or my only one: a single unit off it while others stand on their
+    hexes is one being dragged, and a false combat would freeze the board until the next round). Carousel rounds (1-1 and every x-4 from stage 2)
     are "carousel"; "Choose One" = "choice".
   - My board: only in planning, one slot per hex. My bench: in planning and combat. Combat
     hides the bench's health bars, so the reader then also reads each bench square with the
