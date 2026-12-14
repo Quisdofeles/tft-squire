@@ -53,24 +53,48 @@ class StarReader:
         return read(ranked[0], match_confidence(best, second, floor=0.2, good=0.5, margin_full=0.15))
 
 
+#: How far a unit's spot (worked out from its bar) may sit ABOVE the far row and still be on it, in
+#: row gaps: tall champions' bars ride high (Swain 0.67 above in the owner's 3-2); the enemy's front
+#: row is a full gap up.
+ABOVE_FAR_ROW = 0.85
+#: Row choice costs (see place): a column off by half a hex costs 1; a row below the spot (the unit
+#: is lower than its bar says: tall or floating champions) costs BELOW per row gap, one above it
+#: ABOVE per gap (bars never sit lower than usual).
+BELOW = 0.3
+ABOVE = 1.0
+
+
 def place(x: float, y: float, colour: str) -> dict:
     """Where a unit whose spot is (x, y) (window fractions) stands. The near half and the bench
     are the board's owner's: mine on my board, a scouted player's on theirs (their units have red
-    bars there), so the hex / bench square is worked out for every bar; `side` says whose bar."""
+    bars there), so the hex / bench square is worked out for every bar; `side` says whose bar.
+
+    The hex: alternate rows are shifted half a hex sideways, so the spot's x (the bar is centred
+    on its unit) tells which rows it can be on, and y picks among them. y alone misplaced tall and
+    floating champions (their bars ride 60-80 px higher at 1440p: Malzahar put a row forward,
+    Swain off the board, the owner's 3-2): each row costs 2 x how far x is from a column (in
+    columns) plus how far the row is from y (in row gaps; cheap downwards, dear upwards)."""
     side = "mine" if colour == "green" else "enemy" if colour == "red" else "unknown"
     near_row_y = L.BOARD_ROWS[-1][0]
     if y > (near_row_y + L.UNIT_BENCH_Y) / 2:
         slot = int(round((x - L.UNIT_BENCH_X0) / L.UNIT_BENCH_PITCH))
         return {"side": side, "zone": "bench", "hex": None, "benchSlot": min(max(slot, 0), L.UNIT_BENCH_SLOTS - 1)}
-    gaps = [L.BOARD_ROWS[i + 1][0] - L.BOARD_ROWS[i][0] for i in range(len(L.BOARD_ROWS) - 1)]
-    if y < L.BOARD_ROWS[0][0] - gaps[0] * 0.6:
+    gap = (L.BOARD_ROWS[-1][0] - L.BOARD_ROWS[0][0]) / (len(L.BOARD_ROWS) - 1)
+    if y < L.BOARD_ROWS[0][0] - gap * ABOVE_FAR_ROW:
         return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
-    r = min(range(len(L.BOARD_ROWS)), key=lambda i: abs(L.BOARD_ROWS[i][0] - y))
-    row = L.BOARD_ROWS[r]
-    col = int(round((x - row[1]) / row[2]))
-    if not 0 <= col < L.BOARD_COLS:
+    best, best_cost = None, None
+    for r, (ry, x0, pitch) in enumerate(L.BOARD_ROWS):
+        c = (x - x0) / pitch
+        col = int(round(c))
+        if not 0 <= col < L.BOARD_COLS:
+            continue
+        dy = (ry - y) / gap
+        cost = 2 * abs(c - col) + (BELOW * dy if dy >= 0 else ABOVE * -dy)
+        if best_cost is None or cost < best_cost:
+            best, best_cost = [r, col], cost
+    if best is None:
         return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
-    return {"side": side, "zone": "board", "hex": [r, col], "benchSlot": None}
+    return {"side": side, "zone": "board", "hex": best, "benchSlot": None}
 
 
 #: Combat hides the bench's health bars. Each square is then read by the champion model with the

@@ -1,0 +1,140 @@
+{
+  "_comment": "What the readers must find in ranked-3-2b-1440p.png (the owner's own 'Save last frame' PNG, ranked, round 3-2 planning, 2560x1440). Swain's bar sits high (tall champion) and Malzahar floats: both once landed on the wrong hex or none (units.place). The player list has a 3-letter name ('odd': pale sky beside a short pill once hid it) and a level 5 badge touched by a top player's gold ring (once read as 7). The sixth entry is covered by a champion overview and isn't listed. players: the small entries top to bottom; bigHealth = mine. partlyCovered: entries whose health or level may read unsure (never wrong).",
+  "mode": "ranked",
+  "gold": 38,
+  "level": 6,
+  "xp": {
+    "current": 0,
+    "needed": 36
+  },
+  "round": "3-2",
+  "health": 72,
+  "bench": [
+    "DA_Consumable_ItemRemover",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "augments": [
+    [
+      "DA_PromisedProtection"
+    ],
+    [
+      "DA_Epoch",
+      "DA_EpochPlus"
+    ]
+  ],
+  "shop": [
+    "DA_Draven19",
+    null,
+    "DA_RenataGlasc19",
+    "DA_Camille19",
+    "DA_Gragas19"
+  ],
+  "unitStars": [
+    1,
+    2,
+    1,
+    2,
+    2,
+    1,
+    1
+  ],
+  "unitPlaces": [
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        0,
+        3
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        0,
+        2
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        0,
+        4
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        3,
+        0
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        3,
+        2
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "board",
+      "hex": [
+        3,
+        6
+      ]
+    },
+    {
+      "side": "mine",
+      "zone": "bench",
+      "benchSlot": 7
+    }
+  ],
+  "players": [
+    [
+      "RocketPorcus",
+      100,
+      6
+    ],
+    [
+      "BIGUNCLEDOG",
+      100,
+      5
+    ],
+    [
+      "SeymourButs888",
+      90,
+      6
+    ],
+    [
+      "odd",
+      82,
+      6
+    ],
+    [
+      "DickKnubbler",
+      75,
+      6
+    ],
+    [
+      "fpsBonkers",
+      60,
+      5
+    ]
+  ],
+  "bigHealth": 72,
+  "partlyCovered": [
+    "BIGUNCLEDOG"
+  ]
+}

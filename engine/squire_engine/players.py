@@ -70,7 +70,10 @@ def _lines(img: np.ndarray, x0: int) -> list[tuple[int, int, int, int, bool]]:
         return []
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
-    dark = cv2.erode(v, np.ones((9, 9), np.uint8)) < PILL_DARK
+    # On the pill = dark pill within a few px on BOTH sides: pale sky right next to a short pill
+    # (a 3-letter name) only has the pill on one side, and passed as letters on every row.
+    k = np.ones((9, 7), np.uint8)
+    dark = (cv2.erode(v, k, anchor=(6, 4)) < PILL_DARK) & (cv2.erode(v, k, anchor=(0, 4)) < PILL_DARK)
     white = (v > TEXT_V) & (s < WHITE_S)
     gold = (v > TEXT_V) & (s > GOLD_S) & (h >= GOLD_H[0]) & (h <= GOLD_H[1])
     text = (white | gold) & dark
@@ -123,8 +126,14 @@ class PlayerListReader:
     def _number(self, img: np.ndarray, digit_h: float, max_chars: int = 3) -> tuple[int | None, float]:
         if img.size == 0:
             return None, 0.0
-        t, conf, _ = self.digits.text(img, digit_h, max_chars=max_chars)
-        return (int(t), conf) if t and t.isdigit() else (None, 0.0)
+        best: tuple[int | None, float] = (None, 0.0)
+        # The top players' portrait rings are gold, and their pale highlight can touch a level
+        # badge's digit (a "5" read as "7"): a whiter-only cut splits them. The surer read wins.
+        for max_s in (110, 60):
+            t, conf, _ = self.digits.text(img, digit_h, max_chars=max_chars, max_s=max_s)
+            if t and t.isdigit() and conf > best[1]:
+                best = (int(t), conf)
+        return best
 
     def _best_number(self, img: np.ndarray, rows: range, half: int, x: tuple[int, int], digit_h: float) -> tuple[int | None, float]:
         best: tuple[int | None, float] = (None, 0.0)

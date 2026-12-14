@@ -241,8 +241,10 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
 - **Where a unit stands** (`units.py`, `layout.BOARD_ROWS` / `UNIT_BENCH_*`): my half of the
   board is 4 rows of 7 hexes, each row with its own pitch (perspective), measured on the owner's
   screenshot with every hex outlined; the bench is 9 squares under it. A unit stands ~33 px left
-  of its bar's right end and ~97 px below its top (taller champions have higher bars, so the
-  hex is a best guess; bench vs board is clear). Red bars get a hex too: on a scouted board the
+  of its bar's right end and ~97 px below its top (taller champions have higher bars: Swain's and floating Malzahar's
+  sit up to ~80 px higher). So the row is picked mostly by column fit (alternate rows are offset
+  half a hex, so x tells a row's parity), plus a small cost for standing below a row and a
+  bigger one for standing above it (`place`); bench vs board is clear. Red bars get a hex too: on a scouted board the
   owner's units are red and stand on the near half.
 - **Speed**: a whole read is ~105-115 ms of CPU at 1440p on consecutive frames (Game 3): units
   ~60 ms (the bar finder ~30 ms on uint8 masks from OpenCV; the champion model and the unit item

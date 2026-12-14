@@ -190,7 +190,8 @@ def test_players(results, name, height):
             r = e[key]
             # Health and level digits are ~10 px tall at 1440p: below that they may be unsure (the tracker
             # keeps the last sure one), never wrong.
-            must = shape[0] >= 1400
+            # Unless the fixture says something covers it (a gold portrait ring over a level badge).
+            must = shape[0] >= 1400 and p[0] not in expected.get("partlyCovered", [])
             if r["certain"] or must:
                 assert r["value"] == want and r["certain"], f"{shape}: {p[0]} {key} {r}"
         if len(p) > 3:

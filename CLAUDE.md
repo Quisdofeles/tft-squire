@@ -792,8 +792,10 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   (green bar = your unit, or your team's colour in Double Up; red = an enemy's), with their items under the bar, their star level
   from the bar's left marker (bronze chevron 1, silver diamond 2, gold double chevron 3;
   `units.py`, `stars/*.png`) and where they stand: my bench (9 squares) or my half of the board
-  (4 x 7 hexes, measured in `layout.py`; the hex is a best guess, bars sit higher on tall
-  champions); the page lists your board, your bench and enemy units. Which champion a unit is:
+  (4 x 7 hexes, measured in `layout.py`; the row is picked by how well the unit lines up with
+  a row's columns, since alternate rows are offset half a hex, with a small cost for standing
+  below a row and more for above it: tall or floating champions' bars sit up to ~80 px higher,
+  e.g. Swain, Malzahar); the page lists your board, your bench and enemy units. Which champion a unit is:
   a trained model (`champions.py`, `models/set-19/champions.onnx` + `.json`, 8.7 MB, onnxruntime
   on the CPU, one thread, ~3 ms a unit) looks at the 200 x 200 crop under the bar (the same cut
   as the training crops); sure from 40% (`certainAt`, picked on games it never trained on:
@@ -808,7 +810,8 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   confidence; under 0.7 it shows as uncertain.
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
-  frames of the owner's Game 3 recording) and Double Up (doubleup-1-3; the names in them are the
+  frames of the owner's Game 3 recording; ranked-3-2b: a saved live frame with Swain and
+  Malzahar, a 3-letter name and a gold-ringed level badge) and Double Up (doubleup-1-3; the names in them are the
   owner's test accounts, no blurring needed). The engine tests run every reader on each at
   720p-4K; `tests/test_tracker.py` checks the phases and the steady boards.
   `SQUIRE_LIVE_FIXTURE` (harness only) makes the Live game page show a fixture's reads.

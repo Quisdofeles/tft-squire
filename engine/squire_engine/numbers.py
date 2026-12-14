@@ -106,7 +106,7 @@ class Glyphs:
             self.templates[ch] = _normalise(a[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1])
             self.aspects[ch] = (xs.max() + 1 - xs.min()) / (ys.max() + 1 - ys.min())
 
-    def run(self, img: np.ndarray, digit_h: float, dash: bool = False, max_gap: float = 0.6, thin: bool = False) -> list[tuple]:
+    def run(self, img: np.ndarray, digit_h: float, dash: bool = False, max_gap: float = 0.6, thin: bool = False, max_s: int = 110) -> list[tuple]:
         """The first run of character blobs in `img` (reference scale), left to right:
         (x, y, w, h, kind), kind "glyph" or "-". Blobs further apart than `max_gap` x the digit
         height end the run. `thin`: also look at a fainter brightness for characters the normal cut
@@ -114,7 +114,8 @@ class Glyphs:
         and the character vanishes or falls apart."""
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         # Light and unsaturated: the white, cream and beige numbers; not gold rims, teal plates.
-        mask = ((hsv[:, :, 2] > 140) & (hsv[:, :, 1] < 110)).astype(np.uint8)
+        # `max_s` lower: whiter only, to split a digit from a pale gold rim touching it.
+        mask = ((hsv[:, :, 2] > 140) & (hsv[:, :, 1] < max_s)).astype(np.uint8)
         n, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
         blobs = []
         kept = []
@@ -167,9 +168,9 @@ class Glyphs:
         (best, ch), (second, _) = scores[0], scores[1]
         return ch, match_confidence(best, second, floor=0.5, good=0.85, margin_full=0.3)
 
-    def text(self, img: np.ndarray, digit_h: float, dash: bool = False, max_chars: int = 3) -> tuple[str | None, float, str]:
+    def text(self, img: np.ndarray, digit_h: float, dash: bool = False, max_chars: int = 3, max_s: int = 110) -> tuple[str | None, float, str]:
         """The run of characters in `img` (reference scale): (text, confidence, reason)."""
-        run = self.run(img, digit_h, dash)
+        run = self.run(img, digit_h, dash, max_s=max_s)
         if not run:
             return None, 0.0, "no digits visible"
         if len(run) > max_chars:
