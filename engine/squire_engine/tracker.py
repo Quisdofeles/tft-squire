@@ -30,6 +30,8 @@ Never fed with anything but pixels read from the game; user data never comes her
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import difflib
 from dataclasses import dataclass, field
 
@@ -90,6 +92,10 @@ def _mark(read: dict, keep: dict | None) -> dict:
     # label: the reader's own words for an unsure look-alike ("Trade Sector or Trade Sector+").
     label = read.get("name") if read.get("alternative") else None
     return {"id": read.get("value"), "certain": False, "label": label}
+
+
+if TYPE_CHECKING:
+    from .traitmath import TraitCheck
 
 
 @dataclass
@@ -225,7 +231,9 @@ class Player:
 
 
 class Tracker:
-    def __init__(self) -> None:
+    def __init__(self, traits: "TraitCheck | None" = None) -> None:
+        #: Our board's traits against the game's trait panel (traitmath.py); None without data.
+        self.traits = traits
         self.reset()
 
     def reset(self) -> None:
@@ -240,6 +248,9 @@ class Tracker:
         self.shop: list = []
         self.minions = 0
         self.frames = 0
+        self.trait_check: dict | None = None
+        if self.traits is not None:
+            self.traits.reset()
 
     # ---- players ---------------------------------------------------------------------------
     def _player(self, name: str, conf: float, me: bool = False) -> Player | None:
@@ -442,6 +453,10 @@ class Tracker:
             self._observe(units, board=self.phase == "planning" and self.combat_seen == 0)
         if on_screen and self.phase == "planning":
             self._augments(reads)
+            # The trait panel is mine while my board is on screen (a scouted player's otherwise).
+            if self.traits is not None and reads.get("traitPanel"):
+                board = self.me.to_json().get("board") or []
+                self.trait_check = self.traits.update(board, reads["traitPanel"])
         slots = (reads.get("shop") or {}).get("slots") or []
         if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
             if all(s.get("certain") or s.get("value") is None for s in slots):
@@ -462,4 +477,5 @@ class Tracker:
             "opponents": [p.to_json() for p in others],
             "shop": self.shop,
             "minions": self.minions,
+            "traitCheck": self.trait_check,
         }

@@ -68,6 +68,9 @@ engine\.venv\Scripts\python.exe engine\scripts\fetch_assets.py  download extra i
 node scripts\engine\build-engine.mjs                            build engine\dist\squire-engine\
                                                                 (npm run package does this)
 node scripts\engine\check-clean.mjs [folder]                    check a build runs without Python
+engine\.venv\Scripts\python.exe engine\scripts\session.py <folder> [--frames <out>] [--at <s>]
+                                                                replay a recorded match (dev mode's
+                                                                Record matches): suspect moments + frames
 ```
 
 ## The installed app needs no Python
@@ -252,6 +255,17 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   matching skip a unit whose crop hasn't changed since the last frame), the player list ~14 ms,
   the rest ~25 ms. So the engine tops out at ~8 reads a second; the app skips frames while it's
   busy. The capture pipeline and its costs: the main README, "Live capture".
+- **Trait panel cross-check** (`traitpanel.py` reads the game's panel, `traitmath.py` counts
+  ours): the panel's rows sit at fixed steps (71.2 px at 1440p) in the same spot in every mode.
+  Text is found with a white top-hat (bright strokes on the pale or dark pill, whatever the
+  arena behind), each row's name line read by the text model from its count box on: a leading
+  number (or "I") is an active trait's count; inactive rows' "n / m" line is checked against
+  the trait's first breakpoint (m), so a slash read as 1 or 7 is still understood. A row only
+  counts as sure when its name matches a trait exactly (or n / m checks out). Uncached, a full
+  panel is ~250 ms of the text model, so a frame reads at most 3 new rows (`MAX_NEW_LINES`),
+  the rest from the cache. On the fixtures (4 x 4 sizes, 108 rows): no sure read wrong, 12 unsure
+  (mostly 720p). The comparison (`TraitCheck`) only flags a difference after 4 planning frames
+  in a row; it never edits the board.
 
 ## Training data (recorded games)
 

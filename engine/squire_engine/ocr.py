@@ -35,14 +35,30 @@ class TextReader:
         self.cache: dict[str, tuple[np.ndarray, str, float]] = {}
         self.runs = 0  # model runs, for tests and stats
 
+    @staticmethod
+    def _line(img: np.ndarray) -> np.ndarray | None:
+        if img.size == 0 or img.shape[0] < 4 or img.shape[1] < 4:
+            return None
+        h, w = img.shape[:2]
+        nw = max(16, int(np.ceil(INPUT_H * w / h)))
+        return cv2.resize(img, (nw, INPUT_H), interpolation=cv2.INTER_CUBIC if h < INPUT_H else cv2.INTER_AREA)
+
+    def cached(self, img: np.ndarray, key: str) -> tuple[str, float] | None:
+        """The cached read of `key` if the line still looks the same, else None (no model run)."""
+        line = self._line(img)
+        if line is None:
+            return "", 0.0
+        hit = self.cache.get(key)
+        if hit is not None and hit[0].shape == line.shape and float(cv2.absdiff(hit[0], line).mean()) < SAME_BELOW:
+            return hit[1], hit[2]
+        return None
+
     def read(self, img: np.ndarray, key: str | None = None) -> tuple[str, float]:
         """(text, confidence 0-1) of one line of text (BGR). With a key, the last read of that
         key is reused while the line looks the same."""
-        if img.size == 0 or img.shape[0] < 4 or img.shape[1] < 4:
+        line = self._line(img)
+        if line is None:
             return "", 0.0
-        h, w = img.shape[:2]
-        nw = max(16, int(np.ceil(INPUT_H * w / h)))
-        line = cv2.resize(img, (nw, INPUT_H), interpolation=cv2.INTER_CUBIC if h < INPUT_H else cv2.INTER_AREA)
         if key is not None:
             hit = self.cache.get(key)
             if hit is not None and hit[0].shape == line.shape and float(cv2.absdiff(hit[0], line).mean()) < SAME_BELOW:

@@ -198,3 +198,28 @@ def test_players(results, name, height):
             assert e["me"] == p[3] and e["team"] == p[4], f"{shape}: {p[0]} {e}"
     if "bigHealth" in expected:
         assert got["players"]["big"]["health"]["value"] == expected["bigHealth"], f"{shape}: {got['players']['big']}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_trait_panel(paths, name, height):
+    """The game's trait panel: every row found, a sure read never wrong, and at full size most
+    rows sure (a row read unsure is left out of the check against our board, never wrong)."""
+    if "traitPanel" not in load(name, None)[1]:
+        pytest.skip("this fixture doesn't list its trait panel")
+    img, expected = load(name, height)
+    shape = img.shape
+    # Live, a changed panel is read over a few frames (a budget of text model runs per frame);
+    # one screenshot gets them all at once.
+    reader = Reader(paths)
+    frame = Frame.from_screenshot(img)
+    reader.calibrate(frame)
+    rows = reader.trait_panel.read(frame, budget=99)["traits"]
+    assert len(rows) == len(expected["traitPanel"]), f"{shape}: {[(r['trait']['name'], r['count']) for r in rows]}"
+    sure = 0
+    for r, (want, count) in zip(rows, expected["traitPanel"]):
+        if r["trait"]["certain"] and r["count"] is not None:
+            sure += 1
+            assert (r["trait"]["name"], r["count"]) == (want, count), f"{shape}: row {r['row']} {r}"
+    if shape[0] >= 1400:
+        assert sure >= 0.7 * len(rows), f"{shape}: only {sure} of {len(rows)} sure"

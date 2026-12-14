@@ -18,6 +18,7 @@ from .icons import IconLibrary, item_icons
 from .items import ItemReader
 from .numbers import NumberReader
 from .players import PlayerListReader
+from .traitpanel import TraitPanelReader
 from .shop import ShopReader
 from .topbar import TopBarReader
 from .units import probe_bench
@@ -55,6 +56,10 @@ class Reader:
         self.players = PlayerListReader(self.numbers.beaufort)
         self.top = TopBarReader(self.numbers.beaufort)
         self.choice = ChoiceReader(self.players.text)
+        self.trait_panel = TraitPanelReader(paths.data, SET_ID, self.players.text)
+        #: Read the game's trait panel (set by the engine from the tracker: in planning only,
+        #: when it's compared with our board).
+        self.read_trait_panel = True
         self.icon_count = len(self.items.bench_icons)
         #: The game mode (layout.MODES), worked out from the frames (calibrate) and kept while
         #: they can't tell (the bottom panel hidden: carousel, augment choice).
@@ -122,6 +127,7 @@ class Reader:
                 units=[],
                 augments={"status": "ok", "reason": why, "augments": []},
                 shop={"status": "ok", "reason": why, "slots": []},
+                traitPanel={"status": "ok", "reason": why, "traits": [], "full": False},
             )
         else:
             top = self.top.read(frame)
@@ -160,6 +166,9 @@ class Reader:
                 units=units,
                 augments=self.augments.read(frame),
                 shop=self.shop.read(frame),
+                traitPanel=self.trait_panel.read(frame)
+                if self.read_trait_panel
+                else {"status": "ok", "reason": "only read in planning", "traits": [], "full": False},
             )
         out["ms"] = round((time.perf_counter() - t0) * 1000, 1)
         return out

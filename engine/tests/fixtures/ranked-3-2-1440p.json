@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in ranked-3-2-1440p.png (a frame of the owner's own ranked recording, Game 3, round 3-2 combat, 2560x1440; JPEG from the video). Two augments. players: the small entries top to bottom; bigHealth = mine. The second augment's picture is shared by Invested+ and Invested++: read as 'A or B'.",
+  "_comment": "What the readers must find in ranked-3-2-1440p.png (a frame of the owner's own ranked recording, Game 3, round 3-2 combat, 2560x1440; JPEG from the video). Two augments. players: the small entries top to bottom; bigHealth = mine. The second augment's picture is shared by Invested+ and Invested++: read as 'A or B'. traitPanel: the game's trait panel top to bottom, [name, count].",
   "mode": "ranked",
   "gold": 83,
   "level": 5,
@@ -68,5 +68,35 @@
       5
     ]
   ],
-  "bigHealth": 96
+  "bigHealth": 96,
+  "traitPanel": [
+    [
+      "Hyperpop",
+      4
+    ],
+    [
+      "Frontman",
+      2
+    ],
+    [
+      "Arcanist",
+      1
+    ],
+    [
+      "Choreographer",
+      1
+    ],
+    [
+      "Hitmaker",
+      1
+    ],
+    [
+      "Jazz",
+      1
+    ],
+    [
+      "Swiftstriker",
+      1
+    ]
+  ]
 }

@@ -869,6 +869,8 @@ textarea.field {
 
 .tip__text {
   font-weight: var(--w-medium);
+  /* A text tip may have several lines (the Live game trait check). */
+  white-space: pre-line;
 }
 
 /* ---- Page states ---- */

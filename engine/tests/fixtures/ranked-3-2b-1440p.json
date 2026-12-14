@@ -1,5 +1,5 @@
 {
-  "_comment": "What the readers must find in ranked-3-2b-1440p.png (the owner's own 'Save last frame' PNG, ranked, round 3-2 planning, 2560x1440). Swain's bar sits high (tall champion) and Malzahar floats: both once landed on the wrong hex or none (units.place). The player list has a 3-letter name ('odd': pale sky beside a short pill once hid it) and a level 5 badge touched by a top player's gold ring (once read as 7). The sixth entry is covered by a champion overview and isn't listed. players: the small entries top to bottom; bigHealth = mine. partlyCovered: entries whose health or level may read unsure (never wrong).",
+  "_comment": "What the readers must find in ranked-3-2b-1440p.png (the owner's own 'Save last frame' PNG, ranked, round 3-2 planning, 2560x1440). Swain's bar sits high (tall champion) and Malzahar floats: both once landed on the wrong hex or none (units.place). The player list has a 3-letter name ('odd': pale sky beside a short pill once hid it) and a level 5 badge touched by a top player's gold ring (once read as 7). The sixth entry is covered by a champion overview and isn't listed. players: the small entries top to bottom; bigHealth = mine. partlyCovered: entries whose health or level may read unsure (never wrong). traitPanel: the game's trait panel top to bottom, [name, count].",
   "mode": "ranked",
   "gold": 38,
   "level": 6,
@@ -136,5 +136,43 @@
   "bigHealth": 72,
   "partlyCovered": [
     "BIGUNCLEDOG"
+  ],
+  "traitPanel": [
+    [
+      "Composer",
+      1
+    ],
+    [
+      "Prodigy",
+      3
+    ],
+    [
+      "K/DA",
+      3
+    ],
+    [
+      "Frontman",
+      2
+    ],
+    [
+      "Ionic Spark",
+      2
+    ],
+    [
+      "Arcanist",
+      1
+    ],
+    [
+      "Bodyguard",
+      1
+    ],
+    [
+      "Encore",
+      1
+    ],
+    [
+      "Rock",
+      1
+    ]
   ]
 }

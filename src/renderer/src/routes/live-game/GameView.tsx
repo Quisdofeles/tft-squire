@@ -4,7 +4,7 @@ import { useTextTip } from '../../components/tooltip'
 import { assetUrl } from '../../lib/assets'
 import { computeTraits } from '../../lib/game/traits'
 import { useSetData } from '../../lib/set-data'
-import type { LiveBenchSlot, LiveGame, LiveRead, LiveReads, LiveTrackedMark, LiveTrackedPlayer, LiveTrackedUnit } from '../../types/live'
+import type { LiveBenchSlot, LiveGame, LiveRead, LiveReads, LiveTrackedMark, LiveTrackedPlayer, LiveTrackedUnit, LiveTraitCheck } from '../../types/live'
 
 // The Live game's match view (the owner's list, CLAUDE.md "What the Live game viewer must
 // track"): my board, bench and shop in one card as the engine's tracker keeps them
@@ -35,7 +35,7 @@ export function gameSummary(game: LiveGame | undefined): string | null {
   return [game.mode ? MODE_LABEL[game.mode] : null, game.round, PHASE_LABEL[game.phase]].filter(Boolean).join(' · ')
 }
 
-export function GameView({ reads, game }: { reads: LiveReads; game: LiveGame }) {
+export function GameView({ reads, game, dev = false }: { reads: LiveReads; game: LiveGame; dev?: boolean }) {
   const me = game.me
   return (
     <div className="lg">
@@ -45,7 +45,7 @@ export function GameView({ reads, game }: { reads: LiveReads; game: LiveGame }) 
           <NumbersCard player={me} reads={reads} game={game} />
           <AugmentsCard marks={me.augments ?? []} />
           <ItemsCard reads={reads} />
-          <TraitsCard board={me.board ?? []} />
+          <TraitsCard board={me.board ?? []} check={dev ? (game.traitCheck ?? null) : null} />
         </div>
       </div>
       <PlayersCard game={game} />
@@ -306,7 +306,26 @@ function benchItem(b: LiveBenchSlot): string | null {
   return null
 }
 
-function TraitsCard({ board }: { board: LiveTrackedUnit[] }) {
+const CHECK_LABEL: Record<LiveTraitCheck['state'], string> = {
+  match: 'Matches game',
+  settling: 'Checking…',
+  mismatch: 'Differs from game'
+}
+
+/** Dev mode: our traits against the game's own trait panel (the engine's check). */
+function TraitCheckChip({ check }: { check: LiveTraitCheck }) {
+  const tip = useTextTip()
+  const lines = check.diffs.map((d) => `${d.name}: game ${d.game}, ours ${d.ours}`)
+  if (check.unknownUnits > 0) lines.push(`${check.unknownUnits} unknown unit${check.unknownUnits === 1 ? '' : 's'} on the board`)
+  lines.push(`Panel rows read: ${check.panelRead} of ${check.panelRows}`)
+  return (
+    <span className="lg-chip" data-on={check.state === 'match' || undefined} data-testid="live-trait-check" {...tip(lines.join('\n'))}>
+      {CHECK_LABEL[check.state]}
+    </span>
+  )
+}
+
+function TraitsCard({ board, check }: { board: LiveTrackedUnit[]; check: LiveTraitCheck | null }) {
   const { lk } = useSetData()
   // Named units only; emblems count only when their read is sure.
   const statuses = computeTraits(
@@ -317,7 +336,10 @@ function TraitsCard({ board }: { board: LiveTrackedUnit[] }) {
   )
   return (
     <section className="card lg-card" aria-label="Traits">
-      <h2 className="card__title card__title--sm">Traits</h2>
+      <div className="card__head">
+        <h2 className="card__title card__title--sm">Traits</h2>
+        {check && <TraitCheckChip check={check} />}
+      </div>
       {statuses.length === 0 ? (
         <p className="lg-none">No units on the board</p>
       ) : (

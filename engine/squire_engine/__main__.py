@@ -36,7 +36,8 @@ from .detect import detect, make_dpi_aware
 from .frame import Frame
 from .tracker import Tracker
 from .layout import CAPTURE
-from .reader import Paths, Reader
+from .reader import SET_ID, Paths, Reader
+from .traitmath import TraitCheck, TraitMath
 
 
 def log(*args) -> None:
@@ -188,6 +189,8 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             crops[spec["name"]] = np.frombuffer(data, dtype=np.uint8).reshape(h, w, 4)
         # Bench squares to read without bars (combat hides them).
         reader.bench_probe = TRACKER.probe_slots()
+        # The trait panel is only compared in planning: no text model runs in combat.
+        reader.read_trait_panel = TRACKER.phase in ("planning", "unknown")
         reads = reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
         reads["game"] = TRACKER.update(reads)
         return reads
@@ -217,6 +220,7 @@ def main() -> int:
         log(traceback.format_exc())
         return 1
     log(f"ready: {reader.icon_count} item icons")
+    TRACKER.traits = TraitCheck(TraitMath(args.data, SET_ID))
     if args.selftest:
         img = cv2.imdecode(np.fromfile(str(args.selftest), dtype=np.uint8), cv2.IMREAD_COLOR)
         reads = reader.read(Frame.from_screenshot(img))

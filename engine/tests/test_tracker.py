@@ -224,3 +224,31 @@ def test_fixture_frames_build_a_board(paths):
     names = sorted(u["champion"] for u in g["me"]["board"] + g["me"]["bench"])
     assert names == sorted(["DA_Olaf19", "DA_Gnar19", "DA_Kayn19", "DA_Katarina19", "DA_Viego19", "DA_Neeko19"])
     assert g["minions"] == 4
+
+
+def test_trait_check_against_the_game_panel(paths):
+    """Our board's traits against the game's own trait panel: a match, then a wrong champion
+    shows as a mismatch only after MISMATCH_FRAMES planning frames."""
+    from squire_engine.reader import SET_ID
+    from squire_engine.traitmath import MISMATCH_FRAMES, TraitCheck, TraitMath
+
+    math = TraitMath(paths.data, SET_ID)
+    t = Tracker(TraitCheck(math))
+
+    def panel(*rows):
+        return {"status": "ok", "full": False, "traits": [
+            {"row": i, "trait": {"value": tid, "certain": True, "name": tid}, "count": n} for i, (tid, n) in enumerate(rows)]}
+
+    # Elise: Ionic Spark + Frontman; Illaoi: Frontman + Illbeats.
+    board = [unit("DA_Elise19", hex=[3, 2]), unit("DA_Illaoi19", hex=[3, 3])]
+    want = math.counts([{"champion": "DA_Elise19", "stars": 1}, {"champion": "DA_Illaoi19", "stars": 1}])
+    good = panel(*want.items())
+    for _ in range(CONFIRM + 1):
+        g = t.update(frame(units=board, traitPanel=good))
+    assert g["traitCheck"]["state"] == "match" and g["traitCheck"]["complete"]
+    # The game counts something our board doesn't have: settling, then a mismatch.
+    bad = panel(*want.items(), ("DA_Amumu19_UniqueTrait", 1))
+    states = [t.update(frame(units=board, traitPanel=bad))["traitCheck"]["state"] for _ in range(MISMATCH_FRAMES)]
+    assert states[:-1] == ["settling"] * (MISMATCH_FRAMES - 1) and states[-1] == "mismatch"
+    diff = g = t.update(frame(units=board, traitPanel=bad))["traitCheck"]["diffs"]
+    assert diff == [{"id": "DA_Amumu19_UniqueTrait", "name": math.names["DA_Amumu19_UniqueTrait"], "game": 1, "ours": 0}]

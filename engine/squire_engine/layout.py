@@ -80,6 +80,10 @@ REGIONS: dict[str, Rect] = {
     "top": Rect(x=820 / 2560, y=0.0, w=920 / 2560, h=56 / 1440),
     # The player list on the right edge (players.py): 8 players, or 4 teams of 2 in Double Up.
     "players": Rect(x=2180 / 2560, y=150 / 1440, w=380 / 2560, h=1010 / 1440),
+    # The game's own trait panel left of the board (traitpanel.py): one row every ~71 px, the
+    # trait's name, its count in a box (active) or "n / m" under the name (inactive). The same
+    # spot in every mode.
+    "traits": Rect(x=80 / 2560, y=340 / 1440, w=380 / 2560, h=740 / 1440),
     # The title of a choice overlay ("Choose One" over 3 augment cards: choice.py).
     "centre": Rect(x=1000 / 2560, y=220 / 1440, w=560 / 2560, h=100 / 1440),
 }
