@@ -64,13 +64,60 @@ def background_mix(x: torch.Tensor, p: float) -> torch.Tensor:
     return torch.where(pick.view(n, 1, 1, 1), mixed, x)
 
 
-def augment(x: torch.Tensor, bgmix: float = 0.0) -> torch.Tensor:
-    """x: float 0..1 on the GPU. Background mix (see above), small shifts / zoom (bars sit a few
-    px differently), mirror, light and contrast (arenas, compression), blur, random erasing
-    (other units, tooltips, items)."""
+#: Where a unit's items sit in its 200 px crop (the bar's top at y 40, its right end at x 170:
+#: champions.json cropFromBar), from layout.UNIT_ITEM_*: up to 3 icons of 33 px (1 px black
+#: frame) every 35 px, left-aligned from 101 px left of the bar's right end, 17 px below its top.
+ITEM_X0, ITEM_Y, ITEM_PITCH, ITEM_SIZE = 69, 57, 35, 33
+REPO = Path(__file__).resolve().parents[2]
+
+
+def load_item_icons(set_id: str = "set-19") -> torch.Tensor:
+    """Every item a unit can hold (not consumables), as framed icons at model scale (uint8 N,3,h,w)."""
+    items = json.loads((REPO / "data/sets" / set_id / "items.json").read_text(encoding="utf-8"))
+    side = round(ITEM_SIZE * SIZE / 200)
+    out = []
+    for it in items:
+        if it["kind"] == "consumable":
+            continue
+        im = cv2.imread(str(REPO / "assets" / it["iconPath"]), cv2.IMREAD_COLOR)
+        if im is None:
+            continue
+        im = cv2.resize(im, (side - 2, side - 2), interpolation=cv2.INTER_AREA)
+        im = cv2.copyMakeBorder(im, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+        out.append(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
+    return torch.from_numpy(np.stack(out)).permute(0, 3, 1, 2).contiguous()
+
+
+def paste_items(x: torch.Tensor, icons: torch.Tensor, p: float, gen: torch.Generator | None = None) -> torch.Tensor:
+    """With probability p, give the crop 1-3 item icons where the game draws a unit's items:
+    they cover the head of a unit that carries them, and the training crops (mostly early-game
+    purchases) rarely had any, so a unit with items read unsure or wrong (Amumu with two items as
+    Kobuko, Illaoi 0.91 bare and 0.22 with two). Done before the shifts, so items move with the bar."""
+    if p <= 0 or icons is None:
+        return x
+    n = x.shape[0]
+    side = icons.shape[-1]
+    k = SIZE / 200
+    pick = torch.rand(n, generator=gen) < p
+    for i in torch.nonzero(pick).flatten().tolist():
+        count = int(torch.randint(1, 4, (1,), generator=gen))
+        dx, dy = (int(v) for v in torch.randint(-1, 2, (2,), generator=gen))
+        for j in range(count):
+            ic = icons[int(torch.randint(len(icons), (1,), generator=gen))]
+            x0 = round((ITEM_X0 + j * ITEM_PITCH) * k) + dx
+            y0 = round(ITEM_Y * k) + dy
+            x[i, :, y0:y0 + side, x0:x0 + side] = ic.to(x.device, x.dtype) / 255
+    return x
+
+
+def augment(x: torch.Tensor, bgmix: float = 0.0, icons: torch.Tensor | None = None, items: float = 0.0) -> torch.Tensor:
+    """x: float 0..1 on the GPU. Background mix (see above), item icons (see paste_items), small
+    shifts / zoom (bars sit a few px differently), mirror, light and contrast (arenas,
+    compression), blur, random erasing (other units, tooltips)."""
     n = x.shape[0]
     dev = x.device
     x = background_mix(x, bgmix)
+    x = paste_items(x, icons, items)
     s = torch.empty(n, device=dev).uniform_(0.88, 1.08)
     tx = torch.empty(n, device=dev).uniform_(-0.08, 0.08)
     ty = torch.empty(n, device=dev).uniform_(-0.08, 0.08)
@@ -123,6 +170,36 @@ def evaluate(model, X, y, bs=256):
     return torch.cat(probs)
 
 
+def live_test(model, cid: dict, say) -> dict | None:
+    """The owner's Save last frame units (C:\\TFTSquireData\\live-test, checked by eye): a test
+    set only, never trained on."""
+    lab = DATA / "live-test/labels.json"
+    if not lab.exists():
+        return None
+    rows = [r for r in json.loads(lab.read_text(encoding="utf-8"))["rows"] if r["champion"] in cid]
+    X = np.zeros((len(rows), SIZE, SIZE, 3), np.uint8)
+    for i, r in enumerate(rows):
+        im = cv2.imread(str(DATA / "live-test" / r["crop"]))
+        X[i] = cv2.cvtColor(cv2.resize(im, (SIZE, SIZE), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+    p = evaluate(model, torch.from_numpy(X).permute(0, 3, 1, 2).contiguous(), torch.zeros(len(rows)))
+    inv = {i: c for c, i in cid.items()}
+    out = []
+    for r, row in zip(rows, p):
+        c, k = row.max(0)
+        out.append({"crop": r["crop"], "truth": r["champion"], "said": inv[int(k)], "conf": round(float(c), 3),
+                    "truthConf": round(float(row[cid[r["champion"]]]), 3), "items": r["items"]})
+    ok = [o["said"] == o["truth"] for o in out]
+    sure = [o["conf"] >= 0.4 for o in out]
+    res = {"n": len(out), "acc": round(sum(ok) / len(out), 3),
+           "sureRight": sum(a and b for a, b in zip(ok, sure)), "sureWrong": sum(b and not a for a, b in zip(ok, sure)),
+           "meanTruthConf": round(sum(o["truthConf"] for o in out) / len(out), 3),
+           "withItemsTruthConf": round(sum(o["truthConf"] for o in out if o["items"]) / max(1, sum(1 for o in out if o["items"])), 3),
+           "units": out}
+    say(f"live test: {res['acc']} right, {res['sureRight']} sure and right, {res['sureWrong']} sure and wrong, "
+        f"truth conf {res['meanTruthConf']} (with items {res['withItemsTruthConf']})")
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=30)
@@ -130,9 +207,11 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=1.5e-3)
     ap.add_argument("--bgmix", type=float, default=0.5, help="share of crops whose background is swapped")
     ap.add_argument("--all", action="store_true", help="train on train + val (the final model)")
+    ap.add_argument("--items", type=float, default=0.0, help="share of crops given 1-3 item icons (paste_items)")
+    ap.add_argument("--seed", type=int, default=0, help="runs differ by ~1-2%% on held-out games: compare settings over seeds")
     args = ap.parse_args()
-    torch.manual_seed(0)
-    np.random.seed(0)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
     man = json.loads((DATA / "train/manifest.json").read_text(encoding="utf-8"))
     classes = man["classes"]
     cid = {c: i for i, c in enumerate(classes)}
@@ -152,6 +231,7 @@ def main() -> None:
     ytr = torch.tensor([cid[r["champion"]] for r in tr])
     yva = torch.tensor([cid[r["champion"]] for r in va])
     say(f"{len(tr)} train, {len(va)} val, {len(classes)} classes; images loaded in {time.time() - t0:.0f} s")
+    icons = load_item_icons(man["set"]) if args.items > 0 else None
 
     # Balanced-ish sampling: weight 1/sqrt(count), so rare champions are seen more often.
     cnt = Counter(ytr.tolist())
@@ -169,7 +249,7 @@ def main() -> None:
         tl, tc, t1 = 0.0, 0, time.time()
         for s in range(steps):
             b = idx[s * args.bs:(s + 1) * args.bs]
-            xb = augment(Xtr[b].cuda().float() / 255, args.bgmix)
+            xb = augment(Xtr[b].cuda().float() / 255, args.bgmix, icons, args.items)
             yb = ytr[b].cuda()
             with torch.autocast("cuda", dtype=torch.float16):
                 out = model(norm(xb))
@@ -188,7 +268,7 @@ def main() -> None:
         say(msg + f" ({time.time() - t1:.0f} s)")
 
     torch.save({"arch": ARCH, "size": SIZE, "classes": classes, "state": model.state_dict()}, run / "model.pt")
-    rep = {"arch": ARCH, "size": SIZE, "epochs": args.epochs, "bgmix": args.bgmix, "all": args.all, "minutes": round((time.time() - t0) / 60, 1)}
+    rep = {"arch": ARCH, "size": SIZE, "epochs": args.epochs, "bgmix": args.bgmix, "items": args.items, "seed": args.seed, "all": args.all, "minutes": round((time.time() - t0) / 60, 1)}
     if va:
         p = evaluate(model, Xva, yva)
         conf, pred = p.max(1)
@@ -219,6 +299,16 @@ def main() -> None:
                       for r, o, pr, c in zip(va, ok.tolist(), pred.tolist(), conf.tolist()) if not o],
         })
         say(f"val acc {rep['valAcc']}, by game {by['game']}, by time {by['time']}; thresholds {th}")
+        # The same val crops, each given 1-3 item icons (seeded: every run sees the same ones).
+        icons_all = icons if icons is not None else load_item_icons(man["set"])
+        Xvi = (paste_items(Xva.float() / 255, icons_all, 1.0, torch.Generator().manual_seed(0)) * 255).round().to(torch.uint8)
+        pi = evaluate(model, Xvi, yva)
+        ci, qi = pi.max(1)
+        rep["valItems"] = {"acc": round((qi == yva).float().mean().item(), 4),
+                           "sureAt0.4": round((ci >= 0.4).float().mean().item(), 3),
+                           "meanConf": round(ci.mean().item(), 3)}
+        say(f"val with items: {rep['valItems']}")
+    rep["live"] = live_test(model, cid, say)
     (run / "report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     say(f"done in {(time.time() - t0) / 60:.1f} min -> {run}")
 

@@ -315,6 +315,16 @@ three steps make it, from `engine/`:
    it the model learned arenas and bench spots (89% on held-out crops, 87% on unseen games: Karthus
    on Jhin's spot read Jhin); with it 99.2% (99.4% on unseen games). `--all` trains the
    shipped model on every crop (its report's accuracy then means nothing).
+   `--items <share>`: that share of crops gets 1-3 real item icons pasted where the game draws a
+   unit's items (`paste_items`): the crops are mostly early-game purchases with no items, so a
+   unit carrying items read unsure or wrong (Illaoi 0.91 bare, 0.22 with two items; a 2-star
+   Amumu with items as Kobuko). The report adds `valItems` (the held-out crops, each given
+   items) and `live` (below). `--seed`: runs differ by 1-2% on held-out games, so compare a
+   setting over a few seeds before trusting it.
+   **Live test** (`C:\TFTSquireData\live-test\`, labels.json): my units cut from the owner's
+   Save last frame PNGs and named by eye; every run is scored on them (right, sure and right,
+   sure and WRONG, the true champion's confidence with and without items). A test set only:
+   never trained on.
 3. `venv-train\Scripts\python.exe -m training.export <run folder>`: float16 ONNX +
    `champions.json` (classes, input size, crop offset, `certainAt`) into
    `squire_engine/models/<set>/`, checked against PyTorch on the CPU. Commit both files.
