@@ -3,8 +3,8 @@
 A Python program the app runs in the background. It finds the TFT window (process list and window
 info only) and reads gold, level, XP, health, round, timer, items, augments, units, the shop and
 the player list (every player's name, in any language, health and level) from pictures of that
-window, works out the game mode itself, and keeps a steady picture of the game: the phase and
-every board it has seen (tracker.py). Nothing else:
+window, works out the game mode itself, and keeps a steady picture of the game: the phase, my
+board and bench, and every player's name, health and level (tracker.py). Nothing else:
 no game memory, no game files, no Riot API, no Overwolf.
 
 ```
@@ -29,7 +29,7 @@ engine/
                      Chinese + English; cached while the line doesn't change)
     choice.py        a "Choose One" overlay (augment choices) on screen
     champions.py     which champion a unit is (models/set-19: the trained model)
-    tracker.py       the game so far: phase, players, every board seen, steady (tests/test_tracker.py)
+    tracker.py       the game so far: phase, players, my steady board and bench (tests/test_tracker.py)
     units.py         units' star level (the marker on their health bar) and where they stand
                      (bench square or board hex)
     stars/           the three star markers (1-3.png): crops of the owner's frames
@@ -151,21 +151,27 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
 - **Choice overlay** (`choice.py`): only while the bottom panel is hidden, the brightest wide line
   of text near the top middle is read; "Choose One" = an augment (or item) choice.
 - **The game tracker** (`tracker.py`), fed every read (the app's `game`):
-  - Phase: a new round number starts planning; the timer counts down, and its first jump UP
-    within a round ends planning (a ~4 s move-in, then ~28 s of combat). If the jump was missed,
-    enemies standing on my half (or, in a PvP round, any enemies) while my units are there mean
-    combat. Carousel rounds (1-1 and every x-4 from stage 2) are "carousel"; "Choose One" =
-    "choice". On the owner's Game 3 replayed at 1 frame a second, every phase change lands on
-    the right frame.
-  - Whose board: my units (green bars; my team's colour in Double Up) on the near half or the
-    bench = mine. Otherwise (ranked) the board's owner is the one known player whose small entry
-    is missing from the list (the big entry). Double Up: only my own board is attributed for now.
-  - Units: only in planning, only for the board on screen, one slot per hex and bench square. A
-    champion shows after 3 matching sure reads (`CONFIRM`), is replaced only by another champion
-    confirmed the same way, and is cleared after 6 frames in a row with the slot empty
-    (`EXPIRE`, 3 s at 2 frames a second). Combat, carousels and choices never change a board.
-  - Opponents: every name, health and level from the list; a scouted board stays theirs after
-    the camera leaves ("seen in 3-2, 40 s ago"); their item bench too, when scouted.
+  - Phase: a new round number starts planning. The game's timer is never used (it speeds up,
+    slows down and restarts): combat starts once the units show it two frames in a row (PvP:
+    any enemy bar next to my units, which never happens in planning; PvE: a minion on my half,
+    or one of my units out on the far half). Carousel rounds (1-1 and every x-4 from stage 2)
+    are "carousel"; "Choose One" = "choice".
+  - My board: only in planning, one slot per hex. My bench: in planning and combat. Combat
+    hides the bench's health bars, so the reader then also reads each bench square with the
+    champion model at its usual bar spot (`units.probe_bench`, `PROBE_BAR`): on the owner's
+    frames empty squares read 0.07-0.11 and units 0.79+ (below 0.2 = empty, from the model's
+    0.4 = sure, between = can't tell, the square keeps what it had). In planning, squares with a
+    unit are read that way too when their bar is missing (it goes a moment before combat shows).
+    The engine sets `Reader.bench_probe` from `Tracker.probe_slots()` before every read.
+  - Units: a champion shows after 2 sure reads in a row (`CONFIRM`), is replaced the same way,
+    and leaves after 3 frames in a row with its spot empty (`EXPIRE`). A shown unit the reads
+    keep calling someone else for 8 frames (`DOUBT`), or a unit there but never read surely
+    (`UNKNOWN_AFTER`), is shown as unknown rather than wrong. Items on a unit and augments update
+    one by one: a sure read replaces, an unsure one keeps a sure value that was there, else it's
+    kept as unverified (look-alikes with the reader's "A or B").
+  - Players: every name, health and level from the list. Ranked never lists me while my board
+    is on screen (I'm the big entry, no name): the one name only ever seen away from it
+    (scouting) is mine. Double Up draws my name in gold. Other players' boards aren't tracked.
   - Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials) are counted as
     minions, never given to a player (the app shows a minion token: CommunityDragon's TFT stage
     icon `large_galaxies_minions.png`, `assets/set-19/minion.png`).
@@ -238,9 +244,11 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   of its bar's right end and ~97 px below its top (taller champions have higher bars, so the
   hex is a best guess; bench vs board is clear). Red bars get a hex too: on a scouted board the
   owner's units are red and stand on the near half.
-- **Speed**: a whole read is ~100-140 ms of CPU at 1440p; finding units on the board is ~70 ms
-  of it, everything else ~10 ms. So the engine tops out at ~7 reads a second; the app skips
-  frames while it's busy. The capture pipeline and its costs: the main README, "Live capture".
+- **Speed**: a whole read is ~105-115 ms of CPU at 1440p on consecutive frames (Game 3): units
+  ~60 ms (the bar finder ~30 ms on uint8 masks from OpenCV; the champion model and the unit item
+  matching skip a unit whose crop hasn't changed since the last frame), the player list ~14 ms,
+  the rest ~25 ms. So the engine tops out at ~8 reads a second; the app skips frames while it's
+  busy. The capture pipeline and its costs: the main README, "Live capture".
 
 ## Training data (recorded games)
 

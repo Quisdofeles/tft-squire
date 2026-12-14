@@ -25,11 +25,18 @@ from .confidence import read
 MODELS = Path(__file__).resolve().parent / "models"
 
 
+#: Side of the thumbnail an unchanged unit is told by, and the mean difference (0-255) under
+#: which it counts as unchanged.
+THUMB = 16
+UNCHANGED = 3.0
+
+
 class ChampionReader:
     def __init__(self, set_id: str, data: Path | None = None, models: Path = MODELS):
         """data: the app's data/ folder, for the champions' names (ids only without it)."""
         self.session = None
         self.why = None
+        self._cache: dict = {}
         self.names: dict[str, str] = {}
         if data is not None and (data / "sets" / set_id / "champions.json").exists():
             champs = json.loads((data / "sets" / set_id / "champions.json").read_text(encoding="utf-8"))
@@ -78,14 +85,26 @@ class ChampionReader:
         """One read per bar ({right, top} in board region pixels): value = champion id."""
         if self.session is None:
             return [read(None, 0.0, name=None, alternative=None, reason=self.why) for _ in bars]
-        crops, idx = [], []
+        crops, idx, keys = [], [], []
+        out = [read(None, 0.0, name=None, alternative=None, reason="the unit is outside the board") for _ in bars]
+        cache: dict = {}
         for k, b in enumerate(bars):
             c = self.crop(board, b["right"], b["top"])
             if c is not None:
                 c = cv2.resize(c[:, :, :3], (self.size, self.size), interpolation=cv2.INTER_AREA)
+                # A unit standing still since the last frame (same spot, same pixels, give or take
+                # its idle animation) keeps its read: the model only looks at what changed.
+                key = (round(b["right"] / 4), round(b["top"] / 4))
+                thumb = cv2.resize(c, (THUMB, THUMB), interpolation=cv2.INTER_AREA).astype(np.float32)
+                prev = self._cache.get(key)
+                if prev is not None and float(np.abs(prev[0] - thumb).mean()) < UNCHANGED:
+                    out[k] = prev[1]
+                    cache[key] = prev
+                    continue
                 crops.append(cv2.cvtColor(c, cv2.COLOR_BGR2RGB))
                 idx.append(k)
-        out = [read(None, 0.0, name=None, alternative=None, reason="the unit is outside the board") for _ in bars]
+                keys.append((key, thumb))
+        self._cache = cache
         if not crops:
             return out
         x = np.stack(crops).astype(np.float32).transpose(0, 3, 1, 2) / 255
@@ -93,11 +112,12 @@ class ChampionReader:
         logits = self.session.run(None, {"image": x})[0].astype(np.float64)
         p = np.exp(logits - logits.max(1, keepdims=True))
         p /= p.sum(1, keepdims=True)
-        for k, row in zip(idx, p):
+        for (key, thumb), k, row in zip(keys, idx, p):
             order = np.argsort(-row)[:3]
             best, second = self.classes[order[0]], self.classes[order[1]]
             r = read(best, float(row[order[0]]), name=self.names.get(best), alternative=self.names.get(second, second),
                      alternatives=[{"id": self.classes[j], "p": round(float(row[j]), 3)} for j in order[1:]])
             r["certain"] = r["confidence"] >= self.certain_at
             out[k] = r
+            self._cache[key] = (thumb, r)
         return out

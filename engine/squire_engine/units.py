@@ -71,3 +71,34 @@ def place(x: float, y: float, colour: str) -> dict:
     if not 0 <= col < L.BOARD_COLS:
         return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
     return {"side": side, "zone": "board", "hex": [r, col], "benchSlot": None}
+
+
+#: Combat hides the bench's health bars. Each square is then read by the champion model with the
+#: crop it would get from a bar at the usual spot: the bar's right end and top, 1440p reference
+#: pixels from the square's centre (the median of the bench bars in the owner's 4-6 frame; a
+#: taller or shorter champion's real bar is within ~30 px and still reads the same).
+PROBE_BAR = (45, -109)
+#: A square whose best read is below this is empty (empty squares read 0.07-0.11 there; units
+#: 0.79+).
+PROBE_EMPTY_BELOW = 0.2
+
+
+def probe_bench(region, champions, units: list[dict], only=None) -> list[dict]:
+    """My bench squares (all, or the ones in `only`) without a bar of mine on them, read without
+    bars. Each is a unit {probe: True, side: "mine", benchSlot, champion, empty}: no stars or items
+    (they hang off the bar)."""
+    if region is None or champions is None or getattr(champions, "session", None) is None:
+        return []
+    taken = {u["benchSlot"] for u in units if u["side"] == "mine" and u.get("benchSlot") is not None}
+    spots, slots = [], []
+    for s in range(L.UNIT_BENCH_SLOTS):
+        if s in taken or (only is not None and s not in only):
+            continue
+        cx, cy = region.local(L.UNIT_BENCH_X0 + s * L.UNIT_BENCH_PITCH, L.UNIT_BENCH_Y)
+        spots.append({"right": cx + PROBE_BAR[0], "top": cy + PROBE_BAR[1]})
+        slots.append(s)
+    out = []
+    for s, r in zip(slots, champions.read(region.image, spots) if spots else []):
+        out.append({"probe": True, "side": "mine", "zone": "bench", "hex": None, "benchSlot": s,
+                    "champion": r, "empty": r["confidence"] < PROBE_EMPTY_BELOW})
+    return out

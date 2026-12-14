@@ -1,22 +1,26 @@
-"""The game as it's been seen so far: phase, players, and every board that's been looked at.
+"""The game as it's been seen so far: phase, players, and my board, bench, augments and shop.
 
 The readers answer for one frame; this keeps what they saw across frames and decides when a
-frame may change it, so the page shows a steady picture instead of every frame's guesses:
+frame may change it, so the page shows a steady picture that still follows every move:
 
-- Phase (from the top bar, the bottom panel and the units): planning starts when the round
-  number changes; the timer counts down to 0, and the first time it jumps UP within a round,
-  planning is over (a ~4 s move-in, then combat). Carousel rounds (1-1 and every x-4) are
-  "carousel"; the bottom panel hidden outside them = an overlay ("choice": an augment or item
-  choice). If the timer is missed, enemy bars where they never stand in planning mean combat.
-- Whose board is on screen: my units (green bars, my team's colour in Double Up) on the near
-  half or bench = mine. Otherwise (ranked) the big entry in the player list is the board's owner:
-  the one known player whose small entry is missing.
-- Units: only in planning, only for the board on screen. Every board hex and bench square has a
-  slot. A champion is confirmed after CONFIRM matching sure reads (then it stays), replaced only
-  by another champion confirmed the same way, and cleared after EXPIRE accepted frames in a row
-  with nothing there. Unsure reads never change a confirmed unit.
-- Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials) aren't champions:
-  they're counted as "minion" and never attributed to a player.
+- Phase: planning starts when the round number changes. Combat starts when units show it, never
+  from the timer (the game speeds it up, slows it down and restarts it: it's only shown): in a
+  PvP round any enemy bar on screen next to my units (nobody else's units are on my screen in
+  planning); in a PvE round a minion on my half or one of my units out on the far half.
+  COMBAT_SEEN frames in a row are needed (one odd bar colour isn't combat). Carousel rounds (1-1
+  and every x-4 from stage 2) are "carousel"; a "Choose One" overlay is "choice".
+- My board: only in planning, while my units are on screen. My bench: in planning AND combat;
+  combat hides the bench's health bars, so there each square is read by the champion model at its
+  usual bar spot (units.probe_bench). Every hex and bench square has a slot: a champion shows after
+  CONFIRM sure reads in a row, is replaced by another confirmed the same way, and leaves after
+  EXPIRE accepted frames in a row with nothing there. A unit whose reads keep naming someone else
+  (DOUBT frames in a row) shows as unknown rather than staying wrong, and a unit that's there but
+  never read surely shows as unknown too. Items on a unit and augments update one by one: a sure
+  read replaces, an unsure one is kept as unverified.
+- Players: names, health and level from the player list. Ranked never shows my own name while my
+  board is on screen: a name seen only away from it (carousel, scouting, away fights) is mine.
+  Other players' boards aren't tracked (for now).
+- Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials), counted.
 
 Never fed with anything but pixels read from the game; user data never comes here.
 """
@@ -24,21 +28,28 @@ Never fed with anything but pixels read from the game; user data never comes her
 from __future__ import annotations
 
 import difflib
-import time
 from dataclasses import dataclass, field
 
 from .players import name_key
 
-#: Sure reads of the same champion in a slot before it's shown.
-CONFIRM = 3
-#: Accepted frames in a row with an empty slot before its unit is cleared (2 frames a second: 3 s).
-EXPIRE = 6
+#: Sure reads of the same champion in a row before it's shown.
+CONFIRM = 2
+#: Accepted frames in a row with a slot empty before its unit leaves.
+EXPIRE = 3
+#: Frames in a row a shown unit is read as someone else before it shows as unknown.
+DOUBT = 8
+#: Frames in a row a unit is there without a sure read before it shows as unknown.
+UNKNOWN_AFTER = 4
 #: Star level changes after this many sure reads in a row agree.
 STAR_CONFIRM = 2
+#: Frames in a row with combat signs before combat starts.
+COMBAT_SEEN = 2
 #: Names whose keys are at least this alike are one player (OCR slips: "l3gendary" / "13gendary").
 SAME_NAME = 0.75
 #: Players in a game.
 PLAYERS = 8
+#: Ranked: frames a name must be seen away from my board (and never on it) to be mine.
+MY_NAME_AWAY = 3
 
 
 def round_type(r: str | None, mode: str) -> str | None:
@@ -56,36 +67,64 @@ def round_type(r: str | None, mode: str) -> str | None:
     return "pvp"
 
 
+def _mark(read: dict, keep: dict | None) -> dict:
+    """One item / augment spot: a sure read replaces; an unsure one keeps a sure value that was
+    there, else it's shown as unverified (with the look-alikes it could be, if any)."""
+    if read.get("certain") and read.get("value"):
+        return {"id": read["value"], "certain": True, "label": None}
+    if keep is not None and keep["certain"]:
+        return keep
+    # label: the reader's own words for an unsure look-alike ("Trade Sector or Trade Sector+").
+    label = read.get("name") if read.get("alternative") else None
+    return {"id": read.get("value"), "certain": False, "label": label}
+
+
 @dataclass
 class Slot:
     champion: str | None = None
+    #: A unit stands here (confirmed or not): shown as unknown while `champion` is None.
+    present: bool = False
     stars: int | None = None
-    items: list[str] = field(default_factory=list)
+    items: list[dict] = field(default_factory=list)
     candidate: str | None = None
     count: int = 0
+    doubt: int = 0
+    unsure: int = 0
     star_candidate: int | None = None
     star_count: int = 0
     missing: int = 0
-    seen_at: float = 0.0
+    fewer: int = 0
 
-    def observe(self, unit: dict, now: float) -> None:
+    def observe(self, unit: dict) -> None:
         self.missing = 0
         champ = unit.get("champion") or {}
-        if champ.get("certain") and champ.get("value"):
-            cid = champ["value"]
+        cid, sure = champ.get("value"), bool(champ.get("certain") and champ.get("value"))
+        if sure:
+            self.unsure = 0
             if cid == self.champion:
                 self.candidate, self.count = None, 0
-            elif cid == self.candidate:
-                self.count += 1
             else:
-                self.candidate, self.count = cid, 1
-            if self.candidate is not None and self.count >= CONFIRM:
-                self.champion, self.stars, self.items = self.candidate, None, []
-                self.candidate, self.count = None, 0
-                self.star_candidate, self.star_count = None, 0
-        if self.champion is None:
+                self.count = self.count + 1 if cid == self.candidate else 1
+                self.candidate = cid
+                if self.count >= CONFIRM:
+                    changed = self.champion is not None
+                    self.champion, self.present = cid, True
+                    self.candidate, self.count, self.doubt = None, 0, 0
+                    self.star_candidate, self.star_count = None, 0
+                    if changed:
+                        self.stars, self.items = None, []
+        else:
+            self.candidate, self.count = None, 0
+            self.unsure += 1
+            if not self.present and self.unsure >= UNKNOWN_AFTER:
+                self.present = True  # something stands here that the model can't name
+        if self.champion is not None:
+            # A shown unit the reads keep calling someone else: it's probably wrong.
+            self.doubt = 0 if cid == self.champion else self.doubt + 1
+            if self.doubt >= DOUBT:
+                self.champion, self.stars, self.items, self.doubt = None, None, [], 0
+        if not self.present:
             return
-        self.seen_at = now
         stars = unit.get("stars") or {}
         if stars.get("certain") and stars.get("value"):
             if stars["value"] == self.star_candidate:
@@ -94,20 +133,23 @@ class Slot:
                 self.star_candidate, self.star_count = stars["value"], 1
             if self.star_count >= STAR_CONFIRM or self.stars is None:
                 self.stars = stars["value"]
-        items = unit.get("items") or []
-        if all(i.get("certain") for i in items):
-            self.items = [i["value"] for i in items if i.get("value")]
+        if "items" in unit:  # the bench read without bars has no items
+            reads = unit["items"] or []
+            if len(reads) < len(self.items) and self.fewer < 1:
+                self.fewer += 1  # one frame with fewer items (a unit landing, an icon covered)
+                return
+            self.fewer = 0
+            self.items = [_mark(r, self.items[i] if i < len(self.items) else None) for i, r in enumerate(reads)]
 
-    def empty(self) -> bool:
-        """An accepted frame with nothing here. True when the slot was cleared."""
-        self.candidate, self.count = None, 0
-        if self.champion is None:
-            return False
+    def empty(self) -> None:
+        """An accepted frame with nothing here."""
+        self.candidate, self.count, self.unsure = None, 0, 0
+        if not self.present:
+            return
         self.missing += 1
         if self.missing >= EXPIRE:
-            self.champion, self.stars, self.items, self.missing = None, None, [], 0
-            return True
-        return False
+            self.champion, self.present, self.stars, self.items = None, False, None, []
+            self.missing = self.doubt = 0
 
 
 @dataclass
@@ -119,26 +161,27 @@ class Player:
     health: int | None = None
     level: int | None = None
     order: int = 99
+    #: Frames this name was listed while my board was on screen in planning (so it isn't me) /
+    #: anywhere else.
+    home: int = 0
+    away: int = 0
     board: dict[tuple[int, int], Slot] = field(default_factory=dict)
     bench: dict[int, Slot] = field(default_factory=dict)
-    items: list[str] = field(default_factory=list)
-    augments: list = field(default_factory=list)
-    seen_round: str | None = None
-    seen_at: float | None = None
+    augments: list[dict] = field(default_factory=list)
 
     @property
     def name(self) -> str | None:
         return max(self.names, key=self.names.get) if self.names else None
 
-    def to_json(self, now: float) -> dict:
+    def to_json(self) -> dict:
         def units(slots, where):
             out = []
             for k, s in sorted(slots.items()):
-                if s.champion:
+                if s.present:
                     out.append({where: list(k) if isinstance(k, tuple) else k, "champion": s.champion, "stars": s.stars or 1, "items": s.items})
             return out
 
-        return {
+        out = {
             "key": self.key,
             "name": self.name,
             "me": self.me,
@@ -147,13 +190,10 @@ class Player:
             "level": self.level,
             "alive": self.health is None or self.health > 0,
             "order": self.order,
-            "board": units(self.board, "hex"),
-            "bench": units(self.bench, "slot"),
-            "items": self.items,
-            "augments": self.augments,
-            "seenRound": self.seen_round,
-            "seenAgo": None if self.seen_at is None else round(now - self.seen_at, 1),
         }
+        if self.me:
+            out.update(board=units(self.board, "hex"), bench=units(self.bench, "slot"), augments=self.augments)
+        return out
 
 
 class Tracker:
@@ -163,15 +203,13 @@ class Tracker:
     def reset(self) -> None:
         self.mode: str | None = None
         self.round: str | None = None
-        self.round_since: float | None = None
         self.planning = True
-        self.last_timer: int | None = None
+        self.combat_seen = 0
         self.phase = "unknown"
         self.players: dict[str, Player] = {}
         self.me = Player("me", me=True)
-        self.viewing: str | None = None
+        self.on_screen = False
         self.shop: list = []
-        self.shops: dict[str, list] = {}
         self.minions = 0
         self.frames = 0
 
@@ -180,37 +218,47 @@ class Tracker:
         key = name_key(name)
         if len(key) < 2:
             return None
+        if self.me.names and not me:
+            mine = name_key(self.me.name or "")
+            if mine and difflib.SequenceMatcher(None, key, mine).ratio() >= SAME_NAME:
+                self.me.names[name] = self.me.names.get(name, 0.0) + conf
+                return self.me
         best, score = None, 0.0
         for p in self.players.values():
             s = difflib.SequenceMatcher(None, key, p.key).ratio()
             if s > score:
                 best, score = p, s
         if best is None or score < SAME_NAME:
-            if not me and len(self.players) >= PLAYERS - 1:
-                return None  # a misread: there are only 7 others
+            # Ranked lists 7 others plus, away from my board, me (until my name is known).
+            room = PLAYERS - (1 if self.me.names else 0)
+            if not me and len(self.players) >= room:
+                return None  # a misread
             best = self.players.setdefault(key, Player(key))
         best.names[name] = best.names.get(name, 0.0) + conf
         return best
 
-    def _read_list(self, reads: dict) -> tuple[set[str], dict | None]:
-        """Updates players from the list; returns the keys shown small, and the big entry."""
+    def _read_list(self, reads: dict, home: bool) -> dict | None:
+        """Updates players from the list; returns the big entry."""
         players = reads.get("players") or {}
-        shown: set[str] = set()
         for i, e in enumerate(players.get("entries") or []):
             n = e.get("name") or {}
             if not n.get("value") or not n.get("certain"):
                 continue
-            if e.get("me"):
-                # My own name (drawn gold): it joins me.
+            if e.get("me") and self.mode == "doubleup":
+                # Double Up draws my own name in gold: it joins me.
                 p = self._player(n["value"], n["confidence"], me=True)
-                if p is not None:
+                if p is not None and p is not self.me:
                     self._merge_me(p)
                     p = self.me
             else:
                 p = self._player(n["value"], n["confidence"])
             if p is None:
                 continue
-            shown.add(p.key)
+            if p is not self.me:
+                if home:
+                    p.home += 1
+                else:
+                    p.away += 1
             p.order = i
             h, lv = e.get("health") or {}, e.get("level") or {}
             if h.get("certain"):
@@ -219,37 +267,45 @@ class Tracker:
                 p.level = lv["value"]
             if e.get("team"):
                 p.team = e["team"]
-        return shown, players.get("big")
+        if not self.me.names:
+            self._find_my_name()
+        return players.get("big")
+
+    def _find_my_name(self) -> None:
+        """Ranked: my name is the one never listed while my board is on screen (there I'm the big
+        entry, with no name), only away from it."""
+        if sum(1 for p in self.players.values() if p.home > 0) < 5:
+            return  # my board hasn't been seen with the list yet
+        cands = [p for p in self.players.values() if p.home == 0 and p.away >= MY_NAME_AWAY]
+        if len(cands) == 1:
+            self._merge_me(cands[0])
 
     def _merge_me(self, p: Player) -> None:
-        """Double Up names me (gold): my name joins my own player."""
         for raw, c in p.names.items():
             self.me.names[raw] = self.me.names.get(raw, 0.0) + c
         self.me.team = p.team or self.me.team
         self.players.pop(p.key, None)
-        self.me.key = "me"
 
     # ---- phase -----------------------------------------------------------------------------
-    def _update_phase(self, reads: dict, now: float, units: list[dict]) -> None:
-        rnd, tim = reads.get("round") or {}, reads.get("timer") or {}
+    def _update_phase(self, reads: dict, units: list[dict]) -> None:
+        rnd = reads.get("round") or {}
         r = rnd.get("value") if rnd.get("certain") else None
-        t = tim.get("value") if tim.get("certain") else None
         if r and r != self.round:
             if self.round and r < self.round and r.startswith("1-"):
                 self.reset_board_memory()
-            self.round, self.round_since, self.planning, self.last_timer = r, now, True, t
+            self.round, self.planning, self.combat_seen = r, True, 0
             self.minions = 0
         kind = round_type(self.round, self.mode or "ranked")
-        if t is not None:
-            if self.last_timer is not None and t > self.last_timer + 1:
-                self.planning = False  # the timer restarted: planning is over
-            self.last_timer = t
-        mine = [u for u in units if u["side"] == "mine" and (u.get("hex") or u.get("benchSlot") is not None)]
-        enemies = [u for u in units if u["side"] == "enemy"]
+        bars = [u for u in units if not u.get("probe")]
+        mine = [u for u in bars if u["side"] == "mine"]
+        enemies = [u for u in bars if u["side"] == "enemy"]
         if self.planning and mine:
-            # Missed the timer's jump: enemies on my half of my own board = combat; in a PvP
-            # round, enemies anywhere on my board (nobody stands there in planning).
-            if any(u.get("hex") for u in enemies) or (kind in ("pvp", "augment") and len(enemies) >= 2):
+            if kind == "pve":
+                sign = any(u.get("hex") for u in enemies) or any(u.get("zone") == "board" and not u.get("hex") for u in mine)
+            else:
+                sign = bool(enemies)
+            self.combat_seen = self.combat_seen + 1 if sign else 0
+            if self.combat_seen >= COMBAT_SEEN:
                 self.planning = False
         if kind == "carousel":
             self.phase = "carousel"
@@ -266,104 +322,108 @@ class Tracker:
         self.reset()
         self.mode = mode
 
-    # ---- boards ----------------------------------------------------------------------------
-    def _observe(self, player: Player, units: list[dict], side: str, now: float) -> None:
+    # ---- my board --------------------------------------------------------------------------
+    def probe_slots(self) -> set[int]:
+        """Bench squares the reader should also read without bars: all in combat (it hides the
+        bench's bars), else the ones with a unit (its bar goes a moment before combat is told)."""
+        if self.phase == "combat":
+            return set(range(9))
+        if self.phase == "planning":
+            return {k for k, s in self.me.bench.items() if s.present}
+        return set()
+
+    def _observe(self, units: list[dict], board: bool) -> None:
         board_seen: set[tuple[int, int]] = set()
         bench_seen: set[int] = set()
+        unsure: set[int] = set()
         for u in units:
-            if u["side"] != side:
+            if u["side"] != "mine":
                 continue
             if u.get("hex"):
+                if not board:
+                    continue
                 k = (u["hex"][0], u["hex"][1])
                 board_seen.add(k)
-                player.board.setdefault(k, Slot()).observe(u, now)
+                self.me.board.setdefault(k, Slot()).observe(u)
             elif u.get("benchSlot") is not None:
                 k2 = u["benchSlot"]
+                if u.get("probe"):
+                    if u.get("empty"):
+                        continue  # nothing there: counts as empty below
+                    if not (u.get("champion") or {}).get("certain"):
+                        unsure.add(k2)  # can't tell: leave the square as it is
+                        continue
                 bench_seen.add(k2)
-                player.bench.setdefault(k2, Slot()).observe(u, now)
-        for k, s in player.board.items():
-            if k not in board_seen:
+                self.me.bench.setdefault(k2, Slot()).observe(u)
+        if board:
+            for k, s in self.me.board.items():
+                if k not in board_seen:
+                    s.empty()
+        for k2, s in self.me.bench.items():
+            if k2 not in bench_seen and k2 not in unsure:
                 s.empty()
-        for k2, s in player.bench.items():
-            if k2 not in bench_seen:
-                s.empty()
-        # One champion can't stand in two places: a confirmed unit that also shows up confirmed
-        # in another slot (it was moved) leaves its old slot once that one empties (EXPIRE).
-        player.seen_round, player.seen_at = self.round, now
+
+    def _augments(self, reads: dict) -> None:
+        tiles = (reads.get("augments") or {}).get("augments") or []
+        old = self.me.augments
+        new = [_mark(t, old[i] if i < len(old) else None) for i, t in enumerate(tiles)]
+        # Augments never leave: one covered this frame keeps its old read.
+        self.me.augments = new + old[len(new):]
 
     def update(self, reads: dict, now: float | None = None) -> dict:
-        now = time.monotonic() if now is None else now
+        """`now` is accepted for callers' symmetry; nothing here depends on the clock."""
         self.frames += 1
         if reads.get("hud", {}).get("value") is False or (reads.get("frame") or {}).get("black"):
-            return self.to_json(now)
+            return self.to_json()
         self.mode = reads.get("mode") or self.mode
         units = reads.get("units") or []
-        shown, big = self._read_list(reads)
-        self._update_phase(reads, now, units)
+        self._update_phase(reads, units)
         kind = round_type(self.round, self.mode or "ranked")
-        # Whose board is on screen.
-        mine = [u for u in units if u["side"] == "mine" and (u.get("hex") or u.get("benchSlot") is not None)]
-        viewing: Player | None = None
-        if self.mode == "tockers" or mine:
-            viewing = self.me
-        elif self.mode == "ranked" and big is not None:
-            others = [p for p in self.players.values() if not p.me]
-            missing = [p for p in others if p.key not in shown]
-            if len(missing) == 1 and len(others) >= PLAYERS - 1:
-                viewing = missing[0]
-            elif not missing and len(others) >= PLAYERS - 1:
-                viewing = self.me
-        if self.phase not in ("planning", "combat"):
-            viewing = None  # carousel, choices: nobody's board
-        self.viewing = None if viewing is None else viewing.key
-        # My health and level only in planning on my own board: in an away combat my units are
-        # on the host's board and the big entry is the host.
-        if viewing is self.me and self.phase == "planning" and big is not None:
-            h = big.get("health") or {}
+        # My units on screen (bars in my colour, anywhere: in a fight they leave my half): my board
+        # is the one shown, or my fight is.
+        mine = [u for u in units if u["side"] == "mine" and not u.get("probe")]
+        on_screen = self.phase in ("planning", "combat") and (self.mode == "tockers" or bool(mine))
+        self.on_screen = on_screen
+        big = self._read_list(reads, home=on_screen and self.phase == "planning")
+        # My health and level only in planning on my own board: in an away combat the big entry
+        # is the host.
+        if on_screen and self.phase == "planning":
+            h = (big or {}).get("health") or {}
             if h.get("certain"):
                 self.me.health = h["value"]
-        if viewing is self.me and self.phase == "planning":
             lv, rh = reads.get("level") or {}, reads.get("health") or {}
             if lv.get("certain"):
                 self.me.level = lv["value"]
             if rh.get("certain"):
                 self.me.health = rh["value"]
-        # Minions: enemies in a PvE round.
-        if kind == "pve":
+        if kind == "pve" and self.phase == "planning":
             n = sum(1 for u in units if u["side"] == "enemy")
-            if self.phase == "planning" and n:
+            if n:
                 self.minions = n
-        if self.phase == "planning" and viewing is not None:
-            if viewing is self.me:
-                self._observe(self.me, units, "mine", now)
-                aug = reads.get("augments") or {}
-                tiles = aug.get("augments") or []
-                if tiles and all(a.get("certain") for a in tiles):
-                    self.me.augments = [a.get("value") for a in tiles]
-                shop = reads.get("shop") or {}
-                slots = shop.get("slots") or []
-                if (reads.get("calibration") or {}).get("panel") and slots and all(s.get("certain") or s.get("value") is None for s in slots):
-                    self.shop = [s.get("value") for s in slots]
-                    if self.round:
-                        self.shops[self.round] = self.shop
-            elif kind not in ("pve",):
-                self._observe(viewing, units, "enemy", now)
-                bench = reads.get("bench") or []
-                if bench and all(b.get("certain") or b.get("empty") for b in bench):
-                    viewing.items = [b["value"] for b in bench if b.get("value")]
-        return self.to_json(now)
+        if on_screen:
+            # The board only in planning (units move in combat; a frame that already shows a sign
+            # of combat is left out too); the bench in both.
+            self._observe(units, board=self.phase == "planning" and self.combat_seen == 0)
+        if on_screen and self.phase == "planning":
+            self._augments(reads)
+        slots = (reads.get("shop") or {}).get("slots") or []
+        if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
+            if all(s.get("certain") or s.get("value") is None for s in slots):
+                self.shop = [s.get("value") for s in slots]
+        return self.to_json()
 
-    def to_json(self, now: float) -> dict:
-        others = sorted((p for p in self.players.values() if not p.me), key=lambda p: p.order)
+    def to_json(self) -> dict:
+        others = sorted(self.players.values(), key=lambda p: p.order)
+        if any(p.home for p in others):
+            others = [p for p in others if p.home]  # never listed on my board's view: me, or a misread
         return {
             "mode": self.mode,
             "round": self.round,
             "roundType": round_type(self.round, self.mode or "ranked"),
             "phase": self.phase,
-            "phaseSeconds": None if self.round_since is None else round(now - self.round_since, 1),
-            "viewing": self.viewing,
-            "me": self.me.to_json(now),
-            "opponents": [p.to_json(now) for p in others],
+            "onScreen": self.on_screen,
+            "me": self.me.to_json(),
+            "opponents": [p.to_json() for p in others],
             "shop": self.shop,
             "minions": self.minions,
         }

@@ -100,22 +100,34 @@ class ItemReader:
         if region is None:
             return []
         img = region.image
-        b, g, r = (img[:, :, c].astype(np.int16) for c in range(3))
+        # Masks as 0/1 uint8 from OpenCV's range checks and saturating differences (x - y > k <=>
+        # cv2.subtract(x, y) > k for k >= 0), never widening the board to int16: 3x faster.
+        img3 = np.ascontiguousarray(img[:, :, :3])
+        b, g, r = cv2.split(img3)
+        sub = cv2.subtract
+
+        def above(x, k):  # x > k, as 0/1
+            return cv2.threshold(x, k, 1, cv2.THRESH_BINARY)[1]
+
+        def box(lo_bgr, hi_bgr):  # every channel inside its range, as 0/1
+            return cv2.inRange(img3, lo_bgr, hi_bgr) & 1
+
         lo, hi = L.BAR_FRAME_RGB_MIN, L.BAR_FRAME_RGB_MAX
         # The navy frame, loosened: rescaled screenshots blend its thin lines with what's next to
         # them. Plus the fill (green, red) and the mana line (blue), so a bar is one solid blob.
-        navy = (r <= hi[0] + 2) & (g <= hi[1] + 14) & (b >= lo[2] - 12) & (b <= hi[2] + 20) & (b >= r + 18)
+        b_r = sub(b, r)
+        navy = box((max(0, lo[2] - 12), 0, 0), (min(255, hi[2] + 20), min(255, hi[1] + 14), min(255, hi[0] + 2))) & above(b_r, 17)
         if compressed:
-            navy |= (r < 40) & (g < 70) & (b < 70)
-        green = (g > 110) & (g > r + 60) & (g > b + 60)
-        red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
+            navy |= box((0, 0, 0), (69, 69, 39))
+        green = box((0, 111, 0), (255, 255, 255)) & above(sub(g, r), 60) & above(sub(g, b), 60)
+        red = box((0, 0, 91), (39, 39, 255))  # the fill is nearly pure red; the floor isn't
         team = TEAM_FILLS.get("purple" if purple else mine)
         if team is not None:
-            green = green | team(r, g, b)
+            green = green | team(r.astype(np.int16), g.astype(np.int16), b.astype(np.int16)).astype(np.uint8)
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
         # and without this test merged every bar into the floor (Game 3, blue arena).
-        blue = (b > 140) & (b > r + 90) & (g > r + 45)
-        solid = cv2.morphologyEx((navy | green | red | blue).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        blue = box((141, 0, 0), (255, 255, 255)) & above(b_r, 90) & above(sub(g, r), 45)
+        solid = cv2.morphologyEx(navy | green | red | blue, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         bar_w, bar_h = L.BAR_W * REF, L.BAR_H * REF
         # Candidates: a bar is wide in every row; units' bodies (which share the fill colours)
         # aren't. Opening with a wide flat kernel keeps only runs at least half a bar wide. It also
@@ -213,7 +225,9 @@ class ItemReader:
                     break  # items fill from the left: the first empty spot ends the row
                 pad = 0.2 * size
                 crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
-                items.append(_item_read(self.unit_icons.rank(crop, top=TOP), frame.aspect_supported, self.unit_icons.lookalikes, spot=k))
+                # Keyed by where the icon is: an unchanged icon isn't matched again.
+                matches = self.unit_icons.rank(crop, top=TOP, key=f"u{round(x0 / 4)},{round(top / 4)}")
+                items.append(_item_read(matches, frame.aspect_supported, self.unit_icons.lookalikes, spot=k))
             wx, wy = bar["window"]
             sx, sy = region.to_window(bar["right"] - L.UNIT_FROM_BAR_RIGHT * REF, bar["top"] + L.UNIT_BELOW_BAR_TOP * REF)
             units.append(

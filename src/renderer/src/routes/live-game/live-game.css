@@ -329,15 +329,6 @@
   flex-wrap: wrap;
 }
 
-.lg-board__back {
-  gap: var(--sp-1);
-}
-
-.lg-board__back svg {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-}
-
 .lg-board__hexes {
   display: flex;
   justify-content: center;
@@ -349,16 +340,33 @@
   --hex-gap: 0.5rem;
 }
 
-.lg-bench {
-  display: flex;
+/* Bench and shop: rows of tokens under the board, their labels in a column of their own. */
+.lg-rows {
+  display: grid;
+  grid-template-columns: var(--live-row-label) auto;
   justify-content: center;
-  gap: var(--sp-2);
+  align-items: center;
+  gap: var(--sp-4) var(--sp-3);
   padding-top: var(--sp-4);
   border-top: var(--line) solid var(--hairline-color);
 }
 
-.lg-bench__slot {
+.lg-rows__label {
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--w-bold);
+  text-transform: uppercase;
+}
+
+.lg-tokens {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.lg-token {
   position: relative;
+  display: grid;
+  place-items: center;
   width: var(--live-bench-w);
   height: var(--live-bench-w);
   flex: none;
@@ -367,12 +375,17 @@
   background: var(--cost-fill);
 }
 
-.lg-bench__slot[data-empty] {
+/* An unknown unit: no cost colour. */
+.lg-token:not([data-cost]) {
+  background: var(--glass-border);
+}
+
+.lg-token[data-empty] {
   background: var(--field-bg);
   border: var(--line) solid var(--glass-border);
 }
 
-.lg-bench__slot .art {
+.lg-token .art {
   display: block;
   width: 100%;
   height: 100%;
@@ -380,20 +393,31 @@
   object-fit: cover;
 }
 
-.lg-bench__stars {
+.lg-token__stars,
+.lg-token__cost {
   position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
   padding: 0 var(--sp-1);
   border-radius: var(--r-pill);
   background: var(--float-bg);
-  color: var(--c-gold);
   font-size: var(--fs-tiny);
   line-height: var(--lh-body);
 }
 
-.lg-bench__items {
+.lg-token__stars {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--c-gold);
+}
+
+.lg-token__cost {
+  right: 0;
+  bottom: 0;
+  transform: translate(25%, 25%);
+  color: var(--c-ink);
+}
+
+.lg-token__items {
   position: absolute;
   bottom: calc(var(--sp-1) * -1);
   left: 50%;
@@ -401,10 +425,41 @@
   transform: translateX(-50%);
 }
 
-.lg-bench__item {
+.lg-token__item {
+  display: block;
   width: calc(var(--live-bench-w) / 3.4);
   height: calc(var(--live-bench-w) / 3.4);
   border-radius: var(--r-item-sm);
+}
+
+/* A unit the model can't name. */
+.lg-unknown {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-item-sm);
+  background: var(--field-bg);
+  color: var(--c-ink-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+}
+
+/* An item or augment read that isn't sure yet: dimmed (the augment also says "Unverified"). */
+.lg-unit-item {
+  display: contents;
+}
+
+.lg-unit-item[data-unsure] > *,
+.lg-aug[data-unsure] > :first-child {
+  opacity: var(--live-unsure-opacity);
+}
+
+.lg-tag {
+  flex: none;
+  margin-left: auto;
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
 }
 
 /* Numbers: one line each, label left, value right. */
@@ -489,107 +544,45 @@
   color: var(--c-ink-3);
 }
 
-/* Shop: the 5 cards' art with name and cost. */
-.lg-shop__cards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--sp-3);
-  margin-top: var(--sp-3);
-}
-
-.lg-shop__card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: var(--live-shop-h);
-  overflow: hidden;
-  border-radius: var(--r-tile);
-  background: var(--cost-fill);
-  padding: var(--ring-hex);
-}
-
-.lg-shop__card[data-empty] {
-  background: var(--field-bg);
-  border: var(--line) solid var(--glass-border);
-}
-
-.lg-shop__card .art {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  object-fit: cover;
-  object-position: right;
-  border-radius: var(--r-item);
-}
-
-.lg-shop__name {
-  position: absolute;
-  left: var(--sp-2);
-  bottom: var(--sp-1);
-  right: var(--sp-6);
-  color: var(--c-ink);
-  font-size: var(--fs-sm);
-  font-weight: var(--w-bold);
-  text-shadow: var(--live-name-shadow);
-}
-
-.lg-shop__cost {
-  position: absolute;
-  right: var(--sp-2);
-  bottom: var(--sp-1);
-  color: var(--c-ink);
-  font-size: var(--fs-sm);
-}
-
-/* Opponents: one small card each; the pressed one's board is shown above. */
+/* The other players: one line each (name, level, health). */
 .lg-opps__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--live-opp-w), 1fr));
-  gap: var(--sp-3);
+  gap: var(--sp-2) var(--sp-3);
   margin-top: var(--sp-3);
 }
 
 .lg-opp {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
+  align-items: center;
+  gap: var(--sp-2);
   min-width: 0;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-tile);
   background: var(--field-bg);
   border: var(--line) solid var(--glass-border);
   color: var(--c-ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.lg-opp:hover {
-  border-color: var(--chip-border);
-}
-
-.lg-opp[aria-pressed='true'] {
-  border-color: var(--c-paper);
+  font-size: var(--fs-sm);
 }
 
 .lg-opp[data-dead] {
-  opacity: 0.45;
-}
-
-.lg-opp__head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-width: 0;
-  font-weight: var(--w-bold);
-  font-size: var(--fs-body);
+  opacity: var(--live-unsure-opacity);
 }
 
 .lg-opp__name {
   flex: 1;
   min-width: 0;
+  font-weight: var(--w-bold);
+}
+
+.lg-opp__level {
+  flex: none;
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
 }
 
 .lg-opp__hp {
+  flex: none;
   color: var(--c-ink-2);
 }
 
@@ -605,39 +598,3 @@
 .lg-opp[data-team='purple'] { --team: var(--team-purple); }
 .lg-opp[data-team='cyan'] { --team: var(--team-cyan); }
 .lg-opp[data-team='pink'] { --team: var(--team-pink); }
-
-.lg-opp__meta {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  min-width: 0;
-  color: var(--c-ink-3);
-  font-size: var(--fs-xs);
-}
-
-.lg-opp__units {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-0);
-  min-height: var(--live-opp-unit);
-  align-items: center;
-}
-
-.lg-opp__unit {
-  width: var(--live-opp-unit);
-  height: var(--live-opp-unit);
-  padding: var(--line);
-  border-radius: var(--r-item-sm);
-  background: var(--cost-fill);
-}
-
-.lg-opp__unit .art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--r-item-sm);
-}
-
-.lg-opp__units .lg-none {
-  font-size: var(--fs-xs);
-}

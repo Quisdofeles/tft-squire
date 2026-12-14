@@ -20,6 +20,7 @@ from .numbers import NumberReader
 from .players import PlayerListReader
 from .shop import ShopReader
 from .topbar import TopBarReader
+from .units import probe_bench
 
 SET_ID = "set-19"
 REF = L.REF_H
@@ -58,6 +59,10 @@ class Reader:
         #: The game mode (layout.MODES), worked out from the frames (calibrate) and kept while
         #: they can't tell (the bottom panel hidden: carousel, augment choice).
         self.mode = "ranked"
+        #: Bench squares to read without bars (units.probe_bench), set by the engine from the
+        #: tracker: all of them in combat (the bench's bars are hidden then), else the ones it has
+        #: a unit in (the bars go a moment before combat is told).
+        self.bench_probe: set[int] = set()
 
     def calibrate(self, frame: Frame) -> dict:
         """Which mode's layout this frame has. The bottom panel (Buy XP, Reroll, the gold coin)
@@ -139,6 +144,8 @@ class Reader:
                     health = big["health"]
                 else:
                     health = read(None, 0.0, reason="my health isn't on screen")
+            if self.bench_probe:
+                units = units + probe_bench(frame.regions.get("board"), self.champions, units, self.bench_probe)
             out.update(
                 gold=self.gold.read(frame),
                 level=self.numbers.level(frame),

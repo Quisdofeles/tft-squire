@@ -495,9 +495,10 @@ class LiveService {
       const d = JSON.parse(readFileSync(fake, 'utf8')) as Pick<LiveState['game'], 'processes' | 'windows' | 'pickedHwnd' | 'pickReason'>
       this.set({ game: { ...this.state.game, ...d }, capturedHwnd: d.pickedHwnd })
     }
-    // The engine's tracker shows a unit once it's been read the same way a few times
-    // (engine/squire_engine/tracker.py CONFIRM): read the still picture that often.
-    for (let i = 0; i < 4; i++) await this.read(width, height, regions)
+    // The engine's tracker shows a unit once it's been read the same way a few times, and combat
+    // takes a few frames to tell (engine/squire_engine/tracker.py CONFIRM, COMBAT_SEEN; the match
+    // start resets it after the first read): read the still picture that often.
+    for (let i = 0; i < 8; i++) await this.read(width, height, regions)
   }
 
   // ---- state --------------------------------------------------------------------------------

@@ -51,6 +51,10 @@ export interface LiveUnit {
   zone: 'board' | 'bench'
   hex: [number, number] | null
   benchSlot: number | null
+  /** A bench square read without a bar (combat hides the bench's bars): no bar, position, stars
+   *  or items; `empty` = nothing stands there. */
+  probe?: boolean
+  empty?: boolean
 }
 
 /** One shop card: the champion on it (empty = bought, or the Sell panel while dragging a unit). */
@@ -127,11 +131,20 @@ export interface LivePlayerEntry {
 export type LiveGamePhase = 'planning' | 'combat' | 'carousel' | 'choice' | 'unknown'
 
 /** A unit the tracker has confirmed (read the same way a few times, in planning). */
+/** An item on a unit, or an augment: a sure read, or the best guess while it's unverified (label:
+ *  what it could be, for look-alikes: "Trade Sector or Trade Sector+"). */
+export interface LiveTrackedMark {
+  id: string | null
+  certain: boolean
+  label: string | null
+}
+
 export interface LiveTrackedUnit {
-  champion: string
+  /** null = a unit stands here but the model can't tell which champion (shown as unknown). */
+  champion: string | null
   stars: number
-  items: string[]
-  /** Board units: the hex on the owner's half, [row, col], row 0 = the far row. */
+  items: LiveTrackedMark[]
+  /** Board units: the hex on my half, [row, col], row 0 = the far row. */
   hex?: [number, number]
   /** Bench units: the square, 0-8 from the left. */
   slot?: number
@@ -140,7 +153,7 @@ export interface LiveTrackedUnit {
 export interface LiveTrackedPlayer {
   key: string
   /** As read (OCR, any language); null = not read yet (ranked never shows my own name while I
-   *  look at my board). */
+   *  look at my board: it's learnt when I scout or at a carousel). */
   name: string | null
   me: boolean
   team: string | null
@@ -149,28 +162,23 @@ export interface LiveTrackedPlayer {
   alive: boolean
   /** Place in the player list (sorted by health). */
   order: number
-  board: LiveTrackedUnit[]
-  bench: LiveTrackedUnit[]
-  /** Their item bench, when scouted. */
-  items: string[]
-  augments: (string | null)[]
-  /** When their board was last on screen: the round, and seconds ago. */
-  seenRound: string | null
-  seenAgo: number | null
+  /** Mine only (other players' boards aren't tracked). */
+  board?: LiveTrackedUnit[]
+  bench?: LiveTrackedUnit[]
+  augments?: LiveTrackedMark[]
 }
 
 export interface LiveGame {
   mode: LiveMode | null
   round: string | null
   roundType: 'pvp' | 'pve' | 'carousel' | 'augment' | null
+  /** From the round number and the units on screen, never the timer (it's only shown). */
   phase: LiveGamePhase
-  /** Seconds since the round started. */
-  phaseSeconds: number | null
-  /** Whose board is on screen: "me", an opponent's key, or null (unknown / nobody's). */
-  viewing: string | null
+  /** My board (or my fight) is on screen in this frame. */
+  onScreen: boolean
   me: LiveTrackedPlayer
   opponents: LiveTrackedPlayer[]
-  /** The last shop seen in planning (champion ids, null = empty card). */
+  /** The last shop seen (champion ids, null = empty card). */
   shop: (string | null)[]
   /** Enemies of the current PvE round (minions and monsters, not champions). */
   minions: number

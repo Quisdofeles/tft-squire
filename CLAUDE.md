@@ -10,7 +10,8 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
   and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
   app; built so far: in-game detection, the game mode (ranked / Double Up / Tocker's), gold, level,
   XP, health, round, timer and phase, items, augments, units and the shop, every player's name,
-  health and level, and steady boards for me and every scouted opponent (see "Live game").
+  health and level, and my steady board and bench (see "Live game"; other players' boards are
+  set aside for now).
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -80,7 +81,7 @@ src/renderer/src/
                             dev (Dev mode page: the draft's changes, Publish, Discard, Lock;
                             only while unlocked); help is title-only for now; settings has
                             Live capture; live-game: the match view (GameView.tsx: boards,
-                            numbers, augments, items, traits, shop, opponents), dev mode adds
+                            numbers, augments, items, traits, shop, players), dev mode adds
                             the raw reads
     capture/                the hidden Live game capture window's page (capture.html)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
@@ -663,17 +664,18 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 ## Live game
 
 The Live Feed so far: is a TFT game running, which mode, and the game as it's seen: my numbers,
-board, bench, items, augments, traits and shop, and every opponent (name, health, level, their
-board as last scouted).
+board, bench, items, augments, traits and shop, and every other player (name, health, level).
+Other players' boards are set aside for now (the owner's call, 2026-12-14): my board first.
 
 - **The page** (`routes/live-game/`): outside a match, where the player is (closed / TFT open /
   lobby) and what's needed (Live capture). In a match: `GameView.tsx`, cards like the other
-  pages: the board on screen (the Comp overview's hex board, the bench of 9 under it; a PvE
-  round shows a minion token with the count), my numbers (gold, level, XP, health, round,
-  timer), augments, item bench, traits (computed from the board with the app's trait maths),
-  the shop, and a card per opponent (name, health, level, units seen, "seen in 3-2, 40 s ago";
-  Double Up: team colour, `--team-*` tokens). Clicking an opponent shows their board in the same
-  cards; "Back to my board" returns. The header's chips add "Ranked · 3-2 · Planning". Dev mode
+  pages: one card with my board (the Comp overview's hex board, items on each unit), and under
+  it two rows of tokens: the bench (9) and the shop (5, cost in the corner); a PvE round shows a
+  minion token with the count. Beside it my numbers (gold, level, XP, health, round; the game's
+  timer only as a cue), augments, item bench, traits (computed from the board with the app's
+  trait maths); under it a one-line card per player (name, level, health; Double Up: team
+  colour, `--team-*` tokens). A unit the model can't name shows as "?"; an unsure item or
+  augment is dimmed ("Unverified"). The header's chips add "Ranked · 3-2 · Planning". Dev mode
   adds the status card, the raw reads of the last frame (every read with its confidence), the
   Capture card and the Windows card.
 
@@ -759,15 +761,24 @@ board as last scouted).
   name. Double Up: shared team health, my name in gold, team bracket colours, and my units'
   health bars in my team's colour.
 - **Game tracker** (`engine/squire_engine/tracker.py`, in every `read` answer as `game`; the
-  app sends `reset` when a match starts or ends): phase (planning from a new round number until
-  the timer first jumps up; carousel at 1-1 and every x-4 from stage 2; "choice" while a "Choose
-  One" overlay is up, `choice.py`), whose board is on screen (my units = mine; ranked: the known
-  player missing from the small entries), and steady boards: only in planning, only for the
-  board on screen, a champion shows after 3 matching sure reads, is replaced only the same way
-  and is cleared after 6 frames with its slot empty; combat never changes a board. Opponents'
-  boards stay theirs after the camera leaves. PvE enemies are "minions" (`assets/set-19/minion.png`,
-  CommunityDragon's TFT stage icon), never given to a player. Double Up: only my own board is
-  attributed so far. The fixture harness reads its still picture 4 times so the board confirms.
+  app sends `reset` when a match starts or ends). **The game's timer is never used for anything**
+  (it speeds up, slows down and restarts; the owner's call, 2026-12-14): it's only shown. Phase:
+  planning from a new round number; combat once the units show it 2 frames in a row (PvP: any
+  enemy bar next to my units; PvE: a minion on my half or my unit out on the far half); carousel
+  at 1-1 and every x-4 from stage 2; "choice" while a "Choose One" overlay is up (`choice.py`).
+  My board changes only in planning; **my bench in planning and combat**: combat hides the
+  bench's health bars, so the engine then reads each bench square with the champion model at
+  its usual bar spot (`units.probe_bench`: empty squares read ~0.1, units ~0.8; also for squares
+  with a unit in planning, whose bar goes a moment before combat shows). A champion shows after
+  2 sure reads in a row, is replaced the same way, leaves after 3 frames with its spot empty; a
+  shown unit the reads keep calling someone else for 8 frames, or a unit never read surely,
+  shows as unknown ("?") rather than wrong. Items on units and augments update one by one (sure
+  reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
+  is on screen: a name only ever listed away from it (scouting) is mine; until then "You".
+  PvE enemies are "minions" (`assets/set-19/minion.png`, CommunityDragon's TFT stage icon).
+  Reads are ~110 ms at 1440p (the bar finder ~30 ms; the champion model and item matching skip
+  units unchanged since the last frame), so ~7-8 a second at most. The fixture harness reads
+  its still picture 8 times so the board confirms.
 - **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
   game's Beaufort font; level, XP, health and round the same way (`numbers.py`; XP in Gill Sans):
@@ -816,9 +827,10 @@ the mode from pixels and use that mode's zones (done: "Modes and calibration" ab
 far: 1 (round, phase; the round icons' types come from the round number), 2 (my item bench;
 a scouted player's item bench; traits computed from the board, not read from the panel), 3
 (names, health, level, with memory), 5 (level, XP, gold, the shop; not yet streak or odds), 6
-and 7 (boards and benches, mine and scouted, planning only), 8 (my augments; not yet the
+and 7 (my board in planning, my bench in planning and combat; other players' boards set
+aside), 8 (my augments; not yet the
 opponent's right-hand row or telling look-alikes apart by round), 10 (green / red, Double Up's
-team colours). Not yet: 4 (champion overview), 9 (opponent gold), Double Up scouting.
+team colours). Not yet: 4 (champion overview), 9 (opponent gold), other players' boards.
 
 1. **Round and phase** (top bar): the stage-round ("3-2") and the row of round icons: card =
    augment round, crossed swords = combat, round gear / star = carousel, creature face (usually

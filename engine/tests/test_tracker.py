@@ -1,4 +1,4 @@
-"""The game tracker (tracker.py): phases from the round and timer, and steady boards."""
+"""The game tracker (tracker.py): phases from the round and the units, and my steady board."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import cv2
 from conftest import FIXTURES
 from squire_engine.frame import Frame
 from squire_engine.reader import Reader
-from squire_engine.tracker import CONFIRM, EXPIRE, Tracker, round_type
+from squire_engine.tracker import COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, Tracker, round_type
 
 
 def sure(v, **kw):
@@ -43,6 +43,10 @@ def frame(round_="2-1", timer=20, units=(), mode="ranked", **extra):
     }
 
 
+#: An enemy bar next to my units: a fight.
+FIGHT = [unit("DA_Garen19", side="enemy")]
+
+
 def test_round_types():
     assert round_type("1-1", "ranked") == "carousel"
     assert round_type("1-4", "ranked") == "pve"  # stage 1 has no x-4 carousel
@@ -53,17 +57,25 @@ def test_round_types():
     assert round_type("1-7", "tockers") == "pve"
 
 
-def test_planning_then_combat_by_timer():
+def test_combat_from_units_never_the_timer():
     t = Tracker()
-    for i, tm in enumerate((25, 20, 15, 2)):
-        g = t.update(frame("3-3", tm), now=i)
-        assert g["phase"] == "planning"
-    g = t.update(frame("3-3", 4), now=10)  # the timer restarts: planning is over
-    assert g["phase"] == "combat"
-    g = t.update(frame("3-3", 28), now=14)
-    assert g["phase"] == "combat"
-    g = t.update(frame("3-5", 30), now=60)  # a new round: planning again
-    assert g["phase"] == "planning"
+    mine = [unit("DA_Jinx19", hex=[3, 2])]
+    # The timer jumps up and down: it means nothing.
+    for i, tm in enumerate((25, 20, 30, 2, 28)):
+        assert t.update(frame("3-3", tm, units=mine), now=i)["phase"] == "planning"
+    fight = mine + [unit("DA_Vi19", side="enemy")]
+    assert t.update(frame("3-3", 20, units=fight))["phase"] == "planning"  # one frame isn't enough
+    assert t.update(frame("3-3", 20, units=fight))["phase"] == "combat"
+    assert t.update(frame("3-3", 20, units=mine))["phase"] == "combat"  # until the round changes
+    assert t.update(frame("3-5", 30, units=mine))["phase"] == "planning"
+    # PvE: minions stand on the far half in planning; on my half they're fighting.
+    t = Tracker()
+    far = mine + [unit("DA_Jinx19", side="enemy")]
+    for _ in range(4):
+        assert t.update(frame("2-7", 20, units=far))["phase"] == "planning"
+    near = mine + [unit("DA_Jinx19", hex=[1, 1], side="enemy")]
+    t.update(frame("2-7", 20, units=near))
+    assert t.update(frame("2-7", 20, units=near))["phase"] == "combat"
 
 
 def test_choice_and_carousel():
@@ -74,62 +86,109 @@ def test_choice_and_carousel():
 
 def test_unit_confirmed_then_steady_then_expires():
     t = Tracker()
-    n = 0
     for _ in range(CONFIRM - 1):
-        g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2])]), now=(n := n + 1))
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2])]))
     assert g["me"]["board"] == []  # not shown before it's been read CONFIRM times
-    g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2])]), now=(n := n + 1))
+    g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2])]))
     assert [u["champion"] for u in g["me"]["board"]] == ["DA_Jinx19"]
-    # A few frames of another (or no) read don't replace it.
-    for _ in range(CONFIRM - 1):
-        g = t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])]), now=(n := n + 1))
+    # A frame of another read doesn't replace it.
+    g = t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])]))
     assert [u["champion"] for u in g["me"]["board"]] == ["DA_Jinx19"]
     # Combat never changes the board.
-    t.update(frame(timer=25), now=(n := n + 1))
     for _ in range(EXPIRE + 2):
-        g = t.update(frame(timer=20, units=[]), now=(n := n + 1))
+        g = t.update(frame(units=[unit("DA_Ahri19", bench=0)] + FIGHT))
     assert g["phase"] == "combat" and [u["champion"] for u in g["me"]["board"]] == ["DA_Jinx19"]
     # Planning, and the hex stays empty: it's cleared after EXPIRE frames.
     for _ in range(EXPIRE - 1):
-        g = t.update(frame("2-2", 20, units=[unit("DA_Vi19", bench=0)]), now=(n := n + 1))
+        g = t.update(frame("2-2", units=[unit("DA_Vi19", bench=0)]))
     assert [u["champion"] for u in g["me"]["board"]] == ["DA_Jinx19"]
-    g = t.update(frame("2-2", 19, units=[unit("DA_Vi19", bench=0)]), now=(n := n + 1))
+    g = t.update(frame("2-2", units=[unit("DA_Vi19", bench=0)]))
     assert g["me"]["board"] == []
     assert [u["champion"] for u in g["me"]["bench"]] == ["DA_Vi19"]
 
 
-def test_minions_in_pve():
+def probe(slot, champ=None, conf=0.9):
+    r = {"value": champ, "confidence": conf, "certain": conf >= 0.4}
+    return {"probe": True, "side": "mine", "zone": "bench", "hex": None, "benchSlot": slot, "champion": r, "empty": conf < 0.2}
+
+
+def test_bench_follows_moves_in_combat():
+    """Combat hides the bench's bars: its squares are read without them (probe units), and the
+    bench keeps up while the board stays as it was."""
     t = Tracker()
-    enemies = [unit("DA_Jinx19", side="enemy") for _ in range(3)]
-    g = t.update(frame("2-7", 20, units=enemies), now=0)
-    assert g["minions"] == 3
-    assert g["opponents"] == []
+    board = [unit("DA_Jinx19", hex=[3, 2])]
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=board + [unit("DA_Vi19", bench=0)]))
+    for _ in range(COMBAT_SEEN):
+        g = t.update(frame(units=board + [unit("DA_Vi19", bench=0)] + FIGHT))
+    assert g["phase"] == "combat"
+    # Vi moved from square 0 to 4 mid-fight; the board's units are off their hexes.
+    moved = [unit("DA_Jinx19", hex=None)] + FIGHT + [probe(0, "DA_Kobuko19", 0.08), probe(4, "DA_Vi19")]
+    for _ in range(max(CONFIRM, EXPIRE)):
+        g = t.update(frame(units=moved))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(4, "DA_Vi19")]
+    assert [u["champion"] for u in g["me"]["board"]] == ["DA_Jinx19"]
+    # A square that can't be told (an unsure read) keeps what it had.
+    for _ in range(EXPIRE + 1):
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=None)] + FIGHT + [probe(4, "DA_Ahri19", 0.3)]))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(4, "DA_Vi19")]
 
 
-def test_scouted_board_goes_to_its_owner():
-    """Ranked: no units of mine on screen and one known player missing from the small entries:
-    the board is theirs (the big entry is the player on screen)."""
+def test_wrong_unit_becomes_unknown():
+    """A shown champion the reads keep calling someone else (unsure) isn't kept as it was."""
+    t = Tracker()
+    for _ in range(CONFIRM):
+        t.update(frame(units=[unit("DA_Pyke19", hex=[0, 5])]))
+    shaky = unit("DA_Kobuko19", hex=[0, 5])
+    shaky["champion"] = {"value": "DA_Kobuko19", "confidence": 0.17, "certain": False}
+    for _ in range(DOUBT):
+        g = t.update(frame(units=[shaky]))
+    assert [(u["hex"], u["champion"]) for u in g["me"]["board"]] == [([0, 5], None)]
+    # A unit that's there but never read surely shows as unknown too.
+    t = Tracker()
+    for _ in range(UNKNOWN_AFTER):
+        g = t.update(frame(units=[shaky]))
+    assert [u["champion"] for u in g["me"]["board"]] == [None]
+
+
+def test_items_and_augments_one_by_one():
+    t = Tracker()
+    u = unit("DA_Viego19", hex=[2, 4])
+    u["items"] = [sure("DA_EdgeOfNight"), sure("DA_InfinityEdge"), {"value": "DA_HandOfJusticeRadiant", "confidence": 0.05, "certain": False, "alternative": None}]
+    augs = {"augments": [sure("DA_InfinityProtection"), {"value": "DA_TradeSector", "confidence": 0.6, "certain": False, "name": "Trade Sector or Trade Sector+", "alternative": "Trade Sector+"}]}
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=[u], augments=augs))
+    items = g["me"]["board"][0]["items"]
+    assert [(i["id"], i["certain"]) for i in items] == [("DA_EdgeOfNight", True), ("DA_InfinityEdge", True), ("DA_HandOfJusticeRadiant", False)]
+    assert [(a["id"], a["certain"], a["label"]) for a in g["me"]["augments"]] == [
+        ("DA_InfinityProtection", True, None), ("DA_TradeSector", False, "Trade Sector or Trade Sector+")]
+    # A sure item stays sure through an unsure frame.
+    u2 = dict(u, items=[{"value": "DA_Bloodthirster", "confidence": 0.3, "certain": False}] + u["items"][1:])
+    g = t.update(frame(units=[u2], augments=augs))
+    assert g["me"]["board"][0]["items"][0] == {"id": "DA_EdgeOfNight", "certain": True, "label": None}
+
+
+def test_my_name_in_ranked():
+    """Ranked never lists me while my board is on screen; a gold-looking name isn't me there."""
     names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf"]
 
-    def plist(hidden=None):
-        es = [{"name": sure(n), "health": sure(90), "level": sure(6), "me": False} for n in names if n != hidden]
-        return {"entries": es, "big": {"y": 0.3, "health": sure(70 if hidden else 90)}}
+    def plist(extra=None, gold=None):
+        es = [{"name": sure(n), "health": sure(90), "level": sure(6), "me": n == gold} for n in names]
+        if extra:
+            es.insert(3, {"name": sure(extra), "health": sure(45), "level": sure(7), "me": False})
+        return {"entries": es, "big": {"y": 0.3, "health": sure(45)}}
 
     t = Tracker()
-    t.update(frame("3-3", 25, players=plist()), now=0)
-    theirs = [unit("DA_Jinx19", hex=[3, 1], side="enemy"), unit("DA_Vi19", bench=2, side="enemy")]
-    for i in range(CONFIRM):
-        g = t.update(frame("3-3", 20 - i, units=theirs, players=plist("Delta")), now=1 + i)
-    assert g["viewing"] == "delta"
-    delta = next(o for o in g["opponents"] if o["key"] == "delta")
-    assert [u["champion"] for u in delta["board"]] == ["DA_Jinx19"]
-    assert [u["champion"] for u in delta["bench"]] == ["DA_Vi19"]
-    assert g["me"]["board"] == []
-    # Back on my board: Delta's board is remembered.
-    g = t.update(frame("3-3", 10, units=[unit("DA_Ahri19", hex=[0, 0])], players=plist()), now=9)
-    assert g["viewing"] == "me"
-    delta = next(o for o in g["opponents"] if o["key"] == "delta")
-    assert [u["champion"] for u in delta["board"]] == ["DA_Jinx19"]
+    mine = [unit("DA_Ahri19", hex=[0, 0])]
+    for _ in range(3):
+        g = t.update(frame("3-3", units=mine, players=plist(gold="Bravo"), health=sure(45)))
+    assert g["me"]["name"] is None and len(g["opponents"]) == 7
+    # Scouting (none of my units on screen): my name is in the list.
+    for _ in range(3):
+        g = t.update(frame("3-3", units=[], players=plist(extra="Hotel")))
+    assert g["me"]["name"] == "Hotel"
+    assert sorted(o["name"] for o in g["opponents"]) == sorted(names)
+    assert g["me"]["health"] == 45
 
 
 def test_fixture_frames_build_a_board(paths):

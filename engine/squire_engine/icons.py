@@ -167,5 +167,7 @@ class IconLibrary:
         results.sort(key=lambda m: m.score, reverse=True)
         results = results[:top]
         if key is not None:
+            if len(self._cache) > 2000:
+                self._cache.clear()  # keys by position (units' items) pile up over a game
             self._cache[key] = (_thumb(crop), results)
         return results

@@ -59,7 +59,7 @@ export default function LiveGamePage() {
         ]}
       />
       {live && game && live.reads ? (
-        <GameView reads={live.reads} game={game} now={now} readAt={live.readAt} />
+        <GameView reads={live.reads} game={game} />
       ) : (
         <section className="card live__card">
           {live ? <Status live={live} /> : <p className="live__muted">Starting…</p>}
@@ -184,7 +184,7 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   const bench = r.bench.filter((b) => !b.empty || b.held)
   const units = r.units ?? []
   const board = units.filter((u) => u.side === 'mine' && u.zone === 'board')
-  const benchUnits = units.filter((u) => u.side === 'mine' && u.zone === 'bench').sort((a, b) => (a.benchSlot ?? 0) - (b.benchSlot ?? 0))
+  const benchUnits = units.filter((u) => u.side === 'mine' && u.zone === 'bench' && !u.empty).sort((a, b) => (a.benchSlot ?? 0) - (b.benchSlot ?? 0))
   const enemies = units.filter((u) => u.side !== 'mine')
   const shop = r.shop?.slots ?? []
   return (
@@ -294,7 +294,7 @@ function UnitRows({ label, units, none, icons }: { label: string; units: LiveUni
             )}
             <span className="live__muted mono">{unitText(u)}</span>
             <div className="live__items">
-              {u.items.map((it) => (
+              {(u.items ?? []).map((it) => (
                 <ItemRead key={it.spot} read={it} icons={icons} />
               ))}
             </div>

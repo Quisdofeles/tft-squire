@@ -330,11 +330,10 @@ html {
   --live-hex-w: 4.25rem; /* Live game: board hexes */
   --live-bench-w: 3.75rem; /* Live game: one bench square */
   --live-tile: 2.25rem; /* Live game: item and augment icons in the side cards */
-  --live-opp-w: 11.5rem; /* Live game: smallest opponent card */
-  --live-opp-unit: 1.5rem; /* Live game: an opponent card's unit icons */
-  --live-shop-h: 5.5rem; /* Live game: a shop card's art */
+  --live-opp-w: 13rem; /* Live game: smallest player card (one line) */
   --live-minion: 1.5rem; /* Live game: the minion token in the board's head */
-  --live-name-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); /* Live game: names over shop art */
+  --live-row-label: 3rem; /* Live game: the Bench / Shop labels left of their tokens */
+  --live-unsure-opacity: 0.5; /* Live game: an unverified item or augment, an eliminated player */
   /* Double Up team colours (the player list's brackets): game meaning, like cost and tiers. */
   --team-yellow: #f2c230;
   --team-purple: #8a3cf0;

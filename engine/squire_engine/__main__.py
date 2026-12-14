@@ -186,6 +186,8 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             if len(data) != w * h * 4:
                 raise ValueError(f"region {spec.get('name')}: expected {w * h * 4} bytes, got {len(data)}")
             crops[spec["name"]] = np.frombuffer(data, dtype=np.uint8).reshape(h, w, 4)
+        # Bench squares to read without bars (combat hides them).
+        reader.bench_probe = TRACKER.probe_slots()
         reads = reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
         reads["game"] = TRACKER.update(reads)
         return reads
