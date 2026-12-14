@@ -167,7 +167,7 @@ function captureText(live: LiveState): string {
   if (live.fixture) return `Test screenshot: ${live.fixture}`
   switch (live.capture) {
     case 'running':
-      return 'Reading the TFT window about 2 times a second'
+      return `Capturing the TFT window ${live.rate} times a second`
     case 'waiting':
       return 'On, waiting for the TFT window'
     case 'error':

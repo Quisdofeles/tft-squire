@@ -97,13 +97,15 @@ function BoardCard({ game, reads }: { game: LiveGame; reads: LiveReads }) {
                 <>
                   {c ? (
                     <span
-                      className="hex-cell__art"
+                      className="hex-cell__art lg-champ"
+                      data-unsure={!u.certain || undefined}
                       role="img"
-                      aria-label={`${c.name}, ${u.stars}-star`}
+                      aria-label={`${c.name}, ${u.stars}-star${u.certain ? '' : ', unverified'}`}
                       onPointerEnter={() => hover.enter(`${row}:${col}`)}
                       onPointerLeave={hover.leave}
                     >
                       <ChampionArt champion={c} variant="portrait" />
+                      {!u.certain && <span className="lg-champ__unsure">?</span>}
                     </span>
                   ) : (
                     <Unknown />
@@ -171,8 +173,15 @@ function BenchToken({ unit }: { unit: LiveTrackedUnit | undefined }) {
   if (!unit) return <span className="lg-token" data-empty />
   const c = unit.champion ? lk.champions.get(unit.champion) : undefined
   return (
-    <span className="lg-token" data-cost={c?.cost} role="img" aria-label={c ? `${c.name}, ${unit.stars}-star` : 'Unknown unit'}>
+    <span
+      className="lg-token lg-champ"
+      data-cost={c?.cost}
+      data-unsure={(c && !unit.certain) || undefined}
+      role="img"
+      aria-label={c ? `${c.name}, ${unit.stars}-star${unit.certain ? '' : ', unverified'}` : 'Unknown unit'}
+    >
       {c ? <ChampionArt champion={c} variant="portrait" /> : <Unknown />}
+      {c && !unit.certain && <span className="lg-champ__unsure">?</span>}
       {c && unit.stars > 1 && <span className="lg-token__stars mono">{'★'.repeat(Math.min(3, unit.stars))}</span>}
       {unit.items.length > 0 && (
         <span className="lg-token__items">

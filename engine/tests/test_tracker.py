@@ -7,7 +7,7 @@ import cv2
 from conftest import FIXTURES
 from squire_engine.frame import Frame
 from squire_engine.reader import Reader
-from squire_engine.tracker import COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, Tracker, round_type
+from squire_engine.tracker import COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, WEAK_CONFIRM, Tracker, round_type
 
 
 def sure(v, **kw):
@@ -149,6 +149,15 @@ def test_wrong_unit_becomes_unknown():
     for _ in range(UNKNOWN_AFTER):
         g = t.update(frame(units=[shaky]))
     assert [u["champion"] for u in g["me"]["board"]] == [None]
+    # Always the same answer, never sure: shown as that champion, unverified.
+    weak = unit("DA_Illaoi19", hex=[0, 3])
+    weak["champion"] = {"value": "DA_Illaoi19", "confidence": 0.22, "certain": False}
+    t = Tracker()
+    for _ in range(WEAK_CONFIRM):
+        g = t.update(frame(units=[weak]))
+    assert [(u["champion"], u["certain"]) for u in g["me"]["board"]] == [("DA_Illaoi19", False)]
+    g = t.update(frame(units=[unit("DA_Illaoi19", hex=[0, 3])]))  # one sure read verifies it
+    assert [(u["champion"], u["certain"]) for u in g["me"]["board"]] == [("DA_Illaoi19", True)]
 
 
 def test_items_and_augments_one_by_one():
@@ -182,6 +191,10 @@ def test_my_name_in_ranked():
     mine = [unit("DA_Ahri19", hex=[0, 0])]
     for _ in range(3):
         g = t.update(frame("3-3", units=mine, players=plist(gold="Bravo"), health=sure(45)))
+    # Stray text in the list's strip is never a name (the owner's 2-2: "50 0% 0%").
+    for _ in range(4):
+        g = t.update(frame("3-3", units=[], players=plist(extra="50 0% 0%")))
+    assert g["me"]["name"] is None
     assert g["me"]["name"] is None and len(g["opponents"]) == 7
     # Scouting (none of my units on screen): my name is in the list.
     for _ in range(3):

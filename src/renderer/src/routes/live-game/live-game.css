@@ -445,6 +445,26 @@
   font-size: var(--fs-lg);
 }
 
+/* A champion named the same way frame after frame but never surely: dimmed, a "?" in the middle
+   (the hex art is clipped to the hex, so not in a corner). Both holders are already positioned. */
+.lg-champ[data-unsure] .art {
+  opacity: var(--live-unsure-opacity);
+}
+
+.lg-champ__unsure {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--float-bg);
+  color: var(--c-ink);
+  font-size: var(--fs-tiny);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-body);
+}
+
 /* An item or augment read that isn't sure yet: dimmed (the augment also says "Unverified"). */
 .lg-unit-item {
   display: contents;

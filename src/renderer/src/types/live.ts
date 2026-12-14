@@ -142,6 +142,8 @@ export interface LiveTrackedMark {
 export interface LiveTrackedUnit {
   /** null = a unit stands here but the model can't tell which champion (shown as unknown). */
   champion: string | null
+  /** false = never read surely, but named the same way frame after frame: shown unverified. */
+  certain: boolean
   stars: number
   items: LiveTrackedMark[]
   /** Board units: the hex on my half, [row, col], row 0 = the far row. */

@@ -15,10 +15,12 @@ frame may change it, so the page shows a steady picture that still follows every
   CONFIRM sure reads in a row, is replaced by another confirmed the same way, and leaves after
   EXPIRE accepted frames in a row with nothing there. A unit whose reads keep naming someone else
   (DOUBT frames in a row) shows as unknown rather than staying wrong, and a unit that's there but
-  never read surely shows as unknown too. Items on a unit and augments update one by one: a sure
+  never read surely shows as unknown too, until the model names it the same way WEAK_CONFIRM
+  frames in a row (then it shows, unverified). Items on a unit and augments update one by one: a sure
   read replaces, an unsure one is kept as unverified.
 - Players: names, health and level from the player list. Ranked never shows my own name while my
-  board is on screen: a name seen only away from it (carousel, scouting, away fights) is mine.
+  board is on screen: a name seen only while I scout someone in planning is mine (stray text
+  like "50 0% 0%" is never a name).
   Other players' boards aren't tracked (for now).
 - Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials), counted.
 
@@ -40,6 +42,10 @@ EXPIRE = 3
 DOUBT = 8
 #: Frames in a row a unit is there without a sure read before it shows as unknown.
 UNKNOWN_AFTER = 4
+#: A unit the model names the same way this many frames in a row, never surely but at WEAK_FLOOR
+#: or more, shows as that champion, unverified (Illaoi with items read 0.22 in the owner's 2-2).
+WEAK_CONFIRM = 6
+WEAK_FLOOR = 0.15
 #: Star level changes after this many sure reads in a row agree.
 STAR_CONFIRM = 2
 #: Frames in a row with combat signs before combat starts.
@@ -50,6 +56,12 @@ SAME_NAME = 0.75
 PLAYERS = 8
 #: Ranked: frames a name must be seen away from my board (and never on it) to be mine.
 MY_NAME_AWAY = 3
+
+
+def plausible_name(name: str) -> bool:
+    """A player's name, not stray text read off something else in the list's strip ("50 0% 0%"):
+    two letters or more (any script), no percent signs."""
+    return "%" not in name and sum(c.isalpha() for c in name) >= 2
 
 
 def round_type(r: str | None, mode: str) -> str | None:
@@ -84,6 +96,10 @@ class Slot:
     champion: str | None = None
     #: A unit stands here (confirmed or not): shown as unknown while `champion` is None.
     present: bool = False
+    #: The champion was confirmed by sure reads (else by WEAK_CONFIRM unsure ones: unverified).
+    sure: bool = False
+    weak: str | None = None
+    weak_count: int = 0
     stars: int | None = None
     items: list[dict] = field(default_factory=list)
     candidate: str | None = None
@@ -101,14 +117,15 @@ class Slot:
         cid, sure = champ.get("value"), bool(champ.get("certain") and champ.get("value"))
         if sure:
             self.unsure = 0
+            self.weak, self.weak_count = None, 0
             if cid == self.champion:
-                self.candidate, self.count = None, 0
+                self.candidate, self.count, self.sure = None, 0, True
             else:
                 self.count = self.count + 1 if cid == self.candidate else 1
                 self.candidate = cid
                 if self.count >= CONFIRM:
                     changed = self.champion is not None
-                    self.champion, self.present = cid, True
+                    self.champion, self.present, self.sure = cid, True, True
                     self.candidate, self.count, self.doubt = None, 0, 0
                     self.star_candidate, self.star_count = None, 0
                     if changed:
@@ -116,13 +133,22 @@ class Slot:
         else:
             self.candidate, self.count = None, 0
             self.unsure += 1
+            if cid and (champ.get("confidence") or 0) >= WEAK_FLOOR:
+                self.weak_count = self.weak_count + 1 if cid == self.weak else 1
+                self.weak = cid
+            else:
+                self.weak, self.weak_count = None, 0
             if not self.present and self.unsure >= UNKNOWN_AFTER:
                 self.present = True  # something stands here that the model can't name
+            if self.champion is None and self.weak is not None and self.weak_count >= WEAK_CONFIRM:
+                # Never sure, but always the same answer: show it, unverified.
+                self.champion, self.present, self.sure = self.weak, True, False
+                self.doubt = 0
         if self.champion is not None:
             # A shown unit the reads keep calling someone else: it's probably wrong.
             self.doubt = 0 if cid == self.champion else self.doubt + 1
             if self.doubt >= DOUBT:
-                self.champion, self.stars, self.items, self.doubt = None, None, [], 0
+                self.champion, self.stars, self.items, self.doubt, self.sure = None, None, [], 0, False
         if not self.present:
             return
         stars = unit.get("stars") or {}
@@ -144,11 +170,12 @@ class Slot:
     def empty(self) -> None:
         """An accepted frame with nothing here."""
         self.candidate, self.count, self.unsure = None, 0, 0
+        self.weak, self.weak_count = None, 0
         if not self.present:
             return
         self.missing += 1
         if self.missing >= EXPIRE:
-            self.champion, self.present, self.stars, self.items = None, False, None, []
+            self.champion, self.present, self.stars, self.items, self.sure = None, False, None, [], False
             self.missing = self.doubt = 0
 
 
@@ -178,7 +205,7 @@ class Player:
             out = []
             for k, s in sorted(slots.items()):
                 if s.present:
-                    out.append({where: list(k) if isinstance(k, tuple) else k, "champion": s.champion, "stars": s.stars or 1, "items": s.items})
+                    out.append({where: list(k) if isinstance(k, tuple) else k, "champion": s.champion, "certain": s.sure, "stars": s.stars or 1, "items": s.items})
             return out
 
         out = {
@@ -237,12 +264,14 @@ class Tracker:
         best.names[name] = best.names.get(name, 0.0) + conf
         return best
 
-    def _read_list(self, reads: dict, home: bool) -> dict | None:
-        """Updates players from the list; returns the big entry."""
+    def _read_list(self, reads: dict, home: bool, away: bool) -> dict | None:
+        """Updates players from the list; returns the big entry. home: my board is on screen in
+        planning (every name listed is someone else's); away: someone else's board is (scouting
+        in planning: my own name is listed)."""
         players = reads.get("players") or {}
         for i, e in enumerate(players.get("entries") or []):
             n = e.get("name") or {}
-            if not n.get("value") or not n.get("certain"):
+            if not n.get("value") or not n.get("certain") or not plausible_name(n["value"]):
                 continue
             if e.get("me") and self.mode == "doubleup":
                 # Double Up draws my own name in gold: it joins me.
@@ -257,7 +286,7 @@ class Tracker:
             if p is not self.me:
                 if home:
                     p.home += 1
-                else:
+                elif away:
                     p.away += 1
             p.order = i
             h, lv = e.get("health") or {}, e.get("level") or {}
@@ -273,7 +302,7 @@ class Tracker:
 
     def _find_my_name(self) -> None:
         """Ranked: my name is the one never listed while my board is on screen (there I'm the big
-        entry, with no name), only away from it."""
+        entry, with no name), only while I scout someone in planning."""
         if sum(1 for p in self.players.values() if p.home > 0) < 5:
             return  # my board hasn't been seen with the list yet
         cands = [p for p in self.players.values() if p.home == 0 and p.away >= MY_NAME_AWAY]
@@ -384,7 +413,8 @@ class Tracker:
         mine = [u for u in units if u["side"] == "mine" and not u.get("probe")]
         on_screen = self.phase in ("planning", "combat") and (self.mode == "tockers" or bool(mine))
         self.on_screen = on_screen
-        big = self._read_list(reads, home=on_screen and self.phase == "planning")
+        planning = self.phase == "planning"
+        big = self._read_list(reads, home=on_screen and planning, away=planning and not on_screen)
         # My health and level only in planning on my own board: in an away combat the big entry
         # is the host.
         if on_screen and self.phase == "planning":

@@ -772,9 +772,11 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   with a unit in planning, whose bar goes a moment before combat shows). A champion shows after
   2 sure reads in a row, is replaced the same way, leaves after 3 frames with its spot empty; a
   shown unit the reads keep calling someone else for 8 frames, or a unit never read surely,
-  shows as unknown ("?") rather than wrong. Items on units and augments update one by one (sure
+  shows as unknown ("?") rather than wrong; one the model names the same way 6 frames in a row
+  (never surely, 0.15+) shows as that champion, dimmed with a "?" (unverified; counted in traits). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
-  is on screen: a name only ever listed away from it (scouting) is mine; until then "You".
+  is on screen: a name only ever listed while I scout in planning is mine (stray text like "50 0% 0%" is never
+  a name); until then "You".
   PvE enemies are "minions" (`assets/set-19/minion.png`, CommunityDragon's TFT stage icon).
   Reads are ~110 ms at 1440p (the bar finder ~30 ms; the champion model and item matching skip
   units unchanged since the last frame), so ~7-8 a second at most. The fixture harness reads

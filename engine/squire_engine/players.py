@@ -181,7 +181,9 @@ class PlayerListReader:
                 text, conf = self.text.read(crop, key=f"big:{(cy + int(oy)) // 12}")
                 digits = re.sub(r"\D", "", text)[-3:]
                 hv = int(digits) if digits and int(digits) <= 100 else None
-                big = {"y": round((cy + oy) / 1440, 4), "health": read(hv, conf if hv is not None else 0.0)}
+                # Bright sky behind the list can make a tall "line" too: one with a number wins.
+                if big is None or (hv is not None and big["health"]["value"] is None):
+                    big = {"y": round((cy + oy) / 1440, 4), "health": read(hv, conf if hv is not None else 0.0)}
                 continue
             if not NAME_RIGHT[0] <= wr <= NAME_RIGHT[1]:
                 continue  # a kill notification card or art, not a name pill
