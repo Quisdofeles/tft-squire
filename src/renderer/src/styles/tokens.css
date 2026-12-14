@@ -326,6 +326,20 @@ html {
   --live-win-col-s: 6rem; /* Live game windows table (dev): short columns (capture, PID, size, handle) */
   --live-win-col-m: 12rem; /* Live game windows table (dev): process, class, state */
   --live-icon: 2rem; /* Live game readout: item icon */
+  --live-side-w: 21rem; /* Live game: the column right of the board (stats, augments, items, traits) */
+  --live-hex-w: 4.25rem; /* Live game: board hexes */
+  --live-bench-w: 3.75rem; /* Live game: one bench square */
+  --live-tile: 2.25rem; /* Live game: item and augment icons in the side cards */
+  --live-opp-w: 11.5rem; /* Live game: smallest opponent card */
+  --live-opp-unit: 1.5rem; /* Live game: an opponent card's unit icons */
+  --live-shop-h: 5.5rem; /* Live game: a shop card's art */
+  --live-minion: 1.5rem; /* Live game: the minion token in the board's head */
+  --live-name-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); /* Live game: names over shop art */
+  /* Double Up team colours (the player list's brackets): game meaning, like cost and tiers. */
+  --team-yellow: #f2c230;
+  --team-purple: #8a3cf0;
+  --team-cyan: #2ec8e8;
+  --team-pink: #f03c9c;
   --settings-text-w: 40rem; /* Settings: explanation text measure */
   --pill-h: 1.875rem; /* page chips */
 

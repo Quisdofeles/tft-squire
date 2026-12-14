@@ -8,7 +8,9 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
   team builder, and a comp overview page (units, augments, items, conditions, stats, stages).
 - **Live Feed**: a second-screen tracker that reads the game through screenshots of its window
   and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
-  app; first step built: in-game detection, gold, level, XP, health, round, items, augments (see "Live game").
+  app; built so far: in-game detection, the game mode (ranked / Double Up / Tocker's), gold, level,
+  XP, health, round, timer and phase, items, augments, units and the shop, every player's name,
+  health and level, and steady boards for me and every scouted opponent (see "Live game").
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -30,7 +32,7 @@ Best in slot or anything saved.
 | Fontsource fonts, lucide-react icons    | Archivo / Manrope / Geist Mono bundled locally (offline + CSP). Icons through `components/icons.tsx`.                                    |
 | React Router (`HashRouter`)             | Hash URLs (`#/comps`) work when the page is loaded from a local file. In v7+ everything is in the `react-router` package.               |
 | Local JSON in `data/`                   | Game data and comps are files in the repo, read by the main process.                                                                    |
-| Python engine (`engine/`)               | Live game screen reading: numpy + OpenCV template matching, Pillow (gold digits from the game font), pytest; PyInstaller packs it into the installer. See "Live game" and engine/README.md. |
+| Python engine (`engine/`)               | Live game screen reading: numpy + OpenCV template matching, Pillow (gold digits from the game font), onnxruntime (the champion model and the text model for names), pytest; PyInstaller packs it into the installer. See "Live game" and engine/README.md. |
 
 ### Electron in one paragraph
 
@@ -77,7 +79,9 @@ src/renderer/src/
                             compositions"), builder, comp-overview, live-game, help, settings,
                             dev (Dev mode page: the draft's changes, Publish, Discard, Lock;
                             only while unlocked); help is title-only for now; settings has
-                            Live capture; live-game is a plain, temporary readout of the engine
+                            Live capture; live-game: the match view (GameView.tsx: boards,
+                            numbers, augments, items, traits, shop, opponents), dev mode adds
+                            the raw reads
     capture/                the hidden Live game capture window's page (capture.html)
     tier-list/              tabs: CompsTab (tiled + row views, comp drag and drop), RankedTab
                             (items + augments), BisTab (champion grid + detail + dev build
@@ -658,9 +662,20 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 
 ## Live game
 
-The first Live Feed step: is a TFT game running, and what are my gold, level, XP, health, round
-and items. The page is a
-plain, temporary readout; the owner designs the real one later.
+The Live Feed so far: is a TFT game running, which mode, and the game as it's seen: my numbers,
+board, bench, items, augments, traits and shop, and every opponent (name, health, level, their
+board as last scouted).
+
+- **The page** (`routes/live-game/`): outside a match, where the player is (closed / TFT open /
+  lobby) and what's needed (Live capture). In a match: `GameView.tsx`, cards like the other
+  pages: the board on screen (the Comp overview's hex board, the bench of 9 under it; a PvE
+  round shows a minion token with the count), my numbers (gold, level, XP, health, round,
+  timer), augments, item bench, traits (computed from the board with the app's trait maths),
+  the shop, and a card per opponent (name, health, level, units seen, "seen in 3-2, 40 s ago";
+  Double Up: team colour, `--team-*` tokens). Clicking an opponent shows their board in the same
+  cards; "Back to my board" returns. The header's chips add "Ranked · 3-2 · Planning". Dev mode
+  adds the status card, the raw reads of the last frame (every read with its confidence), the
+  Capture card and the Windows card.
 
 - **Engine** (`engine/`, Python, README there): a child process of the main process
   (`src/main/live/engine.ts`), JSON lines over stdin / stdout with raw pixels after frame
@@ -729,15 +744,39 @@ plain, temporary readout; the owner designs the real one later.
   with every answer; GPU from Windows' per-process GPU counters through typeperf, asked only for
   our own pids). Sampled only while the card is on screen. The engine tops out at ~7 reads a
   second (finding units on the board is ~70 ms of a ~100-140 ms read).
+- **Modes and calibration** (`Reader.calibrate`, every frame): Ranked / Normal / Hyper Roll and
+  Double Up share one HUD; Tocker's Trials moves the bottom panel (Lvl., XP, Buy XP, Reroll,
+  gold, shop) 137 px left (1440p). The capture page crops those regions at both spots
+  (`layout.CAPTURE`, `xp` + `xp@137`; the engine's `hello` sends the list), the HUD anchors are
+  scored at both, and the winner is the mode; Double Up is told by its team brackets in the
+  player list. Every reader then gets its region from that mode's spot. Window size and display
+  scaling were already handled (fractions of the client area, real pixels).
+- **Round, timer, players** (`topbar.py`, `players.py`, `ocr.py`): the round and timer are found
+  anywhere in the top bar (it changes width). The player list's names are read with a text
+  model (PaddleOCR PP-OCRv3 recognition, `models/ocr/rec.onnx`, 10.7 MB, Apache 2.0, Chinese +
+  English, onnxruntime, ~10 ms a line, cached while a line doesn't change); health and levels
+  with the game font's digits. Ranked draws the player whose board is on screen big, with no
+  name. Double Up: shared team health, my name in gold, team bracket colours, and my units'
+  health bars in my team's colour.
+- **Game tracker** (`engine/squire_engine/tracker.py`, in every `read` answer as `game`; the
+  app sends `reset` when a match starts or ends): phase (planning from a new round number until
+  the timer first jumps up; carousel at 1-1 and every x-4 from stage 2; "choice" while a "Choose
+  One" overlay is up, `choice.py`), whose board is on screen (my units = mine; ranked: the known
+  player missing from the small entries), and steady boards: only in planning, only for the
+  board on screen, a champion shows after 3 matching sure reads, is replaced only the same way
+  and is cleared after 6 frames with its slot empty; combat never changes a board. Opponents'
+  boards stay theirs after the camera leaves. PvE enemies are "minions" (`assets/set-19/minion.png`,
+  CommunityDragon's TFT stage icon), never given to a player. Double Up: only my own board is
+  attributed so far. The fixture harness reads its still picture 4 times so the board confirms.
 - **Readers**: regions are window fractions measured at 16:9 (`engine/squire_engine/layout.py`);
   other shapes are flagged and shown as uncertain. Gold = digit template matching against the
   game's Beaufort font; level, XP, health and round the same way (`numbers.py`; XP in Gill Sans):
   the level is read twice ("Lvl." bottom left and the portrait badge), sure only when both agree,
-  else uncertain with both reads shown; health is where Tocker's Trials puts it (a normal game's
-  player list isn't measured yet); items = colour template matching against the app's
+  else uncertain with both reads shown (ranked and Double Up have no portrait badge: one read,
+  at most 0.75); health: Tocker's Trials' plate, else my entry in the player list; items = colour template matching against the app's
   `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
   items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units are found by their health bars
-  (green bar = your unit, red = an enemy's), with their items under the bar, their star level
+  (green bar = your unit, or your team's colour in Double Up; red = an enemy's), with their items under the bar, their star level
   from the bar's left marker (bronze chevron 1, silver diamond 2, gold double chevron 3;
   `units.py`, `stars/*.png`) and where they stand: my bench (9 squares) or my half of the board
   (4 x 7 hexes, measured in `layout.py`; the hex is a best guess, bars sit higher on tall
@@ -750,12 +789,15 @@ plain, temporary readout; the owner designs the real one later.
   matched against the champions' Team Planner cards (the right part of the card art is that
   picture), in grey so unaffordable cards read too; empty slots are flat.
   Augments (`augments.py`): the row of tiles above the sword standard left of the board
-  (Tocker's Trials; 0-5, centred), each matched against the app's augment icons; augments that
+  (0-5, centred; the same spot in ranked), each matched against the app's augment icons; augments that
   share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are
-  read as "A or B", uncertain. A normal game's arena isn't measured yet. Every read has a
+  read as "A or B", uncertain. Every read has a
   confidence; under 0.7 it shows as uncertain.
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
-  .json of what must be read). The engine tests run every reader on each at 720p-4K.
+  .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
+  frames of the owner's Game 3 recording) and Double Up (doubleup-1-3; the names in them are the
+  owner's test accounts, no blurring needed). The engine tests run every reader on each at
+  720p-4K; `tests/test_tracker.py` checks the phases and the steady boards.
   `SQUIRE_LIVE_FIXTURE` (harness only) makes the Live game page show a fixture's reads.
 - **No Python needed on the user's PC:** the PyInstaller folder carries Python, numpy, OpenCV,
   Pillow and the C++ runtime. `scripts/engine/check-clean.mjs` (run by every build; also
@@ -770,8 +812,13 @@ bench, traits, items and augments, so later algorithms can work out the shop poo
 copies of each unit are left, roll-down odds, who is going for a 3-star). Only meta data and
 these live reads feed those algorithms (never user data). Modes: Ranked / Normal and Hyper Roll
 share one layout; Double Up (2v2) and Tocker's Trials each have their own. The engine must tell
-the mode from pixels and use that mode's zones. Everything below was measured so far only in
-Tocker's Trials (the readers in "Readers" above) and is being re-measured per mode.
+the mode from pixels and use that mode's zones (done: "Modes and calibration" above). Built so
+far: 1 (round, phase; the round icons' types come from the round number), 2 (my item bench;
+a scouted player's item bench; traits computed from the board, not read from the panel), 3
+(names, health, level, with memory), 5 (level, XP, gold, the shop; not yet streak or odds), 6
+and 7 (boards and benches, mine and scouted, planning only), 8 (my augments; not yet the
+opponent's right-hand row or telling look-alikes apart by round), 10 (green / red, Double Up's
+team colours). Not yet: 4 (champion overview), 9 (opponent gold), Double Up scouting.
 
 1. **Round and phase** (top bar): the stage-round ("3-2") and the row of round icons: card =
    augment round, crossed swords = combat, round gear / star = carousel, creature face (usually

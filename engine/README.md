@@ -1,15 +1,19 @@
 # engine: the Live game screen reader
 
 A Python program the app runs in the background. It finds the TFT window (process list and window
-info only) and reads gold, level, XP, health, round, items and augments from pictures of that
-window. Nothing else:
+info only) and reads gold, level, XP, health, round, timer, items, augments, units, the shop and
+the player list (every player's name, in any language, health and level) from pictures of that
+window, works out the game mode itself, and keeps a steady picture of the game: the phase and
+every board it has seen (tracker.py). Nothing else:
 no game memory, no game files, no Riot API, no Overwolf.
 
 ```
 engine/
   squire_engine/
-    layout.py        every screen region, as fractions of the window (measured at 16:9)
-    frame.py         a captured frame: the regions, rescaled to the 1440p reference
+    layout.py        every screen region, as fractions of the window (measured at 16:9), and
+                     where each mode puts it (MODES, PANEL_SHIFT; CAPTURE = what the app crops)
+    frame.py         a captured frame: the capture areas, rescaled to the 1440p reference, and
+                     each reader's region from the current mode's spot (use_mode)
     gold.py          gold: digit template matching (digits drawn from the game's own font)
     numbers.py       level ("Lvl." + the portrait badge, compared), XP, health, round: the same
                      method, Beaufort and Gill Sans (tests/test_numbers.py)
@@ -19,13 +23,20 @@ engine/
                      + extra_items.json); look-alike icons grouped (reported as "A or B")
     augments.py      the augment row above the sword standard (tests/test_augments.py)
     shop.py          the shop's 5 cards: art matched against the champions' Team Planner cards
+    topbar.py        the round ("3-2") and the timer, found anywhere in the top bar
+    players.py       the player list: names (ocr.py), health, level; Double Up's teams; the mode
+    ocr.py           one line of text -> a string (PaddleOCR's recognition model, models/ocr,
+                     Chinese + English; cached while the line doesn't change)
+    choice.py        a "Choose One" overlay (augment choices) on screen
+    champions.py     which champion a unit is (models/set-19: the trained model)
+    tracker.py       the game so far: phase, players, every board seen, steady (tests/test_tracker.py)
     units.py         units' star level (the marker on their health bar) and where they stand
                      (bench square or board hex)
     stars/           the three star markers (1-3.png): crops of the owner's frames
     confidence.py    the 0-1 confidence every read carries; THRESHOLD = 0.7
     detect.py        is TFT running, every TFT / Riot / League window, which one to capture
                      (WindowPicker: the newest TFT window; tests/test_windows.py)
-    reader.py        all readers together, one call per frame
+    reader.py        all readers together, one call per frame; calibrate() works out the mode
     __main__.py      the process the app talks to (stdin / stdout, see below)
     extra_items.json items the app's set data lacks (none now) + the fonts, from CommunityDragon
     hud/             the HUD anchors: crops of the stage 1-5 fixture (the owner's screenshot)
@@ -82,12 +93,14 @@ It runs at below-normal priority on one thread, so it never competes with the ga
 
 Protocol, one request at a time: the app writes a JSON line; for frames, the raw RGBA pixels of
 each region follow it (their sizes in `"blobs"`). The engine answers with one JSON line on stdout
-(logs go to stderr). Commands: `hello` (version, the regions to crop, the threshold), `detect`
-(running, every watched window, the one to capture and why), `read` (hud, gold, bench, units, augments), `quit`. Details at the top of
-`squire_engine/__main__.py`.
+(logs go to stderr). Commands: `hello` (version, the capture areas to crop, the threshold), `detect`
+(running, every watched window, the one to capture and why), `read` (mode, hud, gold, level, xp,
+health, round, timer, players, choice, bench, units, augments, shop, and `game`: the tracker's
+picture of the game), `reset` (forget the tracked game: the app sends it when a match starts
+or ends), `quit`. Details at the top of `squire_engine/__main__.py`.
 
 Capture is done by the app, not here: a hidden window streams the TFT window only (Windows
-Graphics Capture), crops `layout.REGIONS` about 2 times a second and sends just those crops.
+Graphics Capture), crops `layout.CAPTURE` about 2 times a second and sends just those crops.
 
 Which window: a match opens a NEW window next to the lobby's, so the engine never locks onto
 one. Each `detect` lists every top-level window of a TFT / Riot / League process (names only,
@@ -109,6 +122,53 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
 4K. Only the owner's own screenshots; they are fine to commit.
 
 ## Methods, and why
+
+- **Game mode and calibration** (`Reader.calibrate`, every frame): Ranked / Normal / Hyper Roll
+  and Double Up share one HUD; Tocker's Trials moves the whole bottom panel (Lvl., XP, Buy XP,
+  Reroll, gold, shop) 137 px left (1440p; measured on the owner's recordings and screenshots).
+  The app crops those six small regions at both spots (`layout.CAPTURE`: `xp` and `xp@137`),
+  the HUD anchors (Buy XP, the chevrons, Reroll, the coin) are scored at both, and the clear
+  winner is the layout. Double Up is told from ranked by its player list: long coloured team
+  brackets down the right edge (a run of 120+ px of one colour; ranked's portrait rings stay
+  under 60). While the panel is hidden (carousel, an augment choice) the last mode stays. Every
+  reader then gets its region from that mode's spot, so the readers themselves don't change.
+  Window size and Windows display scaling are handled before this: every position is a
+  fraction of the game's client area, which the engine finds in the captured image
+  (`client_in_frame`, real pixels: `make_dpi_aware`).
+- **Round and timer** (`topbar.py`): the top bar is centred and its width depends on how many
+  round icons it has, so the whole bar is captured and cut into words of light text: the first
+  word that reads "N-N" is the round, the last number is the timer (Beaufort digit templates;
+  a word under 0.6 is an icon, not a number). Round correct on every frame tried (Game 3, the
+  fixtures, 720p-4K).
+- **Player list** (`players.py`): names are lines of white (or gold: me, in Double Up) text on
+  dark pills ending at x ~2415; found by rows of letter pixels, read with the text model
+  (`ocr.py`, any language; ~10 ms a line, cached while the line's pixels don't change). Health
+  and level badges are digit templates at their spots (ranked: the box right of the name and the
+  badge under the portrait; Double Up: the team's shared health between the pair, each badge
+  above / below). Ranked draws the player whose board is on screen big, with no name: its
+  health is read alone (`big`). Names misread a little ("l3gendary" / "13gendary", "Do NØt
+  Touch" / "Do Not Touch") are one player in the tracker (likeness 0.75+).
+- **Choice overlay** (`choice.py`): only while the bottom panel is hidden, the brightest wide line
+  of text near the top middle is read; "Choose One" = an augment (or item) choice.
+- **The game tracker** (`tracker.py`), fed every read (the app's `game`):
+  - Phase: a new round number starts planning; the timer counts down, and its first jump UP
+    within a round ends planning (a ~4 s move-in, then ~28 s of combat). If the jump was missed,
+    enemies standing on my half (or, in a PvP round, any enemies) while my units are there mean
+    combat. Carousel rounds (1-1 and every x-4 from stage 2) are "carousel"; "Choose One" =
+    "choice". On the owner's Game 3 replayed at 1 frame a second, every phase change lands on
+    the right frame.
+  - Whose board: my units (green bars; my team's colour in Double Up) on the near half or the
+    bench = mine. Otherwise (ranked) the board's owner is the one known player whose small entry
+    is missing from the list (the big entry). Double Up: only my own board is attributed for now.
+  - Units: only in planning, only for the board on screen, one slot per hex and bench square. A
+    champion shows after 3 matching sure reads (`CONFIRM`), is replaced only by another champion
+    confirmed the same way, and is cleared after 6 frames in a row with the slot empty
+    (`EXPIRE`, 3 s at 2 frames a second). Combat, carousels and choices never change a board.
+  - Opponents: every name, health and level from the list; a scouted board stays theirs after
+    the camera leaves ("seen in 3-2, 40 s ago"); their item bench too, when scouted.
+  - Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials) are counted as
+    minions, never given to a player (the app shows a minion token: CommunityDragon's TFT stage
+    icon `large_galaxies_minions.png`, `assets/set-19/minion.png`).
 
 - **Gold: digit template matching**, not OCR. The number is always the same font (Beaufort for
   LoL Bold, which the game ships; fetched from CommunityDragon) on the same plate, so each digit
@@ -143,7 +203,9 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   covered) score at most 0.52 (coin, threshold 0.9) and 0.59 (the others, threshold 0.75). Tests
   imitate level 10 (Buy XP blank: 4 found), under 4 gold (buttons greyed: all 6), the shop gone
   (3) and knocked out with the bottom HUD gone (menu + tabs: 2), each at 720p-4K. The app ends a match only after 30 s without the HUD (src/main/live/index.ts).
-- **Health bars: green = your unit, red = an enemy's.** The "is there an item" check under a bar
+- **Health bars: green = your unit, red = an enemy's.** In Double Up my units' bars are my
+  team's colour (yellow on the owner's screenshot; purple, cyan or pink for other teams:
+  `items.TEAM_FILLS`), passed to the bar finder as `mine`. The "is there an item" check under a bar
   looks for the item frame's dark line on its left, right and bottom (a 35 px box at 1440p), so
   light-rimmed icons such as emblems still count after rescaling.
 - **Confidence** = half "how good is the best match", half "how clearly does it beat the
@@ -174,7 +236,8 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   board is 4 rows of 7 hexes, each row with its own pitch (perspective), measured on the owner's
   screenshot with every hex outlined; the bench is 9 squares under it. A unit stands ~33 px left
   of its bar's right end and ~97 px below its top (taller champions have higher bars, so the
-  hex is a best guess; bench vs board is clear). Red bars are enemies (no hex).
+  hex is a best guess; bench vs board is clear). Red bars get a hex too: on a scouted board the
+  owner's units are red and stand on the near half.
 - **Speed**: a whole read is ~100-140 ms of CPU at 1440p; finding units on the board is ~70 ms
   of it, everything else ~10 ms. So the engine tops out at ~7 reads a second; the app skips
   frames while it's busy. The capture pipeline and its costs: the main README, "Live capture".

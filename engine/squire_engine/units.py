@@ -14,7 +14,7 @@ the 9 squares), else my half of the board (nearest of the 4 x 7 hexes). Bars are
 taller champions, so the hex is a best guess; bench vs board is clear (the gap is ~150 px).
 In combat units move and can stand anywhere: a spot outside my half gets no hex.
 
-Which champion each unit is comes later (a trained classifier).
+Which champion each unit is: champions.py (a trained classifier).
 """
 
 from __future__ import annotations
@@ -54,19 +54,20 @@ class StarReader:
 
 
 def place(x: float, y: float, colour: str) -> dict:
-    """Where a unit whose spot is (x, y) (window fractions) stands."""
-    if colour != "green":
-        return {"side": "enemy" if colour == "red" else "unknown", "zone": "board", "hex": None, "benchSlot": None}
+    """Where a unit whose spot is (x, y) (window fractions) stands. The near half and the bench
+    are the board's owner's: mine on my board, a scouted player's on theirs (their units have red
+    bars there), so the hex / bench square is worked out for every bar; `side` says whose bar."""
+    side = "mine" if colour == "green" else "enemy" if colour == "red" else "unknown"
     near_row_y = L.BOARD_ROWS[-1][0]
     if y > (near_row_y + L.UNIT_BENCH_Y) / 2:
         slot = int(round((x - L.UNIT_BENCH_X0) / L.UNIT_BENCH_PITCH))
-        return {"side": "mine", "zone": "bench", "hex": None, "benchSlot": min(max(slot, 0), L.UNIT_BENCH_SLOTS - 1)}
+        return {"side": side, "zone": "bench", "hex": None, "benchSlot": min(max(slot, 0), L.UNIT_BENCH_SLOTS - 1)}
     gaps = [L.BOARD_ROWS[i + 1][0] - L.BOARD_ROWS[i][0] for i in range(len(L.BOARD_ROWS) - 1)]
     if y < L.BOARD_ROWS[0][0] - gaps[0] * 0.6:
-        return {"side": "mine", "zone": "board", "hex": None, "benchSlot": None}
+        return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
     r = min(range(len(L.BOARD_ROWS)), key=lambda i: abs(L.BOARD_ROWS[i][0] - y))
     row = L.BOARD_ROWS[r]
     col = int(round((x - row[1]) / row[2]))
     if not 0 <= col < L.BOARD_COLS:
-        return {"side": "mine", "zone": "board", "hex": None, "benchSlot": None}
-    return {"side": "mine", "zone": "board", "hex": [r, col], "benchSlot": None}
+        return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
+    return {"side": side, "zone": "board", "hex": [r, col], "benchSlot": None}

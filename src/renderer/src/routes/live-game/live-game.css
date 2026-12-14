@@ -259,3 +259,385 @@
   color: var(--c-ink);
   user-select: text;
 }
+
+/* ---- The match view (GameView.tsx): grid of cards like the other pages ---- */
+
+.lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+}
+
+.lg__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--live-side-w);
+  gap: var(--panel-gap);
+  align-items: start;
+}
+
+.lg__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  min-width: 0;
+}
+
+.lg-card {
+  gap: var(--sp-3);
+}
+
+.lg-none {
+  margin: 0;
+  color: var(--c-ink-3);
+  font-size: var(--fs-sm);
+}
+
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: var(--btn-sm-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--chip-bg);
+  border: var(--line) solid var(--chip-border);
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--w-bold);
+  white-space: nowrap;
+}
+
+.lg-chip[data-on] {
+  color: var(--c-on-light);
+  background: var(--c-paper);
+  border-color: var(--c-paper);
+}
+
+.lg-minion {
+  width: var(--live-minion);
+  height: var(--live-minion);
+  border-radius: var(--r-pill);
+  object-fit: cover;
+}
+
+/* The board: hexes centred, the bench under them. */
+.lg-board {
+  min-width: 0;
+}
+
+.lg-board .card__head {
+  flex-wrap: wrap;
+}
+
+.lg-board__back {
+  gap: var(--sp-1);
+}
+
+.lg-board__back svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.lg-board__hexes {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-4) 0 var(--sp-2);
+}
+
+.hex-board--live {
+  --hex-w: var(--live-hex-w);
+  --hex-gap: 0.5rem;
+}
+
+.lg-bench {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding-top: var(--sp-4);
+  border-top: var(--line) solid var(--hairline-color);
+}
+
+.lg-bench__slot {
+  position: relative;
+  width: var(--live-bench-w);
+  height: var(--live-bench-w);
+  flex: none;
+  padding: var(--ring-hex);
+  border-radius: var(--r-item);
+  background: var(--cost-fill);
+}
+
+.lg-bench__slot[data-empty] {
+  background: var(--field-bg);
+  border: var(--line) solid var(--glass-border);
+}
+
+.lg-bench__slot .art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-item-sm);
+  object-fit: cover;
+}
+
+.lg-bench__stars {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--float-bg);
+  color: var(--c-gold);
+  font-size: var(--fs-tiny);
+  line-height: var(--lh-body);
+}
+
+.lg-bench__items {
+  position: absolute;
+  bottom: calc(var(--sp-1) * -1);
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.lg-bench__item {
+  width: calc(var(--live-bench-w) / 3.4);
+  height: calc(var(--live-bench-w) / 3.4);
+  border-radius: var(--r-item-sm);
+}
+
+/* Numbers: one line each, label left, value right. */
+.lg-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.lg-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding-bottom: var(--sp-1);
+  border-bottom: var(--line) solid var(--hairline-color);
+}
+
+.lg-stat__label {
+  color: var(--c-ink-3);
+  font-size: var(--fs-sm);
+}
+
+.lg-stat__value {
+  color: var(--c-ink);
+  font-size: var(--fs-stat-sm);
+}
+
+/* A remembered value while the read is unsure. */
+.lg-stat__value[data-held] {
+  color: var(--c-ink-3);
+}
+
+.lg-augs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.lg-aug {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.lg-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.lg-item {
+  width: var(--live-tile);
+  height: var(--live-tile);
+  border-radius: var(--r-item);
+}
+
+.lg-traits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.lg-trait {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--c-ink-3);
+  font-size: var(--fs-sm);
+}
+
+.lg-trait[data-active] {
+  color: var(--c-ink);
+}
+
+.lg-trait__target {
+  margin-left: auto;
+  color: var(--c-ink-3);
+}
+
+/* Shop: the 5 cards' art with name and cost. */
+.lg-shop__cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.lg-shop__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--live-shop-h);
+  overflow: hidden;
+  border-radius: var(--r-tile);
+  background: var(--cost-fill);
+  padding: var(--ring-hex);
+}
+
+.lg-shop__card[data-empty] {
+  background: var(--field-bg);
+  border: var(--line) solid var(--glass-border);
+}
+
+.lg-shop__card .art {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  object-position: right;
+  border-radius: var(--r-item);
+}
+
+.lg-shop__name {
+  position: absolute;
+  left: var(--sp-2);
+  bottom: var(--sp-1);
+  right: var(--sp-6);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-bold);
+  text-shadow: var(--live-name-shadow);
+}
+
+.lg-shop__cost {
+  position: absolute;
+  right: var(--sp-2);
+  bottom: var(--sp-1);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+}
+
+/* Opponents: one small card each; the pressed one's board is shown above. */
+.lg-opps__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--live-opp-w), 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.lg-opp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-tile);
+  background: var(--field-bg);
+  border: var(--line) solid var(--glass-border);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lg-opp:hover {
+  border-color: var(--chip-border);
+}
+
+.lg-opp[aria-pressed='true'] {
+  border-color: var(--c-paper);
+}
+
+.lg-opp[data-dead] {
+  opacity: 0.45;
+}
+
+.lg-opp__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-weight: var(--w-bold);
+  font-size: var(--fs-body);
+}
+
+.lg-opp__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.lg-opp__hp {
+  color: var(--c-ink-2);
+}
+
+.lg-opp__team {
+  flex: none;
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--team);
+}
+
+.lg-opp[data-team='yellow'] { --team: var(--team-yellow); }
+.lg-opp[data-team='purple'] { --team: var(--team-purple); }
+.lg-opp[data-team='cyan'] { --team: var(--team-cyan); }
+.lg-opp[data-team='pink'] { --team: var(--team-pink); }
+
+.lg-opp__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
+}
+
+.lg-opp__units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-0);
+  min-height: var(--live-opp-unit);
+  align-items: center;
+}
+
+.lg-opp__unit {
+  width: var(--live-opp-unit);
+  height: var(--live-opp-unit);
+  padding: var(--line);
+  border-radius: var(--r-item-sm);
+  background: var(--cost-fill);
+}
+
+.lg-opp__unit .art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-item-sm);
+}
+
+.lg-opp__units .lg-none {
+  font-size: var(--fs-xs);
+}

@@ -10,7 +10,7 @@ import cv2
 
 from conftest import ENGINE, FIXTURES, REPO
 from squire_engine.frame import crop_rect
-from squire_engine.layout import REGIONS
+from squire_engine.layout import CAPTURE
 
 
 def test_hello_detect_read(paths):
@@ -32,7 +32,7 @@ def test_hello_detect_read(paths):
             return reply["result"]
 
         hello = ask({"id": 1, "cmd": "hello"})
-        assert set(hello["regions"]) == set(REGIONS) and hello["icons"] > 100
+        assert set(hello["regions"]) == set(CAPTURE) and hello["icons"] > 100
 
         det = ask({"id": 2, "cmd": "detect"})
         assert isinstance(det["running"], bool)  # TFT may or may not be open on this PC
@@ -40,7 +40,7 @@ def test_hello_detect_read(paths):
         img = cv2.imread(str(FIXTURES / "stage-1-5-1440p.png"))
         h, w = img.shape[:2]
         specs, blobs = [], []
-        for name, rect in REGIONS.items():
+        for name, rect in CAPTURE.items():
             crop = cv2.cvtColor(crop_rect(img, rect), cv2.COLOR_BGR2RGBA)
             specs.append({"name": name, "width": crop.shape[1], "height": crop.shape[0]})
             blobs.append(crop.tobytes())

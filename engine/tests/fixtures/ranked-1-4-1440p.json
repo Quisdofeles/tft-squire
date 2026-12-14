@@ -1,0 +1,65 @@
+{
+  "_comment": "What the readers must find in ranked-1-4-1440p.png (a frame of the owner's own ranked recording, Game 3, round 1-4 planning, 2560x1440; JPEG from the video). players: the small entries top to bottom (I'm the big entry: no name shown); bigHealth = the big entry's health.",
+  "mode": "ranked",
+  "gold": 13,
+  "level": 3,
+  "xp": {
+    "current": 0,
+    "needed": 6
+  },
+  "round": "1-4",
+  "timer": 18,
+  "health": 100,
+  "bench": [
+    "DA_Consumable_ItemRemover",
+    "DA_Component_GiantsBelt",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "shop": [
+    "DA_Olaf19",
+    "DA_Elise19",
+    "DA_Gnar19",
+    "DA_Lux19",
+    "DA_Ezreal19"
+  ],
+  "players": [
+    [
+      "SmoothBrain",
+      100,
+      3
+    ],
+    [
+      "LtAmbrose051",
+      100,
+      3
+    ],
+    [
+      "Do Not Touch",
+      100,
+      3
+    ],
+    [
+      "ProphetWapachu",
+      100,
+      3
+    ],
+    [
+      "Zen Mode On",
+      100,
+      3
+    ],
+    [
+      "IQ200 Club",
+      100,
+      3
+    ]
+  ],
+  "bigHealth": 100
+}

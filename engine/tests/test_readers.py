@@ -74,7 +74,7 @@ def test_units(results, name, height):
 
 @pytest.mark.parametrize("name", CASES)
 @pytest.mark.parametrize("height", HEIGHTS)
-@pytest.mark.parametrize("key", ["level", "xp", "health", "round"])
+@pytest.mark.parametrize("key", ["level", "xp", "health", "round", "timer"])
 def test_numbers(results, name, height, key):
     got, expected, shape = results[(name, height)]
     if key not in expected:
@@ -155,3 +155,45 @@ def test_unit_stars_and_places(results, name, height):
     for u, e in zip(units, expected.get("unitPlaces", [])):
         for k, v in e.items():
             assert u[k] == v, f"{shape}: {k} {u[k]} vs {v} ({u})"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_mode(results, name, height):
+    """The layout is worked out from the frame itself (Reader.calibrate)."""
+    got, expected, shape = results[(name, height)]
+    want = expected.get("mode", "tockers" if name.startswith("tockers") else None)
+    if want is None:
+        pytest.skip("this fixture doesn't say its mode")
+    assert got["mode"] == want, f"{shape}: {got['calibration']}"
+
+
+@pytest.mark.parametrize("name", CASES)
+@pytest.mark.parametrize("height", HEIGHTS)
+def test_players(results, name, height):
+    """The player list: every name (any misread that keeps the same letters counts: "l3gendary"
+    read as "13gendary" is the same player), health and level; Double Up's teams and my entry."""
+    from squire_engine.players import name_key
+
+    got, expected, shape = results[(name, height)]
+    if "players" not in expected:
+        pytest.skip("this fixture doesn't list its players")
+    import difflib
+
+    entries = got["players"]["entries"]
+    assert len(entries) == len(expected["players"]), f"{shape}: {[e['name'] for e in entries]}"
+    for e, p in zip(entries, expected["players"]):
+        # The tracker joins reads of one name by this likeness (tracker.SAME_NAME).
+        same = difflib.SequenceMatcher(None, name_key(e["name"]["value"] or ""), name_key(p[0])).ratio()
+        assert same >= 0.75, f"{shape}: {p[0]} read as {e['name']}"
+        for key, want in (("health", p[1]), ("level", p[2])):
+            r = e[key]
+            # Health and level digits are ~10 px tall at 1440p: below that they may be unsure (the tracker
+            # keeps the last sure one), never wrong.
+            must = shape[0] >= 1400
+            if r["certain"] or must:
+                assert r["value"] == want and r["certain"], f"{shape}: {p[0]} {key} {r}"
+        if len(p) > 3:
+            assert e["me"] == p[3] and e["team"] == p[4], f"{shape}: {p[0]} {e}"
+    if "bigHealth" in expected:
+        assert got["players"]["big"]["health"]["value"] == expected["bigHealth"], f"{shape}: {got['players']['big']}"

@@ -456,8 +456,10 @@ class LiveService {
       this.captureWindowClosed = false
     } // null (unsure): keep what we knew
     if (phase === g.phase) return
-    // A match starting or ending: nothing remembered carries over.
+    // A match starting or ending: nothing remembered carries over (here, nor in the engine's
+    // game tracker: the players and boards it has seen).
     this.memory.clear()
+    if (this.engine.running) this.engine.request('reset').catch(() => undefined)
     log.info(`Live: ${phase === 'match' ? 'match started' : g.phase === 'match' ? 'match ended' : phase}`)
     this.set({ game: { ...g, phase, matchSince: phase === 'match' ? now : null } })
   }
@@ -493,7 +495,9 @@ class LiveService {
       const d = JSON.parse(readFileSync(fake, 'utf8')) as Pick<LiveState['game'], 'processes' | 'windows' | 'pickedHwnd' | 'pickReason'>
       this.set({ game: { ...this.state.game, ...d }, capturedHwnd: d.pickedHwnd })
     }
-    await this.read(width, height, regions)
+    // The engine's tracker shows a unit once it's been read the same way a few times
+    // (engine/squire_engine/tracker.py CONFIRM): read the still picture that often.
+    for (let i = 0; i < 4; i++) await this.read(width, height, regions)
   }
 
   // ---- state --------------------------------------------------------------------------------

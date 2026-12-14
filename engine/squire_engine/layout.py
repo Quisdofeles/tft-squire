@@ -75,7 +75,47 @@ REGIONS: dict[str, Rect] = {
     "augments": Rect(x=535 / 2560, y=293 / 1440, w=291 / 2560, h=70 / 1440),
     # The shop (shop.py): the art of the 5 champion cards, bottom middle, right of Buy XP / Reroll.
     "shop": Rect(x=590 / 2560, y=1236 / 1440, w=1346 / 2560, h=152 / 1440),
+    # The top bar (topbar.py): the round ("3-2"), the row of round icons and the timer. The bar is
+    # centred and its width depends on the number of icons, so the round is searched for in it.
+    "top": Rect(x=820 / 2560, y=0.0, w=920 / 2560, h=56 / 1440),
+    # The player list on the right edge (players.py): 8 players, or 4 teams of 2 in Double Up.
+    "players": Rect(x=2180 / 2560, y=150 / 1440, w=380 / 2560, h=1010 / 1440),
+    # The title of a choice overlay ("Choose One" over 3 augment cards: choice.py).
+    "centre": Rect(x=1000 / 2560, y=220 / 1440, w=560 / 2560, h=100 / 1440),
 }
+
+# Game modes. Ranked, Normal and Hyper Roll share one layout ("ranked"); Double Up has the same
+# HUD with a teams player list; Tocker's Trials moves the whole bottom panel left (no shop odds
+# panel on its left). Measured on the owner's recordings (Game 1-4: ranked) and screenshots
+# (tests/fixtures: tockers-*, doubleup-*), 1440p.
+MODES = ("ranked", "doubleup", "tockers")
+#: The bottom panel's (Lvl. / XP / Buy XP / Reroll / gold / shop) sideways shift from the
+#: REGIONS above (measured in Tocker's Trials), 1440p pixels.
+PANEL_SHIFT = {"ranked": 137, "doubleup": 137, "tockers": 0}
+PANEL_REGIONS = ("gold", "hud_coin", "hud_shop", "level", "xp", "shop")
+#: Regions only Tocker's Trials has (my health plate and portrait badge, top right); the other
+#: modes read health and level from the player list.
+TOCKERS_ONLY = ("health", "badge")
+
+
+def mode_rect(name: str, mode: str) -> Rect:
+    """Where region `name` really is in `mode`."""
+    r = REGIONS[name]
+    dx = PANEL_SHIFT[mode] / 2560 if name in PANEL_REGIONS else 0.0
+    return Rect(x=r.x + dx, y=r.y, w=r.w, h=r.h)
+
+
+def capture_key(name: str, mode: str) -> str:
+    """The capture area region `name` is cut from in `mode`: "xp" or "xp@137"."""
+    shift = PANEL_SHIFT[mode] if name in PANEL_REGIONS else 0
+    return f"{name}@{shift}" if shift else name
+
+
+#: What the app actually crops from every frame: every region at each spot it can have (the
+#: bottom panel's regions twice, at the Tocker's Trials and the ranked spot; they're small), so
+#: the engine can work out the mode itself (calibration) and give each reader its area from the
+#: right spot, cut exactly as before.
+CAPTURE: dict[str, Rect] = {capture_key(name, m): mode_rect(name, m) for name in REGIONS for m in MODES}
 
 # Shop cards: art 255 x 145 px (1440p), 269 px apart. The left edge of the first card's art and
 # the art's top, as window fractions. Measured on the owner's frames (tests/fixtures/tockers-*,

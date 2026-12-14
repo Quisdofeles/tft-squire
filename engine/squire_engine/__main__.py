@@ -34,7 +34,8 @@ from . import __version__
 from .confidence import THRESHOLD
 from .detect import detect, make_dpi_aware
 from .frame import Frame
-from .layout import REGIONS
+from .tracker import Tracker
+from .layout import CAPTURE
 from .reader import Paths, Reader
 
 
@@ -161,12 +162,16 @@ def read_exact(stream, n: int) -> bytes:
     return b"".join(chunks)
 
 
+#: The game so far (tracker.py): kept between reads, cleared by "reset" (a match starts or ends).
+TRACKER = Tracker()
+
+
 def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
     cmd = msg.get("cmd")
     if cmd == "hello":
         return {
             "version": __version__,
-            "regions": {name: rect.to_json() for name, rect in REGIONS.items()},
+            "regions": {name: rect.to_json() for name, rect in CAPTURE.items()},
             "threshold": THRESHOLD,
             "icons": reader.icon_count,
             "runtime": runtime(),
@@ -181,7 +186,12 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             if len(data) != w * h * 4:
                 raise ValueError(f"region {spec.get('name')}: expected {w * h * 4} bytes, got {len(data)}")
             crops[spec["name"]] = np.frombuffer(data, dtype=np.uint8).reshape(h, w, 4)
-        return reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
+        reads = reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
+        reads["game"] = TRACKER.update(reads)
+        return reads
+    if cmd == "reset":
+        TRACKER.reset()
+        return {"reset": True}
     raise ValueError(f"unknown command: {cmd}")
 
 
@@ -208,6 +218,7 @@ def main() -> int:
     if args.selftest:
         img = cv2.imdecode(np.fromfile(str(args.selftest), dtype=np.uint8), cv2.IMREAD_COLOR)
         reads = reader.read(Frame.from_screenshot(img))
+        reads["game"] = TRACKER.update(reads)
         print(json.dumps({"reads": reads, "runtime": runtime()}), flush=True)
         return 0
     stdin, stdout = sys.stdin.buffer, sys.stdout

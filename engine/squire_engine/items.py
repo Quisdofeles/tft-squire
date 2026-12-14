@@ -86,14 +86,16 @@ class ItemReader:
         return out
 
     # ---- units' items -----------------------------------------------------------------------
-    def find_bars(self, frame: Frame, compressed: bool = False, purple: bool = False) -> list[dict]:
+    def find_bars(self, frame: Frame, compressed: bool = False, purple: bool = False, mine: str = "green") -> list[dict]:
         """Health bars on the board: their right end, top, and whether the fill is green or red.
 
         compressed: the frame comes from a lossy video (YouTube, 1080p): colour bleeds into the
         frame's 1 px lines (the top line turns dark green), so any very dark pixel counts as frame.
         purple: the player picked purple health bars for their own units (a game setting some
         streamers use): a purple fill counts as green. Both are for offline training only; live
-        capture is lossless and keeps the strict test."""
+        capture is lossless and keeps the strict test.
+        mine: my units' fill colour: green, or my team's colour in Double Up (yellow, purple,
+        cyan, pink). Bars of that colour are reported as "green" (mine)."""
         region = frame.regions.get("board")
         if region is None:
             return []
@@ -107,8 +109,9 @@ class ItemReader:
             navy |= (r < 40) & (g < 70) & (b < 70)
         green = (g > 110) & (g > r + 60) & (g > b + 60)
         red = (r > 90) & (g < 40) & (b < 40)  # the fill is nearly pure red; the floor isn't
-        if purple:
-            green = green | ((b > 140) & (g < 60) & (r > 50) & (b > r + 50))
+        team = TEAM_FILLS.get("purple" if purple else mine)
+        if team is not None:
+            green = green | team(r, g, b)
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
         # and without this test merged every bar into the floor (Game 3, blue arena).
         blue = (b > 140) & (b > r + 90) & (g > r + 45)
@@ -178,7 +181,7 @@ class ItemReader:
             fill = img[fy, int(right - bar_w * 0.6) : int(right - bar_w * 0.1)].reshape(-1, 3).astype(int)
             b, g, r = fill[:, 0].mean(), fill[:, 1].mean(), fill[:, 2].mean()
             colour = "green" if g > r + 40 and g > b + 40 else "red" if r > g + 40 and r > b + 40 else "other"
-            if purple and b > r + 50 and r > g + 30:
+            if team is not None and bool(team(np.array(r), np.array(g), np.array(b))):
                 colour = "green"
             bars.append({"right": right, "top": top, "colour": colour})
         bars.sort(key=lambda b: (b["top"], b["right"]))
@@ -190,14 +193,14 @@ class ItemReader:
         bars = unique
         return [dict(b, **{"window": region.to_window(b["right"], b["top"])}) for b in bars]
 
-    def read_units(self, frame: Frame, champions=None) -> list[dict]:
+    def read_units(self, frame: Frame, champions=None, mine: str = "green") -> list[dict]:
         """champions: a ChampionReader (champions.py); without one, `champion` is left out."""
         region = frame.regions.get("board")
         if region is None:
             return []
         units = []
         size = L.UNIT_ITEM_SIZE * REF
-        bars = self.find_bars(frame)
+        bars = self.find_bars(frame, mine=mine)
         names = champions.read(region.image, bars) if champions is not None else None
         for n, bar in enumerate(bars):
             left0 = bar["right"] - L.UNIT_ITEM_LEFT_FROM_BAR_RIGHT * REF
@@ -225,6 +228,15 @@ class ItemReader:
                 }
             )
         return units
+
+
+#: Double Up team colours of health bar fills (my team's counts as mine), as tests on r, g, b.
+TEAM_FILLS = {
+    "purple": lambda r, g, b: (b > 140) & (g < 60) & (r > 50) & (b > r + 50),
+    "yellow": lambda r, g, b: (r > 150) & (g > 110) & (b < 80) & (r > b + 120) & (r >= g),
+    "pink": lambda r, g, b: (r > 170) & (b > 110) & (g < 100) & (r > g + 90),
+    "cyan": lambda r, g, b: (b > 150) & (g > 150) & (r < 90),
+}
 
 
 def _has_icon(square: np.ndarray) -> bool:

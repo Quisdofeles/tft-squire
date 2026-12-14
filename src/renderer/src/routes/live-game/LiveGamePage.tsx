@@ -8,17 +8,18 @@ import { clock, secondsAgo, useLiveState, useNow } from '../../lib/live'
 import { useMode } from '../../lib/mode'
 import { useSetState } from '../../lib/set-data'
 import { LIVE_RATES, type LiveFrameSave, type LiveItemRead, type LiveRead, type LiveReadBrief, type LiveState, type LiveUnit, type LiveWindowInfo } from '../../types/live'
+import { GameView, gameSummary } from './GameView'
 import './live-game.css'
 
-// Live game: a plain, temporary readout of what the engine reads (the final design comes later).
-// Where the player is (closed / TFT open / lobby / match: src/main/live/index.ts), then gold,
-// the item bench, your units' and enemy units' items and augments, each with its confidence and
-// when it was last read. Reads under the engine's threshold show as uncertain instead of as a
-// value. "Live for" counts from the start of the match. Dev mode adds the Capture card (reads a
-// second, and live stats: real reads a second, read and copy times, dropped frames, and the CPU,
-// GPU and memory of TFT Squire's own processes, never the game's) and the window diagnostics:
-// every window of a TFT / Riot / League process, which one capture is on, and "Save last frame"
-// (two PNGs of what the engine was given: only ever on the button's click).
+// Live game. Outside a match: where the player is (closed / TFT open / lobby: src/main/live/
+// index.ts) and what's needed to read the game. In a match: the game view (GameView.tsx): the
+// board on screen, my numbers, augments, items, traits and shop, and every opponent (click one
+// for their board as last scouted). "Live for" counts from the start of the match.
+// Dev mode adds the raw reads of the last frame (every read with its confidence), the Capture
+// card (reads a second, and live stats: real reads a second, read and copy times, dropped frames,
+// and the CPU, GPU and memory of TFT Squire's own processes, never the game's) and the window
+// diagnostics: every window of a TFT / Riot / League process, which one capture is on, and "Save
+// last frame" (two PNGs of what the engine was given: only ever on the button's click).
 
 export default function LiveGamePage() {
   const s = useSetState()
@@ -36,6 +37,9 @@ export default function LiveGamePage() {
   }, [s])
   const since = live?.game.phase === 'match' ? live.game.matchSince : null
   const dev = useMode() === 'dev'
+  const inMatch = !!live && (live.game.phase === 'match' || !!live.fixture)
+  const game = inMatch ? live?.reads?.game : undefined
+  const summary = gameSummary(game)
 
   return (
     <div className="page page--live">
@@ -46,14 +50,29 @@ export default function LiveGamePage() {
           patch,
           <span key="live" className="live__length">
             Live for <span className="mono">{since ? clock(now - since) : '00:00'}</span>
-          </span>
+          </span>,
+          summary && (
+            <span key="game" data-testid="live-summary">
+              {summary}
+            </span>
+          )
         ]}
       />
-      <section className="card live__card">
-        {live ? <Status live={live} /> : <p className="live__muted">Starting…</p>}
-      </section>
-      {live && (live.game.phase === 'match' || live.fixture) && (live.reads || live.capture === 'running' || live.fixture) && (
+      {live && game && live.reads ? (
+        <GameView reads={live.reads} game={game} now={now} readAt={live.readAt} />
+      ) : (
         <section className="card live__card">
+          {live ? <Status live={live} /> : <p className="live__muted">Starting…</p>}
+          {inMatch && <p className="live__muted">Waiting for the first read of the match…</p>}
+        </section>
+      )}
+      {dev && live && game && (
+        <section className="card live__card">
+          <Status live={live} />
+        </section>
+      )}
+      {dev && live && inMatch && (live.reads || live.capture === 'running' || live.fixture) && (
+        <section className="card live__card" data-testid="live-raw">
           <Reads live={live} now={now} icons={icons} />
         </section>
       )}
@@ -170,8 +189,9 @@ function Reads({ live, now, icons }: { live: LiveState; now: number; icons: Map<
   const shop = r.shop?.slots ?? []
   return (
     <div className="live__reads">
+      <h3 className="live__label">Raw reads of the last frame (dev mode)</h3>
       <p className="live__muted">
-        Last read {updated} · {r.ms} ms · {r.window.width} × {r.window.height}
+        {r.mode ? `${r.mode} layout · ` : ''}Last read {updated} · {r.ms} ms · {r.window.width} × {r.window.height}
         {!r.window.aspectSupported && ' · not 16:9: reads are uncertain'} · threshold {Math.round(live.threshold * 100)}%
       </p>
       <div className="live__row">

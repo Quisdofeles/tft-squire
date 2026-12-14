@@ -1,0 +1,90 @@
+{
+  "_comment": "What the readers must find in doubleup-1-3-1440p.png (the owner's own Double Up screenshot, round 1-3 combat, 2557x1437; the names are the owner's test accounts). players: the player list top to bottom (name, health = the team's, level), me = my gold name, team = the bracket colour.",
+  "mode": "doubleup",
+  "gold": 2,
+  "level": 2,
+  "xp": {
+    "current": 0,
+    "needed": 2
+  },
+  "round": "1-3",
+  "timer": 3,
+  "health": 100,
+  "bench": [
+    "DA_Consumable_ItemRemover",
+    "DA_Consumable_LesserChampionDuplicator",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "shop": [
+    "DA_Ziggs19",
+    "DA_Sett19",
+    "DA_Olaf19",
+    "DA_Taric19",
+    "DA_Neeko19"
+  ],
+  "players": [
+    [
+      "HisKitten",
+      100,
+      2,
+      true,
+      "yellow"
+    ],
+    [
+      "MoreThanNoob",
+      100,
+      2,
+      false,
+      "yellow"
+    ],
+    [
+      "Tigby",
+      100,
+      2,
+      false,
+      "purple"
+    ],
+    [
+      "Abusive Dad",
+      100,
+      2,
+      false,
+      "purple"
+    ],
+    [
+      "Mleung",
+      100,
+      2,
+      false,
+      "cyan"
+    ],
+    [
+      "RYKL",
+      100,
+      2,
+      false,
+      "cyan"
+    ],
+    [
+      "LuckyDevil",
+      100,
+      2,
+      false,
+      "pink"
+    ],
+    [
+      "Swagamemnon",
+      100,
+      2,
+      false,
+      "pink"
+    ]
+  ]
+}

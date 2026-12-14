@@ -79,10 +79,22 @@ export interface LiveReads {
   level: LiveRead<number> & { hud: LiveReadBrief | null; badge: LiveReadBrief | null }
   /** XP progress, "4/20". */
   xp: LiveRead<{ current: number; needed: number }>
-  /** My health, on the plate left of my portrait (Tocker's Trials layout). */
+  /** My health: the plate left of my portrait (Tocker's Trials), else my entry in the player list. */
   health: LiveRead<number>
   /** Stage-round from the top bar, "1-7". */
   round: LiveRead<string>
+  /** The top bar's timer (planning, then combat), seconds. Tocker's Trials has none. */
+  timer?: LiveRead<number>
+  /** The game mode, worked out from the frames (engine calibration). */
+  mode?: LiveMode
+  /** How the mode was told: the bottom panel's spot (seen = it was on screen) and the scores. */
+  calibration?: { mode: LiveMode; panel: boolean; scores: Record<string, number> }
+  /** The player list (right edge): names (any language), health, level; Double Up's teams. */
+  players?: { status: string; reason?: string; entries: LivePlayerEntry[]; big: { y: number; health: LiveRead<number> } | null }
+  /** A choice overlay ("Choose One") is on screen. */
+  choice?: LiveRead<boolean>
+  /** The game so far (engine/squire_engine/tracker.py): phase, every player, every board seen. */
+  game?: LiveGame
   bench: LiveBenchSlot[]
   units: LiveUnit[]
   /** Chosen augments, left to right (the row above the sword standard). A picture several augments
@@ -92,6 +104,76 @@ export interface LiveReads {
   shop: { status: 'ok' | 'missing'; reason?: string; slots: LiveShopSlot[] }
   /** How long the engine took for this frame. */
   ms: number
+}
+
+export type LiveMode = 'ranked' | 'doubleup' | 'tockers'
+
+/** One entry of the player list, as read in one frame. */
+export interface LivePlayerEntry {
+  /** Where it sits, window fraction. */
+  y: number
+  name: LiveRead<string>
+  health: LiveRead<number>
+  level: LiveRead<number>
+  /** My own entry (my name is drawn gold). */
+  me: boolean
+  /** Double Up: the team's bracket colour, and which team from the top. */
+  team?: 'yellow' | 'purple' | 'cyan' | 'pink' | null
+  teamIndex?: number
+}
+
+/** planning: buying and moving units (boards update); combat; carousel; choice: an augment or
+ *  item choice overlay; unknown: no round seen yet. */
+export type LiveGamePhase = 'planning' | 'combat' | 'carousel' | 'choice' | 'unknown'
+
+/** A unit the tracker has confirmed (read the same way a few times, in planning). */
+export interface LiveTrackedUnit {
+  champion: string
+  stars: number
+  items: string[]
+  /** Board units: the hex on the owner's half, [row, col], row 0 = the far row. */
+  hex?: [number, number]
+  /** Bench units: the square, 0-8 from the left. */
+  slot?: number
+}
+
+export interface LiveTrackedPlayer {
+  key: string
+  /** As read (OCR, any language); null = not read yet (ranked never shows my own name while I
+   *  look at my board). */
+  name: string | null
+  me: boolean
+  team: string | null
+  health: number | null
+  level: number | null
+  alive: boolean
+  /** Place in the player list (sorted by health). */
+  order: number
+  board: LiveTrackedUnit[]
+  bench: LiveTrackedUnit[]
+  /** Their item bench, when scouted. */
+  items: string[]
+  augments: (string | null)[]
+  /** When their board was last on screen: the round, and seconds ago. */
+  seenRound: string | null
+  seenAgo: number | null
+}
+
+export interface LiveGame {
+  mode: LiveMode | null
+  round: string | null
+  roundType: 'pvp' | 'pve' | 'carousel' | 'augment' | null
+  phase: LiveGamePhase
+  /** Seconds since the round started. */
+  phaseSeconds: number | null
+  /** Whose board is on screen: "me", an opponent's key, or null (unknown / nobody's). */
+  viewing: string | null
+  me: LiveTrackedPlayer
+  opponents: LiveTrackedPlayer[]
+  /** The last shop seen in planning (champion ids, null = empty card). */
+  shop: (string | null)[]
+  /** Enemies of the current PvE round (minions and monsters, not champions). */
+  minions: number
 }
 
 export interface LiveGameWindow {

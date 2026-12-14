@@ -1,6 +1,6 @@
 """One captured frame: the cropped regions of the game window, rescaled to the 1440p reference.
 
-The app sends each region (layout.REGIONS) as raw RGBA pixels at whatever size it captured them.
+The app sends each capture area (layout.CAPTURE) as raw RGBA pixels at whatever size it captured them.
 Readers never see the original resolution: every region is resized here so the window would be
 REF_H (1440) pixels tall, and readers work in reference pixels. Tests build frames from full
 screenshots with `Frame.from_screenshot`, which crops the same regions the app does.
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from .layout import REF_H, REGIONS, Rect, is_supported_aspect
+from .layout import CAPTURE, REF_H, REGIONS, TOCKERS_ONLY, Rect, capture_key, is_supported_aspect
 
 
 @dataclass
@@ -38,23 +38,44 @@ class Region:
 class Frame:
     width: int  # the game window's real size, in pixels
     height: int
-    regions: dict[str, Region]
+    #: What the app sent: each capture area (layout.CAPTURE; the bottom panel's at every spot).
+    captured: dict[str, Region]
+    #: The readers' view: each region cut out of its capture area at the current mode's spot,
+    #: with the layout.REGIONS rect, so readers work the same in every mode (use_mode).
+    regions: dict[str, Region] = None  # type: ignore[assignment]
+    mode: str = ""
+
+    def __post_init__(self) -> None:
+        if self.regions is None:
+            self.use_mode("tockers")
+
+    def view(self, name: str, mode: str) -> Region | None:
+        """Region `name` as it is in `mode`: its capture area at that mode's spot."""
+        cap = self.captured.get(capture_key(name, mode))
+        if cap is None:
+            return None
+        return Region(name, cap.image, REGIONS[name], cap.window_w)
+
+    def use_mode(self, mode: str) -> None:
+        self.mode = mode
+        views = {name: self.view(name, mode) for name in REGIONS}
+        self.regions = {n: r for n, r in views.items() if r is not None and not (mode != "tockers" and n in TOCKERS_ONLY)}
 
     def brightness(self) -> float:
         """The brightest region's mean (0-255): near 0 only when every crop is black."""
-        return max((float(r.image.mean()) for r in self.regions.values()), default=0.0)
+        return max((float(r.image.mean()) for r in self.captured.values()), default=0.0)
 
     @property
     def aspect_supported(self) -> bool:
         return is_supported_aspect(self.width, self.height)
 
     @staticmethod
-    def from_crops(width: int, height: int, crops: dict[str, np.ndarray], rgba: bool = True) -> "Frame":
-        """Builds a frame from region crops (any scale). `crops` maps region name -> pixels."""
+    def from_crops(width: int, height: int, crops: dict[str, np.ndarray], rgba: bool = True, mode: str = "tockers") -> "Frame":
+        """Builds a frame from capture-area crops (layout.CAPTURE, any scale), name -> pixels."""
         window_w = width / height * REF_H
-        regions: dict[str, Region] = {}
+        captured: dict[str, Region] = {}
         for name, pixels in crops.items():
-            rect = REGIONS.get(name)
+            rect = CAPTURE.get(name)
             if rect is None or pixels.size == 0:
                 continue
             bgr = cv2.cvtColor(pixels, cv2.COLOR_RGBA2BGR) if rgba else pixels
@@ -62,15 +83,17 @@ class Frame:
             if (bgr.shape[1], bgr.shape[0]) != target:
                 shrinking = target[0] < bgr.shape[1]
                 bgr = cv2.resize(bgr, target, interpolation=cv2.INTER_AREA if shrinking else cv2.INTER_CUBIC)
-            regions[name] = Region(name, bgr, rect, window_w)
-        return Frame(width, height, regions)
+            captured[name] = Region(name, bgr, rect, window_w)
+        frame = Frame(width, height, captured, {})
+        frame.use_mode(mode)
+        return frame
 
     @staticmethod
-    def from_screenshot(image: np.ndarray) -> "Frame":
-        """Tests: crop every region out of a full BGR screenshot, like the app does live."""
+    def from_screenshot(image: np.ndarray, mode: str = "tockers") -> "Frame":
+        """Tests: crop every capture area out of a full BGR screenshot, like the app does live."""
         h, w = image.shape[:2]
-        crops = {name: crop_rect(image, rect) for name, rect in REGIONS.items()}
-        return Frame.from_crops(w, h, crops, rgba=False)
+        crops = {name: crop_rect(image, rect) for name, rect in CAPTURE.items()}
+        return Frame.from_crops(w, h, crops, rgba=False, mode=mode)
 
 
 def crop_rect(image: np.ndarray, rect: Rect) -> np.ndarray:

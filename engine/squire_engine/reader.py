@@ -9,6 +9,7 @@ from pathlib import Path
 from . import layout as L
 from .augments import AugmentReader
 from .champions import ChampionReader
+from .choice import ChoiceReader
 from .confidence import read
 from .frame import Frame
 from .gold import GoldReader
@@ -16,7 +17,9 @@ from .hud import HudReader
 from .icons import IconLibrary, item_icons
 from .items import ItemReader
 from .numbers import NumberReader
+from .players import PlayerListReader
 from .shop import ShopReader
+from .topbar import TopBarReader
 
 SET_ID = "set-19"
 REF = L.REF_H
@@ -48,12 +51,43 @@ class Reader:
         self.augments = AugmentReader(paths.assets, paths.data, SET_ID)
         self.shop = ShopReader(paths.assets, paths.data, SET_ID)
         self.champions = ChampionReader(SET_ID, paths.data)
+        self.players = PlayerListReader(self.numbers.beaufort)
+        self.top = TopBarReader(self.numbers.beaufort)
+        self.choice = ChoiceReader(self.players.text)
         self.icon_count = len(self.items.bench_icons)
+        #: The game mode (layout.MODES), worked out from the frames (calibrate) and kept while
+        #: they can't tell (the bottom panel hidden: carousel, augment choice).
+        self.mode = "ranked"
+
+    def calibrate(self, frame: Frame) -> dict:
+        """Which mode's layout this frame has. The bottom panel (Buy XP, Reroll, the gold coin)
+        sits 137 px further right in ranked / Double Up than in Tocker's Trials: the HUD anchors
+        are scored at both spots. Double Up is told from ranked by its team brackets."""
+        scores = {}
+        for m in ("ranked", "tockers"):
+            frame.use_mode(m)
+            h = self.hud.read(frame)
+            panel = [a for a in ("coin", "buyxp", "chevron", "reroll") if (h["anchors"].get(a) or 0) >= 0.75]
+            scores[m] = (len(panel), sum(h["anchors"].get(a) or 0 for a in ("coin", "buyxp", "chevron", "reroll")))
+        best = max(scores, key=lambda m: scores[m])
+        other = "tockers" if best == "ranked" else "ranked"
+        panel_seen = scores[best][0] >= 2 and scores[best][0] > scores[other][0]
+        list_mode, _ = self.players.mode(frame)
+        if panel_seen:
+            if best == "tockers":
+                self.mode = "tockers"
+            else:
+                self.mode = "doubleup" if list_mode == "doubleup" else "ranked"
+        elif self.mode != "tockers" and list_mode in ("ranked", "doubleup"):
+            self.mode = list_mode
+        frame.use_mode(self.mode)
+        return {"mode": self.mode, "panel": panel_seen, "scores": {m: round(v[1], 2) for m, v in scores.items()}}
 
     def read(self, frame: Frame) -> dict:
         t0 = time.perf_counter()
         brightness = frame.brightness()
         black = brightness < BLACK_BELOW
+        calibration = self.calibrate(frame)
         hud = self.hud.read(frame)
         if black:
             # A black capture (e.g. a game in exclusive fullscreen Windows can't capture) isn't the
@@ -63,6 +97,8 @@ class Reader:
             "window": {"width": frame.width, "height": frame.height, "aspectSupported": frame.aspect_supported},
             "frame": {"black": black, "brightness": round(brightness, 1)},
             "hud": hud,
+            "calibration": calibration,
+            "mode": self.mode,
         }
         if black or hud["value"] is False:
             # A black frame, or no match HUD (lobby, loading screen): nothing to read, and no work
@@ -74,20 +110,47 @@ class Reader:
                 xp=read(None, 0.0, reason=why),
                 health=read(None, 0.0, reason=why),
                 round=read(None, 0.0, reason=why),
+                timer=read(None, 0.0, reason=why),
+                players={"status": "ok", "reason": why, "entries": [], "big": None},
+                choice=read(None, 0.0, reason=why),
                 bench=[],
                 units=[],
                 augments={"status": "ok", "reason": why, "augments": []},
                 shop={"status": "ok", "reason": why, "slots": []},
             )
         else:
+            top = self.top.read(frame)
+            players = self.players.read(frame, self.mode) if self.mode != "tockers" else {"status": "ok", "entries": [], "big": None}
+            mine = "green"
+            if self.mode == "doubleup":
+                me = next((e for e in players["entries"] if e.get("me")), None)
+                mine = (me or {}).get("team") or "yellow"
+            units = self.items.read_units(frame, self.champions, mine=mine)
+            if self.mode == "tockers":
+                health = self.numbers.health(frame)
+            else:
+                # My health: my own (gold) entry, else the big entry while my units are on screen
+                # (the big entry is whoever's board is shown).
+                me = next((e for e in players["entries"] if e.get("me")), None)
+                big = players.get("big")
+                if me is not None:
+                    health = me["health"]
+                elif big is not None and any(u["side"] == "mine" for u in units):
+                    health = big["health"]
+                else:
+                    health = read(None, 0.0, reason="my health isn't on screen")
             out.update(
                 gold=self.gold.read(frame),
                 level=self.numbers.level(frame),
                 xp=self.numbers.xp(frame),
-                health=self.numbers.health(frame),
-                round=self.numbers.round(frame),
+                health=health,
+                round=top["round"],
+                timer=top["timer"],
+                players=players,
+                # Only looked for while the bottom panel is hidden (it is, under the overlay).
+                choice=self.choice.read(frame) if not calibration["panel"] else read(False, 0.9),
                 bench=self.items.read_bench(frame),
-                units=self.items.read_units(frame, self.champions),
+                units=units,
                 augments=self.augments.read(frame),
                 shop=self.shop.read(frame),
             )
