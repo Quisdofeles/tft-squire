@@ -25,6 +25,21 @@ const MIN_HEIGHT = 720
 const harness = __SQUIRE_DEV__ && !app.isPackaged ? process.env['SQUIRE_HARNESS'] : undefined
 if (harness && process.env['SQUIRE_USERDATA']) app.setPath('userData', resolve(process.env['SQUIRE_USERDATA']))
 
+/**
+ * One copy at a time: a second copy would start a second engine and capture window and write the
+ * same files. It quits at once (before any window, engine or file) and the running copy comes to
+ * the front. The harness runs its own copies (its own user data folder) and skips the lock.
+ */
+const firstCopy = harness ? true : app.requestSingleInstanceLock()
+if (!firstCopy) app.exit(0)
+let mainWindow: BrowserWindow | null = null
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+})
+
 /** Loads the app page into a window: the Vite dev server in dev, the built files otherwise. */
 function loadApp(win: BrowserWindow, hash = ''): Promise<void> {
   const devUrl = process.env['ELECTRON_RENDERER_URL']
@@ -61,6 +76,7 @@ function windowOptions(extra: BrowserWindowConstructorOptions = {}): BrowserWind
 function createWindow(): void {
   const state = loadWindowState()
   const win = new BrowserWindow(windowOptions({ x: state.x, y: state.y, width: state.width, height: state.height }))
+  mainWindow = win
   setupWindow(win, state)
 
   win.once('ready-to-show', () => win.show())
@@ -87,6 +103,7 @@ registerAssetScheme()
 nativeTheme.themeSource = 'dark'
 
 app.whenReady().then(async () => {
+  if (!firstCopy) return
   app.setAppUserModelId('com.quisdofeles.tftsquire')
   registerIpc()
   registerWindowIpc()
