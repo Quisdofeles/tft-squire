@@ -84,7 +84,9 @@ const api: SquireApi = {
     saveFrame: () => ipcRenderer.invoke(IpcChannels.liveSaveFrame),
     showFrame: () => ipcRenderer.invoke(IpcChannels.liveShowFrame),
     setRate: (rate) => ipcRenderer.invoke(IpcChannels.liveSetRate, rate),
-    watchStats: (on) => ipcRenderer.invoke(IpcChannels.liveWatchStats, on)
+    watchStats: (on) => ipcRenderer.invoke(IpcChannels.liveWatchStats, on),
+    setRecord: (on) => ipcRenderer.invoke(IpcChannels.liveSetRecord, on),
+    showSessions: () => ipcRenderer.invoke(IpcChannels.liveShowSessions)
   },
   updates: {
     getDownloadedVersion: () => ipcRenderer.invoke(IpcChannels.updatesGetDownloaded),

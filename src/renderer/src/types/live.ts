@@ -97,6 +97,8 @@ export interface LiveReads {
   players?: { status: string; reason?: string; entries: LivePlayerEntry[]; big: { y: number; health: LiveRead<number> } | null }
   /** A choice overlay ("Choose One") is on screen. */
   choice?: LiveRead<boolean>
+  /** The game's own trait panel, left of the board (read in planning only). */
+  traitPanel?: { status: string; reason?: string; traits: LiveTraitPanelRow[]; full: boolean }
   /** The game so far (engine/squire_engine/tracker.py): phase, every player, every board seen. */
   game?: LiveGame
   bench: LiveBenchSlot[]
@@ -184,6 +186,29 @@ export interface LiveGame {
   shop: (string | null)[]
   /** Enemies of the current PvE round (minions and monsters, not champions). */
   minions: number
+  /** Our board's traits against the game's own trait panel (planning, my board on screen). */
+  traitCheck?: LiveTraitCheck | null
+}
+
+/** One row of the game's trait panel (engine traitpanel.py). count: null = not read. */
+export interface LiveTraitPanelRow {
+  row: number
+  trait: LiveRead<string> & { name: string | null; text: string }
+  count: number | null
+  active: boolean
+}
+
+/** engine traitmath.py: settling = they differ, but not for long enough to say so yet. */
+export interface LiveTraitCheck {
+  state: 'match' | 'settling' | 'mismatch'
+  diffs: { id: string; name: string; game: number; ours: number }[]
+  /** Board units we can't name ("?"): a difference is expected then. */
+  unknownUnits: number
+  panelRows: number
+  panelRead: number
+  /** Every row was read: a trait of ours missing from the panel counts as a difference. */
+  complete: boolean
+  game: { id: string; name: string | null; count: number }[]
 }
 
 export interface LiveGameWindow {
@@ -266,7 +291,30 @@ export interface LiveState {
   rate: number
   /** Dev mode's live stats (null until the dev panel asks for them). */
   stats: LiveStats | null
+  /** Dev mode: record every match (video of the TFT window + every read), settings.json live.record. */
+  record: boolean
+  /** The match being recorded now, or null. */
+  recording: LiveRecording | null
+  /** Total size of the recorded sessions on disk (bytes), for the dev card. */
+  sessionsBytes: number
 }
+
+/** A match being recorded (src/main/live/recording.ts). */
+export interface LiveRecording {
+  /** The session's folder (dev mode shows it). */
+  folder: string
+  startedAt: number
+  /** Video + log written so far, bytes. */
+  bytes: number
+  /** Reads logged so far. */
+  reads: number
+  /** Video parts (a new one each time capture restarts: window change, minimise). */
+  parts: number
+}
+
+/** Recording: 10 frames a second, ~6 Mbit/s (~2.7 GB an hour at 1440p). */
+export const RECORD_FPS = 10
+export const RECORD_BITS_PER_SECOND = 6_000_000
 
 /** The capture rates dev mode offers, in reads a second. */
 export const LIVE_RATES = [1, 2, 4, 8, 12, 24] as const
@@ -321,6 +369,14 @@ export interface CaptureConfig {
   regions: Record<string, { x: number; y: number; w: number; h: number }>
   /** Crops are scaled down so the window would be at most this tall (4K sends 1440p-sized crops). */
   maxHeight: number
+  /** Dev mode's recording: the stream runs at least this fast so the video can (0 = no recording). */
+  recordFps: number
+}
+
+/** Main -> capture page: record the stream (a match started with recording on). */
+export interface RecordConfig {
+  fps: number
+  bitsPerSecond: number
 }
 
 /** One frame's crops, RGBA. width / height = the game window's client size in the capture. */
@@ -331,6 +387,8 @@ export interface CaptureFrame {
   dropped: number
   /** How long the page took to copy this frame's regions off the GPU, ms. */
   copyMs: number
+  /** When the frame arrived (ms since epoch): lines a read up with the recorded video. */
+  capturedAt: number
   regions: { name: string; width: number; height: number; data: ArrayBuffer }[]
 }
 
@@ -343,8 +401,23 @@ export const CaptureChannels = {
   snapshot: 'live-capture:snapshot',
   snapshotResult: 'live-capture:snapshot-result',
   /** Main -> page: the frame sent last has been read (or dropped): the next one may be copied. */
-  readDone: 'live-capture:read-done'
+  readDone: 'live-capture:read-done',
+  /** Main -> page: start / stop recording the stream (dev mode's Record matches). */
+  recordStart: 'live-capture:record-start',
+  recordStop: 'live-capture:record-stop',
+  /** Page -> main: a video part started, a piece of it, and its end. */
+  recordPart: 'live-capture:record-part',
+  recordChunk: 'live-capture:record-chunk',
+  recordPartEnd: 'live-capture:record-part-end'
 } as const
+
+/** A video part's start (page -> main). */
+export interface RecordPart {
+  part: number
+  mimeType: string
+  /** When the recorder started (ms since epoch): the video's time 0. */
+  startedAt: number
+}
 
 /** Dev mode's "Save last frame": the last frame read, as PNGs (clean, and with the regions drawn). */
 export interface CaptureSnapshot {
@@ -368,4 +441,10 @@ export interface CaptureBridge {
   sendSnapshot: (id: number, result: CaptureSnapshot | { error: string }) => void
   /** The frame sent last is done with: the page may copy the next one. */
   onReadDone: (callback: () => void) => void
+  /** Dev mode's recording: start / stop orders, and the video going back in pieces. */
+  onRecordStart: (callback: (config: RecordConfig) => void) => void
+  onRecordStop: (callback: () => void) => void
+  sendRecordPart: (part: RecordPart) => void
+  sendRecordChunk: (part: number, data: ArrayBuffer) => void
+  sendRecordPartEnd: (part: number) => void
 }

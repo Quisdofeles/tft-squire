@@ -105,6 +105,10 @@ export interface SquireApi {
     watchStats: (on: boolean) => Promise<LiveState>
     /** Dev mode: shows the last saved frame in Explorer. */
     showFrame: () => Promise<void>
+    /** Dev mode only: record every match (video + every read) for finding mismatches. Saved. */
+    setRecord: (on: boolean) => Promise<LiveState>
+    /** Dev mode: opens the recorded sessions folder in Explorer. */
+    showSessions: () => Promise<void>
   }
   updates: {
     /** Version of an update that has finished downloading, or null if none yet. */
@@ -187,6 +191,8 @@ export const IpcChannels = {
   liveShowFrame: 'live:show-frame',
   liveSetRate: 'live:set-rate',
   liveWatchStats: 'live:watch-stats',
+  liveSetRecord: 'live:set-record',
+  liveShowSessions: 'live:show-sessions',
   /** Main -> renderer push event. */
   liveState: 'live:state',
   devSaveTierLists: 'dev:save-tier-lists',

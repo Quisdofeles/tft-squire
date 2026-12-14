@@ -59,7 +59,7 @@ export default function LiveGamePage() {
         ]}
       />
       {live && game && live.reads ? (
-        <GameView reads={live.reads} game={game} />
+        <GameView reads={live.reads} game={game} dev={dev} />
       ) : (
         <section className="card live__card">
           {live ? <Status live={live} /> : <p className="live__muted">Starting…</p>}
@@ -393,6 +393,7 @@ function CaptureStats({ live }: { live: LiveState }) {
         </span>
         <span className="live__muted">{capturing ? 'Changing it restarts capture.' : 'Takes effect when capture runs.'}</span>
       </div>
+      <RecordMatches live={live} />
       {st ? (
         <>
           <dl className="live__facts">
@@ -443,6 +444,38 @@ function CaptureStats({ live }: { live: LiveState }) {
       ) : (
         <p className="live__muted">Starting the stats…</p>
       )}
+    </div>
+  )
+}
+
+const formatBytes = (b: number): string =>
+  b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.round(b / 1e3)} kB`
+
+/** Dev mode: record every match (video of the TFT window + every read, src/main/live/recording.ts). */
+function RecordMatches({ live }: { live: LiveState }) {
+  const rec = live.recording
+  return (
+    <div className="live__save">
+      <span className="live__muted">Record matches</span>
+      <span className="seg" role="radiogroup" aria-label="Record matches" data-testid="live-record">
+        <SegPill />
+        {[false, true].map((on) => (
+          <button key={String(on)} className="seg__opt" role="radio" aria-checked={live.record === on} onClick={() => void window.squire.live.setRecord(on)}>
+            {on ? 'On' : 'Off'}
+          </button>
+        ))}
+      </span>
+      <button className="btn btn--sm" onClick={() => void window.squire.live.showSessions()}>
+        Show sessions folder
+      </button>
+      <span className="live__muted">
+        {rec
+          ? `Recording · ${formatBytes(rec.bytes)} · ${rec.reads} reads · ${rec.parts} video part${rec.parts === 1 ? '' : 's'}`
+          : live.record
+            ? 'Starts with the next match.'
+            : 'Off.'}{' '}
+        {live.sessionsBytes > 0 ? `Sessions on disk: ${formatBytes(live.sessionsBytes)}` : ''}
+      </span>
     </div>
   )
 }

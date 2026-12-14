@@ -151,7 +151,7 @@ engine/                     the Live game screen reader (Python; its own README.
                             Riot assets, gitignored), .venv / build / dist (gitignored)
 src/main/live/              Live game in the main process: index.ts (detection loop, capture
                             decisions, state), engine.ts (the engine child process), capture.ts
-                            (the hidden capture window)
+                            (the hidden capture window), recording.ts (dev mode's Record matches)
 scripts/engine/             build-engine.mjs (npm run package: fetch assets, engine tests, PyInstaller,
                             check-clean.mjs: runs without Python)
 scripts/data/               emblems.mjs (every trait's emblem vs the game files), consumables.mjs
@@ -746,6 +746,17 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   with every answer; GPU from Windows' per-process GPU counters through typeperf, asked only for
   our own pids). Sampled only while the card is on screen. The engine tops out at ~7 reads a
   second (finding units on the board is ~70 ms of a ~100-140 ms read).
+- **Record matches** (dev mode, Capture card; settings.json `live.record`; recording only while
+  dev mode is unlocked; `src/main/live/recording.ts`): every match, from its start to its end,
+  is saved to `%APPDATA%\TFT Squire\sessions\<time>\`: the TFT window's video (the same
+  capture, a copy of the stream recorded by Chromium's MediaRecorder, H.264 MP4, 10 frames a
+  second, ~6 Mbit/s, ~2.7 GB an hour at 1440p; `video-<n>.mp4`, a new part each time capture
+  restarts), `reads.jsonl.gz` (every read with the time its frame arrived, so each read lines up
+  with its video frame) and `session.json`. Nothing is deleted automatically (Show sessions
+  folder; the card shows the size on disk). Recordings are for finding bugs and testing, never
+  training data unless the owner says so. `engine/scripts/session.py <folder> [--frames out]`
+  replays one: a summary plus every suspect moment (trait check mismatch, unknown / unverified
+  units, flicker) with its video frame.
 - **Modes and calibration** (`Reader.calibrate`, every frame): Ranked / Normal / Hyper Roll and
   Double Up share one HUD; Tocker's Trials moves the bottom panel (Lvl., XP, Buy XP, Reroll,
   gold, shop) 137 px left (1440p). The capture page crops those regions at both spots
@@ -809,6 +820,14 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are
   read as "A or B", uncertain. Every read has a
   confidence; under 0.7 it shows as uncertain.
+  **Trait panel cross-check** (`traitpanel.py`, `traitmath.py`): in planning the engine also
+  reads the game's own trait panel on the left (names with the text model, the active count in
+  its box, "n / m" under inactive ones; at most 3 new text-model runs a frame, cached) and
+  compares it with the traits our board makes (the app's trait maths: one per champion,
+  emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
+  a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows
+  Collab). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
+  differences in its tooltip). For now it's only a check: it never changes the board.
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
   frames of the owner's Game 3 recording; ranked-3-2b: a saved live frame with Swain and

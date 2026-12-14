@@ -12,12 +12,16 @@ import {
   type LivePhase,
   type LiveReads,
   type LiveState,
-  type LiveWindowInfo
+  type LiveWindowInfo,
+  RECORD_BITS_PER_SECOND,
+  RECORD_FPS
 } from '../../renderer/src/types/live'
+import { isUnlocked } from '../dev-access'
 import { log } from '../log'
-import { CaptureWindow } from './capture'
+import { CaptureWindow, type RecordSink } from './capture'
 import { Engine, type EngineRegion } from './engine'
 import { ReadMemory } from './memory'
+import { SessionRecorder, sessionsBytes, sessionsDir } from './recording'
 import { LiveStatsCollector } from './stats'
 import { WindowLog, windowLogFile } from './window-log'
 
@@ -41,6 +45,9 @@ import { WindowLog, windowLogFile } from './window-log'
 //   no HUD in a row (a carousel, a stray frame or alt-tab art never ends it). Without capture
 //   (Live capture off) there are no pixels: the phase is "open" (TFT runs, lobby or match
 //   unknown); with capture on but paused (window minimised), the last phase stays.
+// - Dev mode's Record matches (settings.json live.record; only while dev mode is unlocked): each
+//   match is saved as a video of the TFT window plus every read (recording.ts), from match start
+//   to match end. The stream then runs at least RECORD_FPS; the reads keep their own rate.
 // - The page gets the whole state pushed on every change (IpcChannels.liveState).
 //
 // The test harness never captures (it may show a screenshot fixture instead, below).
@@ -88,17 +95,17 @@ const fixtureFile = (): string | null => (harness ? (process.env['SQUIRE_LIVE_FI
 
 const settingsFile = (): string => join(app.getPath('userData'), 'settings.json')
 
-function loadLiveSettings(): { autoCapture: boolean; rate: number } {
+function loadLiveSettings(): { autoCapture: boolean; rate: number; record: boolean } {
   try {
-    const s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { live?: { autoCapture?: unknown; rate?: unknown } }
+    const s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as { live?: { autoCapture?: unknown; rate?: unknown; record?: unknown } }
     const rate = (LIVE_RATES as readonly unknown[]).includes(s.live?.rate) ? (s.live!.rate as number) : DEFAULT_LIVE_RATE
-    return { autoCapture: s.live?.autoCapture === true, rate }
+    return { autoCapture: s.live?.autoCapture === true, rate, record: s.live?.record === true }
   } catch {
-    return { autoCapture: false, rate: DEFAULT_LIVE_RATE }
+    return { autoCapture: false, rate: DEFAULT_LIVE_RATE, record: false }
   }
 }
 
-function saveLiveSetting(patch: { autoCapture?: boolean; rate?: number }): void {
+function saveLiveSetting(patch: { autoCapture?: boolean; rate?: number; record?: boolean }): void {
   let s: Record<string, unknown> = {}
   try {
     s = JSON.parse(readFileSync(settingsFile(), 'utf8')) as Record<string, unknown>
@@ -135,7 +142,10 @@ class LiveService {
     threshold: 0.7,
     fixture: null,
     rate: DEFAULT_LIVE_RATE,
-    stats: null
+    stats: null,
+    record: false,
+    recording: null,
+    sessionsBytes: 0
   }
   private engine = new Engine((message) => this.onEngineExit(message))
   /** The last sure value of each read, shown (as unverified) while a read is unsure. */
@@ -161,11 +171,30 @@ class LiveService {
   /** The captured window closed and capture moved on: the next no-HUD read ends a match at once. */
   private captureWindowClosed = false
   private windowLog = new WindowLog()
+  /** The match being recorded (dev mode's Record matches), and the sessions still getting video. */
+  private recorder: SessionRecorder | null = null
+  private recorders = new Set<SessionRecorder>()
+  private recordSink: RecordSink = {
+    part: (p) => {
+      if (!this.recorder) return
+      this.recorder.part(p)
+      this.recorders.add(this.recorder)
+      this.set({ recording: this.recorder.info() })
+    },
+    chunk: (part, data) => {
+      for (const r of this.recorders) if (r.has(part)) r.chunk(part, data)
+    },
+    partEnd: (part) => {
+      for (const r of this.recorders) if (r.has(part)) r.partEnd(part)
+    }
+  }
 
   init(): void {
     const saved = loadLiveSettings()
     this.state.autoCapture = saved.autoCapture
     this.state.rate = saved.rate
+    this.state.record = saved.record
+    this.state.sessionsBytes = sessionsBytes()
     if (this.state.autoCapture) void this.ensureEngine()
   }
 
@@ -182,7 +211,10 @@ class LiveService {
     this.state.autoCapture = on
     saveLiveSetting({ autoCapture: on })
     log.info(`Live capture ${on ? 'on' : 'off'}`)
-    if (!on) this.stopCapture('off')
+    if (!on) {
+      this.stopRecording()
+      this.stopCapture('off')
+    }
     void this.ensureEngine().then(() => this.tick())
     this.push()
     return this.state
@@ -199,6 +231,54 @@ class LiveService {
     return this.state
   }
 
+  /** Dev mode: record every match (saved). Capture restarts so the stream runs fast enough. */
+  setRecord(on: boolean): LiveState {
+    saveLiveSetting({ record: on })
+    log.info(`Live: record matches ${on ? 'on' : 'off'}`)
+    this.set({ record: on, sessionsBytes: sessionsBytes() })
+    if (!on) this.stopRecording()
+    const w = this.capturedWindow
+    if (w && this.capturing) void this.startCapture(w).then(() => this.updateRecording())
+    else this.updateRecording()
+    return this.state
+  }
+
+  /** Dev mode: open the sessions folder. */
+  showSessions(): void {
+    mkdirSync(sessionsDir(), { recursive: true })
+    void shell.openPath(sessionsDir())
+  }
+
+  /** Records while: Record matches on, dev mode unlocked, a match on screen, capture running. */
+  private wantRecording(): boolean {
+    return this.state.record && isUnlocked() && this.state.game.phase === 'match' && this.capture !== null && !harness
+  }
+
+  private updateRecording(): void {
+    if (this.wantRecording()) {
+      if (this.recorder) return
+      this.recorder = new SessionRecorder()
+      this.capture!.recordSink = this.recordSink
+      this.capture!.record({ fps: RECORD_FPS, bitsPerSecond: RECORD_BITS_PER_SECOND })
+      this.set({ recording: this.recorder.info() })
+    } else this.stopRecording()
+  }
+
+  private stopRecording(now = false): void {
+    this.capture?.stopRecord()
+    const r = this.recorder
+    if (!r) return
+    this.recorder = null
+    if (now) r.closeNow()
+    else r.close()
+    // Its video's last pieces still come in for a few seconds; then it's off the list.
+    setTimeout(() => {
+      this.recorders.delete(r)
+      this.set({ sessionsBytes: sessionsBytes() })
+    }, now ? 0 : 12000)
+    this.set({ recording: null, sessionsBytes: sessionsBytes() })
+  }
+
   /** Dev mode: sample the live stats while the dev panel shows them. */
   watchStats(on: boolean): LiveState {
     this.stats.watch(on)
@@ -207,6 +287,7 @@ class LiveService {
   }
 
   shutdown(): void {
+    this.stopRecording(true)
     this.stats.dispose()
     if (this.timer) clearInterval(this.timer)
     this.timer = null
@@ -250,6 +331,7 @@ class LiveService {
   }
 
   private onEngineExit(message: string): void {
+    this.stopRecording()
     this.stopCapture('off')
     if (this.timer) clearInterval(this.timer)
     this.timer = null
@@ -325,6 +407,8 @@ class LiveService {
         await this.startCapture(w)
       }
     }
+    // The game closed (or capture went off) mid-match: the recording ends with it.
+    if (this.recorder) this.updateRecording()
     this.logWindows()
   }
 
@@ -351,6 +435,7 @@ class LiveService {
     // The engine works out where (detect.py client_in_frame), in real pixels at any display scaling.
     const config: CaptureConfig = {
       fps: this.state.rate,
+      recordFps: this.state.record && isUnlocked() ? RECORD_FPS : 0,
       client: w.crop,
       regions: this.regions,
       maxHeight: MAX_CAPTURE_HEIGHT
@@ -394,19 +479,22 @@ class LiveService {
         return
       }
       const regions: EngineRegion[] = frame.regions.map((r) => ({ ...r, data: new Uint8Array(r.data) }))
-      await this.read(frame.width, frame.height, regions, frame.copyMs)
+      await this.read(frame.width, frame.height, regions, frame.copyMs, frame.capturedAt)
     } finally {
       // The page copies nothing new until now (back-pressure: see src/renderer/src/capture/main.ts).
       this.capture?.readDone()
     }
   }
 
-  private async read(width: number, height: number, regions: EngineRegion[], copyMs = 0): Promise<void> {
+  private async read(width: number, height: number, regions: EngineRegion[], copyMs = 0, capturedAt = Date.now()): Promise<void> {
     try {
       const reads = this.memory.apply(await this.engine.request<LiveReads>('read', { width, height }, regions), Date.now())
       this.stats.read(reads.ms, copyMs)
-      this.set({ reads, readAt: Date.now(), stats: this.stats.snapshot() })
       this.updatePhase(reads)
+      if (this.recorder) {
+        this.recorder.read(capturedAt, reads)
+        this.set({ reads, readAt: Date.now(), stats: this.stats.snapshot(), recording: this.recorder.info() })
+      } else this.set({ reads, readAt: Date.now(), stats: this.stats.snapshot() })
     } catch (err) {
       log.warn('Live read failed:', (err as Error).message)
     }
@@ -462,6 +550,7 @@ class LiveService {
     if (this.engine.running) this.engine.request('reset').catch(() => undefined)
     log.info(`Live: ${phase === 'match' ? 'match started' : g.phase === 'match' ? 'match ended' : phase}`)
     this.set({ game: { ...g, phase, matchSince: phase === 'match' ? now : null } })
+    this.updateRecording()
   }
 
   /** Test harness: crop a screenshot like the capture page does and read it once. */

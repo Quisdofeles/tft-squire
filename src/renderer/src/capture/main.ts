@@ -1,4 +1,4 @@
-import type { CaptureBridge, CaptureConfig, CaptureFrame, CaptureSnapshot } from '../types/live'
+import type { CaptureBridge, CaptureConfig, CaptureFrame, CaptureSnapshot, RecordConfig } from '../types/live'
 
 // The hidden capture window's page (never shown; src/main/live/capture.ts).
 //
@@ -20,6 +20,11 @@ import type { CaptureBridge, CaptureConfig, CaptureFrame, CaptureSnapshot } from
 // Dev mode's "Save last frame": the page keeps a copy of the last frame it sent (one frame, in
 // memory) and only when the main process asks (the button's click) turns it into two PNGs: the
 // frame as captured, and the same frame with the game's area and every crop region drawn on it.
+//
+// Dev mode's match recording: while the main process says so, a MediaRecorder (Chromium's own
+// encoder, on the GPU where it can) records a copy of the same stream at RECORD_FPS and sends the
+// video in one-second pieces; the main process writes the file. Each capture start is a new part
+// (the window changed, or it was minimised); the parts' start times line them up with the reads.
 
 // WebCodecs' MediaStreamTrackProcessor (Chromium) isn't in TypeScript's DOM types yet.
 declare class MediaStreamTrackProcessor {
@@ -50,7 +55,51 @@ const CLIENT_STROKE = '#00e5ff'
 const REGION_STROKE = '#ffd400'
 const LABEL_FILL = 'rgba(0, 0, 0, 0.7)'
 
+/** Containers / codecs to record in, best first (H.264 is encoded on the GPU on most PCs). */
+const RECORD_TYPES = ['video/mp4;codecs=avc1.640033', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm']
+/** Recording asked for (null = off), and the recorder of the current part. */
+let recordConfig: RecordConfig | null = null
+let recorder: MediaRecorder | null = null
+let recordPart = 0
+
+function startRecorder(): void {
+  stopRecorder()
+  const source = stream?.getVideoTracks()[0]
+  if (!recordConfig || !source) return
+  const track = source.clone()
+  // The stream may run faster (the read rate): the video only needs RECORD_FPS.
+  track.applyConstraints({ frameRate: { max: recordConfig.fps } }).catch(() => undefined)
+  const mimeType = RECORD_TYPES.find((t) => MediaRecorder.isTypeSupported(t))
+  if (!mimeType) {
+    track.stop()
+    bridge.sendError("Can't record: no video format is supported.")
+    return
+  }
+  const part = ++recordPart
+  const rec = new MediaRecorder(new MediaStream([track]), { mimeType, videoBitsPerSecond: recordConfig.bitsPerSecond })
+  // Pieces go out in order: each waits for the one before it.
+  let queue = Promise.resolve()
+  rec.ondataavailable = (e: BlobEvent) => {
+    if (e.data.size === 0) return
+    queue = queue.then(async () => bridge.sendRecordChunk(part, await e.data.arrayBuffer()))
+  }
+  rec.onstart = () => bridge.sendRecordPart({ part, mimeType, startedAt: Date.now() })
+  rec.onstop = () => {
+    track.stop()
+    void queue.then(() => bridge.sendRecordPartEnd(part))
+  }
+  rec.onerror = () => bridge.sendError('Recording failed.')
+  rec.start(1000)
+  recorder = rec
+}
+
+function stopRecorder(): void {
+  if (recorder && recorder.state !== 'inactive') recorder.stop()
+  recorder = null
+}
+
 function stop(): void {
+  stopRecorder()
   session++
   reader?.cancel().catch(() => undefined)
   reader = null
@@ -125,15 +174,24 @@ function crop(frame: VideoFrame, config: CaptureConfig): CaptureFrame {
       regions.push({ name, width: w, height: h, data: ctx.getImageData(x, y, w, h).data.buffer as ArrayBuffer })
     }
   }
-  return { width: Math.round(cw), height: Math.round(ch), regions, dropped, copyMs: Math.round((performance.now() - t0) * 10) / 10 }
+  return {
+    width: Math.round(cw),
+    height: Math.round(ch),
+    regions,
+    dropped,
+    copyMs: Math.round((performance.now() - t0) * 10) / 10,
+    capturedAt: Date.now()
+  }
 }
 
 async function start(config: CaptureConfig): Promise<void> {
   stop()
   const mine = ++session
   try {
+    // Recording needs the stream at least as fast as the video; the read loop keeps its own rate.
+    const fps = Math.max(config.fps, config.recordFps)
     stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: { ideal: config.fps, max: config.fps } },
+      video: { frameRate: { ideal: fps, max: fps } },
       audio: false
     })
   } catch (err) {
@@ -149,6 +207,7 @@ async function start(config: CaptureConfig): Promise<void> {
   track.addEventListener('ended', () => {
     if (mine === session) bridge.sendError('The TFT window capture ended.')
   })
+  if (recordConfig) startRecorder()
   reader = new MediaStreamTrackProcessor({ track }).readable.getReader()
   const interval = 1000 / config.fps
   let last = -Infinity
@@ -187,6 +246,14 @@ bridge.onStart((config) => void start(config))
 bridge.onStop(stop)
 bridge.onReadDone(() => {
   waiting = false
+})
+bridge.onRecordStart((config) => {
+  recordConfig = config
+  if (stream) startRecorder()
+})
+bridge.onRecordStop(() => {
+  recordConfig = null
+  stopRecorder()
 })
 bridge.onSnapshot((id) => {
   snapshot().then(

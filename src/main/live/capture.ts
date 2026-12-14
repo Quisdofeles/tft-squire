@@ -1,6 +1,13 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, desktopCapturer, type DesktopCapturerSource, ipcMain, session } from 'electron'
-import { CaptureChannels, type CaptureConfig, type CaptureFrame, type CaptureSnapshot } from '../../renderer/src/types/live'
+import {
+  CaptureChannels,
+  type CaptureConfig,
+  type CaptureFrame,
+  type CaptureSnapshot,
+  type RecordConfig,
+  type RecordPart
+} from '../../renderer/src/types/live'
 import { log } from '../log'
 
 // The hidden capture window: a never-shown window whose page receives the TFT window's video
@@ -17,12 +24,22 @@ import { log } from '../log'
 
 const PARTITION = 'live-capture'
 
+/** Where the recording's video goes (dev mode's match recording, recording.ts). */
+export interface RecordSink {
+  part(part: RecordPart): void
+  chunk(part: number, data: Uint8Array): void
+  partEnd(part: number): void
+}
+
 export class CaptureWindow {
   private win: BrowserWindow | null = null
   private source: DesktopCapturerSource | null = null
   private ready: Promise<void> | null = null
   private snapshots = new Map<number, (result: CaptureSnapshot | { error: string }) => void>()
   private nextSnapshot = 1
+  /** Recording asked for: sent again whenever the window is made anew. */
+  private recordConfig: RecordConfig | null = null
+  recordSink: RecordSink | null = null
 
   constructor(
     private readonly onFrame: (frame: CaptureFrame) => void,
@@ -38,6 +55,16 @@ export class CaptureWindow {
       if (!this.win || event.sender !== this.win.webContents) return
       this.snapshots.get(id)?.(result)
       this.snapshots.delete(id)
+    })
+    ipcMain.on(CaptureChannels.recordPart, (event, part: RecordPart) => {
+      if (this.win && event.sender === this.win.webContents) this.recordSink?.part(part)
+    })
+    ipcMain.on(CaptureChannels.recordChunk, (event, part: number, data: ArrayBuffer | Uint8Array) => {
+      if (!this.win || event.sender !== this.win.webContents) return
+      this.recordSink?.chunk(part, data instanceof Uint8Array ? data : new Uint8Array(data))
+    })
+    ipcMain.on(CaptureChannels.recordPartEnd, (event, part: number) => {
+      if (this.win && event.sender === this.win.webContents) this.recordSink?.partEnd(part)
     })
     const ses = session.fromPartition(PARTITION)
     // getDisplayMedia from the capture page: only ever the TFT window picked in start().
@@ -92,6 +119,23 @@ export class CaptureWindow {
     await this.ensureWindow()
     log.info(`Live capture: starting on "${source.name}" at ${config.fps} fps`)
     this.win?.webContents.send(CaptureChannels.start, config)
+    if (this.recordConfig) this.win?.webContents.send(CaptureChannels.recordStart, this.recordConfig)
+  }
+
+  /** Records the captured window's video (sent to recordSink) until stopRecord(). */
+  record(config: RecordConfig): void {
+    this.recordConfig = config
+    if (this.win && !this.win.isDestroyed()) this.win.webContents.send(CaptureChannels.recordStart, config)
+  }
+
+  stopRecord(): void {
+    if (!this.recordConfig) return
+    this.recordConfig = null
+    if (this.win && !this.win.isDestroyed()) this.win.webContents.send(CaptureChannels.recordStop)
+  }
+
+  get recording(): boolean {
+    return this.recordConfig !== null
   }
 
   /** Dev mode's "Save last frame": the last frame the page read, as two PNGs. */
