@@ -259,6 +259,10 @@ class ItemReader:
                     break  # items fill from the left: the first empty spot ends the row
                 pad = 0.2 * size
                 crop = _cut(region.image, x0 - pad, top - pad, x0 + size + pad, top + size + pad)
+                if crop is None or crop.shape[0] < size or crop.shape[1] < size:
+                    # A bar at the board region's edge: its items would be cut off (an empty cut
+                    # crashed the whole read three times in the owner's third recorded match).
+                    break
                 # Keyed by where the icon is: an unchanged icon isn't matched again.
                 matches = self.unit_icons.rank(crop, top=TOP, key=f"u{round(x0 / 4)},{round(top / 4)}")
                 items.append(_item_read(matches, frame.aspect_supported, self.unit_icons.lookalikes, spot=k))

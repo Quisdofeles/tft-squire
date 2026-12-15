@@ -355,6 +355,12 @@ three steps make it, from `engine/`:
    Recordings are used for training only with the owner's say-so (given 2026-12-15 for these).
    The model shipped 2026-12-15 adds them (no item pasting): on the owner's second recorded match,
    never trained on (Double Up, 58 trait-checked units), 72% right vs the old model's 69%.
+   The owner's third recorded match (live03, ranked) added 574 more (Leona -> Thresh, Renata ->
+   Jhin, Vayne / Jax -> Katarina). The model shipped with it uses `--items 0.3`: on match 2, sure
+   and right 60% vs 45%, one more sure-wrong read (4, the extra one at 0.4), and its board's
+   traits closer to the game's panel (off by 8.1 vs 8.7 on average). Compare candidates on an
+   unseen match by the units the app would name (sure and right, sure and WRONG), not only by
+   "right": unsure reads show as "?" anyway.
    **Live test** (`C:\TFTSquireData\live-test\`, labels.json): my units cut from the owner's
    Save last frame PNGs and named by eye; every run is scored on them (right, sure and right,
    sure and WRONG, the true champion's confidence with and without items). A test set only:
