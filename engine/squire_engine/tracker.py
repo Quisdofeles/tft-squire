@@ -24,6 +24,17 @@ frame may change it, so the page shows a steady picture that still follows every
   like "50 0% 0%" is never a name).
   Other players' boards aren't tracked (for now).
 - Minions: enemies in a PvE round (stage 1, every x-7, all of Tocker's Trials), counted.
+- The game's trait panel as referee: in planning, when the panel is read completely and surely
+  and every unit on my board was seen, the names that make exactly the panel's traits are worked
+  out from each unit's top guesses (traitmath.solve). A name that clearly wins there, PANEL_CONFIRM
+  frames in a row, is shown as sure and locked: the model's reads no longer change it, unless the
+  model alone keeps seeing another champion there surely (UNLOCK_P, CONFIRM frames: units swapped).
+- Buys name bench units: a unit that turns up on my bench within BUY_FRAMES frames of a buy is
+  that champion (sure, locked like a panel name; a buy that made a 2-star brings no new unit).
+- Roster (what I own, for naming my units; champions.py weighs my units' reads by it): champions
+  I bought (a shop card goes empty while the other cards stay and my gold drops by its cost),
+  champions the model alone named surely NAMED_AFTER times (carousel, orbs, augments), and,
+  weighed less, champions seen in my shop. Cleared with the match.
 
 Never fed with anything but pixels read from the game; user data never comes here.
 """
@@ -59,6 +70,23 @@ SAME_NAME = 0.75
 PLAYERS = 8
 #: Ranked: frames a name must be seen away from my board (and never on it) to be mine.
 MY_NAME_AWAY = 3
+#: The roster's weights on my units' reads (champions.py): owned (bought or named), seen in my
+#: shop, any other. Picked on the owner's recorded matches: the right champion went from 82% to
+#: 89% (game 3) and 87% to 94% (game 1) of trait-checked units, model unchanged.
+OWNED_WEIGHT, SEEN_WEIGHT, OTHER_WEIGHT = 1.0, 0.3, 0.1
+#: Frames in a row the trait panel must give a unit the same name before it's locked.
+PANEL_CONFIRM = 2
+#: A locked unit is unlocked when the model reads another champion there at least UNLOCK_P surely
+#: while giving the locked one under KEEP_P, CONFIRM frames in a row (two units swapped by a drag;
+#: a unit the model merely confuses still gets some chance of being itself).
+UNLOCK_P = 0.5
+KEEP_P = 0.05
+#: Frames apart a buy and a unit turning up on my bench may be to name it.
+BUY_FRAMES = 3
+#: Sure reads of the model alone (before the roster: its own "certain" line) that make a
+#: champion owned.
+NAMED_AFTER = 3
+NAMED_P = 0.4
 
 
 def plausible_name(name: str) -> bool:
@@ -117,11 +145,45 @@ class Slot:
     star_count: int = 0
     missing: int = 0
     fewer: int = 0
+    #: Named by the game's trait panel: the model's reads don't change it (see PANEL_CONFIRM).
+    locked: bool = False
+    unlock: int = 0
+    panel_candidate: str | None = None
+    panel_count: int = 0
+
+    def lock(self, cid: str) -> None:
+        """The trait panel named this unit (once): PANEL_CONFIRM times in a row locks it."""
+        self.panel_count = self.panel_count + 1 if cid == self.panel_candidate else 1
+        self.panel_candidate = cid
+        if self.panel_count >= PANEL_CONFIRM:
+            self.champion, self.present, self.sure, self.locked = cid, True, True, True
+            self.candidate, self.count, self.doubt, self.unlock = None, 0, 0, 0
+            self.weak, self.weak_count = None, 0
+
+    def name_now(self, cid: str) -> None:
+        """Named for sure from outside the model (a buy): shown and locked at once."""
+        self.panel_candidate, self.panel_count = cid, PANEL_CONFIRM - 1
+        self.lock(cid)
 
     def observe(self, unit: dict) -> None:
         self.missing = 0
         champ = unit.get("champion") or {}
         cid, sure = champ.get("value"), bool(champ.get("certain") and champ.get("value"))
+        if self.locked:
+            model = champ.get("model") or {}
+            if cid == self.champion:
+                keep = champ.get("confidence") or 0.0
+            else:
+                keep = next((a["p"] for a in champ.get("alternatives") or [] if a["id"] == self.champion), 0.0)
+            if model.get("id") and model["id"] != self.champion and (model.get("p") or 0) >= UNLOCK_P and keep < KEEP_P:
+                self.unlock += 1
+            else:
+                self.unlock = 0
+            if self.unlock >= CONFIRM:
+                # Someone else stands here now: back to the model's reads.
+                self.locked, self.unlock, self.panel_candidate, self.panel_count = False, 0, None, 0
+                self.champion, self.sure, self.stars, self.items = model["id"], True, None, []
+            cid, sure = self.champion, True  # the model's read doesn't move a locked name
         if sure:
             self.unsure = 0
             self.weak, self.weak_count = None, 0
@@ -151,7 +213,7 @@ class Slot:
                 # Never sure, but always the same answer: show it, unverified.
                 self.champion, self.present, self.sure = self.weak, True, False
                 self.doubt = 0
-        if self.champion is not None:
+        if self.champion is not None and not self.locked:
             # A shown unit the reads keep calling someone else: it's probably wrong.
             self.doubt = 0 if cid == self.champion else self.doubt + 1
             if self.doubt >= DOUBT:
@@ -184,6 +246,7 @@ class Slot:
         if self.missing >= EXPIRE:
             self.champion, self.present, self.stars, self.items, self.sure = None, False, None, [], False
             self.missing = self.doubt = 0
+            self.locked, self.unlock, self.panel_candidate, self.panel_count = False, 0, None, 0
 
 
 @dataclass
@@ -231,9 +294,11 @@ class Player:
 
 
 class Tracker:
-    def __init__(self, traits: "TraitCheck | None" = None) -> None:
+    def __init__(self, traits: "TraitCheck | None" = None, costs: dict[str, int] | None = None) -> None:
         #: Our board's traits against the game's trait panel (traitmath.py); None without data.
         self.traits = traits
+        #: Champion id -> shop cost (champions.json), for telling a buy; None = no buys told.
+        self.costs = costs or {}
         self.reset()
 
     def reset(self) -> None:
@@ -248,6 +313,16 @@ class Tracker:
         self.shop: list = []
         self.minions = 0
         self.frames = 0
+        #: The roster: champion id -> how it's known.
+        self.bought: dict[str, int] = {}
+        self.named: dict[str, int] = {}
+        self.seen: set[str] = set()
+        self._shop_prev: list | None = None
+        self._gold_prev: int | None = None
+        #: Buys and bench arrivals not yet paired: (frame, champion) / (frame, bench square).
+        self._buys: list[tuple[int, str]] = []
+        self._arrivals: list[tuple[int, int]] = []
+        self._bench_prev: set[int] = set()
         self.trait_check: dict | None = None
         if self.traits is not None:
             self.traits.reset()
@@ -408,6 +483,11 @@ class Tracker:
         for k2, s in self.me.bench.items():
             if k2 not in bench_seen and k2 not in unsure:
                 s.empty()
+        # A unit turning up on a bench square that was empty (for naming it from a buy).
+        for k2 in bench_seen - self._bench_prev - unsure:
+            if not self.me.bench[k2].locked:
+                self._arrivals.append((self.frames, k2))
+        self._bench_prev = bench_seen | (unsure & self._bench_prev)
 
     def _augments(self, reads: dict) -> None:
         tiles = (reads.get("augments") or {}).get("augments") or []
@@ -415,6 +495,103 @@ class Tracker:
         new = [_mark(t, old[i] if i < len(old) else None) for i, t in enumerate(tiles)]
         # Augments never leave: one covered this frame keeps its old read.
         self.me.augments = new + old[len(new):]
+
+    def _panel_names(self, units: list[dict], panel: dict) -> None:
+        """The game's trait panel names my board's units (see the top of this file)."""
+        from .traitmath import panel_target, solve
+
+        math_ = self.traits.math
+        got = panel_target(panel, math_.per_game)
+        if got is None:
+            return
+        target, hidden = got
+        mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
+        # Every unit my board has must be in this frame (a missed bar would make it unsolvable,
+        # or worse, solved wrong).
+        shown = {k for k, s in self.me.board.items() if s.present}
+        if not mine or {tuple(u["hex"]) for u in mine} != shown | {tuple(u["hex"]) for u in mine}:
+            return
+        if len({tuple(u["hex"]) for u in mine}) != len(mine):
+            return
+        cands = []
+        for u in mine:
+            ch = u.get("champion") or {}
+            if not ch.get("value"):
+                return
+            cs = [(ch["value"], ch.get("confidence") or 0.0)] + [(a["id"], a["p"]) for a in ch.get("alternatives") or []]
+            slot = self.me.board.get(tuple(u["hex"]))
+            if slot is not None and slot.locked and slot.champion:
+                cs = [(slot.champion, 1.0)]  # already named by the panel
+            items = [i["value"] for i in u.get("items") or [] if i.get("certain") and i.get("value")]
+            cands.append({"cands": cs, "stars": (u.get("stars") or {}).get("value") or 1, "items": items})
+        named = solve(math_, cands, target, hidden)
+        for i, cid in named.items():
+            k = tuple(mine[i]["hex"])
+            self.me.board.setdefault(k, Slot()).lock(cid)
+            self.named[cid] = max(self.named.get(cid, 0), NAMED_AFTER)
+
+    # ---- roster ----------------------------------------------------------------------------
+    def champion_prior(self) -> dict[str, float] | None:
+        """Weights for my units' reads (champions.py), or None before anything is known."""
+        owned = set(self.bought) | {c for c, n in self.named.items() if n >= NAMED_AFTER}
+        if not owned and not self.seen:
+            return None
+        prior = {c: SEEN_WEIGHT for c in self.seen}
+        prior.update({c: OWNED_WEIGHT for c in owned})
+        return prior
+
+    def _roster(self, reads: dict) -> None:
+        slots = (reads.get("shop") or {}).get("slots") or []
+        gold = reads.get("gold") or {}
+        g = gold.get("value") if gold.get("certain") else None
+        if (reads.get("calibration") or {}).get("panel") and len(slots) == 5:
+            cur = []
+            for s in slots:
+                if s.get("certain") and s.get("value"):
+                    cur.append(s["value"])
+                    self.seen.add(s["value"])
+                elif s.get("empty") and s.get("value") is None and (s.get("confidence") or 0) >= 0.9:
+                    cur.append("")
+                else:
+                    cur.append(None)  # unread: can't tell
+            prev = self._shop_prev
+            if prev is not None:
+                gone = [i for i in range(5) if prev[i] and cur[i] == ""]
+                steady = all(cur[i] == prev[i] or cur[i] is None or prev[i] is None for i in range(5) if i not in gone)
+                if gone and len(gone) <= 2 and steady and g is not None and self._gold_prev is not None:
+                    # Buying costs exactly the card's cost (the "Sell for" panel empties every
+                    # card at once, and selling earns gold: neither looks like this).
+                    cost = sum(self.costs.get(prev[i], 0) for i in gone)
+                    if cost > 0 and self._gold_prev - g == cost:
+                        for i in gone:
+                            self.bought[prev[i]] = self.bought.get(prev[i], 0) + 1
+                            self._buys.append((self.frames, prev[i]))
+            self._shop_prev = cur
+        if g is not None:
+            self._gold_prev = g
+        self._pair_buys()
+        for u in reads.get("units") or []:
+            if u.get("side") != "mine":
+                continue
+            m = (u.get("champion") or {}).get("model") or {}
+            if m.get("id") and (m.get("p") or 0) >= NAMED_P:
+                self.named[m["id"]] = self.named.get(m["id"], 0) + 1
+
+    def _pair_buys(self) -> None:
+        """Each buy names the unit that turned up on my bench closest to it (one each, in order)."""
+        now = self.frames
+        self._buys = [b for b in self._buys if now - b[0] <= BUY_FRAMES]
+        self._arrivals = [a for a in self._arrivals if now - a[0] <= BUY_FRAMES]
+        while self._buys and self._arrivals:
+            (fb, cid), (fa, slot) = self._buys[0], self._arrivals[0]
+            if fa < fb - 1:
+                self._arrivals.pop(0)  # turned up before the buy: someone moved there
+                continue
+            if fa - fb > BUY_FRAMES:
+                break
+            self._buys.pop(0)
+            self._arrivals.pop(0)
+            self.me.bench.setdefault(slot, Slot()).name_now(cid)
 
     def update(self, reads: dict, now: float | None = None) -> dict:
         """`now` is accepted for callers' symmetry; nothing here depends on the clock."""
@@ -455,12 +632,18 @@ class Tracker:
             self._augments(reads)
             # The trait panel is mine while my board is on screen (a scouted player's otherwise).
             if self.traits is not None and reads.get("traitPanel"):
+                if self.combat_seen == 0:
+                    self._panel_names(units, reads["traitPanel"])
                 board = self.me.to_json().get("board") or []
                 self.trait_check = self.traits.update(board, reads["traitPanel"])
         slots = (reads.get("shop") or {}).get("slots") or []
         if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
-            if all(s.get("certain") or s.get("value") is None for s in slots):
-                self.shop = [s.get("value") for s in slots]
+            # A sure card or a sure empty slot replaces; an unread one (a tooltip over it) keeps
+            # what was there.
+            prev = self.shop if len(self.shop) == len(slots) else [None] * len(slots)
+            self.shop = [s.get("value") if s.get("certain") else None if s.get("empty") else prev[i] for i, s in enumerate(slots)]
+        if self.phase in ("planning", "combat"):
+            self._roster(reads)
         return self.to_json()
 
     def to_json(self) -> dict:

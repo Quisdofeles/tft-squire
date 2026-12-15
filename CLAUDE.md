@@ -788,7 +788,13 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   2 sure reads in a row, is replaced the same way, leaves after 3 frames with its spot empty; a
   shown unit the reads keep calling someone else for 8 frames, or a unit never read surely,
   shows as unknown ("?") rather than wrong; one the model names the same way 6 frames in a row
-  (never surely, 0.15+) shows as that champion, dimmed with a "?" (unverified; counted in traits). Items on units and augments update one by one (sure
+  (never surely, 0.15+) shows as that champion, dimmed with a "?" (unverified; counted in traits).
+  **What I own weighs my units' reads** (the roster, `tracker.py` -> `champions.prior`):
+  champions I bought (a shop card goes empty, the others stay, my gold drops by exactly its
+  cost) or that the model alone named surely 3 times (carousel, orbs) weigh 1, ones only seen in
+  my shop 0.3, any other 0.1; never enemies' units; the model's own answer stays in the read
+  (`model`). **A buy names the unit** that turns up on my bench within 3 frames of it (locked, as
+  a panel name). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
   is on screen: a name only ever listed while I scout in planning is mine (stray text like "50 0% 0%" is never
   a name); until then "You".
@@ -816,9 +822,13 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   on the CPU, one thread, ~3 ms a unit) looks at the 200 x 200 crop under the bar (the same cut
   as the training crops); sure from 40% (`certainAt`, picked on games it never trained on:
   every wrong answer there was 25% or less). Trained in `engine/training` (dataset, train,
-  export; engine/README.md "Champion model"); a new set needs its own model. Shop (`shop.py`): each of the 5 cards' art
+  export; engine/README.md "Champion model"); a new set needs its own model. Shop (`shop.py`): each of the 5 cards' name
+  (printed under the art) read with the text model and matched to the set's names, and its art
   matched against the champions' Team Planner cards (the right part of the card art is that
-  picture), in grey so unaffordable cards read too; empty slots are flat.
+  picture), in grey so unaffordable cards read too; empty slots are flat. Name and art agreeing =
+  sure; a clear name wins over the art (a tooltip or the cursor over it); no legible name and art
+  under 0.8 = unread (the carousel and choice screens over the shop scored up to 0.76 and were read
+  as champions before); the page then keeps the last sure card.
   Augments (`augments.py`): the row of tiles above the sword standard left of the board
   (0-5, centred; the same spot in ranked), each matched against the app's augment icons; augments that
   share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are
@@ -831,7 +841,12 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
   a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows
   Collab). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
-  differences in its tooltip). For now it's only a check: it never changes the board. The panel
+  differences in its tooltip). **The panel also names my units**: when it's read completely and
+  surely and every unit of my board is seen, the names that make exactly its traits are worked out
+  from each unit's top 8 guesses (`traitmath.solve`); a name that wins by 20x over every other
+  fitting one, 2 frames in a row, is shown sure and **locked** (the model's reads no longer move
+  it, unless it reads someone else at 50%+ while giving the locked one under 5%, 2 frames in a
+  row: units swapped). The panel
   shows at most 9 rows, then a "2+" box of hidden traits (read: the panel is then incomplete, so
   a trait of ours missing from it isn't a difference); Collab is skipped (each match gives it to
   a different set of champions, `traitmath.per_game`).

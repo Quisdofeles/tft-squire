@@ -19,6 +19,19 @@ MODEL = Path(__file__).resolve().parent / "models" / "ocr" / "rec.onnx"
 INPUT_H = 48
 #: Mean pixel difference (0-255, on the 48 px tall line) under which a cached read is reused.
 SAME_BELOW = 6.0
+#: A line cut a few pixels wider or narrower than last time (the text's edge moves a pixel with
+#: video noise) is still the same line: compared after scaling it to the cached width. Without
+#: this the trait panel's rows missed the cache nearly every frame in the owner's recordings,
+#: and the panel was read completely in 16 of 1,500 planning frames.
+SAME_WIDTH = 0.12
+
+
+def _same(cached: np.ndarray, line: np.ndarray) -> bool:
+    if cached.shape != line.shape:
+        if abs(cached.shape[1] - line.shape[1]) > SAME_WIDTH * cached.shape[1]:
+            return False
+        line = cv2.resize(line, (cached.shape[1], cached.shape[0]), interpolation=cv2.INTER_AREA)
+    return float(cv2.absdiff(cached, line).mean()) < SAME_BELOW
 
 
 class TextReader:
@@ -49,7 +62,7 @@ class TextReader:
         if line is None:
             return "", 0.0
         hit = self.cache.get(key)
-        if hit is not None and hit[0].shape == line.shape and float(cv2.absdiff(hit[0], line).mean()) < SAME_BELOW:
+        if hit is not None and _same(hit[0], line):
             return hit[1], hit[2]
         return None
 
@@ -61,7 +74,7 @@ class TextReader:
             return "", 0.0
         if key is not None:
             hit = self.cache.get(key)
-            if hit is not None and hit[0].shape == line.shape and float(cv2.absdiff(hit[0], line).mean()) < SAME_BELOW:
+            if hit is not None and _same(hit[0], line):
                 return hit[1], hit[2]
         x = (line.astype(np.float32) / 255.0 - 0.5) / 0.5
         x = x.transpose(2, 0, 1)[None]  # CHW, BGR as PaddleOCR trains it

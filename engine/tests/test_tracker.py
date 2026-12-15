@@ -7,7 +7,7 @@ import cv2
 from conftest import FIXTURES
 from squire_engine.frame import Frame
 from squire_engine.reader import Reader
-from squire_engine.tracker import COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, WEAK_CONFIRM, Tracker, round_type
+from squire_engine.tracker import BUY_FRAMES as BUY_FRAMES_, COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, WEAK_CONFIRM, Tracker, round_type
 
 
 def sure(v, **kw):
@@ -252,3 +252,130 @@ def test_trait_check_against_the_game_panel(paths):
     assert states[:-1] == ["settling"] * (MISMATCH_FRAMES - 1) and states[-1] == "mismatch"
     diff = g = t.update(frame(units=board, traitPanel=bad))["traitCheck"]["diffs"]
     assert diff == [{"id": "DA_Amumu19_UniqueTrait", "name": math.names["DA_Amumu19_UniqueTrait"], "game": 1, "ours": 0}]
+
+
+def _guess(champ, p, *alts, model=None):
+    """A champion read with its runner-ups (id, p), and the model's own answer before the roster."""
+    m = model or (champ, p)
+    return {"value": champ, "confidence": p, "certain": p >= 0.4,
+            "alternatives": [{"id": a, "p": q} for a, q in alts], "model": {"id": m[0], "p": m[1]}}
+
+
+def _shop(*ids):
+    return {"status": "ok", "slots": [
+        {"slot": i, "value": c, "confidence": 1.0 if c else 0.95, "certain": bool(c), "empty": not c} for i, c in enumerate(ids)]}
+
+
+def test_roster_from_buys_and_sure_reads():
+    """A shop card gone while the others stay and the gold drops by its cost = bought; the "Sell
+    for" panel (every card gone at once) or a card gone without the gold isn't. Owned champions
+    weigh fully in my units' reads, ones only seen in the shop less, any other a little."""
+    from squire_engine.tracker import NAMED_AFTER, OWNED_WEIGHT, SEEN_WEIGHT
+
+    t = Tracker(costs={"DA_Jhin19": 4, "DA_Nasus19": 2, "DA_Thresh19": 4, "DA_Leona19": 4})
+    assert t.champion_prior() is None
+    t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])], shop=_shop("DA_Jhin19", "DA_Nasus19", "DA_Thresh19", None, None), gold=sure(20)))
+    t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])], shop=_shop("DA_Jhin19", None, "DA_Thresh19", None, None), gold=sure(18)))
+    prior = t.champion_prior()
+    assert prior["DA_Nasus19"] == OWNED_WEIGHT and prior["DA_Jhin19"] == SEEN_WEIGHT
+    # The sell panel: every card gone at once, and selling earns gold.
+    t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])], shop=_shop(None, None, None, None, None), gold=sure(22)))
+    t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])], shop=_shop("DA_Leona19", None, "DA_Thresh19", None, None), gold=sure(22)))
+    # A card gone without the gold dropping (misread): not a buy.
+    t.update(frame(units=[unit("DA_Vi19", hex=[3, 2])], shop=_shop(None, None, "DA_Thresh19", None, None), gold=sure(22)))
+    assert set(t.bought) == {"DA_Nasus19"}
+    # The model alone naming a champion surely NAMED_AFTER times (a carousel unit) owns it too.
+    vi = {**unit("DA_Vi19", hex=[3, 2]), "champion": _guess("DA_Vi19", 0.9)}
+    for _ in range(NAMED_AFTER):
+        t.update(frame(units=[vi], gold=sure(22)))
+    assert t.champion_prior()["DA_Vi19"] == OWNED_WEIGHT
+
+
+def test_champion_reader_weighs_my_units_by_the_roster():
+    """The prior moves my units' answers, never enemies'; the model's own answer is kept."""
+    import numpy as np
+    from squire_engine.champions import ChampionReader
+
+    r = ChampionReader.__new__(ChampionReader)
+    r.classes = ["A", "B", "C"]
+    r.names = {}
+    r.certain_at = 0.4
+    r.prior, r.prior_other = {"B": 1.0}, 0.1
+    row = np.array([0.5, 0.3, 0.2])
+    mine = r._answer(row, True)
+    assert mine["value"] == "B" and mine["model"] == {"id": "A", "p": 0.5}
+    assert r._answer(row, False)["value"] == "A"
+    r.prior = None
+    assert r._answer(row, True)["value"] == "A"
+
+
+def test_trait_panel_names_and_locks_my_units(paths):
+    """The game's trait panel names a unit the model got wrong (its runner-up fits the panel):
+    after PANEL_CONFIRM frames it's shown, sure, and the model's reads no longer move it, unless
+    the model alone keeps seeing someone else there surely (units swapped)."""
+    from squire_engine.reader import SET_ID
+    from squire_engine.tracker import PANEL_CONFIRM
+    from squire_engine.traitmath import TraitCheck, TraitMath
+
+    math = TraitMath(paths.data, SET_ID)
+    t = Tracker(TraitCheck(math))
+
+    def panel(champs):
+        c = math.counts([{"champion": x, "stars": 1} for x in champs])
+        return {"status": "ok", "full": False, "traits": [
+            {"row": i, "trait": {"value": tid, "certain": True, "name": tid}, "count": n} for i, (tid, n) in enumerate(c.items())]}
+
+    # Jhin read as Renata (as in the owner's third recorded match), Nasus read right.
+    jhin = {**unit("DA_Jhin19", hex=[3, 2]), "champion": _guess("DA_RenataGlasc19", 0.5, ("DA_Jhin19", 0.3), ("DA_Thresh19", 0.1))}
+    nasus = {**unit("DA_Nasus19", hex=[3, 3]), "champion": _guess("DA_Nasus19", 0.9, ("DA_Leona19", 0.05))}
+    real = panel(["DA_Jhin19", "DA_Nasus19"])
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=[jhin, nasus]))
+    assert {u["champion"] for u in g["me"]["board"]} == {"DA_RenataGlasc19", "DA_Nasus19"}
+    for _ in range(PANEL_CONFIRM):
+        g = t.update(frame(units=[jhin, nasus], traitPanel=real))
+    shown = {tuple(u["hex"]): (u["champion"], u["certain"]) for u in g["me"]["board"]}
+    assert shown[(3, 2)] == ("DA_Jhin19", True)
+    assert g["traitCheck"]["state"] == "match"
+    # The model keeps saying Renata (unsurely, before the roster): Jhin stays.
+    for _ in range(DOUBT + 1):
+        g = t.update(frame(units=[jhin, nasus]))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]}[(3, 2)] == "DA_Jhin19"
+    # Swapped for a Thresh the model sees surely: unlocked, Thresh.
+    thresh = {**unit("DA_Thresh19", hex=[3, 2]), "champion": _guess("DA_Thresh19", 0.9)}
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=[thresh, nasus]))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]}[(3, 2)] == "DA_Thresh19"
+
+
+def test_trait_panel_never_guesses():
+    """Two names that fit the panel equally well: the solver names neither."""
+    from pathlib import Path
+    from squire_engine.traitmath import TraitMath, solve
+
+    math = TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")
+    # Jhin and Thresh share Virtuosos (Classical); with only Virtuosos 1 on the panel... nothing
+    # fits but a Virtuosos-only champion, so a panel of their own traits is used instead:
+    a = math.counts([{"champion": "DA_Jhin19", "stars": 1}])
+    units = [{"cands": [("DA_Jhin19", 0.5), ("DA_Thresh19", 0.5)], "stars": 1, "items": []}]
+    assert solve(math, units, a, None) == {0: "DA_Jhin19"}  # only Jhin makes Encore
+    # Two units, two champions that each fit either spot: a coin flip, so no names.
+    two = math.counts([{"champion": "DA_Jhin19", "stars": 1}, {"champion": "DA_Thresh19", "stars": 1}])
+    units = [{"cands": [("DA_Jhin19", 0.5), ("DA_Thresh19", 0.5)], "stars": 1, "items": []}] * 2
+    assert solve(math, units, two, None) == {}
+
+
+def test_a_buy_names_the_unit_on_my_bench():
+    """Bought from the shop, a unit turns up on my bench: it's that champion, whatever the model
+    reads (sure and locked), and a unit moved onto the bench long before isn't renamed."""
+    t = Tracker(costs={"DA_Jhin19": 4})
+    old = {**unit("DA_Vi19", bench=0), "champion": _guess("DA_Vi19", 0.9)}
+    for _ in range(BUY_FRAMES_ + 2):
+        t.update(frame(units=[old], shop=_shop("DA_Jhin19", None, None, None, None), gold=sure(10)))
+    # The buy: the card goes, 4 gold spent, a unit the model calls Renata turns up in square 1.
+    new = {**unit("DA_Jhin19", bench=1), "champion": _guess("DA_RenataGlasc19", 0.6, ("DA_Jhin19", 0.2))}
+    g = t.update(frame(units=[old, new], shop=_shop(None, None, None, None, None), gold=sure(6)))
+    for _ in range(DOUBT + 1):
+        g = t.update(frame(units=[old, new], shop=_shop(None, None, None, None, None), gold=sure(6)))
+    bench = {u["slot"]: (u["champion"], u["certain"]) for u in g["me"]["bench"]}
+    assert bench == {0: ("DA_Vi19", True), 1: ("DA_Jhin19", True)}

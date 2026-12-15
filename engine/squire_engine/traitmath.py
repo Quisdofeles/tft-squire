@@ -13,6 +13,7 @@ check skips them (`per_game`).
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 #: A disagreement shows only after this many planning frames in a row (the game's panel takes a
@@ -48,6 +49,85 @@ class TraitMath:
             for t in ts:
                 out[t] = out.get(t, 0) + (star if t in self.by_stars else 1)
         return out
+
+
+#: Panel solving (solve): each unit's top guesses tried, the beam kept, and how much likelier
+#: (log) the winning name for a unit must be than any other name that also fits the panel.
+SOLVE_TOP = 8
+SOLVE_BEAM = 2000
+SOLVE_MARGIN = math.log(20)
+
+
+def panel_target(panel: dict | None, per_game: set[str]) -> tuple[dict[str, int], int | None] | None:
+    """The panel's trait counts and its number of hidden rows (None: none hidden), or None when
+    it wasn't read completely and surely (then it can't referee anything)."""
+    rows = (panel or {}).get("traits") or []
+    if not rows or not all(r["trait"].get("certain") and r.get("count") is not None for r in rows):
+        return None
+    hidden = None
+    if panel.get("full"):
+        if not panel.get("hidden"):
+            return None
+        hidden = int(panel["hidden"])
+    return {r["trait"]["value"]: r["count"] for r in rows if r["trait"]["value"] not in per_game}, hidden
+
+
+def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None) -> dict[int, str]:
+    """Names my board's units so their traits are exactly the panel's. units: {cands: [(id, p)],
+    stars, items: [emblem-capable item ids]}. Returns unit index -> champion for every unit whose
+    winning name beats every other consistent name for it by SOLVE_MARGIN; {} if nothing fits."""
+
+    def counts(assign, us):
+        per: dict[str, tuple[int, set[str]]] = {}
+        for cid, u in zip(assign, us):
+            st, ts = per.get(cid, (0, set()))
+            ts = ts | set(math_.champ_traits.get(cid, [])) | {math_.emblem[i] for i in u["items"] if i in math_.emblem}
+            per[cid] = (max(st, int(u.get("stars") or 1)), ts)
+        c: dict[str, int] = {}
+        for st, ts in per.values():
+            for t in ts:
+                if t in math_.per_game:
+                    continue
+                c[t] = c.get(t, 0) + (st if t in math_.by_stars else 1)
+        return c
+
+    def fits(c, full):
+        extra = [t for t in c if t not in target]
+        if hidden is None:
+            if extra or any(n > target.get(t, 0) for t, n in c.items()):
+                return False
+            return c == target if full else True
+        if len(extra) > hidden or any(c[t] > target[t] for t in c if t in target):
+            return False
+        return (len(extra) == hidden and all(c.get(t, 0) == n for t, n in target.items())) if full else True
+
+    if not units or len(units) > 12:
+        return {}
+    order = sorted(range(len(units)), key=lambda i: -max((p for _, p in units[i]["cands"]), default=0))
+    states: list[tuple[tuple, float]] = [((), 0.0)]
+    for depth, i in enumerate(order):
+        us = [units[j] for j in order[: depth + 1]]
+        nxt = []
+        for assign, sc in states:
+            for cid, p in units[i]["cands"][:SOLVE_TOP]:
+                a = assign + (cid,)
+                if fits(counts(a, us), False):
+                    nxt.append((a, sc + math.log(max(p, 1e-6))))
+        nxt.sort(key=lambda x: -x[1])
+        states = nxt[:SOLVE_BEAM]
+        if not states:
+            return {}
+    us = [units[j] for j in order]
+    full = [(a, sc) for a, sc in states if fits(counts(a, us), True)]
+    if not full:
+        return {}
+    best, bsc = full[0]
+    out = {}
+    for pos, j in enumerate(order):
+        alt = [sc for a, sc in full[1:] if a[pos] != best[pos]]
+        if not alt or bsc - max(alt) >= SOLVE_MARGIN:
+            out[j] = best[pos]
+    return out
 
 
 class TraitCheck:

@@ -9,6 +9,11 @@ units of a frame go through the model in one batch. The answer is the champion w
 probability; its confidence is that probability, so a unit the model isn't sure about (half
 hidden, mid-animation, a champion it hasn't seen enough) reads as uncertain.
 
+My own units (green bars, and the bench squares read without bars) can also be weighed by what the
+game has shown me so far (`prior`, set by the engine from the tracker): champions I bought or that
+were surely named before count fully, champions seen in my shop less, any other a little (a unit
+can come from a carousel, an orb or an augment). The model's own answer is kept as `model`.
+
 Missing model or onnxruntime (e.g. a dev venv without it): every unit reads None, nothing breaks.
 """
 
@@ -36,6 +41,10 @@ class ChampionReader:
         """data: the app's data/ folder, for the champions' names (ids only without it)."""
         self.session = None
         self.why = None
+        #: Weights for my own units' answers, champion id -> weight (others: prior_other); None =
+        #: the model alone. Set by the engine from the tracker every frame.
+        self.prior: dict[str, float] | None = None
+        self.prior_other = 1.0
         self._cache: dict = {}
         self.names: dict[str, str] = {}
         if data is not None and (data / "sets" / set_id / "champions.json").exists():
@@ -81,8 +90,26 @@ class ChampionReader:
             c = cv2.copyMakeBorder(c, *pad, cv2.BORDER_REPLICATE)
         return c
 
+    def _answer(self, row: np.ndarray, mine: bool) -> dict:
+        """The read for one unit from the model's probabilities (weighed by the prior if mine)."""
+        raw = int(np.argmax(row))
+        q = row
+        if mine and self.prior:
+            w = np.array([self.prior.get(c, self.prior_other) for c in self.classes])
+            q = row * w
+            q = q / q.sum()
+        order = np.argsort(-q)[:8]
+        best, second = self.classes[order[0]], self.classes[order[1]]
+        r = read(best, float(q[order[0]]), name=self.names.get(best), alternative=self.names.get(second, second),
+                 alternatives=[{"id": self.classes[j], "p": round(float(q[j]), 3)} for j in order[1:]])
+        r["certain"] = r["confidence"] >= self.certain_at
+        r["model"] = {"id": self.classes[raw], "p": round(float(row[raw]), 3)}
+        return r
+
     def read(self, board: np.ndarray, bars: list[dict]) -> list[dict]:
-        """One read per bar ({right, top} in board region pixels): value = champion id."""
+        """One read per bar ({right, top} in board region pixels, colour): value = champion id.
+        Bars of mine (colour "green", or no colour: bench squares read without bars) are weighed
+        by the prior."""
         if self.session is None:
             return [read(None, 0.0, name=None, alternative=None, reason=self.why) for _ in bars]
         crops, idx, keys = [], [], []
@@ -98,7 +125,7 @@ class ChampionReader:
                 thumb = cv2.resize(c, (THUMB, THUMB), interpolation=cv2.INTER_AREA).astype(np.float32)
                 prev = self._cache.get(key)
                 if prev is not None and float(np.abs(prev[0] - thumb).mean()) < UNCHANGED:
-                    out[k] = prev[1]
+                    out[k] = self._answer(prev[1], b.get("colour", "green") == "green")
                     cache[key] = prev
                     continue
                 crops.append(cv2.cvtColor(c, cv2.COLOR_BGR2RGB))
@@ -113,11 +140,6 @@ class ChampionReader:
         p = np.exp(logits - logits.max(1, keepdims=True))
         p /= p.sum(1, keepdims=True)
         for (key, thumb), k, row in zip(keys, idx, p):
-            order = np.argsort(-row)[:3]
-            best, second = self.classes[order[0]], self.classes[order[1]]
-            r = read(best, float(row[order[0]]), name=self.names.get(best), alternative=self.names.get(second, second),
-                     alternatives=[{"id": self.classes[j], "p": round(float(row[j]), 3)} for j in order[1:]])
-            r["certain"] = r["confidence"] >= self.certain_at
-            out[k] = r
-            self._cache[key] = (thumb, r)
+            out[k] = self._answer(row, bars[k].get("colour", "green") == "green")
+            self._cache[key] = (thumb, row)
         return out

@@ -63,8 +63,10 @@ MAX_LINE_H = 30
 MIN_LINE_H = 10
 LINE_PIXELS = 60
 #: Text model runs per frame at most (~10 ms each): a changed panel is read over a few frames
-#: instead of one slow one; unchanged rows come from the cache.
-MAX_NEW_LINES = 3
+#: instead of one slow one; unchanged rows come from the cache. 8, not 3: the arena's effects
+#: show through the panel and change a row's pixels often, and at 3 the panel was complete in
+#: about 1 planning frame in 100 in the owner's recorded matches.
+MAX_NEW_LINES = 8
 #: Stray letters allowed after a whole trait name.
 MAX_TRAILING = 3
 #: A read name must be at least this alike to a trait's name.
@@ -167,6 +169,10 @@ class TraitPanelReader:
             if m is None:
                 return None if unique_ok else n
             return n if ok(n) else None
+        if m == 2 and ">" not in t and not unique_ok:
+            # Inactive means fewer than the first breakpoint: with a first breakpoint of 2 that's
+            # 1, whatever the "1 / 2" was read as over a busy background ("2", "H").
+            return 1
         d = _digits(t)
         if not d or m is None:
             return None
@@ -176,6 +182,27 @@ class TraitPanelReader:
             n = int(hit.group(1))
             return n if ok(n) else None
         return None
+
+    def _lead(self, sub: str, tid: str | None) -> tuple[int | None, float]:
+        """An active row's count from its breakpoint line's read, which often starts with the
+        box's number (it sits between the two lines): "22>4" = 2, then the breakpoints "2 > 4"."""
+        first = self.first.get(tid) if tid else None
+        if not first or ">" not in sub:
+            return None, 0.0
+        lead = re.match(rf"^\s*(\d{{1,2}})\s*{first}\s*>", unicodedata.normalize("NFKC", sub))
+        if lead and int(lead.group(1)) >= first:
+            return int(lead.group(1)), STRUCTURE_CONF
+        return None, 0.0
+
+    def _box(self, img: np.ndarray, top: int, a: int, b: int, ox: float, i: int) -> tuple[int | None, float]:
+        """An active row's count from its box alone, through the text model (the name read
+        dropped it: "Encore" for "2 Encore" in the owner's recorded match)."""
+        bx0, bx1 = int(BOX_X[0] - ox), int(GAP_X[0] - ox)
+        got = self._ocr(_pad(img[top + max(0, a - 3) : top + b + 3, max(0, bx0 - 2) : bx1 + 2]), f"trait-box:{i}")
+        d = _digits(got[0].translate(ONE)) if got else ""
+        if d and 1 <= int(d) <= 20 and got[1] >= 0.6:
+            return int(d), STRUCTURE_CONF
+        return None, 0.0
 
     def _ocr(self, img: np.ndarray, key: str) -> tuple[str, float] | None:
         """A cached read, else a model run while this frame's budget lasts (None after it)."""
@@ -248,6 +275,16 @@ class TraitPanelReader:
                     rows.append(self._pending(i, top + oy))
                     continue
                 sub, sconf = got
+            elif len(lines) == 1 and not active and top + b + 2 * (b - a) + 6 <= img.shape[0]:
+                # No second line found: over bright arena effects the "n / m" can fade out of the
+                # text mask (the owner's recorded match: Encore's "1 / 2" over fire). Read where
+                # it would be: right under the name, as tall.
+                h = b - a
+                got = self._ocr(_pad(img[top + b + 1 : top + b + h + 7, max(0, left - 4) : left + 120]), f"trait-sub:{i}")
+                if got is None:
+                    rows.append(self._pending(i, top + oy))
+                    continue
+                sub, sconf = got
             if m is not None:
                 count, cconf = int((m.group(1) or m.group(2)).translate(ONE)), nconf
             elif boxed:
@@ -258,6 +295,17 @@ class TraitPanelReader:
                 # top of a thin "1" (the owner's recorded game: 3 x 7 px of a 16 px line).
                 if xs.size and ys.max() - ys.min() + 1 >= 5 and (xs.max() - xs.min() + 1) <= 0.4 * (b - a):
                     count, cconf = 1, ONE_FROM_SHAPE  # the shape, not the name read, tells it
+                else:
+                    count, cconf = self._lead(sub, tid)
+                    if count is None:
+                        count, cconf = self._box(img, top, a, b, ox, i)
+            elif ">" in sub:
+                # "2 > 4 > 6" under the name: the breakpoints of an ACTIVE trait whose box the
+                # text model and the shape test both missed ("Encore" over a bright effect).
+                active = True
+                count, cconf = self._lead(sub, tid)
+                if count is None:
+                    count, cconf = self._box(img, top, a, b, ox, i)
             elif sub:
                 count = self._inactive_count(sub, tid, unique_ok=active)
                 # "n / m" with m the trait's own first breakpoint: the structure checks the read.
@@ -292,6 +340,8 @@ class TraitPanelReader:
         box = img[max(0, y0) : y1, max(0, x0) : x1]
         if box.size == 0 or int(text_mask(box).sum()) < OVERFLOW_PIXELS:
             return None
-        got = self._ocr(_pad(box), "trait-overflow")
+        # Outside the frame's budget (one short line, cached): without the number the whole
+        # panel is incomplete, and it was read last, after the budget had gone to the rows.
+        got = self.text.read(_pad(box), key="trait-overflow")
         d = _digits(got[0]) if got else ""
         return int(d) if d else 0

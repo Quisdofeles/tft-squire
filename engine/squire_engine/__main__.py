@@ -34,7 +34,7 @@ from . import __version__
 from .confidence import THRESHOLD
 from .detect import detect, make_dpi_aware
 from .frame import Frame
-from .tracker import Tracker
+from .tracker import OTHER_WEIGHT, Tracker
 from .layout import CAPTURE
 from .reader import SET_ID, Paths, Reader
 from .traitmath import TraitCheck, TraitMath
@@ -167,6 +167,12 @@ def read_exact(stream, n: int) -> bytes:
 TRACKER = Tracker()
 
 
+def champion_costs(data: Path) -> dict[str, int]:
+    """Champion id -> shop cost (the tracker tells a buy by the gold it costs)."""
+    champs = json.loads((data / "sets" / SET_ID / "champions.json").read_text(encoding="utf-8"))
+    return {c["id"]: int(c["cost"]) for c in champs if c.get("cost")}
+
+
 def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
     cmd = msg.get("cmd")
     if cmd == "hello":
@@ -191,6 +197,9 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
         reader.bench_probe = TRACKER.probe_slots()
         # The trait panel is only compared in planning: no text model runs in combat.
         reader.read_trait_panel = TRACKER.phase in ("planning", "unknown")
+        # My units' reads weighed by what I own so far (tracker roster).
+        reader.champions.prior = TRACKER.champion_prior()
+        reader.champions.prior_other = OTHER_WEIGHT
         reads = reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
         reads["game"] = TRACKER.update(reads)
         return reads
@@ -223,6 +232,7 @@ def main() -> int:
         return 1
     log(f"ready: {reader.icon_count} item icons")
     TRACKER.traits = TraitCheck(TraitMath(args.data, SET_ID))
+    TRACKER.costs = champion_costs(args.data)
     if args.selftest:
         img = cv2.imdecode(np.fromfile(str(args.selftest), dtype=np.uint8), cv2.IMREAD_COLOR)
         reads = reader.read(Frame.from_screenshot(img))
