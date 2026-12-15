@@ -137,6 +137,24 @@ def test_shop(results, name, height):
             assert s["empty"], f"{shape}: slot {s['slot']} not empty: {s}"
         else:
             assert s["certain"], f"{shape}: slot {s['slot']} uncertain: {s}"
+            if height is None or height >= 1080:
+                # The name under the card was read and agrees with the art.
+                assert s["confidence"] == 1.0, f"{shape}: slot {s['slot']} name not read: {s}"
+
+
+def test_shop_hidden_is_not_a_champion(paths):
+    """A screen over the shop's spot (here: random art) is never read as a champion surely: a
+    card needs its printed name, or a very close picture."""
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    img, _ = load(CASES[0], None)
+    img = img.copy()
+    h, w = img.shape[:2]
+    y0, y1 = int(1236 / 1440 * h), int(1432 / 1440 * h)
+    img[y0:y1] = cv2.GaussianBlur(rng.integers(0, 255, (y1 - y0, w, 3), dtype=np.uint8), (31, 31), 0)
+    got = Reader(paths).read(Frame.from_screenshot(img))
+    assert not any(s["certain"] for s in got["shop"]["slots"])
 
 
 @pytest.mark.parametrize("name", CASES)

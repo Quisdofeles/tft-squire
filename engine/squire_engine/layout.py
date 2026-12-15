@@ -73,8 +73,9 @@ REGIONS: dict[str, Rect] = {
     # Augments (augments.py): the row of tiles above the sword standard, left of the board, wide
     # enough for 5 tiles around its centre.
     "augments": Rect(x=535 / 2560, y=293 / 1440, w=291 / 2560, h=70 / 1440),
-    # The shop (shop.py): the art of the 5 champion cards, bottom middle, right of Buy XP / Reroll.
-    "shop": Rect(x=590 / 2560, y=1236 / 1440, w=1346 / 2560, h=152 / 1440),
+    # The shop (shop.py): the 5 champion cards, bottom middle, right of Buy XP / Reroll: their art
+    # and, under it, the strip with each card's name and cost.
+    "shop": Rect(x=590 / 2560, y=1236 / 1440, w=1346 / 2560, h=196 / 1440),
     # The top bar (topbar.py): the round ("3-2"), the row of round icons and the timer. The bar is
     # centred and its width depends on the number of icons, so the round is searched for in it.
     "top": Rect(x=820 / 2560, y=0.0, w=920 / 2560, h=56 / 1440),
@@ -131,6 +132,11 @@ SHOP_Y = 1240 / 1440
 SHOP_PITCH = 269 / 2560
 SHOP_ART_W = px(255)
 SHOP_ART_H = px(145)
+#: The name strip under each card's art: the champion's name from the card's left edge (the cost
+#: sits at its right end, past NAME_W). Measured on the owner's recorded ranked match, 1440p.
+SHOP_NAME_Y = 1392 / 1440
+SHOP_NAME_H = px(36)
+SHOP_NAME_W = px(195)
 
 # My half of the board: 4 rows of 7 hexes, centres measured on the owner's screenshot with every
 # hex outlined (a unit being dragged), 1440p. Row 0 is the far row (nearest the enemy), row 3
