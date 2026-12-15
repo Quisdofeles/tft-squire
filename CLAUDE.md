@@ -773,7 +773,12 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   health bars in my team's colour. Which colour is mine comes from my bench (every unit there is
   mine: 2+ bench bars of one team colour settle it for the match, `items.my_team`); the player
   list's gold name is only a fallback (it was found on 2-3 entries in the owner's recorded Double
-  Up game, which took another team's yellow for mine and left my board empty all game).
+  Up game, which took another team's yellow for mine and left my board empty all game). One
+  bench unit is enough early on when its colour is one of the gold-name teams. The colour and the
+  mode are kept for the whole match (`Reader.reset_match` on the app's `reset`): a match seen as
+  Double Up (5+ frames, 3x more than ranked ones) stays Double Up when the team brackets are
+  hidden, and a frame misread as ranked no longer wipes my team colour (it did: my units then
+  read as nobody's for minutes).
 - **Game tracker** (`engine/squire_engine/tracker.py`, in every `read` answer as `game`; the
   app sends `reset` when a match starts or ends). **The game's timer is never used for anything**
   (it speeds up, slows down and restarts; the owner's call, 2026-12-14): it's only shown. Phase:

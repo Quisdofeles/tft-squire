@@ -369,6 +369,16 @@ three steps make it, from `engine/`:
    `champions.json` (classes, input size, crop offset, `certainAt`) into
    `squire_engine/models/<set>/`, checked against PyTorch on the CPU. Commit both files.
 
+**Whole-engine replays** (`training.replay_full`, `training.score_replay`): a recorded match run
+through the reader AND the tracker exactly as the app runs them (2 reads a second, bench probes,
+the trait panel, the roster and the panel's locks), then scored as the page would have shown it:
+how often my board's traits equal the game's panel, and what was shown for every unit the
+trait solver named (right / wrong / unknown). `--model <folder>` swaps the champion model (score
+a match with one that never trained on it), `--start` / `--seconds` replay a stretch,
+`--labels <folder>` saves the crops of locked units (named by the panel or by a buy, bench
+included) as labels to check and add. The recorded video has a variable frame rate: always take a
+frame's time from the video (`CAP_PROP_POS_MSEC`), never frame number / fps.
+
 `tests/test_champions.py` checks the owner's Tocker's screenshot (units checked by eye against
 the card art); `scripts/engine/check-clean.mjs` checks the packaged engine names a champion.
 User data is never used: only the labelled recordings and public videos above.

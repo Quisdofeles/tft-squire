@@ -76,24 +76,21 @@ out = open(args.out, "w", encoding="utf-8")
 n = 0
 for part in s.parts:
     cap = cv2.VideoCapture(str(args.session / part.file))
-    fps = cap.get(cv2.CAP_PROP_FPS) or 10
-    every = max(1, round(fps / args.fps))
-    k = -1
-    skip = int((s.t0 + args.start * 1000 - part.started_at) / 1000 * fps)
-    if skip > 0:
-        skip -= skip % every
-        cap.set(cv2.CAP_PROP_POS_FRAMES, skip)
-        k = skip - 1
+    # The recording has a variable frame rate (MediaRecorder): each frame's own time, never
+    # frame number / average fps (that drifted by seconds).
+    if args.start > 0:
+        cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, s.t0 + args.start * 1000 - part.started_at))
+    next_t = -1e18
     while True:
-        k += 1
-        if k % every:
-            if not cap.grab():
-                break
+        if not cap.grab():
+            break
+        t = part.started_at + cap.get(cv2.CAP_PROP_POS_MSEC)
+        if t < next_t:
             continue
-        ok, img = cap.read()
+        ok, img = cap.retrieve()
         if not ok:
             break
-        t = part.started_at + k / fps * 1000
+        next_t = t + 1000 / args.fps
         if (t - s.t0) / 1000 < args.start:
             continue
         if (t - s.t0) / 1000 > args.start + args.seconds:

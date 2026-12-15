@@ -68,6 +68,9 @@ if len(sys.argv) > 2:
             res["no frame"] += 1
             continue
         f = frames[best]
+        if not any(u["side"] == "mine" and u["hex"] == lab["hex"] for u in f["units"]):
+            res["not at that hex then"] += 1  # the two replays' clocks differ a little: skip
+            continue
         shown = next((u for u in f["board"] or [] if u["hex"] == lab["hex"]), None)
         if shown is None:
             res["nothing shown"] += 1

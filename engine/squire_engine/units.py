@@ -128,6 +128,9 @@ def probe_bench(region, champions, units: list[dict], only=None) -> list[dict]:
         slots.append(s)
     out = []
     for s, r in zip(slots, champions.read(region.image, spots) if spots else []):
+        # Told by the model's own answer: the roster's weights (champions.prior) lift an empty
+        # square's best read past PROBE_EMPTY_BELOW (a locked unit then never left its square).
+        raw = (r.get("model") or {}).get("p", r["confidence"])
         out.append({"probe": True, "side": "mine", "zone": "bench", "hex": None, "benchSlot": s,
-                    "champion": r, "empty": r["confidence"] < PROBE_EMPTY_BELOW})
+                    "champion": r, "empty": raw < PROBE_EMPTY_BELOW})
     return out

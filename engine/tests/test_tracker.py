@@ -379,3 +379,37 @@ def test_a_buy_names_the_unit_on_my_bench():
         g = t.update(frame(units=[old, new], shop=_shop(None, None, None, None, None), gold=sure(6)))
     bench = {u["slot"]: (u["champion"], u["certain"]) for u in g["me"]["bench"]}
     assert bench == {0: ("DA_Vi19", True), 1: ("DA_Jhin19", True)}
+
+
+def test_trait_panel_finds_a_champion_outside_the_top_guesses():
+    """The model sure of the wrong champion (Jhin read as Garen, 0.96, as in the owner's third
+    recorded match) and the right one nowhere in its guesses: the panel still names it, when
+    only one unit can be the wrong one."""
+    from pathlib import Path
+    from squire_engine.traitmath import TraitMath, solve_any
+
+    math = TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")
+    team = ["DA_Swain19", "DA_Nasus19", "DA_Renekton19", "DA_Jhin19", "DA_Katarina19", "DA_RenataGlasc19", "DA_Samira19"]
+    target = {t: n for t, n in math.counts([{"champion": c, "stars": 1} for c in team]).items() if t not in math.per_game}
+    units = [{"cands": [("DA_Garen19" if c == "DA_Jhin19" else c, 0.95), ("DA_Zac19", 0.01)], "stars": 1, "items": []} for c in team]
+    assert solve_any(math, units, target, None, list(math.champ_traits))[3] == "DA_Jhin19"
+
+
+def test_locked_units_swapped_by_a_drag_swap_names():
+    """Two units the panel named, dragged onto each other's hexes: each now reads as the other
+    (unsurely: the locks would hold), and after SWAP_FRAMES frames their names follow them."""
+    from squire_engine.tracker import SWAP_FRAMES
+
+    t = Tracker()
+    a = {**unit("DA_Ashe19", hex=[3, 1]), "champion": _guess("DA_Ashe19", 0.9)}
+    b = {**unit("DA_Syndra19", hex=[3, 2]), "champion": _guess("DA_Syndra19", 0.9)}
+    for _ in range(CONFIRM):
+        t.update(frame(units=[a, b]))
+    t.me.board[(3, 1)].name_now("DA_Ashe19")
+    t.me.board[(3, 2)].name_now("DA_Syndra19")
+    # Swapped: Syndra at (3, 1), Ashe at (3, 2), read so-so (the locks alone would hold).
+    a2 = {**unit("DA_Syndra19", hex=[3, 1]), "champion": _guess("DA_Syndra19", 0.4, ("DA_Ashe19", 0.2))}
+    b2 = {**unit("DA_Ashe19", hex=[3, 2]), "champion": _guess("DA_Ashe19", 0.4, ("DA_Syndra19", 0.2))}
+    for _ in range(SWAP_FRAMES):
+        g = t.update(frame(units=[a2, b2]))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(3, 1): "DA_Syndra19", (3, 2): "DA_Ashe19"}

@@ -213,7 +213,7 @@ class ItemReader:
         bars = unique
         return [dict(b, **{"window": region.to_window(b["right"], b["top"])}) for b in bars]
 
-    def my_team(self, region, bars: list[dict], hint: str | None) -> str | None:
+    def my_team(self, region, bars: list[dict], hint: str | None, me_teams: set[str] | None = None) -> str | None:
         """Double Up: my team's colour, from my bench: every unit there is mine, so the colour
         most of its bars share is my team's (TEAM_FROM_BENCH of them settle it, kept for the
         match). The player list's gold name, the old way, was often found on 2-3 entries (the
@@ -228,9 +228,14 @@ class ItemReader:
             best = max(votes, key=votes.get)
             if votes[best] >= TEAM_FROM_BENCH and votes[best] > sum(votes.values()) - votes[best]:
                 self._team = best
+            elif len(votes) == 1 and me_teams and best in me_teams and getattr(self, "_team", None) is None:
+                # Early on one bench unit: enough when its colour is one of the teams the player
+                # list draws a gold name in (that list alone named 2 teams in the owner's game).
+                self._team = best
         return getattr(self, "_team", None) or hint
 
-    def read_units(self, frame: Frame, champions=None, mine: str = "green", team_hint: str | None = None) -> list[dict]:
+    def read_units(self, frame: Frame, champions=None, mine: str = "green", team_hint: str | None = None,
+                   me_teams: set[str] | None = None) -> list[dict]:
         """champions: a ChampionReader (champions.py); without one, `champion` is left out.
         mine="doubleup": my team's colour is told by my bench (see my_team); team_hint (the
         player list's) only when the bench says nothing."""
@@ -241,11 +246,12 @@ class ItemReader:
         size = L.UNIT_ITEM_SIZE * REF
         if mine == "doubleup":
             bars = self.find_bars(frame, teams=True)
-            my = self.my_team(region, bars, team_hint)
+            my = self.my_team(region, bars, team_hint, me_teams)
             for bar in bars:
                 bar["colour"] = "green" if my is not None and bar.get("team") == my else "red" if bar["colour"] == "red" else "other"
         else:
-            self._team = None
+            # (The Double Up team colour is kept: a frame misread as ranked mid-match used to
+            # wipe it, and my units then stopped being mine. The engine's reset clears it.)
             bars = self.find_bars(frame, mine=mine)
         names = champions.read(region.image, bars) if champions is not None else None
         for n, bar in enumerate(bars):

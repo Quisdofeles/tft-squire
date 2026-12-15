@@ -72,7 +72,29 @@ def panel_target(panel: dict | None, per_game: set[str]) -> tuple[dict[str, int]
     return {r["trait"]["value"]: r["count"] for r in rows if r["trait"]["value"] not in per_game}, hidden
 
 
-def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None) -> dict[int, str]:
+def solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None,
+              champions: list[str]) -> dict[int, str]:
+    """solve(), and when nothing fits the units' top guesses: one unit may be any champion (the
+    model's right answer can be outside its top guesses: Jhin read as Garen, 0.96, in the owner's
+    third recorded match). Only a clear, single answer names anyone."""
+    named = solve(math_, units, target, hidden)
+    if named or not units or len(units) > 10:
+        return named
+    floor = 1e-4  # a champion outside the top guesses: rare, but possible
+    found: list[tuple[int, dict[int, str]]] = []
+    for i in range(len(units)):
+        top = {c for c, _ in units[i]["cands"][:SOLVE_TOP]}
+        free = [(c, dict(units[i]["cands"]).get(c, floor)) for c in champions if c not in top]
+        trial = units[:i] + [{**units[i], "cands": units[i]["cands"][:SOLVE_TOP] + free}] + units[i + 1 :]
+        got = solve(math_, trial, target, hidden, top=None)
+        if got.get(i) is not None and got[i] not in top:
+            found.append((i, got))
+            if len(found) > 1:
+                return {}  # two different units could be the wrong one: can't tell which
+    return found[0][1] if found else {}
+
+
+def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None, top: int | None = SOLVE_TOP) -> dict[int, str]:
     """Names my board's units so their traits are exactly the panel's. units: {cands: [(id, p)],
     stars, items: [emblem-capable item ids]}. Returns unit index -> champion for every unit whose
     winning name beats every other consistent name for it by SOLVE_MARGIN; {} if nothing fits."""
@@ -109,7 +131,7 @@ def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden:
         us = [units[j] for j in order[: depth + 1]]
         nxt = []
         for assign, sc in states:
-            for cid, p in units[i]["cands"][:SOLVE_TOP]:
+            for cid, p in units[i]["cands"][:top]:
                 a = assign + (cid,)
                 if fits(counts(a, us), False):
                     nxt.append((a, sc + math.log(max(p, 1e-6))))

@@ -206,7 +206,7 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
     if cmd == "reset":
         TRACKER.reset()
         if reader is not None:
-            reader.items._team = None  # Double Up's team colour is per match
+            reader.reset_match()  # Double Up's team colour and the mode are per match
         return {"reset": True}
     raise ValueError(f"unknown command: {cmd}")
 

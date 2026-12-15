@@ -24,6 +24,9 @@ from .topbar import TopBarReader
 from .units import probe_bench
 
 SET_ID = "set-19"
+#: Frames of a Double Up player list in a match (and 3x more than ranked ones) after which the
+#: match stays Double Up.
+DOUBLEUP_STAYS = 5
 REF = L.REF_H
 #: Every crop darker than this on average (0-255) = a black frame. The game's darkest HUD crops
 #: are far brighter (its panels, text and icons).
@@ -68,6 +71,13 @@ class Reader:
         #: tracker: all of them in combat (the bench's bars are hidden then), else the ones it has
         #: a unit in (the bars go a moment before combat is told).
         self.bench_probe: set[int] = set()
+        #: Frames this match the player list looked like each mode's (see calibrate).
+        self._list_seen = {"ranked": 0, "doubleup": 0}
+
+    def reset_match(self) -> None:
+        """A match starts or ends: nothing carries over (mode memory, Double Up team colour)."""
+        self._list_seen = {"ranked": 0, "doubleup": 0}
+        self.items._team = None
 
     def calibrate(self, frame: Frame) -> dict:
         """Which mode's layout this frame has. The bottom panel (Buy XP, Reroll, the gold coin)
@@ -83,6 +93,8 @@ class Reader:
         other = "tockers" if best == "ranked" else "ranked"
         panel_seen = scores[best][0] >= 2 and scores[best][0] > scores[other][0]
         list_mode, _ = self.players.mode(frame)
+        if list_mode in ("ranked", "doubleup"):
+            self._list_seen[list_mode] += 1
         if panel_seen:
             if best == "tockers":
                 self.mode = "tockers"
@@ -90,6 +102,11 @@ class Reader:
                 self.mode = "doubleup" if list_mode == "doubleup" else "ranked"
         elif self.mode != "tockers" and list_mode in ("ranked", "doubleup"):
             self.mode = list_mode
+        du, rk = self._list_seen["doubleup"], self._list_seen["ranked"]
+        if self.mode == "ranked" and du >= DOUBLEUP_STAYS and du > 3 * rk:
+            # A match doesn't change mode: a frame whose team brackets weren't seen (the list
+            # covered) is still Double Up. Cleared when a match starts or ends (reset_match).
+            self.mode = "doubleup"
         frame.use_mode(self.mode)
         return {"mode": self.mode, "panel": panel_seen, "scores": {m: round(v[1], 2) for m, v in scores.items()}}
 
@@ -138,8 +155,11 @@ class Reader:
                 # gold name only when the bench is empty.
                 mes = [e for e in players["entries"] if e.get("me") and e.get("team")]
                 hint = mes[0]["team"] if len({e["team"] for e in mes}) == 1 else None
+                me_teams = {e["team"] for e in mes}
                 mine = "doubleup"
-            units = self.items.read_units(frame, self.champions, mine=mine, team_hint=hint)
+            else:
+                me_teams = None
+            units = self.items.read_units(frame, self.champions, mine=mine, team_hint=hint, me_teams=me_teams)
             if self.mode == "tockers":
                 health = self.numbers.health(frame)
             else:

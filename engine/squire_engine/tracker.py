@@ -33,7 +33,7 @@ frame may change it, so the page shows a steady picture that still follows every
   that champion (sure, locked like a panel name; a buy that made a 2-star brings no new unit).
 - Roster (what I own, for naming my units; champions.py weighs my units' reads by it): champions
   I bought (a shop card goes empty while the other cards stay and my gold drops by its cost),
-  champions the model alone named surely NAMED_AFTER times (carousel, orbs, augments), and,
+  champions the model alone named at NAMED_P+ NAMED_AFTER times (carousel, orbs, augments), and,
   weighed less, champions seen in my shop. Cleared with the match.
 
 Never fed with anything but pixels read from the game; user data never comes here.
@@ -81,12 +81,15 @@ PANEL_CONFIRM = 2
 #: a unit the model merely confuses still gets some chance of being itself).
 UNLOCK_P = 0.5
 KEEP_P = 0.05
+#: Frames in a row two locked units must read as each other before their names swap.
+SWAP_FRAMES = 2
 #: Frames apart a buy and a unit turning up on my bench may be to name it.
 BUY_FRAMES = 3
-#: Sure reads of the model alone (before the roster: its own "certain" line) that make a
-#: champion owned.
-NAMED_AFTER = 3
-NAMED_P = 0.4
+#: Reads of the model alone (before the roster) at NAMED_P or more that make a champion owned
+#: (bench probes never count: they read whatever is in an empty square). At 3 reads of 0.4 a whole
+#: match's stray reads made 29 champions "owned" in the owner's third recorded match.
+NAMED_AFTER = 4
+NAMED_P = 0.7
 
 
 def plausible_name(name: str) -> bool:
@@ -323,6 +326,8 @@ class Tracker:
         self._buys: list[tuple[int, str]] = []
         self._arrivals: list[tuple[int, int]] = []
         self._bench_prev: set[int] = set()
+        self._solved: dict = {}
+        self._swap_count: dict = {}
         self.trait_check: dict | None = None
         if self.traits is not None:
             self.traits.reset()
@@ -483,11 +488,42 @@ class Tracker:
         for k2, s in self.me.bench.items():
             if k2 not in bench_seen and k2 not in unsure:
                 s.empty()
+        self._swaps(units, board)
         # A unit turning up on a bench square that was empty (for naming it from a buy).
         for k2 in bench_seen - self._bench_prev - unsure:
             if not self.me.bench[k2].locked:
                 self._arrivals.append((self.frames, k2))
         self._bench_prev = bench_seen | (unsure & self._bench_prev)
+
+    def _swaps(self, units: list[dict], board: bool) -> None:
+        """Two locked units dragged onto each other's spots: each now reads as the other (the
+        model's top answer), SWAP_FRAMES frames in a row: their names swap. (The panel can't tell:
+        it counts champions, not places; the owner's Double Up game showed Ashe and Syndra
+        swapped for minutes.)"""
+        seen: dict[tuple, str] = {}
+        for u in units:
+            if u["side"] != "mine" or u.get("probe"):
+                continue
+            m = ((u.get("champion") or {}).get("model") or {}).get("id")
+            if u.get("hex") and board:
+                seen[("hex", tuple(u["hex"]))] = m
+            elif u.get("benchSlot") is not None:
+                seen[("bench", u["benchSlot"])] = m
+        slots = {k: (self.me.board if k[0] == "hex" else self.me.bench).get(k[1]) for k in seen}
+        locked = {k: s for k, s in slots.items() if s is not None and s.locked and s.champion}
+        pairs = set()
+        for a, sa in locked.items():
+            for b, sb in locked.items():
+                if a < b and sa.champion != sb.champion and seen[a] == sb.champion and seen[b] == sa.champion:
+                    pairs.add((a, b))
+        self._swap_count = {p: self._swap_count.get(p, 0) + 1 for p in pairs}
+        for (a, b), n in list(self._swap_count.items()):
+            if n >= SWAP_FRAMES:
+                sa, sb = locked[a], locked[b]
+                sa.champion, sb.champion = sb.champion, sa.champion
+                sa.stars, sb.stars = sb.stars, sa.stars
+                sa.items, sb.items = sb.items, sa.items
+                del self._swap_count[(a, b)]
 
     def _augments(self, reads: dict) -> None:
         tiles = (reads.get("augments") or {}).get("augments") or []
@@ -498,7 +534,7 @@ class Tracker:
 
     def _panel_names(self, units: list[dict], panel: dict) -> None:
         """The game's trait panel names my board's units (see the top of this file)."""
-        from .traitmath import panel_target, solve
+        from .traitmath import panel_target, solve_any
 
         math_ = self.traits.math
         got = panel_target(panel, math_.per_game)
@@ -524,7 +560,15 @@ class Tracker:
                 cs = [(slot.champion, 1.0)]  # already named by the panel
             items = [i["value"] for i in u.get("items") or [] if i.get("certain") and i.get("value")]
             cands.append({"cands": cs, "stars": (u.get("stars") or {}).get("value") or 1, "items": items})
-        named = solve(math_, cands, target, hidden)
+        # The same board and panel as a recent frame: the same answer (the fallback costs ~50 ms).
+        key = (tuple(sorted(target.items())), hidden,
+               tuple((tuple(u["hex"]), tuple(c for c, _ in x["cands"][:8]), x["stars"], tuple(x["items"])) for u, x in zip(mine, cands)))
+        named = self._solved.get(key)
+        if named is None:
+            named = solve_any(math_, cands, target, hidden, list(math_.champ_traits))
+            if len(self._solved) > 64:
+                self._solved.clear()
+            self._solved[key] = named
         for i, cid in named.items():
             k = tuple(mine[i]["hex"])
             self.me.board.setdefault(k, Slot()).lock(cid)
@@ -571,7 +615,7 @@ class Tracker:
             self._gold_prev = g
         self._pair_buys()
         for u in reads.get("units") or []:
-            if u.get("side") != "mine":
+            if u.get("side") != "mine" or u.get("probe"):
                 continue
             m = (u.get("champion") or {}).get("model") or {}
             if m.get("id") and (m.get("p") or 0) >= NAMED_P:
