@@ -86,7 +86,7 @@ class ItemReader:
         return out
 
     # ---- units' items -----------------------------------------------------------------------
-    def find_bars(self, frame: Frame, compressed: bool = False, purple: bool = False, mine: str = "green") -> list[dict]:
+    def find_bars(self, frame: Frame, compressed: bool = False, purple: bool = False, mine: str = "green", teams: bool = False) -> list[dict]:
         """Health bars on the board: their right end, top, and whether the fill is green or red.
 
         compressed: the frame comes from a lossy video (YouTube, 1080p): colour bleeds into the
@@ -95,7 +95,9 @@ class ItemReader:
         streamers use): a purple fill counts as green. Both are for offline training only; live
         capture is lossless and keeps the strict test.
         mine: my units' fill colour: green, or my team's colour in Double Up (yellow, purple,
-        cyan, pink). Bars of that colour are reported as "green" (mine)."""
+        cyan, pink). Bars of that colour are reported as "green" (mine).
+        teams: Double Up with my team not known here: every team colour makes a bar, and each bar
+        says which team's colour it has ("team"); read_units decides which is mine."""
         region = frame.regions.get("board")
         if region is None:
             return []
@@ -122,8 +124,11 @@ class ItemReader:
         green = box((0, 111, 0), (255, 255, 255)) & above(sub(g, r), 60) & above(sub(g, b), 60)
         red = box((0, 0, 91), (39, 39, 255))  # the fill is nearly pure red; the floor isn't
         team = TEAM_FILLS.get("purple" if purple else mine)
-        if team is not None:
-            green = green | team(r.astype(np.int16), g.astype(np.int16), b.astype(np.int16)).astype(np.uint8)
+        fills = list(TEAM_FILLS.values()) if teams else [team] if team is not None else []
+        if fills:
+            r16, g16, b16 = r.astype(np.int16), g.astype(np.int16), b.astype(np.int16)
+            for fill_test in fills:
+                green = green | fill_test(r16, g16, b16).astype(np.uint8)
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
         # and without this test merged every bar into the floor (Game 3, blue arena).
         blue = box((141, 0, 0), (255, 255, 255)) & above(b_r, 90) & above(sub(g, r), 45)
@@ -195,7 +200,10 @@ class ItemReader:
             colour = "green" if g > r + 40 and g > b + 40 else "red" if r > g + 40 and r > b + 40 else "other"
             if team is not None and bool(team(np.array(r), np.array(g), np.array(b))):
                 colour = "green"
-            bars.append({"right": right, "top": top, "colour": colour})
+            bar = {"right": right, "top": top, "colour": colour}
+            if teams:
+                bar["team"] = next((t for t, test in TEAM_FILLS.items() if bool(test(np.array(r), np.array(g), np.array(b)))), None)
+            bars.append(bar)
         bars.sort(key=lambda b: (b["top"], b["right"]))
         # One bar can show up as two candidates (its top and bottom halves): keep one.
         unique: list[dict] = []
@@ -205,14 +213,40 @@ class ItemReader:
         bars = unique
         return [dict(b, **{"window": region.to_window(b["right"], b["top"])}) for b in bars]
 
-    def read_units(self, frame: Frame, champions=None, mine: str = "green") -> list[dict]:
-        """champions: a ChampionReader (champions.py); without one, `champion` is left out."""
+    def my_team(self, region, bars: list[dict], hint: str | None) -> str | None:
+        """Double Up: my team's colour, from my bench: every unit there is mine, so the colour
+        most of its bars share is my team's (TEAM_FROM_BENCH of them settle it, kept for the
+        match). The player list's gold name, the old way, was often found on 2-3 entries (the
+        owner's recorded Double Up game took micalh90's yellow team for mine): only a fallback."""
+        near_row_y = L.BOARD_ROWS[-1][0]
+        votes: dict[str, int] = {}
+        for bar in bars:
+            _, sy = region.to_window(bar["right"] - L.UNIT_FROM_BAR_RIGHT * REF, bar["top"] + L.UNIT_BELOW_BAR_TOP * REF)
+            if sy > (near_row_y + L.UNIT_BENCH_Y) / 2 and bar.get("team"):
+                votes[bar["team"]] = votes.get(bar["team"], 0) + 1
+        if votes:
+            best = max(votes, key=votes.get)
+            if votes[best] >= TEAM_FROM_BENCH and votes[best] > sum(votes.values()) - votes[best]:
+                self._team = best
+        return getattr(self, "_team", None) or hint
+
+    def read_units(self, frame: Frame, champions=None, mine: str = "green", team_hint: str | None = None) -> list[dict]:
+        """champions: a ChampionReader (champions.py); without one, `champion` is left out.
+        mine="doubleup": my team's colour is told by my bench (see my_team); team_hint (the
+        player list's) only when the bench says nothing."""
         region = frame.regions.get("board")
         if region is None:
             return []
         units = []
         size = L.UNIT_ITEM_SIZE * REF
-        bars = self.find_bars(frame, mine=mine)
+        if mine == "doubleup":
+            bars = self.find_bars(frame, teams=True)
+            my = self.my_team(region, bars, team_hint)
+            for bar in bars:
+                bar["colour"] = "green" if my is not None and bar.get("team") == my else "red" if bar["colour"] == "red" else "other"
+        else:
+            self._team = None
+            bars = self.find_bars(frame, mine=mine)
         names = champions.read(region.image, bars) if champions is not None else None
         for n, bar in enumerate(bars):
             left0 = bar["right"] - L.UNIT_ITEM_LEFT_FROM_BAR_RIGHT * REF
@@ -244,12 +278,18 @@ class ItemReader:
         return units
 
 
+#: Double Up: how many of my bench's bars must share a team colour to settle which team is mine.
+TEAM_FROM_BENCH = 2
+
+
 #: Double Up team colours of health bar fills (my team's counts as mine), as tests on r, g, b.
 TEAM_FILLS = {
     "purple": lambda r, g, b: (b > 140) & (g < 60) & (r > 50) & (b > r + 50),
     "yellow": lambda r, g, b: (r > 150) & (g > 110) & (b < 80) & (r > b + 120) & (r >= g),
     "pink": lambda r, g, b: (r > 170) & (b > 110) & (g < 100) & (r > g + 90),
-    "cyan": lambda r, g, b: (b > 150) & (g > 150) & (r < 90),
+    # Averaged over the bar a cyan fill is often darker (b 147-234, g 131-209, r 0-30 in the
+    # owner's recorded Double Up game; a mostly-empty bar b 93 g 69): a test at 150 missed half.
+    "cyan": lambda r, g, b: (b > 80) & (g > 60) & (r < 60) & (b > r + 60) & (g > r + 50) & (b + 15 >= g),
 }
 
 

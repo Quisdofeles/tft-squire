@@ -4,6 +4,10 @@ The same rules as the app's Traits card (src/renderer/src/lib/game/traits.ts): e
 counts once per trait however many copies stand on the board; an emblem adds its trait to the
 unit holding it (once per champion); K/DA (countBy "stars") adds the champion's highest star
 level instead of 1.
+
+Traits the game hands to a different set of champions each match (Set 19's Collab: "Each game a
+different set of champions gain the Collab trait!") can't be counted from champions.json: the
+check skips them (`per_game`).
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ class TraitMath:
         self.by_stars = {t["id"] for t in traits if t.get("countBy") == "stars"}
         self.names = {t["id"]: t["name"] for t in traits}
         self.emblem = {i["id"]: i["trait"] for i in items if i.get("trait")}
+        #: Given to different champions each match: never compared (see the top of this file).
+        self.per_game = {t["id"] for t in traits if "each game a different" in (t.get("description") or "").lower()}
 
     def counts(self, units: list[dict]) -> dict[str, int]:
         """units: {champion, stars, items: [{id, certain}]} (the tracker's board)."""
@@ -62,9 +68,11 @@ class TraitCheck:
             return self.last
         ours = self.math.counts(board)
         read = [r for r in rows if r["trait"].get("certain") and r.get("count") is not None]
+        ours = {t: n for t, n in ours.items() if t not in self.math.per_game}
+        compared = [r for r in read if r["trait"]["value"] not in self.math.per_game]
         complete = len(read) == len(rows) and not panel.get("full")
         diffs = []
-        for r in read:
+        for r in compared:
             tid = r["trait"]["value"]
             if ours.get(tid, 0) != r["count"]:
                 diffs.append({"id": tid, "name": self.math.names.get(tid, tid), "game": r["count"], "ours": ours.get(tid, 0)})

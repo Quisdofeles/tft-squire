@@ -1,0 +1,18 @@
+{
+  "//": "The trait panel cut from the owner's recorded ranked game (2026-12-15, window x 80-460, y 340-1080 at 1440p), read by eye. hidden: the '2+' box under the 9th row.",
+  "traitPanel": [
+    [
+      "Ionic Spark",
+      2
+    ],
+    [
+      "Frontman",
+      1
+    ],
+    [
+      "Swiftstriker",
+      1
+    ]
+  ],
+  "hidden": null
+}

@@ -32,13 +32,19 @@ from .ocr import TextReader
 ROW_TOP = 350
 ROW_PITCH = 71.2
 MAX_ROWS = 10
+#: The panel shows at most this many rows, then a "2+" box (more traits, hidden) in the icon
+#: column under them.
+VISIBLE_ROWS = 9
+OVERFLOW_X = (88, 135)
+OVERFLOW_Y = (995, 1028)
+OVERFLOW_PIXELS = 60
 #: Searched inside each row: its text from x 140 (an inactive trait's name starts there; an
 #: active one's at ~185, right of its count box).
 ROW_H = 58
 TEXT_X = (140, 470)
 BOX_X = (143, 180)
 #: An active row's line starts with its count ("I" or "l" is a 1), then the name's capital.
-LEADING_COUNT = re.compile(r"^([0-9Il|]{1,2})\s*(?=[A-Z])")
+LEADING_COUNT = re.compile(r"^(?:([0-9]{1,2})\s*(?=[A-Za-z])|([Il|])\s*(?=[A-Z]))")
 ONE = str.maketrans({"I": "1", "l": "1", "|": "1"})
 #: Between an active row's count box and its name: no text.
 GAP_X = (176, 183)
@@ -52,10 +58,15 @@ HAT_MIN = 28
 TEXT_V = 105
 TEXT_S = 70
 LINE_MIN = 4
+#: A name line is ~12-22 px tall (1440p), its "n / m" ~14: a run taller than MAX_LINE_H is two.
+MAX_LINE_H = 30
+MIN_LINE_H = 10
 LINE_PIXELS = 60
 #: Text model runs per frame at most (~10 ms each): a changed panel is read over a few frames
 #: instead of one slow one; unchanged rows come from the cache.
 MAX_NEW_LINES = 3
+#: Stray letters allowed after a whole trait name.
+MAX_TRAILING = 3
 #: A read name must be at least this alike to a trait's name.
 NAME_MATCH = 0.72
 
@@ -82,9 +93,23 @@ def _pad(img: np.ndarray) -> np.ndarray:
     return cv2.copyMakeBorder(img, 4, 4, 14, 14, cv2.BORDER_REPLICATE)
 
 
+def _split(mask: np.ndarray, t: int, y: int) -> list[tuple[int, int]]:
+    """A run taller than one line is a name and its "n / m" joined by stray bright background
+    beside the pill (the owner's recorded game: "2onic spark" was Ionic Spark over 2 / 3): cut it
+    at its emptiest row."""
+    if y - t <= MAX_LINE_H:
+        return [(t, y)]
+    rows = mask[t:y].sum(axis=1)
+    lo, hi = MIN_LINE_H, (y - t) - MIN_LINE_H
+    cut = t + lo + int(np.argmin(rows[lo:hi]))
+    return [(t, cut), (cut + 1, y)]
+
+
 def _lines(mask: np.ndarray) -> list[tuple[int, int]]:
     """Text lines in a row band: (top, bottom) runs of rows with letter pixels."""
-    on = mask.sum(axis=1) >= LINE_MIN
+    rows = mask.sum(axis=1)
+    # Over 3 rows: a dim "1 / 2" over a bright glow has single rows of 2-3 pixels inside it.
+    on = np.maximum(rows, np.maximum(np.r_[0, rows[:-1]], np.r_[rows[1:], 0])) >= LINE_MIN
     out, y = [], 0
     while y < len(on):
         if not on[y]:
@@ -94,8 +119,9 @@ def _lines(mask: np.ndarray) -> list[tuple[int, int]]:
         while y < len(on) and on[y]:
             y += 1
         # A line of text, not a few stray pixels of bright background at the band's edge.
-        if y - t >= 5 and int(mask[t:y].sum()) >= LINE_PIXELS:
-            out.append((t, y))
+        for a, b in _split(mask, t, y):
+            if b - a >= 5 and int(mask[a:b].sum()) >= LINE_PIXELS:
+                out.append((a, b))
     return out
 
 
@@ -113,20 +139,34 @@ class TraitPanelReader:
             return None, 0.0
         if k in self.names:
             return self.names[k], 1.0
+        # "lonic Spark" (an I read as l), and a name with 1-3 stray letters after it ("DiscoDo",
+        # "K/DAAC": the glow beside the pill read as text) is still that name.
+        for cand in (k, "i" + k[1:] if k.startswith("l") else None):
+            if not cand:
+                continue
+            if cand in self.names:
+                return self.names[cand], 1.0
+            pre = [n for n in self.names if len(n) >= 3 and cand.startswith(n) and len(cand) - len(n) <= MAX_TRAILING]
+            if pre:
+                return self.names[max(pre, key=len)], 1.0
         best = difflib.get_close_matches(k, self.names.keys(), n=1, cutoff=NAME_MATCH)
         if not best:
             return None, 0.0
         return self.names[best[0]], difflib.SequenceMatcher(None, k, best[0]).ratio()
 
-    def _inactive_count(self, sub: str, tid: str | None) -> int | None:
+    def _inactive_count(self, sub: str, tid: str | None, unique_ok: bool = False) -> int | None:
         """'n / m' under an inactive trait's name: n. The text model often reads the slash as a
-        digit ("1 / 2" -> "172"); m is the trait's first breakpoint, so it's taken off the end."""
+        digit ("1 / 2" -> "172"); m is the trait's first breakpoint, so it's taken off the end.
+        unique_ok: an active one-champion trait (Goth, Disco...) says "1 / 1" there."""
         t = unicodedata.normalize("NFKC", sub)
         m = self.first.get(tid) if tid else None
+        ok = lambda n: 0 < n < m or (unique_ok and m == 1 and n == 1)  # noqa: E731
         sl = re.match(r"\s*(\d+)\s*/\s*(\d)", t)
         if sl:
             n = int(sl.group(1))
-            return n if m is None or 0 < n < m else None
+            if m is None:
+                return None if unique_ok else n
+            return n if ok(n) else None
         d = _digits(t)
         if not d or m is None:
             return None
@@ -134,7 +174,7 @@ class TraitPanelReader:
         hit = re.match(rf"^(\d)[17]?{m}", d)
         if hit:
             n = int(hit.group(1))
-            return n if 0 < n < m else None
+            return n if ok(n) else None
         return None
 
     def _ocr(self, img: np.ndarray, key: str) -> tuple[str, float] | None:
@@ -198,9 +238,10 @@ class TraitPanelReader:
             tid, sim = self._match(name)
             count, cconf = None, 0.0
             sub, sconf = "", 0.0
-            if len(lines) > 1 and not active:
-                # Only an inactive row needs its second line ("n / m"): an active one's count was
-                # on the first.
+            if len(lines) > 1 and (not active or m is None):
+                # An inactive row's count is its second line ("n / m"); an active one's is on the
+                # first, unless the text model dropped the box's number: a one-champion trait
+                # then still says "1 / 1" there.
                 c, d = lines[1]
                 got = self._ocr(_pad(img[top + max(0, c - 3) : top + d + 3, max(0, left - 4) : tx1]), f"trait-sub:{i}")
                 if got is None:
@@ -208,15 +249,17 @@ class TraitPanelReader:
                     continue
                 sub, sconf = got
             if m is not None:
-                count, cconf = int(m.group(1).translate(ONE)), nconf
+                count, cconf = int((m.group(1) or m.group(2)).translate(ONE)), nconf
             elif boxed:
                 # The text model dropped the box's number: a glyph this narrow is a "1".
                 g = band[a:b, int(BOX_X[0] - ox) - tx0 : int(GAP_X[0] - ox) - tx0]
                 ys, xs = np.nonzero(g)
-                if xs.size and (xs.max() - xs.min() + 1) <= 0.4 * (ys.max() - ys.min() + 1):
-                    count, cconf = 1, min(nconf, ONE_FROM_SHAPE)
+                # Measured against the line, not the glyph: the text mask often keeps only the
+                # top of a thin "1" (the owner's recorded game: 3 x 7 px of a 16 px line).
+                if xs.size and ys.max() - ys.min() + 1 >= 5 and (xs.max() - xs.min() + 1) <= 0.4 * (b - a):
+                    count, cconf = 1, ONE_FROM_SHAPE  # the shape, not the name read, tells it
             elif sub:
-                count = self._inactive_count(sub, tid)
+                count = self._inactive_count(sub, tid, unique_ok=active)
                 # "n / m" with m the trait's own first breakpoint: the structure checks the read.
                 cconf = max(sconf, STRUCTURE_CONF) if count is not None else 0.0
             raw = name
@@ -234,4 +277,21 @@ class TraitPanelReader:
                     "y": round((top + oy) / 1440, 4),
                 }
             )
-        return {"status": "ok", "traits": rows, "full": len(rows) >= MAX_ROWS}
+        hidden = self._overflow(img, ox, oy) if len(rows) >= VISIBLE_ROWS else None
+        out = {"status": "ok", "traits": rows, "full": len(rows) >= MAX_ROWS or hidden is not None}
+        if hidden is not None:
+            out["hidden"] = hidden or None
+        return out
+
+    def _overflow(self, img: np.ndarray, ox: float, oy: float) -> int | None:
+        """The "2+" box under the 9th row: that many more traits the panel doesn't show (None: no
+        box; 0: a box whose number wasn't read). Without it a trait of ours below the 9th looked
+        missing from the game's panel (the owner's recorded game)."""
+        x0, x1 = int(OVERFLOW_X[0] - ox), int(OVERFLOW_X[1] - ox)
+        y0, y1 = int(OVERFLOW_Y[0] - oy), int(OVERFLOW_Y[1] - oy)
+        box = img[max(0, y0) : y1, max(0, x0) : x1]
+        if box.size == 0 or int(text_mask(box).sum()) < OVERFLOW_PIXELS:
+            return None
+        got = self._ocr(_pad(box), "trait-overflow")
+        d = _digits(got[0]) if got else ""
+        return int(d) if d else 0

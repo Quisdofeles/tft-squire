@@ -57,6 +57,11 @@ class StarReader:
 #: row gaps: tall champions' bars ride high (Swain 0.67 above in the owner's 3-2); the enemy's front
 #: row is a full gap up.
 ABOVE_FAR_ROW = 0.85
+#: My own units can't stand past my far row, so for them a spot far higher still means that row:
+#: Kayle's and other tall champions' bars ride up to ~1.5 gaps above it (the owner's recorded game
+#: of 2026-12-15: 1,600 planning reads of my front-row units got no hex at all, and two of them
+#: off their hexes looked like a PvE fight to the tracker).
+ABOVE_FAR_ROW_MINE = 1.6
 #: Row choice costs (see place): a column off by half a hex costs 1; a row below the spot (the unit
 #: is lower than its bar says: tall or floating champions) costs BELOW per row gap, one above it
 #: ABOVE per gap (bars never sit lower than usual).
@@ -80,7 +85,7 @@ def place(x: float, y: float, colour: str) -> dict:
         slot = int(round((x - L.UNIT_BENCH_X0) / L.UNIT_BENCH_PITCH))
         return {"side": side, "zone": "bench", "hex": None, "benchSlot": min(max(slot, 0), L.UNIT_BENCH_SLOTS - 1)}
     gap = (L.BOARD_ROWS[-1][0] - L.BOARD_ROWS[0][0]) / (len(L.BOARD_ROWS) - 1)
-    if y < L.BOARD_ROWS[0][0] - gap * ABOVE_FAR_ROW:
+    if y < L.BOARD_ROWS[0][0] - gap * (ABOVE_FAR_ROW_MINE if side == "mine" else ABOVE_FAR_ROW):
         return {"side": side, "zone": "board", "hex": None, "benchSlot": None}
     best, best_cost = None, None
     for r, (ry, x0, pitch) in enumerate(L.BOARD_ROWS):

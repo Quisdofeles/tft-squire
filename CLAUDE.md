@@ -770,7 +770,10 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   English, onnxruntime, ~10 ms a line, cached while a line doesn't change); health and levels
   with the game font's digits. Ranked draws the player whose board is on screen big, with no
   name. Double Up: shared team health, my name in gold, team bracket colours, and my units'
-  health bars in my team's colour.
+  health bars in my team's colour. Which colour is mine comes from my bench (every unit there is
+  mine: 2+ bench bars of one team colour settle it for the match, `items.my_team`); the player
+  list's gold name is only a fallback (it was found on 2-3 entries in the owner's recorded Double
+  Up game, which took another team's yellow for mine and left my board empty all game).
 - **Game tracker** (`engine/squire_engine/tracker.py`, in every `read` answer as `game`; the
   app sends `reset` when a match starts or ends). **The game's timer is never used for anything**
   (it speeds up, slows down and restarts; the owner's call, 2026-12-14): it's only shown. Phase:
@@ -807,7 +810,8 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   (4 x 7 hexes, measured in `layout.py`; the row is picked by how well the unit lines up with
   a row's columns, since alternate rows are offset half a hex, with a small cost for standing
   below a row and more for above it: tall or floating champions' bars sit up to ~80 px higher,
-  e.g. Swain, Malzahar); the page lists your board, your bench and enemy units. Which champion a unit is:
+  e.g. Swain, Malzahar; my own units count on my far row up to 1.6 row gaps above it, since
+  nothing of mine stands past it: Kayle-sized bars ride that high); the page lists your board, your bench and enemy units. Which champion a unit is:
   a trained model (`champions.py`, `models/set-19/champions.onnx` + `.json`, 8.7 MB, onnxruntime
   on the CPU, one thread, ~3 ms a unit) looks at the 200 x 200 crop under the bar (the same cut
   as the training crops); sure from 40% (`certainAt`, picked on games it never trained on:
@@ -827,7 +831,10 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
   a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows
   Collab). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
-  differences in its tooltip). For now it's only a check: it never changes the board.
+  differences in its tooltip). For now it's only a check: it never changes the board. The panel
+  shows at most 9 rows, then a "2+" box of hidden traits (read: the panel is then incomplete, so
+  a trait of ours missing from it isn't a difference); Collab is skipped (each match gives it to
+  a different set of champions, `traitmath.per_game`).
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
   frames of the owner's Game 3 recording; ranked-3-2b: a saved live frame with Swain and

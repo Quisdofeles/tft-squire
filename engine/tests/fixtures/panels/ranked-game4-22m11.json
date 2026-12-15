@@ -1,0 +1,42 @@
+{
+  "//": "The trait panel cut from the owner's recorded ranked game (2026-12-15, window x 80-460, y 340-1080 at 1440p), read by eye. hidden: the '2+' box under the 9th row.",
+  "traitPanel": [
+    [
+      "Disco",
+      1
+    ],
+    [
+      "Goth",
+      1
+    ],
+    [
+      "Swiftstriker",
+      4
+    ],
+    [
+      "Bodyguard",
+      3
+    ],
+    [
+      "Jazz",
+      2
+    ],
+    [
+      "Frontman",
+      2
+    ],
+    [
+      "Collab",
+      2
+    ],
+    [
+      "K/DA",
+      2
+    ],
+    [
+      "Arcanist",
+      1
+    ]
+  ],
+  "hidden": 4
+}

@@ -215,7 +215,9 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   (3) and knocked out with the bottom HUD gone (menu + tabs: 2), each at 720p-4K. The app ends a match only after 30 s without the HUD (src/main/live/index.ts).
 - **Health bars: green = your unit, red = an enemy's.** In Double Up my units' bars are my
   team's colour (yellow on the owner's screenshot; purple, cyan or pink for other teams:
-  `items.TEAM_FILLS`), passed to the bar finder as `mine`. The "is there an item" check under a bar
+  `items.TEAM_FILLS`). Which one is mine is told by my bench (`items.my_team`: every bar of a
+  team colour is found, and the colour 2+ bench bars share is mine for the match); the player
+  list's gold name only when the bench is empty. The "is there an item" check under a bar
   looks for the item frame's dark line on its left, right and bottom (a 35 px box at 1440p), so
   light-rimmed icons such as emblems still count after rescaling.
 - **Confidence** = half "how good is the best match", half "how clearly does it beat the
@@ -265,7 +267,12 @@ shape as `stage-1-5-1440p.json`; keys left out, such as `units`, aren't checked)
   panel is ~250 ms of the text model, so a frame reads at most 3 new rows (`MAX_NEW_LINES`),
   the rest from the cache. On the fixtures (4 x 4 sizes, 108 rows): no sure read wrong, 12 unsure
   (mostly 720p). The comparison (`TraitCheck`) only flags a difference after 4 planning frames
-  in a row; it never edits the board.
+  in a row; it never edits the board. Lessons from the owner's first recorded game (2026-12-15):
+  the "2+" box under the 9th row (hidden traits: the panel is incomplete), one-champion traits
+  read "1 / 1", a box "1" the text mask keeps only the top of (narrow against the line's height),
+  name and "n / m" lines joined by glow beside the pill (cut at the emptiest row), names with
+  stray letters ("DiscoDo"), and Collab, given to different champions each match (skipped).
+  `tests/fixtures/panels/` holds those panels.
 
 ## Training data (recorded games)
 

@@ -223,3 +223,33 @@ def test_trait_panel(paths, name, height):
             assert (r["trait"]["name"], r["count"]) == (want, count), f"{shape}: row {r['row']} {r}"
     if shape[0] >= 1400:
         assert sure >= 0.7 * len(rows), f"{shape}: only {sure} of {len(rows)} sure"
+
+
+PANELS = sorted(p.stem for p in (FIXTURES / "panels").glob("*.png"))
+
+
+@pytest.mark.parametrize("name", PANELS)
+@pytest.mark.parametrize("height", [720, 1080, 1440, 2160])
+def test_trait_panel_crops(paths, name, height):
+    """Trait panels cut from the owner's recorded game (tests/fixtures/panels: just the panel's
+    capture area): bright glow behind the rows, one-champion traits ("1 / 1"), names read with
+    stray letters, and the "2+" box of hidden traits. A sure read is never wrong; at 1440p and up
+    every row but one is sure."""
+    img = cv2.imread(str(FIXTURES / "panels" / f"{name}.png"))
+    expected = json.loads((FIXTURES / "panels" / f"{name}.json").read_text(encoding="utf-8"))
+    scale = height / 1440
+    img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC)
+    frame = Frame.from_crops(round(height * 16 / 9), height, {"traits": img}, rgba=False, mode="ranked")
+    got = Reader(paths).trait_panel.read(frame, budget=99)
+    rows = got["traits"]
+    assert len(rows) == len(expected["traitPanel"]), f"{height}p: {[(r['trait']['name'], r['count']) for r in rows]}"
+    sure = 0
+    for r, (want, count) in zip(rows, expected["traitPanel"]):
+        if r["trait"]["certain"] and r["count"] is not None:
+            sure += 1
+            assert (r["trait"]["name"], r["count"]) == (want, count), f"{height}p: row {r['row']} {r}"
+    if height >= 1440:
+        assert sure >= len(rows) - 1, f"{height}p: only {sure} of {len(rows)} sure"
+    assert got["full"] == (expected["hidden"] is not None)
+    if expected["hidden"] is not None and got.get("hidden"):
+        assert got["hidden"] == expected["hidden"]

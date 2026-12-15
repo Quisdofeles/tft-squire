@@ -132,11 +132,14 @@ class Reader:
         else:
             top = self.top.read(frame)
             players = self.players.read(frame, self.mode) if self.mode != "tockers" else {"status": "ok", "entries": [], "big": None}
-            mine = "green"
+            mine, hint = "green", None
             if self.mode == "doubleup":
-                me = next((e for e in players["entries"] if e.get("me")), None)
-                mine = (me or {}).get("team") or "yellow"
-            units = self.items.read_units(frame, self.champions, mine=mine)
+                # My team's colour comes from my bench's bars (items.my_team); the player list's
+                # gold name only when the bench is empty.
+                mes = [e for e in players["entries"] if e.get("me") and e.get("team")]
+                hint = mes[0]["team"] if len({e["team"] for e in mes}) == 1 else None
+                mine = "doubleup"
+            units = self.items.read_units(frame, self.champions, mine=mine, team_hint=hint)
             if self.mode == "tockers":
                 health = self.numbers.health(frame)
             else:
