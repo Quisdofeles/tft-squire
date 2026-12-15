@@ -342,6 +342,19 @@ three steps make it, from `engine/`:
    Amumu with items as Kobuko). The report adds `valItems` (the held-out crops, each given
    items) and `live` (below). `--seed`: runs differ by 1-2% on held-out games, so compare a
    setting over a few seeds before trusting it.
+   **Labels from recorded matches** (dev mode's Record matches): `python -m training.replay_session
+   <session> <out>` replays a match through the engine (planning frames, 1 a second, idle
+   priority), then `python -m training.trait_labels <out>` names my board units with the game's
+   trait panel as the referee: among each unit's top 8 guesses, the champions whose traits equal
+   the panel's counts exactly (Collab skipped; with a "2+" box, the hidden traits' number), kept
+   only when that answer is 20x likelier than any other consistent one for that unit. Corrections
+   the model was 30%+ sure against are dropped. Check the per-champion sheets by eye, then add them
+   to `manual\labels.jsonl` (source "trait-solver", folder `crops\units\live01` etc.). The
+   owner's first recorded match (live01, ranked) gave 892 labels, 140 of them correcting the
+   model (Shyvana -> Leona, Rell -> Zeri: Zeri's only earlier labels were one unit on one arena).
+   Recordings are used for training only with the owner's say-so (given 2026-12-15 for these).
+   The model shipped 2026-12-15 adds them (no item pasting): on the owner's second recorded match,
+   never trained on (Double Up, 58 trait-checked units), 72% right vs the old model's 69%.
    **Live test** (`C:\TFTSquireData\live-test\`, labels.json): my units cut from the owner's
    Save last frame PNGs and named by eye; every run is scored on them (right, sure and right,
    sure and WRONG, the true champion's confidence with and without items). A test set only:
