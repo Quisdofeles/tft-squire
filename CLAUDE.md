@@ -939,9 +939,6 @@ Per-champion counts of how often each champion was seen and recognized go to
 
 ## Rules
 
-- **No Overwolf, no Riot API, no reading or touching game memory or game files at runtime.** The
-  Live Feed only ever reads pixels of the TFT window. Detection uses only the process list and
-  window info, never a handle to the game process.
 - **Never capture the owner's real screen during development.** Build and test against screenshot
   fixtures (`engine/tests/fixtures/`); live capture runs only when the owner turns it on and tests
   it themselves. Capture only ever the TFT window, never a whole screen.

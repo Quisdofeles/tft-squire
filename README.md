@@ -1,8 +1,7 @@
 # TFT Squire
 
 A free, personal Teamfight Tactics companion app for Windows: a comp tier list, team builder and
-comp overview, and a live tracker that reads the game window's pixels (see "Live capture"). No
-Overwolf, no Riot API.
+comp overview, and a live tracker that reads the game window's pixels (see "Live capture").
 
 ## Requirements
 

@@ -4,8 +4,7 @@ A Python program the app runs in the background. It finds the TFT window (proces
 info only) and reads gold, level, XP, health, round, timer, items, augments, units, the shop and
 the player list (every player's name, in any language, health and level) from pictures of that
 window, works out the game mode itself, and keeps a steady picture of the game: the phase, my
-board and bench, and every player's name, health and level (tracker.py). Nothing else:
-no game memory, no game files, no Riot API, no Overwolf.
+board and bench, and every player's name, health and level (tracker.py).
 
 ```
 engine/

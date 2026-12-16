@@ -3,7 +3,7 @@
 ## Goal
 
 A personal Teamfight Tactics companion for Windows, shared for free as an installer and updated
-through GitHub Releases. Never sold. Never uses Overwolf or the Riot API.
+through GitHub Releases. Never sold.
 
 ## Sections
 
@@ -22,7 +22,6 @@ A second-screen tracker that reads the game from screenshots and recommends comp
 
 - A Python engine (`engine/`) captures and reads the screen (board, shop, augments).
 - It talks to the Electron app over a local connection; the main process forwards results to the UI.
-- Screenshots only: no game memory, no game files, no Riot API, no Overwolf.
 
 ## Data
 
