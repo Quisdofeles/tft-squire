@@ -912,7 +912,9 @@ scouting frames in 4 recorded matches).
   **A champion's own trait names its unit** (`_unique_names`): one sure panel row of a trait only
   one champion has (Dr. Mundo's, Nunu's...) means that champion is on my board; not shown there
   and exactly one unit read as it (the model's top answer), that unit is it (locked, 2 frames),
-  even with the rest of the panel unread.
+  even with the rest of the panel unread. Read as nobody: the unlocked unit whose read gives it
+  2%+ and 20x more than any other's (`UNIQUE_P`, `UNIQUE_MARGIN`; Twisted Fate's Tango in the
+  owner's first match), or the one unknown unit when every other is locked.
   **The combat recap names my board too** (`recap.py`): after a fight the game shows "<my name> /
   Damage Dealt" over the player list, one row per unit of mine that fought: its champion's
   portrait (matched against the app's champion icons; every champion right in 40 recaps of the

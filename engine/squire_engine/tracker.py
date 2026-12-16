@@ -123,6 +123,10 @@ NAMED_AFTER = 4
 NAMED_P = 0.7
 #: A gold rise in a round and a unit gone within this many frames of each other, the rise equal to
 #: that unit's sell value: it was sold (its name isn't unclaimed for _moves).
+#: A champion's own trait on the panel and nobody read as it (_unique_names): the unit whose read
+#: gives it at least UNIQUE_P, UNIQUE_MARGIN times more than any other unlocked unit's, is it.
+UNIQUE_P = 0.02
+UNIQUE_MARGIN = 20
 SELL_FRAMES = 6
 #: The combat recap (recap.py) names my board's units in the planning after it for this many
 #: frames, while my units stand on the hexes they stood on when planning began.
@@ -943,8 +947,26 @@ class Tracker:
             if champ is None or champ in shown:
                 continue
             reads_it = [u for u in mine if ((u.get("champion") or {}).get("model") or {}).get("id") == champ or (u.get("champion") or {}).get("value") == champ]
-            if len(reads_it) == 1:
-                self.me.board.setdefault(tuple(reads_it[0]["hex"]), Slot()).lock(champ)
+            pick = reads_it[0] if len(reads_it) == 1 else None
+            if not reads_it:
+                # Nobody's top answer: the unlocked unit whose read gives it clearly the most (the
+                # owner's first match: Twisted Fate's Tango on the panel for minutes, Twisted Fate
+                # never the model's answer), or the one unknown unit when every other is locked.
+                def p_of(u):
+                    ch = u.get("champion") or {}
+                    if ch.get("value") == champ:
+                        return ch.get("confidence") or 0.0
+                    return next((a["p"] for a in ch.get("alternatives") or [] if a["id"] == champ), 0.0)
+
+                slots = {tuple(u["hex"]): self.me.board.get(tuple(u["hex"])) for u in mine}
+                free = sorted(((p_of(u), i) for i, u in enumerate(mine) if not (slots[tuple(u["hex"])] and slots[tuple(u["hex"])].locked)), reverse=True)
+                unknown = [u for u in mine if not (slots[tuple(u["hex"])] and slots[tuple(u["hex"])].champion)]
+                if free and free[0][0] >= UNIQUE_P and (len(free) == 1 or free[0][0] >= UNIQUE_MARGIN * max(free[1][0], 1e-3)):
+                    pick = mine[free[0][1]]
+                elif len(unknown) == 1 and all(sl is not None and sl.locked for k, sl in slots.items() if k != tuple(unknown[0]["hex"])):
+                    pick = unknown[0]
+            if pick is not None:
+                self.me.board.setdefault(tuple(pick["hex"]), Slot()).lock(champ)
                 self.named[champ] = max(self.named.get(champ, 0), NAMED_AFTER)
 
     def _panel_names(self, units: list[dict], panel: dict) -> None:

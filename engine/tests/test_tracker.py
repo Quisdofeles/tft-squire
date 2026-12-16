@@ -762,6 +762,23 @@ def test_a_champions_own_trait_names_the_unit_read_as_it():
         g = t.update(frame(units=[m], traitPanel=panel))
     assert [(u["champion"], u["certain"]) for u in g["me"]["board"]] == [("DA_DrMundo19", True)]
 
+
+def test_a_champions_own_trait_names_the_unit_likeliest_to_be_it():
+    """Twisted Fate's own trait (Tango) on the panel, and nobody read as him: the unlocked unit
+    whose read gives him 20x more than any other's is him."""
+    from pathlib import Path
+    from squire_engine.traitmath import TraitCheck, TraitMath
+
+    t = Tracker(TraitCheck(TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")))
+    a = {**unit("DA_Jax19", hex=[0, 2]), "champion": _guess("DA_Jax19", 0.2, ("DA_TwistedFate19", 0.12))}
+    b = {**unit("DA_Garen19", hex=[0, 4]), "champion": _guess("DA_Garen19", 0.3, ("DA_Jhin19", 0.1))}
+    panel = {"status": "ok", "full": False, "traits": [
+        {"row": 0, "trait": {"value": "DA_TwistedFate19_UniqueTrait", "certain": True, "confidence": 0.9}, "count": 1}]}
+    for _ in range(3):
+        g = t.update(frame(units=[a, b], traitPanel=panel))
+    assert ("DA_TwistedFate19", True) in [(u["champion"], u["certain"]) for u in g["me"]["board"]]
+
+
 def test_a_trait_bonus_from_outside_the_board_is_learned():
     """One trait one higher on the panel than my units make, every other trait right, frame
     after frame on a settled board: a bonus (an augment, an unseen emblem) for the rest of the
