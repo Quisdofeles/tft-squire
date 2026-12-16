@@ -8,6 +8,7 @@ Writes one line per frame: {t, sec, round, phase, board, bench, shop, panel, che
 bench as the page would show them, the game's trait panel as read, and the trait check. Score it
 with training.score_replay. Run it at idle priority while the game is open.
 
+    --compressed: find health bars as in lossy video (closer to what the app read live).
     --labels <folder>: also save the crops of my units the tracker locked (named by the game's
     trait panel or by a buy), one per unit spot every LABEL_EVERY seconds, as <folder>/crops/*.png
     + <folder>/labels.jsonl {crop, champion, where, model, p_model, sec, round}: training labels
@@ -42,6 +43,9 @@ ap.add_argument("--labels", type=Path)
 ap.add_argument("--start", type=float, default=0.0, help="seconds into the match to start at")
 ap.add_argument("--seconds", type=float, default=1e9, help="how much of the match to replay")
 ap.add_argument("--model", type=Path, help="a champion model folder (champions.onnx + .json) instead of the engine's")
+ap.add_argument("--compressed", action="store_true",
+                help="find health bars with the lossy-video test: the recording's H.264 smears a bar's 1 px "
+                     "navy frame, so the strict test (the app's, on lossless frames) misses bars the app saw")
 args = ap.parse_args()
 LABEL_EVERY = 5.0
 
@@ -69,6 +73,9 @@ if args.model:
     if not (args.model / SET_ID).exists():
         raise SystemExit("--model: give a folder that holds set-19/champions.onnx")
     reader.champions = CH.ChampionReader(SET_ID, data, models=root)
+if args.compressed:
+    _find_bars = reader.items.find_bars
+    reader.items.find_bars = lambda frame, compressed=False, **kw: _find_bars(frame, True, **kw)
 tracker = Tracker(TraitCheck(TraitMath(data, SET_ID)), champion_costs(data))
 s = load(args.session)
 args.out.parent.mkdir(parents=True, exist_ok=True)
