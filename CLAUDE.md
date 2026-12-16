@@ -889,7 +889,9 @@ scouting frames in 4 recorded matches).
   that frame); a name that wins by 20x over every other
   fitting one, 2 frames in a row, is shown sure and **locked** (the model's reads no longer move
   it, unless it reads someone else at 50%+ while giving the locked one under 5%, 2 frames in a
-  row: units swapped). Two locked units that swapped hexes swap names when each reads as the
+  row: units swapped). A unit the panel leaves between names that win by only 4x
+  (an extra copy of a champion on my board fits as a copy of anyone there) shows its favourite,
+  unverified, rather than "?". Two locked units that swapped hexes swap names when each reads as the
   other, or when the swapped names are 20x likelier by all of both units' guesses, 2 frames in a
   row (the panel counts champions, not places, so it can't tell); a locked name surely read on
   another hex of my board (a bench copy doesn't count) while this one's read gives it under 5%, 2 frames in a row, is released (unknown,

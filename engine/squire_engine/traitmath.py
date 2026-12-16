@@ -57,6 +57,9 @@ class TraitMath:
 SOLVE_TOP = 8
 SOLVE_BEAM = 2000
 SOLVE_MARGIN = math.log(20)
+#: A unit the panel leaves between a few names (an extra copy of a champion on my board fits as
+#: any of them) whose winner beats the others by this much is shown, unverified, not as "?".
+SOLVE_WEAK = math.log(4)
 #: Seconds one frame's panel solving may take (solve_any, fallback included): past it, nobody is
 #: named this frame. A 6-10 unit board that fits nothing took 10-33 s in the fallback, freezing
 #: the reads (the owner's third match, 6-2). A third of real solves need 50-500 ms: 0.05 s named
@@ -83,20 +86,20 @@ def panel_target(panel: dict | None, per_game: set[str]) -> tuple[dict[str, int]
 
 
 def solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None,
-              champions: list[str]) -> dict[int, str]:
+              champions: list[str], weak: dict[int, str] | None = None) -> dict[int, str]:
     """solve(), and when nothing fits the units' top guesses: one unit may be any champion (the
     model's right answer can be outside its top guesses: Jhin read as Garen, 0.96, in the owner's
     third recorded match). Only a clear, single answer names anyone."""
     deadline = time.perf_counter() + SOLVE_BUDGET
     try:
-        return _solve_any(math_, units, target, hidden, champions, deadline)
+        return _solve_any(math_, units, target, hidden, champions, deadline, weak)
     except _OutOfTime:
         return {}
 
 
 def _solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None,
-               champions: list[str], deadline: float) -> dict[int, str]:
-    named = solve(math_, units, target, hidden, deadline=deadline)
+               champions: list[str], deadline: float, weak: dict[int, str] | None = None) -> dict[int, str]:
+    named = solve(math_, units, target, hidden, deadline=deadline, weak=weak)
     if named or not units or len(units) > 10:
         return named
     floor = 1e-4  # a champion outside the top guesses: rare, but possible
@@ -114,10 +117,11 @@ def _solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hi
 
 
 def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None, top: int | None = SOLVE_TOP,
-          deadline: float | None = None, last: int | None = None) -> dict[int, str]:
+          deadline: float | None = None, last: int | None = None, weak: dict[int, str] | None = None) -> dict[int, str]:
     """Names my board's units so their traits are exactly the panel's. units: {cands: [(id, p)],
     stars, items: [emblem-capable item ids]}. Returns unit index -> champion for every unit whose
-    winning name beats every other consistent name for it by SOLVE_MARGIN; {} if nothing fits."""
+    winning name beats every other consistent name for it by SOLVE_MARGIN; {} if nothing fits.
+    weak, if given, gets the units whose winner only beats the others by SOLVE_WEAK."""
 
     def counts(assign, us):
         per: dict[str, tuple[int, set[str]]] = {}
@@ -174,6 +178,8 @@ def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden:
         alt = [sc for a, sc in full[1:] if a[pos] != best[pos]]
         if not alt or bsc - max(alt) >= SOLVE_MARGIN:
             out[j] = best[pos]
+        elif weak is not None and bsc - max(alt) >= SOLVE_WEAK:
+            weak[j] = best[pos]
     return out
 
 

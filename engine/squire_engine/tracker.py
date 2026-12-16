@@ -971,9 +971,10 @@ class Tracker:
         # The same board and panel as a recent frame: the same answer (the fallback costs ~50 ms).
         key = (tuple(sorted(target.items())), hidden,
                tuple((tuple(u["hex"]), tuple(c for c, _ in x["cands"][:8]), x["stars"], tuple(x["items"])) for u, x in zip(mine, cands)))
-        named = self._solved.get(key)
+        named, weak = self._solved.get(key) or (None, {})
         if named is None:
-            named = solve_any(math_, cands, target, hidden, list(math_.champ_traits))
+            weak = {}
+            named = solve_any(math_, cands, target, hidden, list(math_.champ_traits), weak)
             if not named and loose != cands:
                 # The locked names can't make the panel: one of them is stale (Kennen swapped for
                 # a bought Dr. Mundo that the model reads at 0.4: Kennen stayed 26 s in the owner's
@@ -986,11 +987,19 @@ class Tracker:
                     named = {}
             if len(self._solved) > 64:
                 self._solved.clear()
-            self._solved[key] = named
+            self._solved[key] = (named, weak)
         for i, cid in named.items():
             k = tuple(mine[i]["hex"])
             self.me.board.setdefault(k, Slot()).lock(cid)
             self.named[cid] = max(self.named.get(cid, 0), NAMED_AFTER)
+        if named:
+            # The panel fits, but leaves a unit between a few names (an extra copy of a champion
+            # on my board fits as any of them; the owner's fifth match, 5-1: a second Swain read
+            # at 0.17): its clear favourite is shown, unverified, instead of "?".
+            for i, cid in weak.items():
+                slot = self.me.board.get(tuple(mine[i]["hex"]))
+                if slot is not None and slot.present and slot.champion is None:
+                    slot.champion, slot.sure, slot.doubt = cid, False, 0
 
     # ---- the combat recap (recap.py) ---------------------------------------------------------
     def _see_recap(self, reads: dict) -> None:

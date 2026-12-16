@@ -394,6 +394,22 @@ def test_trait_panel_never_guesses():
     assert solve(math, units, two, None) == {}
 
 
+def test_an_extra_copy_is_named_unverified():
+    """A second copy of a champion fits the panel as a copy of anyone on the board: its clear
+    favourite (4x, under the 20x a sure name needs) comes back as weak, not as a name."""
+    from pathlib import Path
+    from squire_engine.traitmath import TraitMath, solve
+
+    math = TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")
+    board = [{"champion": "DA_Swain19", "stars": 1}, {"champion": "DA_Galio19", "stars": 1}]
+    target = math.counts(board)
+    units = [{"cands": [("DA_Swain19", 0.95)], "stars": 1, "items": []},
+             {"cands": [("DA_Galio19", 0.95)], "stars": 1, "items": []},
+             {"cands": [("DA_Swain19", 0.17), ("DA_Pyke19", 0.08), ("DA_Galio19", 0.03)], "stars": 1, "items": []}]
+    weak: dict = {}
+    assert solve(math, units, target, None, weak=weak) == {0: "DA_Swain19", 1: "DA_Galio19"}
+    assert weak == {2: "DA_Swain19"}
+
 def test_a_buy_names_the_unit_on_my_bench():
     """Bought from the shop, a unit turns up on my bench: it's that champion, whatever the model
     reads (sure and locked), and a unit moved onto the bench long before isn't renamed."""
