@@ -888,7 +888,7 @@ scouting frames in 4 recorded matches).
   surely and seen) makes, for 12 frames (`BONUS_FRAMES`), is a bonus from outside the board (an
   augment, an emblem or consumable we don't read: Ionic Spark +1 from 5-5 in the owner's fourth
   match) and is counted for the rest of the match (`traitCheck.bonus`: the Traits card, the check
-  and the panel solver). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
+  and the panel solver). The same evidence the other way (one less) takes it back off. Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
   differences in its tooltip). **The panel also names my units**: when it's read completely and
   surely and every unit of my board is seen, the names that make exactly its traits are worked out
   from each unit's top 8 guesses (`traitmath.solve`; at most 0.5 s a board, `SOLVE_BUDGET`,

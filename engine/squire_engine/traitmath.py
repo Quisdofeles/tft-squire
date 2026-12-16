@@ -198,7 +198,7 @@ class TraitCheck:
         self.last: dict | None = None
         #: Trait -> extra count the game gives this match beyond my units (BONUS_FRAMES).
         self.bonus: dict[str, int] = {}
-        self._bonus_seen: dict[str, int] = {}
+        self._bonus_seen: dict[tuple[str, int], int] = {}
 
     def reset(self) -> None:
         self.streak = 0
@@ -253,12 +253,17 @@ class TraitCheck:
         return self.last
 
     def _learn_bonus(self, diffs: list[dict]) -> None:
-        one = [d for d in diffs if d["game"] == d["ours"] + 1 and d["id"] not in self.math.by_stars]
-        if len(diffs) == 1 and one:
-            t = one[0]["id"]
-            self._bonus_seen = {t: self._bonus_seen.get(t, 0) + 1}
-            if self._bonus_seen[t] >= BONUS_FRAMES:
-                self.bonus[t] = self.bonus.get(t, 0) + 1
+        # One more on the panel: a bonus building up. One less on a trait with a bonus: the bonus
+        # was a unit named wrong since put right, so it goes the same way.
+        d = diffs[0] if len(diffs) == 1 and diffs[0]["id"] not in self.math.by_stars else None
+        step = 0 if d is None else 1 if d["game"] == d["ours"] + 1 else -1 if d["game"] == d["ours"] - 1 and self.bonus.get(d["id"]) else 0
+        if step:
+            key = (d["id"], step)
+            self._bonus_seen = {key: self._bonus_seen.get(key, 0) + 1}
+            if self._bonus_seen[key] >= BONUS_FRAMES:
+                self.bonus[d["id"]] = self.bonus.get(d["id"], 0) + step
+                if not self.bonus[d["id"]]:
+                    del self.bonus[d["id"]]
                 self._bonus_seen = {}
         elif not diffs:
-            self._bonus_seen = {}  # the panel and my units agree: no bonus building up
+            self._bonus_seen = {}  # the panel and my units agree: nothing building up

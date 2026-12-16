@@ -806,6 +806,10 @@ def test_a_trait_bonus_from_outside_the_board_is_learned():
     assert check.bonus == {"DA_IonicSpark19": 1}
     assert check.update(board, panel(3))["diffs"] == []
     assert check.target({"DA_IonicSpark19": 3, "DA_Frontman19": 2}) == {"DA_IonicSpark19": 2, "DA_Frontman19": 2}
+    # The panel back at what my units make, as long: the bonus was wrong, and goes.
+    for _ in range(BONUS_FRAMES):
+        check.update(board, panel(2), settled=True)
+    assert not check.bonus
     check.reset()
     assert not check.bonus
 
