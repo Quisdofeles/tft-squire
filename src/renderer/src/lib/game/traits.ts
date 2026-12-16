@@ -57,7 +57,7 @@ const TIER_RANK: Record<TraitTier, number> = { prismatic: 5, gold: 4, silver: 2,
  * Every trait on the board. Order: unique traits first, then active traits by tier (highest
  * first) and count, then inactive ones by count.
  */
-export function computeTraits(units: UnitLike[], lk: Lookups): TraitStatus[] {
+export function computeTraits(units: UnitLike[], lk: Lookups, bonus?: Record<string, number>): TraitStatus[] {
   // Merge duplicates: one entry per champion with its highest star and all its traits.
   const perChampion = new Map<string, { star: number; traits: Set<string> }>()
   for (const u of units) {
@@ -80,6 +80,12 @@ export function computeTraits(units: UnitLike[], lk: Lookups): TraitStatus[] {
       s.championIds.add(championId)
       statuses.set(traitId, s)
     }
+  }
+
+  // Extra counts from outside the board (the live game's learned bonus: an augment, an unseen emblem).
+  for (const [traitId, n] of Object.entries(bonus ?? {})) {
+    const s = statuses.get(traitId)
+    if (s) s.count += n
   }
 
   for (const s of statuses.values()) {

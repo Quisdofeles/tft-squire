@@ -45,7 +45,7 @@ export function GameView({ reads, game, dev = false }: { reads: LiveReads; game:
           <NumbersCard player={me} reads={reads} game={game} />
           <AugmentsCard marks={me.augments ?? []} />
           <ItemsCard reads={reads} />
-          <TraitsCard board={me.board ?? []} check={dev ? (game.traitCheck ?? null) : null} />
+          <TraitsCard board={me.board ?? []} check={dev ? (game.traitCheck ?? null) : null} bonus={game.traitCheck?.bonus} />
         </div>
       </div>
       <PlayersCard game={game} />
@@ -318,6 +318,7 @@ function TraitCheckChip({ check }: { check: LiveTraitCheck }) {
   const lines = check.diffs.map((d) => `${d.name}: game ${d.game}, ours ${d.ours}`)
   if (check.unknownUnits > 0) lines.push(`${check.unknownUnits} unknown unit${check.unknownUnits === 1 ? '' : 's'} on the board`)
   lines.push(`Panel rows read: ${check.panelRead} of ${check.panelRows}`)
+  for (const b of check.bonus ?? []) lines.push(`${b.name} +${b.count} from outside the board`)
   return (
     <span className="lg-chip" data-on={check.state === 'match' || undefined} data-testid="live-trait-check" {...tip(lines.join('\n'))}>
       {CHECK_LABEL[check.state]}
@@ -325,14 +326,16 @@ function TraitCheckChip({ check }: { check: LiveTraitCheck }) {
   )
 }
 
-function TraitsCard({ board, check }: { board: LiveTrackedUnit[]; check: LiveTraitCheck | null }) {
+function TraitsCard({ board, check, bonus }: { board: LiveTrackedUnit[]; check: LiveTraitCheck | null; bonus?: LiveTraitCheck['bonus'] }) {
   const { lk } = useSetData()
   // Named units only; emblems count only when their read is sure.
   const statuses = computeTraits(
     board
       .filter((u) => u.champion)
       .map((u) => ({ championId: u.champion!, star: u.stars, itemIds: u.items.filter((m) => m.certain && m.id).map((m) => m.id!) })),
-    lk
+    lk,
+    // The game's extra counts beyond my units (an augment, an emblem the readers can't see).
+    Object.fromEntries((bonus ?? []).map((b) => [b.id, b.count]))
   )
   return (
     <section className="card lg-card" aria-label="Traits">

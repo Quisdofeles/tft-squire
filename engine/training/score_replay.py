@@ -49,6 +49,8 @@ for f in frames:
     target = {r["trait"]["value"]: r["count"] for r in rows if r["trait"]["value"] not in tm.per_game}
     board = [u for u in f["board"] or [] if u.get("champion")]
     c = {t: n for t, n in tm.counts(board).items() if t not in tm.per_game}
+    for b in (f.get("check") or {}).get("bonus") or []:  # a bonus the tracker learned (traitmath.BONUS_FRAMES)
+        c[b["id"]] = c.get(b["id"], 0) + b["count"]
     if hidden is None:
         ok = c == target
         d = sum(abs(c.get(t, 0) - n) for t, n in target.items()) + sum(n for t, n in c.items() if t not in target)

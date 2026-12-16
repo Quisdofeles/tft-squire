@@ -943,6 +943,7 @@ class Tracker:
         if got is None:
             return
         target, hidden = got
+        target = self.traits.target(target)  # a bonus from outside the board isn't my units'
         mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
         # Every unit my board has must be in this frame (a missed bar would make it unsolvable,
         # or worse, solved wrong).
@@ -1200,7 +1201,10 @@ class Tracker:
                     self._unique_names(units, panel)
                     self._panel_names(units, panel)
                 board = self.me.to_json().get("board") or []
-                self.trait_check = self.traits.update(board, panel)
+                seen = {tuple(u["hex"]) for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")}
+                shown = {k: s for k, s in self.me.board.items() if s.present}
+                settled = self.combat_seen == 0 and set(shown) == seen and all(s.champion and s.sure for s in shown.values())
+                self.trait_check = self.traits.update(board, panel, settled)
         slots = (reads.get("shop") or {}).get("slots") or []
         if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
             # A sure card or a sure empty slot replaces; an unread one (a tooltip over it) keeps

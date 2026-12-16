@@ -761,3 +761,33 @@ def test_a_champions_own_trait_names_the_unit_read_as_it():
     for _ in range(3):
         g = t.update(frame(units=[m], traitPanel=panel))
     assert [(u["champion"], u["certain"]) for u in g["me"]["board"]] == [("DA_DrMundo19", True)]
+
+def test_a_trait_bonus_from_outside_the_board_is_learned():
+    """One trait one higher on the panel than my units make, every other trait right, frame
+    after frame on a settled board: a bonus (an augment, an unseen emblem) for the rest of the
+    match; then it's no difference, and the panel solver takes it off what my units must make."""
+    from pathlib import Path
+    from squire_engine.traitmath import BONUS_FRAMES, TraitCheck, TraitMath
+
+    check = TraitCheck(TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19"))
+    board = [{"champion": "DA_Elise19", "stars": 1, "items": []}, {"champion": "DA_Shyvana19", "stars": 1, "items": []}]
+
+    def panel(spark):
+        rows = [("DA_IonicSpark19", spark), ("DA_Frontman19", 2)]
+        return {"traits": [{"trait": {"value": t, "certain": True, "name": t}, "count": n} for t, n in rows]}
+
+    for _ in range(BONUS_FRAMES - 1):
+        assert check.update(board, panel(3), settled=True)["diffs"]
+    check.update(board, panel(2), settled=True)  # agrees once: starts over
+    for _ in range(BONUS_FRAMES - 1):
+        check.update(board, panel(3), settled=True)
+    assert not check.bonus
+    for _ in range(3):
+        check.update(board, panel(3), settled=False)  # an unsettled board teaches nothing
+    assert not check.bonus
+    check.update(board, panel(3), settled=True)
+    assert check.bonus == {"DA_IonicSpark19": 1}
+    assert check.update(board, panel(3))["diffs"] == []
+    assert check.target({"DA_IonicSpark19": 3, "DA_Frontman19": 2}) == {"DA_IonicSpark19": 2, "DA_Frontman19": 2}
+    check.reset()
+    assert not check.bonus

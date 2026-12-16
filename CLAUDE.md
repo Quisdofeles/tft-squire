@@ -881,7 +881,11 @@ scouting frames in 4 recorded matches).
   compares it with the traits our board makes (the app's trait maths: one per champion,
   emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
   a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows
-  Collab). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
+  Collab). One trait, and only it, one higher on the panel than a settled board (every unit named
+  surely and seen) makes, for 12 frames (`BONUS_FRAMES`), is a bonus from outside the board (an
+  augment, an emblem or consumable we don't read: Ionic Spark +1 from 5-5 in the owner's fourth
+  match) and is counted for the rest of the match (`traitCheck.bonus`: the Traits card, the check
+  and the panel solver). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
   differences in its tooltip). **The panel also names my units**: when it's read completely and
   surely and every unit of my board is seen, the names that make exactly its traits are worked out
   from each unit's top 8 guesses (`traitmath.solve`; at most 0.5 s a board, `SOLVE_BUDGET`,

@@ -212,6 +212,8 @@ export interface LiveTraitCheck {
   /** Every row was read: a trait of ours missing from the panel counts as a difference. */
   complete: boolean
   game: { id: string; name: string | null; count: number }[]
+  /** Counts the game gives beyond my units this match (engine traitmath.BONUS_FRAMES). */
+  bonus?: { id: string; name: string; count: number }[]
 }
 
 export interface LiveGameWindow {

@@ -20,6 +20,12 @@ from pathlib import Path
 #: A disagreement shows only after this many planning frames in a row (the game's panel takes a
 #: moment to catch up when a unit is placed, and our board needs CONFIRM reads).
 MISMATCH_FRAMES = 4
+#: Planning frames of a settled board (every unit named surely, all seen) where one trait, and
+#: only it, is exactly one more on the panel than our units make, before that +1 is taken as a
+#: bonus from outside the board for the rest of the match (an augment, an emblem or consumable
+#: the readers don't see: the owner's fourth match had Ionic Spark one higher than its three
+#: members from 5-5 to the end, every other trait right). A frame where it matches resets it.
+BONUS_FRAMES = 12
 
 
 class TraitMath:
@@ -190,18 +196,31 @@ class TraitCheck:
         self.math = math
         self.streak = 0
         self.last: dict | None = None
+        #: Trait -> extra count the game gives this match beyond my units (BONUS_FRAMES).
+        self.bonus: dict[str, int] = {}
+        self._bonus_seen: dict[str, int] = {}
 
     def reset(self) -> None:
         self.streak = 0
         self.last = None
+        self.bonus, self._bonus_seen = {}, {}
 
-    def update(self, board: list[dict], panel: dict | None) -> dict | None:
+    def target(self, target: dict[str, int]) -> dict[str, int]:
+        """The panel's counts as my units alone must make them (the learned bonus taken off)."""
+        out = {t: n - self.bonus.get(t, 0) for t, n in target.items()}
+        return {t: n for t, n in out.items() if n > 0}
+
+    def update(self, board: list[dict], panel: dict | None, settled: bool = False) -> dict | None:
+        """settled: every unit of my board is named surely and seen this frame (the bonus is
+        learned only then)."""
         rows = (panel or {}).get("traits") or []
         if not rows:
             return self.last
         ours = self.math.counts(board)
         read = [r for r in rows if r["trait"].get("certain") and r.get("count") is not None]
         ours = {t: n for t, n in ours.items() if t not in self.math.per_game}
+        for t, n in self.bonus.items():
+            ours[t] = ours.get(t, 0) + n
         compared = [r for r in read if r["trait"]["value"] not in self.math.per_game]
         complete = len(read) == len(rows) and not panel.get("full")
         diffs = []
@@ -216,6 +235,8 @@ class TraitCheck:
                 if tid not in listed:
                     diffs.append({"id": tid, "name": self.math.names.get(tid, tid), "game": 0, "ours": n})
         unknown = sum(1 for u in board if not u.get("champion"))
+        if settled and board and not unknown:
+            self._learn_bonus(diffs)
         self.streak = self.streak + 1 if diffs else 0
         state = "mismatch" if self.streak >= MISMATCH_FRAMES else ("match" if not diffs else "settling")
         self.last = {
@@ -227,4 +248,17 @@ class TraitCheck:
             "complete": complete,
             "game": [{"id": r["trait"]["value"], "name": r["trait"].get("name"), "count": r["count"]} for r in read],
         }
+        if self.bonus:
+            self.last["bonus"] = [{"id": t, "name": self.math.names.get(t, t), "count": n} for t, n in self.bonus.items()]
         return self.last
+
+    def _learn_bonus(self, diffs: list[dict]) -> None:
+        one = [d for d in diffs if d["game"] == d["ours"] + 1 and d["id"] not in self.math.by_stars]
+        if len(diffs) == 1 and one:
+            t = one[0]["id"]
+            self._bonus_seen = {t: self._bonus_seen.get(t, 0) + 1}
+            if self._bonus_seen[t] >= BONUS_FRAMES:
+                self.bonus[t] = self.bonus.get(t, 0) + 1
+                self._bonus_seen = {}
+        elif not diffs:
+            self._bonus_seen = {}  # the panel and my units agree: no bonus building up
