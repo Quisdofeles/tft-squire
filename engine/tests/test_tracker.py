@@ -579,3 +579,58 @@ def test_name_follows_a_moved_unit():
     for _ in range(EXPIRE + CONFIRM + 1):
         g = t.update(frame(units=one))
     assert [u["champion"] for u in g["me"]["board"]] == ["DA_Ziggs19"]
+
+
+def _at(key, up=60):
+    """A point on the unit standing at key (window fractions), `up` px over its spot (1440p)."""
+    from squire_engine.layout import BOARD_ROWS, UNIT_BENCH_PITCH, UNIT_BENCH_X0, UNIT_BENCH_Y
+
+    if key[0] == "bench":
+        return UNIT_BENCH_X0 + key[1] * UNIT_BENCH_PITCH, UNIT_BENCH_Y - up / 1440
+    y, x0, pitch = BOARD_ROWS[key[1][0]]
+    return x0 + key[1][1] * pitch, y - up / 1440
+
+
+def _drag(a, b, t=0):
+    (xa, ya), (xb, yb) = _at(a), _at(b)
+    return [{"t": t, "kind": "down", "button": "left", "x": xa, "y": ya}, {"t": t + 300, "kind": "up", "button": "left", "x": xb, "y": yb}]
+
+
+def test_mouse_moves_carry_names_exactly():
+    """A drag from a bench square to a hex (inputs.py): the unit's name goes with it whatever the
+    model reads there (the owner's Sona, read as Ziggs on the board); dropped on another unit,
+    the two swap; E over a unit sells it (its name isn't left to be claimed)."""
+    t = Tracker()
+    sona = {**unit("DA_Sona19", bench=1), "champion": _guess("DA_Sona19", 0.95)}
+    zeri = {**unit("DA_Zeri19", hex=[3, 6]), "champion": _guess("DA_Zeri19", 0.9)}
+    for _ in range(CONFIRM):
+        t.update(frame(units=[sona, zeri]))
+    t.me.bench[1].name_now("DA_Sona19")
+    t.me.board[(3, 6)].name_now("DA_Zeri19")
+    # Sona dropped on Zeri's hex: they swap. The model reads Sona as Ziggs and Zeri unsurely.
+    after = [{**unit("DA_Ziggs19", hex=[3, 6]), "champion": _guess("DA_Ziggs19", 0.6)},
+             {**unit("DA_Zeri19", bench=1), "champion": _guess("DA_Zeri19", 0.3)}]
+    g = t.update(frame(units=after, input=_drag(("bench", 1), ("hex", (3, 6)))))
+    for _ in range(EXPIRE + 2):
+        g = t.update(frame(units=after))
+    assert [(u["hex"], u["champion"]) for u in g["me"]["board"]] == [([3, 6], "DA_Sona19")]
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(1, "DA_Zeri19")]
+    assert [e[1:] for e in t.input_log] == [("move", ("bench", 1), ("hex", (3, 6)))]
+    # E over Zeri on the bench: sold.
+    x, y = _at(("bench", 1))
+    g = t.update(frame(units=[after[0]], input=[{"t": 1000, "kind": "key", "key": "E", "x": x, "y": y}]))
+    assert g["me"]["bench"] == [] and t.input_log[-1][1:] == ("sell", ("bench", 1), "DA_Zeri19")
+    assert not t._left
+    # A press and release on the same unit (opening its panel) moves nothing.
+    g = t.update(frame(units=[after[0]], input=_drag(("hex", (3, 6)), ("hex", (3, 6)))))
+    assert len(t.input_log) == 2
+
+
+def test_input_events_to_client_fractions():
+    from squire_engine.inputs import to_client
+
+    win = {"hwnd": 7, "client": {"x": 100, "y": 50, "width": 2560, "height": 1440}}
+    ev = [{"t": 1, "kind": "down", "button": "left", "x": 100 + 1280, "y": 50 + 720, "fg": 7},
+          {"t": 2, "kind": "key", "key": "E", "x": 5000, "y": 10, "fg": 7},  # outside the window
+          {"t": 3, "kind": "key", "key": "D", "x": 200, "y": 200, "fg": 8}]  # another window
+    assert to_client(ev, win) == [{"t": 1, "kind": "down", "button": "left", "x": 0.5, "y": 0.5}]

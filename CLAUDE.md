@@ -808,6 +808,14 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   (never back to the spot it left; bench squares read without bars never take one). A carried
   name is only overruled by an 80%+ read, and isn't moved on again (the owner's 0.1.22 match: Sona,
   bought and named on the bench, swapped onto Zeri's corner hex, read as Ziggs for 10 minutes).
+  **The mouse and E move names exactly** (`engine/squire_engine/inputs.py`): the engine polls the
+  left mouse button and the E / D / F / W keys 100 times a second (GetAsyncKeyState, no hook),
+  only while the captured TFT window is in front, and never any other key (no typed text). Each
+  read carries the clicks since the last one (`reads.input`, fractions of the client area). A
+  press on a unit (its spot, the bar sits above it) and a release on another spot moves or swaps
+  the tracker's slots, names and locks included (board moves in planning only; the bench in
+  combat too); a release on the shop or E over a unit sells it. A unit moved this way keeps its
+  name against any read under 80%.
   `training/replay_reads.py` replays a recording's reads through today's tracker in seconds (no
   video, no models; recordings from 0.1.22 on). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board

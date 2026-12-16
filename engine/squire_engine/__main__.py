@@ -33,6 +33,7 @@ import numpy as np
 from . import __version__
 from .confidence import THRESHOLD
 from .detect import detect, make_dpi_aware
+from .inputs import InputWatcher, to_client
 from .frame import Frame
 from .tracker import OTHER_WEIGHT, Tracker
 from .layout import CAPTURE
@@ -165,6 +166,9 @@ def read_exact(stream, n: int) -> bytes:
 
 #: The game so far (tracker.py): kept between reads, cleared by "reset" (a match starts or ends).
 TRACKER = Tracker()
+#: Mouse and hotkeys in the TFT window (inputs.py), and the window they're measured against.
+INPUT = InputWatcher()
+WINDOW: dict = {}
 
 
 def champion_costs(data: Path) -> dict[str, int]:
@@ -185,7 +189,11 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
             "dpiAware": make_dpi_aware(),
         }
     if cmd == "detect":
-        return detect()
+        found = detect()
+        WINDOW.clear()
+        WINDOW.update(found.get("window") or {})
+        INPUT.target = WINDOW.get("hwnd") or None
+        return found
     if cmd == "read":
         crops = {}
         for spec, data in zip(msg.get("regions", []), blobs):
@@ -201,6 +209,8 @@ def handle(reader: Reader, msg: dict, blobs: list[bytes]) -> dict:
         reader.champions.prior = TRACKER.champion_prior()
         reader.champions.prior_other = OTHER_WEIGHT
         reads = reader.read(Frame.from_crops(int(msg["width"]), int(msg["height"]), crops))
+        # Clicks and hotkeys since the last read (inputs.py): moves, sells and buys for sure.
+        reads["input"] = to_client(INPUT.drain(), WINDOW)
         reads["game"] = TRACKER.update(reads)
         return reads
     if cmd == "reset":
@@ -239,6 +249,7 @@ def main() -> int:
         reads["game"] = TRACKER.update(reads)
         print(json.dumps({"reads": reads, "runtime": runtime()}), flush=True)
         return 0
+    INPUT.start()
     stdin, stdout = sys.stdin.buffer, sys.stdout
     while True:
         line = stdin.readline()

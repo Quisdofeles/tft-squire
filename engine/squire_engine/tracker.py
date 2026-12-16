@@ -96,6 +96,15 @@ SWAP_RATIO = 20.0
 SWAP_FLOOR = 1e-3
 #: Frames apart a buy and a unit turning up on my bench may be to name it.
 BUY_FRAMES = 3
+#: Grabbing a unit (inputs.py): the press lands on its body, from GRAB_BELOW px under its spot's
+#: centre to GRAB_ABOVE px over it (1440p), at most half a pitch sideways.
+GRAB_ABOVE = 160
+GRAB_BELOW = 40
+#: Dropping: the spot under the dragged unit (the cursor plus the grab's offset), within this
+#: share of a pitch / of a row's height.
+DROP_REACH = 0.6
+#: A release at least this far down the window is on the shop: a sell (1440p: the shop's top).
+SHOP_TOP = 1180 / 1440
 #: A surely named champion gone from my board and bench is "unclaimed" this many frames (~10 s):
 #: a unit newly named by the model, or unknown, in that time may be it, moved (see _moves).
 MOVE_FRAMES = 25
@@ -179,6 +188,8 @@ class Slot:
     dup: int = 0
     #: This name came with a moved unit (_moves): if the reads take it away, it's not moved on.
     carried: bool = False
+    #: Moved by a drag the mouse showed (inputs.py): its name is known, not inferred.
+    moved: bool = False
 
     def lock(self, cid: str) -> None:
         """The trait panel named this unit (once): PANEL_CONFIRM times in a row locks it."""
@@ -193,6 +204,7 @@ class Slot:
         """The locked name was wrong: back to unknown, for the panel or the model to name."""
         self.locked, self.unlock, self.panel_candidate, self.panel_count, self.dup = False, 0, None, 0, 0
         self.champion, self.sure, self.candidate, self.count, self.doubt = None, False, None, 0, 0
+        self.carried = self.moved = False
         self.weak, self.weak_count = None, 0
 
     def name_now(self, cid: str) -> None:
@@ -221,6 +233,8 @@ class Slot:
                 self.locked, self.unlock, self.panel_candidate, self.panel_count = False, 0, None, 0
                 self.champion, self.sure, self.stars, self.items = model["id"], True, None, []
             cid, sure = self.champion, True  # the model's read doesn't move a locked name
+        elif self.moved and cid != self.champion and (champ.get("confidence") or 0) < CARRY_OVER:
+            cid, sure = self.champion, True  # moved by the mouse: only a very sure read replaces it
         if sure:
             self.unsure = 0
             self.weak, self.weak_count = None, 0
@@ -284,6 +298,7 @@ class Slot:
             self.champion, self.present, self.stars, self.items, self.sure = None, False, None, [], False
             self.missing = self.doubt = 0
             self.locked, self.unlock, self.panel_candidate, self.panel_count = False, 0, None, 0
+            self.carried = self.moved = False
 
 
 @dataclass
@@ -365,6 +380,10 @@ class Tracker:
         self._solved: dict = {}
         #: The last completely read trait panel and where my units stood then (_panel_memory).
         self._panel_last: tuple | None = None
+        #: A press on a unit not yet released (inputs.py): (spot, grab offset in px).
+        self._grab: tuple | None = None
+        #: Moves and sells told by the mouse, for checks and tests.
+        self.input_log: list[tuple] = []
         self._swap_count: dict = {}
         #: Surely named units just gone / spots just (re)named by the model (_moves).
         self._left: list[dict] = []
@@ -706,6 +725,98 @@ class Tracker:
         # Augments never leave: one covered this frame keeps its old read.
         self.me.augments = new + old[len(new):]
 
+    # ---- the mouse and hotkeys (inputs.py) --------------------------------------------------
+    @staticmethod
+    def _spots():
+        """Every spot of mine: (key, centre x, y in 1440p px, pitch px, row gap px)."""
+        from .layout import BOARD_COLS, BOARD_ROWS, UNIT_BENCH_PITCH, UNIT_BENCH_SLOTS, UNIT_BENCH_X0, UNIT_BENCH_Y
+
+        out = []
+        for r, (y, x0, pitch) in enumerate(BOARD_ROWS):
+            gap = (BOARD_ROWS[min(r + 1, 3)][0] - BOARD_ROWS[max(r - 1, 0)][0]) / (2 if 0 < r < 3 else 1) * 1440
+            for c in range(BOARD_COLS):
+                out.append((("hex", (r, c)), (x0 + c * pitch) * 2560, y * 1440, pitch * 2560, gap))
+        for b in range(UNIT_BENCH_SLOTS):
+            out.append((("bench", b), (UNIT_BENCH_X0 + b * UNIT_BENCH_PITCH) * 2560, UNIT_BENCH_Y * 1440, UNIT_BENCH_PITCH * 2560, 100.0))
+        return out
+
+    def _grabbed(self, x: float, y: float):
+        """The unit of mine a press at (x, y) (window fractions) lands on, and the offset."""
+        px_, py = x * 2560, y * 1440
+        names = self._names()
+        best = None
+        for key, cx, cy, pitch, _ in self._spots():
+            sl = names.get(key)
+            if sl is None or not sl.present:
+                continue
+            dx, above = abs(px_ - cx), cy - py
+            if dx > pitch / 2 or not -GRAB_BELOW <= above <= GRAB_ABOVE:
+                continue
+            score = dx + abs(above - 60) / 2
+            if best is None or score < best[0]:
+                best = (score, key, above)
+        return (best[1], best[2]) if best else None
+
+    def _dropped(self, x: float, y: float, above: float):
+        px_, py = x * 2560, y * 1440 + above
+        best = None
+        for key, cx, cy, pitch, gap in self._spots():
+            dx, dy = abs(px_ - cx), abs(py - cy)
+            if dx > DROP_REACH * pitch or dy > DROP_REACH * gap:
+                continue
+            score = dx / pitch + dy / gap
+            if best is None or score < best[0]:
+                best = (score, key)
+        return best[1] if best else None
+
+    def _inputs(self, events: list[dict]) -> None:
+        """Moves and sells told by the mouse and E: the unit's slot (its name, stars and items)
+        goes with it, swapping with whoever stood there; a sold unit is gone, its name not
+        unclaimed (_moves). Board units only move in planning."""
+        for e in sorted(events, key=lambda e: e.get("t", 0)):
+            kind = e.get("kind")
+            if kind == "down" and e.get("button") == "left":
+                self._grab = self._grabbed(e["x"], e["y"])
+            elif kind == "up" and e.get("button") == "left":
+                grab, self._grab = self._grab, None
+                if grab is None:
+                    continue
+                src, above = grab
+                if e["y"] >= SHOP_TOP:
+                    self._sell(src)
+                    continue
+                dst = self._dropped(e["x"], e["y"], above)
+                if dst is None or dst == src:
+                    continue
+                if self.phase != "planning" and "hex" in (src[0], dst[0]):
+                    continue  # the board is fixed in combat
+                self._move(src, dst)
+            elif kind == "key" and e.get("key") == "E":
+                g = self._grabbed(e["x"], e["y"])
+                if g is not None:
+                    self._sell(g[0])
+
+    def _slots_of(self, key: tuple) -> dict:
+        return self.me.board if key[0] == "hex" else self.me.bench
+
+    def _move(self, src: tuple, dst: tuple) -> None:
+        a, b = self._slots_of(src), self._slots_of(dst)
+        sa, sb = a.pop(src[1], None), b.pop(dst[1], None)
+        # The model was weak where a unit landed often enough (that's why its name moves with
+        # it): only a very sure read overrules a moved name (Slot.carried).
+        if sa is not None:
+            b[dst[1]] = sa
+            sa.missing, sa.carried, sa.moved = 0, bool(sa.champion), bool(sa.champion)
+        if sb is not None and sb.present:
+            a[src[1]] = sb  # dropped on a unit: they swap
+            sb.missing, sb.carried, sb.moved = 0, bool(sb.champion), bool(sb.champion)
+        self.input_log.append((self.frames, "move", src, dst))
+
+    def _sell(self, key: tuple) -> None:
+        sl = self._slots_of(key).pop(key[1], None)
+        if sl is not None:
+            self.input_log.append((self.frames, "sell", key, sl.champion))
+
     def _panel_memory(self, units: list[dict], panel: dict) -> dict:
         """Rows not read this frame (the text model's budget ran out: the arena's effects showing
         through the panel change its pixels, so rows are read again and again; 42% of planning
@@ -868,6 +979,8 @@ class Tracker:
             n = sum(1 for u in units if u["side"] == "enemy")
             if n:
                 self.minions = n
+        if reads.get("input") and self.phase in ("planning", "combat"):
+            self._inputs(reads["input"])
         if on_screen:
             # The board only in planning (units move in combat; a frame that already shows a sign
             # of combat is left out too); the bench in both.
