@@ -941,6 +941,7 @@ class Tracker:
             self._owners = {t: cs[0] for t, cs in have.items() if len(cs) == 1 and t not in math_.per_game}
         shown = {s.champion for s in self.me.board.values() if s.present and s.champion}
         mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
+        taken: set[tuple] = set()  # one unit can't be two champions' (each lock needs 2 frames)
         for r in panel.get("traits") or []:
             t = r["trait"]
             champ = self._owners.get(t.get("value")) if t.get("certain") and (r.get("count") or 0) >= 1 else None
@@ -965,7 +966,8 @@ class Tracker:
                     pick = mine[free[0][1]]
                 elif len(unknown) == 1 and all(sl is not None and sl.locked for k, sl in slots.items() if k != tuple(unknown[0]["hex"])):
                     pick = unknown[0]
-            if pick is not None:
+            if pick is not None and tuple(pick["hex"]) not in taken:
+                taken.add(tuple(pick["hex"]))
                 self.me.board.setdefault(tuple(pick["hex"]), Slot()).lock(champ)
                 self.named[champ] = max(self.named.get(champ, 0), NAMED_AFTER)
 
