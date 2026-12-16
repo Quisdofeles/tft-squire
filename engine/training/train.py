@@ -110,7 +110,8 @@ def paste_items(x: torch.Tensor, icons: torch.Tensor, p: float, gen: torch.Gener
     return x
 
 
-def augment(x: torch.Tensor, bgmix: float = 0.0, icons: torch.Tensor | None = None, items: float = 0.0) -> torch.Tensor:
+def augment(x: torch.Tensor, bgmix: float = 0.0, icons: torch.Tensor | None = None, items: float = 0.0,
+            zoom: float = 1.0) -> torch.Tensor:
     """x: float 0..1 on the GPU. Background mix (see above), item icons (see paste_items), small
     shifts / zoom (bars sit a few px differently), mirror, light and contrast (arenas,
     compression), blur, random erasing (other units, tooltips)."""
@@ -119,14 +120,20 @@ def augment(x: torch.Tensor, bgmix: float = 0.0, icons: torch.Tensor | None = No
     x = background_mix(x, bgmix)
     x = paste_items(x, icons, items)
     s = torch.empty(n, device=dev).uniform_(0.88, 1.08)
+    if zoom > 1:
+        # A third of the crops drawn bigger, as 2- and 3-star units are (most crops are 1-star
+        # buys); zoomed about the body, which sits right of and below the crop's middle.
+        big = torch.rand(n, device=dev) < 1 / 3
+        s = torch.where(big, 1 / torch.empty(n, device=dev).uniform_(1.08, zoom), s)
     tx = torch.empty(n, device=dev).uniform_(-0.08, 0.08)
     ty = torch.empty(n, device=dev).uniform_(-0.08, 0.08)
     flip = (torch.rand(n, device=dev) < 0.5).float() * 2 - 1
     theta = torch.zeros(n, 2, 3, device=dev)
     theta[:, 0, 0] = s * flip
     theta[:, 1, 1] = s
-    theta[:, 0, 2] = tx
-    theta[:, 1, 2] = ty
+    # Zoom about the body's centre, not the crop's (s < 1 = bigger).
+    theta[:, 0, 2] = tx + (2 * BODY_CX - 1) * (1 - s)
+    theta[:, 1, 2] = ty + (2 * BODY_CY - 1) * (1 - s)
     grid = F.affine_grid(theta, x.shape, align_corners=False)
     x = F.grid_sample(x, grid, padding_mode="reflection", align_corners=False)
     b = torch.empty(n, 1, 1, 1, device=dev).uniform_(0.75, 1.25)
@@ -201,6 +208,7 @@ def live_test(model, cid: dict, say) -> dict | None:
 
 
 def main() -> None:
+    global SIZE
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--bs", type=int, default=128)
@@ -209,7 +217,11 @@ def main() -> None:
     ap.add_argument("--all", action="store_true", help="train on train + val (the final model)")
     ap.add_argument("--items", type=float, default=0.0, help="share of crops given 1-3 item icons (paste_items)")
     ap.add_argument("--seed", type=int, default=0, help="runs differ by ~1-2%% on held-out games: compare settings over seeds")
+    ap.add_argument("--size", type=int, default=SIZE, help="model input px (the crops are 200: 200 = full resolution)")
+    ap.add_argument("--balance", type=float, default=0.5, help="sampling weight 1/count^balance (0.5 = 1/sqrt; 1 = every champion equally)")
+    ap.add_argument("--zoom", type=float, default=1.0, help="max zoom-in for a third of the crops (bigger 2- / 3-star units), e.g. 1.3")
     args = ap.parse_args()
+    SIZE = args.size
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     man = json.loads((DATA / "train/manifest.json").read_text(encoding="utf-8"))
@@ -235,7 +247,7 @@ def main() -> None:
 
     # Balanced-ish sampling: weight 1/sqrt(count), so rare champions are seen more often.
     cnt = Counter(ytr.tolist())
-    w = torch.tensor([1 / math.sqrt(cnt[c]) for c in ytr.tolist()], dtype=torch.double)
+    w = torch.tensor([cnt[c] ** -args.balance for c in ytr.tolist()], dtype=torch.double)
     steps = math.ceil(len(tr) / args.bs)
 
     model = timm.create_model(ARCH, pretrained=True, num_classes=len(classes), drop_rate=0.2).cuda()
@@ -249,7 +261,7 @@ def main() -> None:
         tl, tc, t1 = 0.0, 0, time.time()
         for s in range(steps):
             b = idx[s * args.bs:(s + 1) * args.bs]
-            xb = augment(Xtr[b].cuda().float() / 255, args.bgmix, icons, args.items)
+            xb = augment(Xtr[b].cuda().float() / 255, args.bgmix, icons, args.items, args.zoom)
             yb = ytr[b].cuda()
             with torch.autocast("cuda", dtype=torch.float16):
                 out = model(norm(xb))
@@ -268,7 +280,8 @@ def main() -> None:
         say(msg + f" ({time.time() - t1:.0f} s)")
 
     torch.save({"arch": ARCH, "size": SIZE, "classes": classes, "state": model.state_dict()}, run / "model.pt")
-    rep = {"arch": ARCH, "size": SIZE, "epochs": args.epochs, "bgmix": args.bgmix, "items": args.items, "seed": args.seed, "all": args.all, "minutes": round((time.time() - t0) / 60, 1)}
+    rep = {"arch": ARCH, "size": SIZE, "epochs": args.epochs, "bgmix": args.bgmix, "items": args.items, "seed": args.seed, "all": args.all,
+           "balance": args.balance, "zoom": args.zoom, "minutes": round((time.time() - t0) / 60, 1)}
     if va:
         p = evaluate(model, Xva, yva)
         conf, pred = p.max(1)

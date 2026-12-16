@@ -341,6 +341,11 @@ three steps make it, from `engine/`:
    Amumu with items as Kobuko). The report adds `valItems` (the held-out crops, each given
    items) and `live` (below). `--seed`: runs differ by 1-2% on held-out games, so compare a
    setting over a few seeds before trusting it.
+   `--size <px>`: the model's input size (160; 200 = the crops' full resolution). `--balance`:
+   rare champions are sampled more, weight 1 / count^balance (0.5; 1 = every champion equally).
+   `--zoom <max>`: a third of the crops are zoomed in up to that much about the body (bigger 2- /
+   3-star units). Over two seeds each (2026-12-16, 17,311 crops): size 200 held-out 95.6% vs
+   94.9% at 160; balance 0.75 and zoom 1.3 no better (94.2%, 94.8%).
    **Labels from recorded matches** (dev mode's Record matches): `python -m training.replay_session
    <session> <out>` replays a match through the engine (planning frames, 1 a second, idle
    priority), then `python -m training.trait_labels <out>` names my board units with the game's
