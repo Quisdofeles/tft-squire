@@ -166,5 +166,6 @@ class AugmentReader:
                 conf = min(conf, LOOKALIKE_CONF)
             if not frame.aspect_supported:
                 conf = min(conf, 0.5)
-            augments.append({**read(g["id"], conf), "name": name, "alternative": alternative, "slot": i})
+            augments.append({**read(g["id"], conf), "name": name, "alternative": alternative, "slot": i,
+                             "twins": sorted(twins) if twins else []})
         return {"status": "ok", "augments": augments}

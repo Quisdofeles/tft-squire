@@ -791,3 +791,20 @@ def test_a_trait_bonus_from_outside_the_board_is_learned():
     assert check.target({"DA_IonicSpark19": 3, "DA_Frontman19": 2}) == {"DA_IonicSpark19": 2, "DA_Frontman19": 2}
     check.reset()
     assert not check.bonus
+
+
+def test_an_offered_augment_tells_look_alikes_apart():
+    """Gold Destiny and Gold Destiny+ share one picture: the tile is read "A or B", unsure. If
+    only one of them was on a choice screen this match, the tile is that one, sure."""
+    t = Tracker()
+    tile = {"value": "DA_GoldDestiny", "confidence": 0.6, "certain": False, "name": "Gold Destiny or Gold Destiny+",
+            "alternative": "Gold Destiny+", "twins": ["DA_GoldDestinyPlus"]}
+    cards = [{"value": "DA_GoldDestinyPlus"}, {"value": "DA_Kingslayer"}, {"value": None}]
+    t.update(frame("2-1", 20, choice=sure(True, cards=cards)), now=0)
+    mine = [unit("DA_Jhin19", bench=0)]
+    g = t.update(frame("2-2", 20, units=mine, augments={"augments": [tile]}), now=1)
+    assert [(a["id"], a["certain"]) for a in g["me"]["augments"]] == [("DA_GoldDestinyPlus", True)]
+    # Not offered (or both offered): still unsure.
+    t.reset()
+    g = t.update(frame("2-1", 20, units=mine, augments={"augments": [tile]}), now=0)
+    assert [(a["id"], a["certain"]) for a in g["me"]["augments"]] == [("DA_GoldDestiny", False)]

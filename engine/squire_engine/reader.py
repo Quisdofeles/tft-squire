@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -60,7 +61,8 @@ class Reader:
         self.recap = RecapReader(paths.assets, paths.data, SET_ID, text=self.players.text)
         self.shop = ShopReader(paths.assets, paths.data, SET_ID, self.players.text)
         self.top = TopBarReader(self.numbers.beaufort)
-        self.choice = ChoiceReader(self.players.text)
+        aug = json.loads((paths.data / "sets" / SET_ID / "augments.json").read_text(encoding="utf-8"))
+        self.choice = ChoiceReader(self.players.text, aug if isinstance(aug, list) else aug.get("augments"))
         self.trait_panel = TraitPanelReader(paths.data, SET_ID, self.players.text)
         #: Read the game's trait panel (set by the engine from the tracker: in planning only,
         #: when it's compared with our board).

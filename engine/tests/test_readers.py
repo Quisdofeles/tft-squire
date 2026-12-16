@@ -328,3 +328,25 @@ def test_combat_recap(paths, name, height):
         img, _ = load(case, height)
         for mode in ("ranked", "doubleup"):
             assert RecapReader(paths.assets, paths.data, "set-19").read(Frame.from_screenshot(img, mode=mode), mode)["value"] is None, case
+
+
+CHOICES = sorted(p.stem for p in (FIXTURES / "choice").glob("*.png"))
+
+
+@pytest.mark.parametrize("name", CHOICES)
+@pytest.mark.parametrize("height", [720, 1080, 1440, 2160])
+def test_augment_choice_cards(paths, name, height):
+    """An augment choice (tests/fixtures/choice: the owner's fifth recorded match, only the title
+    and the card names kept): "Choose One" and the three cards' augments, a numbered one's tier
+    told by the other cards' rarity (4-2: "Verticality II" beside two gold augments)."""
+    from squire_engine.choice import ChoiceReader
+    from squire_engine.ocr import TextReader
+
+    img = cv2.imread(str(FIXTURES / "choice" / f"{name}.png"))
+    expected = json.loads((FIXTURES / "choice" / f"{name}.json").read_text(encoding="utf-8"))
+    w = round(img.shape[1] * height / img.shape[0])
+    img = cv2.resize(img, (w, height), interpolation=cv2.INTER_AREA if height < img.shape[0] else cv2.INTER_CUBIC)
+    augments = json.loads((paths.data / "sets" / "set-19" / "augments.json").read_text(encoding="utf-8"))
+    got = ChoiceReader(TextReader(), augments).read(Frame.from_screenshot(img))
+    assert got["value"] is True, f"{height}p"
+    assert [c["value"] for c in got["cards"]] == expected["cards"], f"{height}p"

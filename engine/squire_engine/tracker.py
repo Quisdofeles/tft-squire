@@ -388,6 +388,8 @@ class Tracker:
         self.me = Player("me", me=True)
         self.on_screen = False
         self.shop: list = []
+        #: Every augment offered on a choice screen this match (choice.py's card names).
+        self.offered: set[str] = set()
         self.minions = 0
         self.frames = 0
         #: The roster: champion id -> how it's known.
@@ -532,6 +534,7 @@ class Tracker:
             self.phase = "carousel"
         elif (reads.get("choice") or {}).get("value"):
             self.phase = "choice"
+            self.offered |= {c["value"] for c in reads["choice"].get("cards") or [] if c.get("value")}
         elif self.round is None:
             self.phase = "unknown"
         else:
@@ -783,10 +786,22 @@ class Tracker:
 
     def _augments(self, reads: dict) -> None:
         tiles = (reads.get("augments") or {}).get("augments") or []
+        tiles = [self._offered_one(t) for t in tiles]
         old = self.me.augments
         new = [_mark(t, old[i] if i < len(old) else None) for i, t in enumerate(tiles)]
         # Augments never leave: one covered this frame keeps its old read.
         self.me.augments = new + old[len(new):]
+
+    def _offered_one(self, tile: dict) -> dict:
+        """A look-alike augment icon ("Gold Destiny or Gold Destiny+": one picture) of which only
+        one was offered on a choice screen this match is that one, sure."""
+        twins = tile.get("twins") or []
+        if not twins or not tile.get("value"):
+            return tile
+        hit = [a for a in [tile["value"], *twins] if a in self.offered]
+        if len(hit) != 1:
+            return tile
+        return {**tile, "value": hit[0], "certain": True, "alternative": None, "name": None, "twins": []}
 
     # ---- the mouse and hotkeys (inputs.py) --------------------------------------------------
     @staticmethod

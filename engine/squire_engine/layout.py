@@ -90,6 +90,8 @@ REGIONS: dict[str, Rect] = {
     "recap_opp": Rect(x=2060 / 2560, y=330 / 1440, w=270 / 2560, h=830 / 1440),
     # The title of a choice overlay ("Choose One" over 3 augment cards: choice.py).
     "centre": Rect(x=1000 / 2560, y=220 / 1440, w=560 / 2560, h=100 / 1440),
+    # The names on its three cards (choice.py: CARD_X), one line each in white.
+    "cards": Rect(x=440 / 2560, y=700 / 1440, w=1680 / 2560, h=56 / 1440),
 }
 
 # Game modes. Ranked, Normal and Hyper Roll share one layout ("ranked"); Double Up has the same

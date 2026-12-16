@@ -868,7 +868,10 @@ scouting frames in 4 recorded matches).
   Augments (`augments.py`): the row of tiles above the sword standard left of the board
   (0-5, centred; the same spot in ranked), each matched against the app's augment icons; augments that
   share one picture (Gold Destiny / Gold Destiny+, every trait's Circlet / Crown: 46 groups) are
-  read as "A or B", uncertain. Every read has a
+  read as "A or B", uncertain, unless only one of them was offered on a choice screen this match
+  (`choice.py` reads the three cards' names with the text model, a numbered family's tier from
+  the other cards' rarity since the numeral is often dropped: "Verticality II" beside two gold
+  augments; `tracker.offered`). Every read has a
   confidence; under 0.7 it shows as uncertain.
   **Trait panel cross-check** (`traitpanel.py`, `traitmath.py`): in planning the engine also
   reads the game's own trait panel on the left (names with the text model, the active count in
@@ -949,8 +952,8 @@ far: 1 (round, phase; the round icons' types come from the round number), 2 (my 
 a scouted player's item bench; traits computed from the board, not read from the panel), 3
 (names, health, level, with memory), 5 (level, XP, gold, the shop; not yet streak or odds), 6
 and 7 (my board in planning, my bench in planning and combat; other players: the champions
-they fought me with, from the combat recap, no positions), 8 (my augments; not yet the
-opponent's right-hand row or telling look-alikes apart by round), 10 (green / red, Double Up's
+they fought me with, from the combat recap, no positions), 8 (my augments, look-alikes told apart by the
+choice screen's names; not yet the opponent's right-hand row), 10 (green / red, Double Up's
 team colours). Not yet: 4 (champion overview), 9 (opponent gold), other players' positions.
 
 1. **Round and phase** (top bar): the stage-round ("3-2") and the row of round icons: card =
