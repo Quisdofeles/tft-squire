@@ -121,6 +121,16 @@ CARRY_RATIO = 20.0
 #: match's stray reads made 29 champions "owned" in the owner's third recorded match.
 NAMED_AFTER = 4
 NAMED_P = 0.7
+#: A gold rise in a round and a unit gone within this many frames of each other, the rise equal to
+#: that unit's sell value: it was sold (its name isn't unclaimed for _moves).
+SELL_FRAMES = 6
+
+
+def sell_value(cost: int, stars: int) -> int:
+    """What a unit sells for: 1-star its cost; 2- and 3-star their copies' worth, one gold less
+    from 2-cost up."""
+    worth = cost * 3 ** (stars - 1)
+    return worth - 1 if stars > 1 and cost > 1 else worth
 
 
 def plausible_name(name: str) -> bool:
@@ -371,6 +381,12 @@ class Tracker:
         self.seen: set[str] = set()
         self._shop_prev: list | None = None
         self._gold_prev: int | None = None
+        #: Gold rises within a round not yet matched to a sold unit: (frame, gold).
+        self._rises: list[tuple[int, int]] = []
+        self._gold_round: str | None = None
+        self._round_at = 0
+        #: Sells told by gold: (frame, champion), for checks and tests.
+        self.sells: list[tuple[int, str]] = []
         #: Buys and bench arrivals not yet paired: (frame, champion) / (frame, bench square).
         self._buys: list[tuple[int, str]] = []
         self._arrivals: list[tuple[int, int]] = []
@@ -603,6 +619,7 @@ class Tracker:
         for cid, ds in lost.items():
             if shown.get(cid, 0) == 0 and before.get(cid, 0) == 1:
                 self._left.append({**ds[0], "had": 1})
+        self._match_sells()
             # Copies left (or two gone at once): merged into a star-up, sold, or the model names
             # the moved copy itself; a guess between copies would be worse.
         # Shown again as often as before it went (named anew somewhere, maybe before its old spot
@@ -661,6 +678,22 @@ class Tracker:
             sl.carried = True
             self._fresh.pop(k, None)
         self._left = [d for n, d in enumerate(self._left) if n not in used_d]
+
+    def _match_sells(self) -> None:
+        """A gone unit whose sell value my gold just rose by was sold: not unclaimed."""
+        now = self.frames
+        self._rises = [r for r in self._rises if now - r[0] <= SELL_FRAMES]
+        keep = []
+        for d in self._left:
+            cost = self.costs.get(d["champion"], 0)
+            values = [sell_value(cost, d["stars"])] if d["stars"] else [sell_value(cost, s) for s in (1, 2, 3)]
+            hit = next((r for r in self._rises if cost and r[1] in values and abs(d["frame"] - r[0]) <= SELL_FRAMES), None)
+            if hit is not None:
+                self._rises.remove(hit)
+                self.sells.append((now, d["champion"]))
+                continue
+            keep.append(d)
+        self._left = keep
 
     def _swaps(self, units: list[dict], board: bool) -> None:
         """Two locked units dragged onto each other's spots: each now reads as the other (the
@@ -920,10 +953,22 @@ class Tracker:
                     if cost > 0 and self._gold_prev - g == cost:
                         for i in gone:
                             self.bought[prev[i]] = self.bought.get(prev[i], 0) + 1
-                            self._buys.append((self.frames, prev[i]))
+                            # With two 1-star copies already mine, the buy makes a 2-star at once
+                            # and lands nowhere: nothing to name (a unit dropped on the bench just
+                            # then would take the name).
+                            copies = sum(1 for sl in self._names().values() if sl.present and sl.champion == prev[i] and (sl.stars or 1) == 1)
+                            if copies < 2:
+                                self._buys.append((self.frames, prev[i]))
             self._shop_prev = cur
         if g is not None:
+            # Gold rising within a round (not the income at its start): a sell, a loot orb, an
+            # augment's payout. _match_sells pairs it with a unit gone.
+            if self.round != self._gold_round:
+                self._gold_round, self._round_at = self.round, self.frames
+            elif self._gold_prev is not None and g > self._gold_prev and self.frames - self._round_at > SELL_FRAMES:
+                self._rises.append((self.frames, g - self._gold_prev))
             self._gold_prev = g
+        self._match_sells()
         self._pair_buys()
         for u in reads.get("units") or []:
             if u.get("side") != "mine" or u.get("probe"):

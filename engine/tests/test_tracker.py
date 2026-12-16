@@ -634,3 +634,32 @@ def test_input_events_to_client_fractions():
           {"t": 2, "kind": "key", "key": "E", "x": 5000, "y": 10, "fg": 7},  # outside the window
           {"t": 3, "kind": "key", "key": "D", "x": 200, "y": 200, "fg": 8}]  # another window
     assert to_client(ev, win) == [{"t": 1, "kind": "down", "button": "left", "x": 0.5, "y": 0.5}]
+
+
+def test_gold_tells_sells_and_star_up_buys():
+    """A unit gone while my gold rises by its sell value mid-round was sold: its name isn't
+    carried to the next unit the model names. A buy with two 1-star copies already mine makes a
+    2-star and lands nowhere: a unit dropped on the bench then isn't named by it."""
+    from squire_engine.tracker import sell_value
+
+    assert (sell_value(1, 1), sell_value(1, 2), sell_value(4, 2), sell_value(2, 3)) == (1, 3, 11, 17)
+    t = Tracker(costs={"DA_Sona19": 4})
+    sona = {**unit("DA_Sona19", bench=1), "champion": _guess("DA_Sona19", 0.95), "stars": sure(1)}
+    for _ in range(CONFIRM + 8):
+        t.update(frame(units=[sona], gold=sure(10)))
+    t.me.bench[1].name_now("DA_Sona19")
+    # Sold: gone, 4 gold back. A new unit the model weakly reads (Sona among its guesses).
+    new = {**unit("DA_Ziggs19", hex=[3, 6]), "champion": _guess("DA_Ziggs19", 0.53, ("DA_Sona19", 0.05))}
+    t.update(frame(units=[], gold=sure(14)))
+    for _ in range(EXPIRE + CONFIRM + 1):
+        g = t.update(frame(units=[new], gold=sure(14)))
+    assert [u["champion"] for u in g["me"]["board"]] == ["DA_Ziggs19"]
+    assert [c for _, c in t.sells] == ["DA_Sona19"]
+    # Star-up buy: two Sonas on the bench, the third bought; a unit moved to square 5 meanwhile.
+    t = Tracker(costs={"DA_Sona19": 4})
+    two = [{**unit("DA_Sona19", bench=b), "champion": _guess("DA_Sona19", 0.95), "stars": sure(1)} for b in (0, 1)]
+    for _ in range(BUY_FRAMES_ + 2):
+        t.update(frame(units=two, shop=_shop("DA_Sona19", None, None, None, None), gold=sure(10)))
+    vi = {**unit("DA_Vi19", bench=5), "champion": _guess("DA_Vi19", 0.6)}
+    t.update(frame(units=two + [vi], shop=_shop(None, None, None, None, None), gold=sure(6)))
+    assert not t.me.bench[5].locked

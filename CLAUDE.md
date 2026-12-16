@@ -816,6 +816,11 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   the tracker's slots, names and locks included (board moves in planning only; the bench in
   combat too); a release on the shop or E over a unit sells it. A unit moved this way keeps its
   name against any read under 80%.
+  **Gold tells sells** (`_match_sells`): a gold rise within a round (not in its first frames: the
+  income) equal to a gone unit's sell value (1-star its cost; 2- / 3-star 3x / 9x, one less from
+  2-cost up) within 6 frames was a sell, so its name isn't unclaimed (~25 a match in the owner's
+  0.1.22 games). A buy with two 1-star copies already mine makes a 2-star and lands nowhere: it
+  names no bench arrival.
   `training/replay_reads.py` replays a recording's reads through today's tracker in seconds (no
   video, no models; recordings from 0.1.22 on). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
