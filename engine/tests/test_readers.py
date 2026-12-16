@@ -271,3 +271,34 @@ def test_trait_panel_crops(paths, name, height):
     assert got["full"] == (expected["hidden"] is not None)
     if expected["hidden"] is not None and got.get("hidden"):
         assert got["hidden"] == expected["hidden"]
+
+
+def test_bar_touching_a_glow_is_found():
+    """A glowing cyan hex edge touching a unit's bar (Double Up, cyan team: the owner's recorded
+    game, Yunara on (2, 0) at 4-1) made one blob wider than the bar with its top line hidden:
+    the bar was thrown away and the unit blinked off the board for minutes. A cut of the board
+    region (1440p reference pixels); the bar's right end is at x 153, its top at y 75."""
+    from types import SimpleNamespace
+
+    from squire_engine.items import ItemReader
+
+    cut = cv2.imread(str(FIXTURES / "bars" / "doubleup-glow-1440p.png"))
+    region = SimpleNamespace(image=cut, to_window=lambda x, y: (x, y))
+    frame = SimpleNamespace(regions={"board": region})
+    bars = ItemReader.find_bars(None, frame, teams=True)
+    assert any(abs(b["right"] - 153) <= 4 and abs(b["top"] - 75) <= 3 and b.get("team") == "cyan" for b in bars), bars
+
+
+def test_bar_with_a_faded_right_line_is_found():
+    """Dr. Mundo on a pink floor (the owner's first recorded match, 6-5): the bar's 1 px right
+    line fades into the floor (0.38 of it reads as frame, 0.4 was needed) while its top and bottom
+    lines are whole: a bar. He was missing from my board for minutes. A cut of the board region;
+    the bar's right end is at x 160, its top at y 58."""
+    from types import SimpleNamespace
+
+    from squire_engine.items import ItemReader
+
+    cut = cv2.imread(str(FIXTURES / "bars" / "ranked-pink-floor-1440p.png"))
+    frame = SimpleNamespace(regions={"board": SimpleNamespace(image=cut, to_window=lambda x, y: (x, y))})
+    bars = ItemReader.find_bars(None, frame, mine="green")
+    assert any(abs(b["right"] - 160) <= 4 and abs(b["top"] - 58) <= 3 and b["colour"] == "green" for b in bars), bars

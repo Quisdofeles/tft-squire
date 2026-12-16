@@ -7,7 +7,7 @@ import cv2
 from conftest import FIXTURES
 from squire_engine.frame import Frame
 from squire_engine.reader import Reader
-from squire_engine.tracker import BUY_FRAMES as BUY_FRAMES_, COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, UNKNOWN_AFTER, WEAK_CONFIRM, Tracker, round_type
+from squire_engine.tracker import BUY_FRAMES as BUY_FRAMES_, COMBAT_SEEN, CONFIRM, DOUBT, EXPIRE, PROBE_PLANNING, UNKNOWN_AFTER, WEAK_CONFIRM, Tracker, round_type
 
 
 def sure(v, **kw):
@@ -141,6 +141,35 @@ def test_bench_follows_moves_in_combat():
     for _ in range(EXPIRE + 1):
         g = t.update(frame(units=[unit("DA_Jinx19", hex=None)] + FIGHT + [probe(4, "DA_Ahri19", 0.3)]))
     assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(4, "DA_Vi19")]
+
+
+def test_bench_square_without_a_bar_in_planning_empties():
+    """In planning every bench unit has a bar. A square read only by the model (no bar) for
+    PROBE_PLANNING frames is empty, whatever the model says: an empty square on one arena read as
+    Katarina 0.24-0.45 and kept a locked Garen there for two minutes (the owner's third match)."""
+    t = Tracker()
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=[unit("DA_Garen19", bench=6), unit("DA_Jinx19", hex=[3, 2])]))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(6, "DA_Garen19")]
+    t.me.bench[6].name_now("DA_Garen19")  # locked: the model alone can't move it
+    # Garen's bar goes for a moment (combat about to start): kept.
+    for _ in range(PROBE_PLANNING):
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2]), probe(6, "DA_Katarina19", 0.45)]))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(6, "DA_Garen19")]
+    # Still no bar: the square is empty.
+    for _ in range(EXPIRE + 1):
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2]), probe(6, "DA_Katarina19", 0.45)]))
+    assert g["me"]["bench"] == []
+    # In combat the model is all there is: bar-less reads keep a unit however long.
+    t = Tracker()
+    for _ in range(CONFIRM):
+        t.update(frame(units=[unit("DA_Garen19", bench=6), unit("DA_Jinx19", hex=[3, 2])]))
+    for _ in range(COMBAT_SEEN):
+        g = t.update(frame(units=[unit("DA_Garen19", bench=6), unit("DA_Jinx19", hex=[3, 2])] + FIGHT))
+    assert g["phase"] == "combat"
+    for _ in range(PROBE_PLANNING + EXPIRE + 2):
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=None), probe(6, "DA_Garen19")] + FIGHT))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(6, "DA_Garen19")]
 
 
 def test_wrong_unit_becomes_unknown():
@@ -413,3 +442,101 @@ def test_locked_units_swapped_by_a_drag_swap_names():
     for _ in range(SWAP_FRAMES):
         g = t.update(frame(units=[a2, b2]))
     assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(3, 1): "DA_Syndra19", (3, 2): "DA_Ashe19"}
+
+
+def test_locked_swap_told_by_every_guess():
+    """Swapped units whose top reads are neither name (Thresh read as Leona, the owner's third
+    match): the swapped names are SWAP_RATIO times likelier by both units' guesses, so they swap.
+    Two look-alikes the model mixes up one way only (Jhin read as Renata) stay as they are."""
+    from squire_engine.tracker import SWAP_FRAMES
+
+    def locked(t, names):
+        units = [{**unit(c, hex=h), "champion": _guess(c, 0.9)} for h, c in names]
+        for _ in range(CONFIRM):
+            t.update(frame(units=units))
+        for h, c in names:
+            t.me.board[tuple(h)].name_now(c)
+
+    t = Tracker()
+    locked(t, [([0, 4], "DA_Nasus19"), ([1, 2], "DA_Thresh19")])
+    a = {**unit("DA_Leona19", hex=[0, 4]), "champion": _guess("DA_Leona19", 0.3, ("DA_Thresh19", 0.17))}
+    b = {**unit("DA_Nasus19", hex=[1, 2]), "champion": _guess("DA_Nasus19", 0.45, ("DA_Leona19", 0.1))}
+    for _ in range(SWAP_FRAMES):
+        g = t.update(frame(units=[a, b]))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(0, 4): "DA_Thresh19", (1, 2): "DA_Nasus19"}
+
+    t = Tracker()
+    locked(t, [([3, 0], "DA_Jhin19"), ([3, 1], "DA_RenataGlasc19")])
+    a = {**unit("DA_RenataGlasc19", hex=[3, 0]), "champion": _guess("DA_RenataGlasc19", 0.3, ("DA_Jhin19", 0.1))}
+    b = {**unit("DA_RenataGlasc19", hex=[3, 1]), "champion": _guess("DA_RenataGlasc19", 0.6, ("DA_Jhin19", 0.05))}
+    for _ in range(SWAP_FRAMES + 3):
+        g = t.update(frame(units=[a, b]))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(3, 0): "DA_Jhin19", (3, 1): "DA_RenataGlasc19"}
+
+
+def test_locked_name_seen_surely_elsewhere_is_released():
+    """Nasus and Thresh swapped hexes, the model reading Thresh as Leona (the owner's third match):
+    no swap shows, and Nasus would be shown twice. The locked name the model gives under 5% here,
+    surely read on another hex, is released (unknown) for the panel or the model to name again. A
+    real second copy, read as itself, stays."""
+    t = Tracker()
+    units = [{**unit(c, hex=h), "champion": _guess(c, 0.9)} for h, c in (([0, 2], "DA_Thresh19"), ([0, 4], "DA_Nasus19"))]
+    for _ in range(CONFIRM):
+        t.update(frame(units=units))
+    t.me.board[(0, 4)].name_now("DA_Nasus19")
+    moved = [{**unit("DA_Nasus19", hex=[0, 2]), "champion": _guess("DA_Nasus19", 0.8)},
+             {**unit("DA_Leona19", hex=[0, 4]), "champion": _guess("DA_Leona19", 0.3, ("DA_Thresh19", 0.17))}]
+    for _ in range(CONFIRM):
+        g = t.update(frame(units=moved))
+    board = {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]}
+    assert board[(0, 2)] == "DA_Nasus19" and board[(0, 4)] is None
+    # Two real copies: each reads as itself, nothing is released.
+    t = Tracker()
+    two = [{**unit("DA_Nasus19", hex=h), "champion": _guess("DA_Nasus19", 0.8)} for h in ([0, 2], [0, 4])]
+    for _ in range(CONFIRM):
+        t.update(frame(units=two))
+    t.me.board[(0, 4)].name_now("DA_Nasus19")
+    for _ in range(CONFIRM + 2):
+        g = t.update(frame(units=two))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(0, 2): "DA_Nasus19", (0, 4): "DA_Nasus19"}
+    # A spare copy on the bench never releases a board unit's name (Jhin read as Renata on the
+    # board, a second Jhin on the bench: the owner's third match).
+    t = Tracker()
+    for _ in range(CONFIRM):
+        t.update(frame(units=[{**unit("DA_Jhin19", hex=[3, 0]), "champion": _guess("DA_Jhin19", 0.9)}]))
+    t.me.board[(3, 0)].name_now("DA_Jhin19")
+    both = [{**unit("DA_RenataGlasc19", hex=[3, 0]), "champion": _guess("DA_RenataGlasc19", 0.45)},
+            {**unit("DA_Jhin19", bench=1), "champion": _guess("DA_Jhin19", 0.8)}]
+    for _ in range(CONFIRM + 2):
+        g = t.update(frame(units=both))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(3, 0): "DA_Jhin19"}
+
+
+def test_panel_solving_never_stalls():
+    """A full board that fits the panel nowhere: the fallback (any unit may be anyone) took 10-33 s
+    on 6-10 units (the owner's third match, 6-2), freezing the reads. It gives up after
+    SOLVE_BUDGET and names nobody."""
+    import random
+    import time
+    from pathlib import Path
+
+    from squire_engine.traitmath import TraitMath, solve_any
+
+    math = TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")
+    champs = list(math.champ_traits)
+    rnd = random.Random(1)
+    units = [{"cands": [(c, rnd.random() * 0.5) for c in rnd.sample(champs, 8)], "stars": 1, "items": []} for _ in range(10)]
+    t = time.perf_counter()
+    assert solve_any(math, units, {"DA_Virtuosos19": 5, "DA_Frontman19": 2, "DA_Jazz19": 3}, 5, champs) == {}
+    assert time.perf_counter() - t < 2.0
+
+
+def test_bench_unit_with_a_bar_read_unsurely_shows_as_unknown():
+    """A bench unit with a bar the model can't name is still there: shown as unknown ("?"), never
+    dropped (only bar-less reads that can't be told leave a square as it was)."""
+    t = Tracker()
+    shaky = unit("DA_Kobuko19", bench=2)
+    shaky["champion"] = {"value": "DA_Kobuko19", "confidence": 0.17, "certain": False}
+    for _ in range(UNKNOWN_AFTER):
+        g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2]), shaky]))
+    assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(2, None)]

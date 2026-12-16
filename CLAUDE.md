@@ -789,7 +789,9 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   My board changes only in planning; **my bench in planning and combat**: combat hides the
   bench's health bars, so the engine then reads each bench square with the champion model at
   its usual bar spot (`units.probe_bench`: empty squares read ~0.1, units ~0.8; also for squares
-  with a unit in planning, whose bar goes a moment before combat shows). A champion shows after
+  with a unit in planning, whose bar goes a moment before combat shows; in planning a square read
+  that way for more than 6 frames is empty, whatever the model says: on one arena an empty
+  square read as Katarina 0.45 and kept a locked Garen there). A champion shows after
   2 sure reads in a row, is replaced the same way, leaves after 3 frames with its spot empty; a
   shown unit the reads keep calling someone else for 8 frames, or a unit never read surely,
   shows as unknown ("?") rather than wrong; one the model names the same way 6 frames in a row
@@ -815,7 +817,9 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   at most 0.75); health: Tocker's Trials' plate, else my entry in the player list; items = colour template matching against the app's
   `assets/set-19/items` icons, consumables included (items.json; `extra_items.json` is for
   items the app lacks, empty now); look-alike icons are read as "A or B", uncertain. Units are found by their health bars
-  (green bar = your unit, or your team's colour in Double Up; red = an enemy's), with their items under the bar, their star level
+  (green bar = your unit, or your team's colour in Double Up; red = an enemy's; a bar merged with
+  a glow in its colours, such as a cyan hex edge under a cyan Double Up team's bar, is cut back
+  to its navy frame: `items._reanchor`), with their items under the bar, their star level
   from the bar's left marker (bronze chevron 1, silver diamond 2, gold double chevron 3;
   `units.py`, `stars/*.png`) and where they stand: my bench (9 squares) or my half of the board
   (4 x 7 hexes, measured in `layout.py`; the row is picked by how well the unit lines up with
@@ -848,10 +852,16 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   Collab). Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the
   differences in its tooltip). **The panel also names my units**: when it's read completely and
   surely and every unit of my board is seen, the names that make exactly its traits are worked out
-  from each unit's top 8 guesses (`traitmath.solve`); a name that wins by 20x over every other
+  from each unit's top 8 guesses (`traitmath.solve`; at most 0.5 s a board, `SOLVE_BUDGET`,
+  fallback included: a board that fits nothing took up to 33 s before; past it nobody is named
+  that frame); a name that wins by 20x over every other
   fitting one, 2 frames in a row, is shown sure and **locked** (the model's reads no longer move
   it, unless it reads someone else at 50%+ while giving the locked one under 5%, 2 frames in a
-  row: units swapped). The panel
+  row: units swapped). Two locked units that swapped hexes swap names when each reads as the
+  other, or when the swapped names are 20x likelier by all of both units' guesses, 2 frames in a
+  row (the panel counts champions, not places, so it can't tell); a locked name surely read on
+  another hex of my board (a bench copy doesn't count) while this one's read gives it under 5%, 2 frames in a row, is released (unknown,
+  for the panel to name again). The panel
   shows at most 9 rows, then a "2+" box of hidden traits (read: the panel is then incomplete, so
   a trait of ours missing from it isn't a difference); Collab is skipped (each match gives it to
   a different set of champions, `traitmath.per_game`).

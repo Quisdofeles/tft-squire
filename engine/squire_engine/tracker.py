@@ -64,6 +64,11 @@ WEAK_FLOOR = 0.15
 STAR_CONFIRM = 2
 #: Frames in a row with combat signs before combat starts.
 COMBAT_SEEN = 2
+#: Planning: frames in a row a bench square may be read without a bar (the model alone) before
+#: it counts as empty. In planning every bench unit has a bar; it only goes a moment before combat
+#: is told. An empty square read as Katarina 0.24-0.45 on one arena (the owner's third match) and
+#: kept a locked Garen there for two minutes.
+PROBE_PLANNING = 6
 #: Names whose keys are at least this alike are one player (OCR slips: "l3gendary" / "13gendary").
 SAME_NAME = 0.75
 #: Players in a game.
@@ -83,6 +88,12 @@ UNLOCK_P = 0.5
 KEEP_P = 0.05
 #: Frames in a row two locked units must read as each other before their names swap.
 SWAP_FRAMES = 2
+#: ... or when the two names swapped are this much likelier than as they are, by every guess the
+#: model gives for both units (a champion missing from a unit's guesses counts as SWAP_FLOOR): the
+#: owner's third match kept Thresh named Nasus after they swapped hexes, the model reading Thresh
+#: as Leona (0.3) and Thresh (0.17), never Nasus.
+SWAP_RATIO = 20.0
+SWAP_FLOOR = 1e-3
 #: Frames apart a buy and a unit turning up on my bench may be to name it.
 BUY_FRAMES = 3
 #: Reads of the model alone (before the roster) at NAMED_P or more that make a champion owned
@@ -153,6 +164,8 @@ class Slot:
     unlock: int = 0
     panel_candidate: str | None = None
     panel_count: int = 0
+    #: Frames in a row this locked name was seen surely elsewhere and hardly here (_swaps).
+    dup: int = 0
 
     def lock(self, cid: str) -> None:
         """The trait panel named this unit (once): PANEL_CONFIRM times in a row locks it."""
@@ -162,6 +175,12 @@ class Slot:
             self.champion, self.present, self.sure, self.locked = cid, True, True, True
             self.candidate, self.count, self.doubt, self.unlock = None, 0, 0, 0
             self.weak, self.weak_count = None, 0
+
+    def release(self) -> None:
+        """The locked name was wrong: back to unknown, for the panel or the model to name."""
+        self.locked, self.unlock, self.panel_candidate, self.panel_count, self.dup = False, 0, None, 0, 0
+        self.champion, self.sure, self.candidate, self.count, self.doubt = None, False, None, 0, 0
+        self.weak, self.weak_count = None, 0
 
     def name_now(self, cid: str) -> None:
         """Named for sure from outside the model (a buy): shown and locked at once."""
@@ -326,6 +345,8 @@ class Tracker:
         self._buys: list[tuple[int, str]] = []
         self._arrivals: list[tuple[int, int]] = []
         self._bench_prev: set[int] = set()
+        #: Bench square -> planning frames in a row it was read without a bar (PROBE_PLANNING).
+        self._probe_only: dict[int, int] = {}
         self._solved: dict = {}
         self._swap_count: dict = {}
         self.trait_check: dict | None = None
@@ -462,6 +483,8 @@ class Tracker:
         board_seen: set[tuple[int, int]] = set()
         bench_seen: set[int] = set()
         unsure: set[int] = set()
+        if self.phase != "planning":
+            self._probe_only.clear()  # combat hides every bench bar: the model is all there is
         for u in units:
             if u["side"] != "mine":
                 continue
@@ -475,10 +498,17 @@ class Tracker:
                 k2 = u["benchSlot"]
                 if u.get("probe"):
                     if u.get("empty"):
+                        self._probe_only.pop(k2, None)
                         continue  # nothing there: counts as empty below
+                    if self.phase == "planning":
+                        self._probe_only[k2] = self._probe_only.get(k2, 0) + 1
+                        if self._probe_only[k2] > PROBE_PLANNING:
+                            continue  # no bar for this long in planning: empty, whatever the model says
                     if not (u.get("champion") or {}).get("certain"):
                         unsure.add(k2)  # can't tell: leave the square as it is
                         continue
+                else:
+                    self._probe_only.pop(k2, None)
                 bench_seen.add(k2)
                 self.me.bench.setdefault(k2, Slot()).observe(u)
         if board:
@@ -497,25 +527,47 @@ class Tracker:
 
     def _swaps(self, units: list[dict], board: bool) -> None:
         """Two locked units dragged onto each other's spots: each now reads as the other (the
-        model's top answer), SWAP_FRAMES frames in a row: their names swap. (The panel can't tell:
+        model's top answer, or by SWAP_RATIO), SWAP_FRAMES frames in a row: their names swap. (The panel can't tell:
         it counts champions, not places; the owner's Double Up game showed Ashe and Syndra
         swapped for minutes.)"""
-        seen: dict[tuple, str] = {}
+        seen: dict[tuple, dict] = {}
         for u in units:
             if u["side"] != "mine" or u.get("probe"):
                 continue
-            m = ((u.get("champion") or {}).get("model") or {}).get("id")
+            ch = u.get("champion") or {}
             if u.get("hex") and board:
-                seen[("hex", tuple(u["hex"]))] = m
+                seen[("hex", tuple(u["hex"]))] = ch
             elif u.get("benchSlot") is not None:
-                seen[("bench", u["benchSlot"])] = m
+                seen[("bench", u["benchSlot"])] = ch
         slots = {k: (self.me.board if k[0] == "hex" else self.me.bench).get(k[1]) for k in seen}
         locked = {k: s for k, s in slots.items() if s is not None and s.locked and s.champion}
+
+        def p(ch: dict, cid: str) -> float:
+            if ch.get("value") == cid:
+                return max(ch.get("confidence") or 0.0, SWAP_FLOOR)
+            return max(next((a["p"] for a in ch.get("alternatives") or [] if a.get("id") == cid), 0.0), SWAP_FLOOR)
+
         pairs = set()
         for a, sa in locked.items():
             for b, sb in locked.items():
-                if a < b and sa.champion != sb.champion and seen[a] == sb.champion and seen[b] == sa.champion:
+                if not (a < b and sa.champion != sb.champion):
+                    continue
+                ra, rb = seen[a], seen[b]
+                tops = (ra.get("model") or {}).get("id") == sb.champion and (rb.get("model") or {}).get("id") == sa.champion
+                ratio = p(ra, sb.champion) * p(rb, sa.champion) / (p(ra, sa.champion) * p(rb, sb.champion))
+                if tops or ratio >= SWAP_RATIO:
                     pairs.add((a, b))
+        # A locked name on my board the model gives under KEEP_P here while that champion is
+        # surely read on another hex, CONFIRM frames in a row: released (Nasus and Thresh swapped
+        # hexes in the owner's third match; the model read Thresh as Leona, so the swap above
+        # never showed, and Nasus was shown twice). The board only: a spare copy on the bench is
+        # normal (one there released a rightly locked Jhin the model reads as Renata).
+        sure_at = {k: ch.get("value") for k, ch in seen.items() if k[0] == "hex" and ch.get("certain") and ch.get("value")}
+        for k, sl in locked.items():
+            if k[0] == "hex" and any(c == sl.champion and k2 != k for k2, c in sure_at.items()) and p(seen[k], sl.champion) < KEEP_P:
+                sl.dup += 1
+            else:
+                sl.dup = 0
         self._swap_count = {p: self._swap_count.get(p, 0) + 1 for p in pairs}
         for (a, b), n in list(self._swap_count.items()):
             if n >= SWAP_FRAMES:
@@ -523,7 +575,11 @@ class Tracker:
                 sa.champion, sb.champion = sb.champion, sa.champion
                 sa.stars, sb.stars = sb.stars, sa.stars
                 sa.items, sb.items = sb.items, sa.items
+                sa.dup = sb.dup = 0
                 del self._swap_count[(a, b)]
+        for sl in locked.values():
+            if sl.locked and sl.dup >= CONFIRM:
+                sl.release()
 
     def _augments(self, reads: dict) -> None:
         tiles = (reads.get("augments") or {}).get("augments") or []

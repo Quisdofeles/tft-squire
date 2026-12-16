@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 
 #: A disagreement shows only after this many planning frames in a row (the game's panel takes a
@@ -56,6 +57,15 @@ class TraitMath:
 SOLVE_TOP = 8
 SOLVE_BEAM = 2000
 SOLVE_MARGIN = math.log(20)
+#: Seconds one frame's panel solving may take (solve_any, fallback included): past it, nobody is
+#: named this frame. A 6-10 unit board that fits nothing took 10-33 s in the fallback, freezing
+#: the reads (the owner's third match, 6-2). A third of real solves need 50-500 ms: 0.05 s named
+#: 41% of that match's boards right by the panel, 0.5 s 60%. Each board is solved once (cached).
+SOLVE_BUDGET = 0.5
+
+
+class _OutOfTime(Exception):
+    pass
 
 
 def panel_target(panel: dict | None, per_game: set[str]) -> tuple[dict[str, int], int | None] | None:
@@ -77,7 +87,16 @@ def solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hid
     """solve(), and when nothing fits the units' top guesses: one unit may be any champion (the
     model's right answer can be outside its top guesses: Jhin read as Garen, 0.96, in the owner's
     third recorded match). Only a clear, single answer names anyone."""
-    named = solve(math_, units, target, hidden)
+    deadline = time.perf_counter() + SOLVE_BUDGET
+    try:
+        return _solve_any(math_, units, target, hidden, champions, deadline)
+    except _OutOfTime:
+        return {}
+
+
+def _solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None,
+               champions: list[str], deadline: float) -> dict[int, str]:
+    named = solve(math_, units, target, hidden, deadline=deadline)
     if named or not units or len(units) > 10:
         return named
     floor = 1e-4  # a champion outside the top guesses: rare, but possible
@@ -86,7 +105,7 @@ def solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hid
         top = {c for c, _ in units[i]["cands"][:SOLVE_TOP]}
         free = [(c, dict(units[i]["cands"]).get(c, floor)) for c in champions if c not in top]
         trial = units[:i] + [{**units[i], "cands": units[i]["cands"][:SOLVE_TOP] + free}] + units[i + 1 :]
-        got = solve(math_, trial, target, hidden, top=None)
+        got = solve(math_, trial, target, hidden, top=None, deadline=deadline, last=i)
         if got.get(i) is not None and got[i] not in top:
             found.append((i, got))
             if len(found) > 1:
@@ -94,7 +113,8 @@ def solve_any(math_: "TraitMath", units: list[dict], target: dict[str, int], hid
     return found[0][1] if found else {}
 
 
-def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None, top: int | None = SOLVE_TOP) -> dict[int, str]:
+def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden: int | None, top: int | None = SOLVE_TOP,
+          deadline: float | None = None, last: int | None = None) -> dict[int, str]:
     """Names my board's units so their traits are exactly the panel's. units: {cands: [(id, p)],
     stars, items: [emblem-capable item ids]}. Returns unit index -> champion for every unit whose
     winning name beats every other consistent name for it by SOLVE_MARGIN; {} if nothing fits."""
@@ -126,11 +146,16 @@ def solve(math_: "TraitMath", units: list[dict], target: dict[str, int], hidden:
     if not units or len(units) > 12:
         return {}
     order = sorted(range(len(units)), key=lambda i: -max((p for _, p in units[i]["cands"]), default=0))
+    if last is not None:
+        # The unit that may be anyone goes last: the others narrow the beam down first.
+        order = [i for i in order if i != last] + [last]
     states: list[tuple[tuple, float]] = [((), 0.0)]
     for depth, i in enumerate(order):
         us = [units[j] for j in order[: depth + 1]]
         nxt = []
         for assign, sc in states:
+            if deadline is not None and time.perf_counter() > deadline:
+                raise _OutOfTime
             for cid, p in units[i]["cands"][:top]:
                 a = assign + (cid,)
                 if fits(counts(a, us), False):

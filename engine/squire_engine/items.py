@@ -171,7 +171,13 @@ class ItemReader:
                     top = y0 + int(rows[0]) - round(0.12 * bar_h)
                     bottom = top + round(bar_h) - 1
             if bottom - top + 1 > 1.4 * bar_h:
-                continue
+                # Touching something in the bar's colours (a glowing cyan hex edge under a bar,
+                # Double Up with a cyan team: a unit blinked off the board for minutes in the
+                # owner's recorded game): the bar-tall band whose top and bottom rows are frame.
+                band = _frame_band(navy, top, bottom, x0, right, round(bar_h))
+                if band is None:
+                    continue
+                top, bottom = band
             if bottom - top + 1 < 0.6 * bar_h:
                 # A champion with no mana (Jhin) has a dark, empty mana slot: only the fill counts
                 # as bar, about half its height. Its frame's right end still runs the full height.
@@ -188,8 +194,18 @@ class ItemReader:
             top_line = navy[top : top + edge_rows, x0 : right + 1].any(axis=0).mean()
             bottom_line = navy[bottom - edge_rows + 1 : bottom + 1, x0 : right + 1].any(axis=0).mean()
             right_line = navy[top : bottom + 1, max(0, right - 3) : right + 1].any(axis=1).mean()
-            if max(top_line, bottom_line) < 0.5 or right_line < 0.4:
-                continue
+            # Both lines whole: a bar, even when its 1 px right line fades into the floor behind
+            # it (Dr. Mundo on a pink floor, the owner's first match: 0.38 there, missed for minutes).
+            framed = min(top_line, bottom_line) >= 0.9 and right_line >= 0.2
+            if (max(top_line, bottom_line) < 0.5 or right_line < 0.4) and not framed:
+                # Measured past the bar's ends (a glow in the bar's colours touching it): look a
+                # little left for the frame's right edge and a bar-tall band framed top and bottom.
+                fixed = _reanchor(navy, top, bottom, right, bar_w, round(bar_h)) if max(top_line, bottom_line) >= 0.5 else None
+                if fixed is None:
+                    continue
+                top, bottom, right = fixed
+                x0 = max(0, int(right - 0.8 * bar_w))
+                top_line = 1.0
             # Measure from the bottom line when the top one blurred away: the frame is bar_h tall.
             if top_line < 0.5:
                 top = int(round(bottom + 1 - bar_h))
@@ -329,6 +345,45 @@ def _icon_near(img: np.ndarray, x0: float, y0: float, size: float) -> bool:
             if square is not None and _has_icon(square):
                 return True
     return False
+
+
+def _frame_band(navy: np.ndarray, top: int, bottom: int, x0: int, right: int, bh: int) -> tuple[int, int] | None:
+    """Inside rows top..bottom, the bh-tall band whose first and last rows are both mostly the
+    bar's navy frame (each counted over 2 rows, as find_bars' own edge test), or None."""
+    e = max(2, round(bh * 0.15))
+    best, best_score = None, 0.0
+    for t in range(top, bottom - bh + 2):
+        up = navy[t : t + e, x0 : right + 1].any(axis=0).mean()
+        down = navy[t + bh - e : t + bh, x0 : right + 1].any(axis=0).mean()
+        if up >= 0.5 and down >= 0.5 and up + down > best_score:
+            best, best_score = (t, t + bh - 1), up + down
+    return best
+
+
+def _reanchor(navy: np.ndarray, top: int, bottom: int, right: int, bar_w: float, bh: int) -> tuple[int, int, int] | None:
+    """A bar candidate whose frame test failed: its real right end within a quarter bar to the
+    left and its rows, by find_bars' own frame test (the top or the bottom line mostly frame, the
+    right line down 60% of the band). Rightmost end first, then the band with the most frame
+    along its top and bottom; None when nothing passes."""
+    H = navy.shape[0]
+    e = max(2, round(bh * 0.15))
+    ya, yb = max(0, top - bh), min(H, bottom + bh + 1)
+    for r in range(right, max(0, int(right - 0.25 * bar_w)) - 1, -1):
+        edge = navy[ya:yb, max(0, r - 3) : r + 1].any(axis=1)
+        if edge.sum() < 0.6 * bh:
+            continue
+        x0 = max(0, int(r - 0.8 * bar_w))
+        best, best_score = None, 0.0
+        for t in range(ya, yb - bh + 1):
+            if edge[t - ya : t - ya + bh].mean() < 0.6:
+                continue
+            up = navy[t : t + e, x0 : r + 1].any(axis=0).mean()
+            down = navy[t + bh - e : t + bh, x0 : r + 1].any(axis=0).mean()
+            if max(up, down) >= 0.5 and up + down > best_score:
+                best, best_score = (t, t + bh - 1, r), up + down
+        if best is not None:
+            return best
+    return None
 
 
 def _longest_run(flags: np.ndarray) -> tuple[int, int] | None:
