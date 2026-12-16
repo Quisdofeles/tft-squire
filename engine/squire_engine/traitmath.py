@@ -25,7 +25,10 @@ MISMATCH_FRAMES = 4
 #: bonus from outside the board for the rest of the match (an augment, an emblem or consumable
 #: the readers don't see: the owner's fourth match had Ionic Spark one higher than its three
 #: members from 5-5 to the end, every other trait right). A frame where it matches resets it.
+#: Seen over BONUS_ROUNDS rounds at least: a unit whose bar goes unseen for a while does the same
+#: within one round (the owner's first match learned a false Swiftstriker +1 at 2-1 that way).
 BONUS_FRAMES = 12
+BONUS_ROUNDS = 2
 
 
 class TraitMath:
@@ -199,20 +202,21 @@ class TraitCheck:
         #: Trait -> extra count the game gives this match beyond my units (BONUS_FRAMES).
         self.bonus: dict[str, int] = {}
         self._bonus_seen: dict[tuple[str, int], int] = {}
+        self._bonus_rounds: set = set()
 
     def reset(self) -> None:
         self.streak = 0
         self.last = None
-        self.bonus, self._bonus_seen = {}, {}
+        self.bonus, self._bonus_seen, self._bonus_rounds = {}, {}, set()
 
     def target(self, target: dict[str, int]) -> dict[str, int]:
         """The panel's counts as my units alone must make them (the learned bonus taken off)."""
         out = {t: n - self.bonus.get(t, 0) for t, n in target.items()}
         return {t: n for t, n in out.items() if n > 0}
 
-    def update(self, board: list[dict], panel: dict | None, settled: bool = False) -> dict | None:
-        """settled: every unit of my board is named surely and seen this frame (the bonus is
-        learned only then)."""
+    def update(self, board: list[dict], panel: dict | None, settled: bool = False, round_: str | None = None) -> dict | None:
+        """settled: every unit of my board is named surely and seen this frame (a bonus is
+        learned only then; round_: the stage-round, see BONUS_ROUNDS)."""
         rows = (panel or {}).get("traits") or []
         if not rows:
             return self.last
@@ -235,8 +239,8 @@ class TraitCheck:
                 if tid not in listed:
                     diffs.append({"id": tid, "name": self.math.names.get(tid, tid), "game": 0, "ours": n})
         unknown = sum(1 for u in board if not u.get("champion"))
-        if settled and board and not unknown:
-            self._learn_bonus(diffs)
+        if board and not unknown:
+            self._learn_bonus(diffs, settled, round_)
         self.streak = self.streak + 1 if diffs else 0
         state = "mismatch" if self.streak >= MISMATCH_FRAMES else ("match" if not diffs else "settling")
         self.last = {
@@ -252,18 +256,21 @@ class TraitCheck:
             self.last["bonus"] = [{"id": t, "name": self.math.names.get(t, t), "count": n} for t, n in self.bonus.items()]
         return self.last
 
-    def _learn_bonus(self, diffs: list[dict]) -> None:
-        # One more on the panel: a bonus building up. One less on a trait with a bonus: the bonus
-        # was a unit named wrong since put right, so it goes the same way.
+    def _learn_bonus(self, diffs: list[dict], settled: bool, round_: str | None) -> None:
+        # One more on the panel (a settled board only): a bonus building up. One less on a trait
+        # with a bonus (no unknown unit is enough): the bonus was wrong, so it goes the same way.
         d = diffs[0] if len(diffs) == 1 and diffs[0]["id"] not in self.math.by_stars else None
-        step = 0 if d is None else 1 if d["game"] == d["ours"] + 1 else -1 if d["game"] == d["ours"] - 1 and self.bonus.get(d["id"]) else 0
+        step = 0 if d is None else 1 if d["game"] == d["ours"] + 1 and settled else -1 if d["game"] == d["ours"] - 1 and self.bonus.get(d["id"]) else 0
         if step:
             key = (d["id"], step)
-            self._bonus_seen = {key: self._bonus_seen.get(key, 0) + 1}
-            if self._bonus_seen[key] >= BONUS_FRAMES:
+            if key not in self._bonus_seen:
+                self._bonus_seen, self._bonus_rounds = {key: 0}, set()
+            self._bonus_seen[key] += 1
+            self._bonus_rounds.add(round_)
+            if self._bonus_seen[key] >= BONUS_FRAMES and (step < 0 or len(self._bonus_rounds) >= BONUS_ROUNDS):
                 self.bonus[d["id"]] = self.bonus.get(d["id"], 0) + step
                 if not self.bonus[d["id"]]:
                     del self.bonus[d["id"]]
-                self._bonus_seen = {}
-        elif not diffs:
-            self._bonus_seen = {}  # the panel and my units agree: nothing building up
+                self._bonus_seen, self._bonus_rounds = {}, set()
+        elif not diffs and settled:
+            self._bonus_seen, self._bonus_rounds = {}, set()  # the panel and my units agree

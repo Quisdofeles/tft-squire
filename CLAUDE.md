@@ -885,7 +885,8 @@ scouting frames in 4 recorded matches).
   emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
   a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows
   Collab). One trait, and only it, one higher on the panel than a settled board (every unit named
-  surely and seen) makes, for 12 frames (`BONUS_FRAMES`), is a bonus from outside the board (an
+  surely and seen) makes, for 12 frames over 2+ rounds (`BONUS_FRAMES`, `BONUS_ROUNDS`: a
+  unit's bar unseen for a while looks the same within a round), is a bonus from outside the board (an
   augment, an emblem or consumable we don't read: Ionic Spark +1 from 5-5 in the owner's fourth
   match) and is counted for the rest of the match (`traitCheck.bonus`: the Traits card, the check
   and the panel solver). The same evidence the other way (one less) takes it back off. Dev mode shows it on the Traits card ("Matches game" / "Differs from game", the

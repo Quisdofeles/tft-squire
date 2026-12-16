@@ -781,8 +781,9 @@ def test_a_champions_own_trait_names_the_unit_likeliest_to_be_it():
 
 def test_a_trait_bonus_from_outside_the_board_is_learned():
     """One trait one higher on the panel than my units make, every other trait right, frame
-    after frame on a settled board: a bonus (an augment, an unseen emblem) for the rest of the
-    match; then it's no difference, and the panel solver takes it off what my units must make."""
+    after frame on a settled board over two rounds: a bonus (an augment, an unseen emblem) for the
+    rest of the match; then it's no difference, and the panel solver takes it off what my units
+    must make. Within one round it's not learned (a unit's bar unseen for a while looks the same)."""
     from pathlib import Path
     from squire_engine.traitmath import BONUS_FRAMES, TraitCheck, TraitMath
 
@@ -793,22 +794,22 @@ def test_a_trait_bonus_from_outside_the_board_is_learned():
         rows = [("DA_IonicSpark19", spark), ("DA_Frontman19", 2)]
         return {"traits": [{"trait": {"value": t, "certain": True, "name": t}, "count": n} for t, n in rows]}
 
+    for _ in range(2 * BONUS_FRAMES):
+        assert check.update(board, panel(3), settled=True, round_="2-1")["diffs"]
+    assert not check.bonus  # one round only
+    check.update(board, panel(2), settled=True, round_="2-2")  # agrees once: starts over
     for _ in range(BONUS_FRAMES - 1):
-        assert check.update(board, panel(3), settled=True)["diffs"]
-    check.update(board, panel(2), settled=True)  # agrees once: starts over
-    for _ in range(BONUS_FRAMES - 1):
-        check.update(board, panel(3), settled=True)
-    assert not check.bonus
+        check.update(board, panel(3), settled=True, round_="5-5")
     for _ in range(3):
-        check.update(board, panel(3), settled=False)  # an unsettled board teaches nothing
+        check.update(board, panel(3), settled=False, round_="5-6")  # an unsettled board teaches nothing
     assert not check.bonus
-    check.update(board, panel(3), settled=True)
+    check.update(board, panel(3), settled=True, round_="5-6")
     assert check.bonus == {"DA_IonicSpark19": 1}
-    assert check.update(board, panel(3))["diffs"] == []
+    assert check.update(board, panel(3), round_="5-6")["diffs"] == []
     assert check.target({"DA_IonicSpark19": 3, "DA_Frontman19": 2}) == {"DA_IonicSpark19": 2, "DA_Frontman19": 2}
     # The panel back at what my units make, as long: the bonus was wrong, and goes.
     for _ in range(BONUS_FRAMES):
-        check.update(board, panel(2), settled=True)
+        check.update(board, panel(2), round_="6-1")
     assert not check.bonus
     check.reset()
     assert not check.bonus

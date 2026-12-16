@@ -1243,7 +1243,7 @@ class Tracker:
                 seen = {tuple(u["hex"]) for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")}
                 shown = {k: s for k, s in self.me.board.items() if s.present}
                 settled = self.combat_seen == 0 and set(shown) == seen and all(s.champion and s.sure for s in shown.values())
-                self.trait_check = self.traits.update(board, panel, settled)
+                self.trait_check = self.traits.update(board, panel, settled, self.round)
         slots = (reads.get("shop") or {}).get("slots") or []
         if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
             # A sure card or a sure empty slot replaces; an unread one (a tooltip over it) keeps
