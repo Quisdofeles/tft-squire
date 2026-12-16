@@ -96,6 +96,17 @@ SWAP_RATIO = 20.0
 SWAP_FLOOR = 1e-3
 #: Frames apart a buy and a unit turning up on my bench may be to name it.
 BUY_FRAMES = 3
+#: A surely named champion gone from my board and bench is "unclaimed" this many frames (~10 s):
+#: a unit newly named by the model, or unknown, in that time may be it, moved (see _moves).
+MOVE_FRAMES = 25
+#: ...if the model gives the unclaimed name at least this there (else someone else came: a buy,
+#: a carousel pick)...
+CARRY_P = 0.02
+#: ...and isn't this sure of its own answer, nor this many times surer of it than of the
+#: unclaimed name (a sure Briar at 0.76 gave a gone Neeko 0.02: 38x; the moved Sona, 0.025 under a
+#: Ziggs at 0.29: 12x).
+CARRY_OVER = 0.8
+CARRY_RATIO = 20.0
 #: Reads of the model alone (before the roster) at NAMED_P or more that make a champion owned
 #: (bench probes never count: they read whatever is in an empty square). At 3 reads of 0.4 a whole
 #: match's stray reads made 29 champions "owned" in the owner's third recorded match.
@@ -166,6 +177,8 @@ class Slot:
     panel_count: int = 0
     #: Frames in a row this locked name was seen surely elsewhere and hardly here (_swaps).
     dup: int = 0
+    #: This name came with a moved unit (_moves): if the reads take it away, it's not moved on.
+    carried: bool = False
 
     def lock(self, cid: str) -> None:
         """The trait panel named this unit (once): PANEL_CONFIRM times in a row locks it."""
@@ -197,7 +210,9 @@ class Slot:
                 keep = champ.get("confidence") or 0.0
             else:
                 keep = next((a["p"] for a in champ.get("alternatives") or [] if a["id"] == self.champion), 0.0)
-            if model.get("id") and model["id"] != self.champion and (model.get("p") or 0) >= UNLOCK_P and keep < KEEP_P:
+            # A name that came with a moved unit is only overruled by a very sure read: the model
+            # was weak there (that's why the name was carried).
+            if model.get("id") and model["id"] != self.champion and (model.get("p") or 0) >= (CARRY_OVER if self.carried else UNLOCK_P) and keep < KEEP_P:
                 self.unlock += 1
             else:
                 self.unlock = 0
@@ -349,6 +364,9 @@ class Tracker:
         self._probe_only: dict[int, int] = {}
         self._solved: dict = {}
         self._swap_count: dict = {}
+        #: Surely named units just gone / spots just (re)named by the model (_moves).
+        self._left: list[dict] = []
+        self._fresh: dict[tuple, int] = {}
         self.trait_check: dict | None = None
         if self.traits is not None:
             self.traits.reset()
@@ -479,7 +497,11 @@ class Tracker:
             return {k for k, s in self.me.bench.items() if s.present}
         return set()
 
+    def _names(self) -> dict[tuple, "Slot"]:
+        return {("hex", k): s for k, s in self.me.board.items()} | {("bench", k): s for k, s in self.me.bench.items()}
+
     def _observe(self, units: list[dict], board: bool) -> None:
+        was = {k: (s.champion if s.present else None, (s.sure or s.locked) and not s.carried, s.locked, s.stars) for k, s in self._names().items()}
         board_seen: set[tuple[int, int]] = set()
         bench_seen: set[int] = set()
         unsure: set[int] = set()
@@ -519,11 +541,105 @@ class Tracker:
             if k2 not in bench_seen and k2 not in unsure:
                 s.empty()
         self._swaps(units, board)
+        self._moves(units, board, was)
         # A unit turning up on a bench square that was empty (for naming it from a buy).
         for k2 in bench_seen - self._bench_prev - unsure:
             if not self.me.bench[k2].locked:
                 self._arrivals.append((self.frames, k2))
         self._bench_prev = bench_seen | (unsure & self._bench_prev)
+
+    def _moves(self, units: list[dict], board: bool, was: dict) -> None:
+        """Names follow units that move. A surely named champion gone from my board and bench is
+        unclaimed for MOVE_FRAMES frames (only when no copy of it is left: else it's a star-up, a
+        sell, or a copy the model names itself); a spot the model named anew (or that shows an unknown
+        unit) in that time, whose read gives the unclaimed name CARRY_P+ and its own answer
+        under CARRY_OVER, gets it (locked if it was). Dragged units float over other hexes and
+        dropping one on another swaps them: the owner's Sona, named surely, was swapped onto
+        Zeri's corner hex, where the model read her as Ziggs for 10 minutes. A name shown again
+        anywhere is claimed."""
+        now = self.frames
+        names = self._names()
+        shown: dict[str, int] = {}
+        for sl in names.values():
+            if sl.present and sl.champion:
+                shown[sl.champion] = shown.get(sl.champion, 0) + 1
+        before: dict[str, int] = {}
+        lost: dict[str, list] = {}
+        for k, (cid, named, locked, stars) in was.items():
+            sl = names.get(k)
+            if sl is not None and sl.present and sl.champion != cid and not sl.locked:
+                self._fresh[k] = now  # newly here, or renamed by the model
+            if not cid:
+                continue
+            before[cid] = before.get(cid, 0) + 1
+            if named and (sl is None or not sl.present or sl.champion != cid):
+                lost.setdefault(cid, []).append({"frame": now, "champion": cid, "locked": locked, "stars": stars, "key": k})
+            if sl is not None and sl.carried and (not sl.present or sl.champion != cid):
+                sl.carried = False
+        for k, sl in names.items():
+            if k not in was and sl.present and not sl.locked:
+                self._fresh[k] = now  # newly here
+        for cid, ds in lost.items():
+            if shown.get(cid, 0) == 0 and before.get(cid, 0) == 1:
+                self._left.append({**ds[0], "had": 1})
+            # Copies left (or two gone at once): merged into a star-up, sold, or the model names
+            # the moved copy itself; a guess between copies would be worse.
+        # Shown again as often as before it went (named anew somewhere, maybe before its old spot
+        # counted as empty): claimed. Of one name, only as many as are still missing stay.
+        keep = []
+        for d in reversed(self._left):
+            missing = d["had"] - shown.get(d["champion"], 0) - sum(1 for e in keep if e["champion"] == d["champion"])
+            if now - d["frame"] <= MOVE_FRAMES and missing > 0:
+                keep.append(d)
+        self._left = keep[::-1]
+        self._fresh = {k: f for k, f in self._fresh.items() if now - f <= MOVE_FRAMES}
+        if not self._left:
+            return
+        reads: dict[tuple, dict] = {}
+        for u in units:
+            if u.get("side") != "mine" or u.get("probe"):
+                continue  # a bench square read without its bar is too weak to take a name
+            if u.get("hex") and board:
+                reads[("hex", tuple(u["hex"]))] = u
+            elif u.get("benchSlot") is not None:
+                reads[("bench", u["benchSlot"])] = u
+
+        def p(ch: dict, cid: str) -> float:
+            if ch.get("value") == cid:
+                return ch.get("confidence") or 0.0
+            return next((a["p"] for a in ch.get("alternatives") or [] if a.get("id") == cid), 0.0)
+
+        cands = []
+        for k, u in reads.items():
+            sl = names.get(k)
+            if sl is None or not sl.present or sl.locked or not (sl.champion is None or k in self._fresh):
+                continue
+            ch = u.get("champion") or {}
+            if ch.get("certain") and (ch.get("confidence") or 0) >= CARRY_OVER:
+                continue
+            st = u.get("stars") or {}
+            for n, d in enumerate(self._left):
+                if d["champion"] == sl.champion or d["key"] == k:
+                    continue
+                if d["stars"] and st.get("certain") and st.get("value") and st["value"] != d["stars"]:
+                    continue
+                q = p(ch, d["champion"])
+                if q >= CARRY_P and (ch.get("confidence") or 0) <= CARRY_RATIO * q:
+                    cands.append((q, k, n))
+        used_k, used_d = set(), set()
+        for q, k, n in sorted(cands, key=lambda c: -c[0]):
+            if k in used_k or n in used_d:
+                continue
+            used_k.add(k)
+            used_d.add(n)
+            d, sl = self._left[n], names[k]
+            sl.name_now(d["champion"])
+            if not d["locked"]:
+                sl.locked, sl.panel_candidate, sl.panel_count = False, None, 0
+            sl.stars = sl.stars or d["stars"]
+            sl.carried = True
+            self._fresh.pop(k, None)
+        self._left = [d for n, d in enumerate(self._left) if n not in used_d]
 
     def _swaps(self, units: list[dict], board: bool) -> None:
         """Two locked units dragged onto each other's spots: each now reads as the other (the

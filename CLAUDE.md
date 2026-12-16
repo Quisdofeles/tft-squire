@@ -801,7 +801,15 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   cost) or that the model alone named surely 3 times (carousel, orbs) weigh 1, ones only seen in
   my shop 0.3, any other 0.1; never enemies' units; the model's own answer stays in the read
   (`model`). **A buy names the unit** that turns up on my bench within 3 frames of it (locked, as
-  a panel name). Items on units and augments update one by one (sure
+  a panel name). **Names follow moved units** (`_moves`): a surely named champion gone from my
+  board and bench (no copy left: else a star-up, a sell or a copy the model names itself) is
+  unclaimed for 25 frames (~10 s); a spot newly named by the model (or unknown) in that time
+  takes it when its read gives the name 2%+, its own answer is under 80% and at most 20x likelier
+  (never back to the spot it left; bench squares read without bars never take one). A carried
+  name is only overruled by an 80%+ read, and isn't moved on again (the owner's 0.1.22 match: Sona,
+  bought and named on the bench, swapped onto Zeri's corner hex, read as Ziggs for 10 minutes).
+  `training/replay_reads.py` replays a recording's reads through today's tracker in seconds (no
+  video, no models; recordings from 0.1.22 on). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
   is on screen: a name only ever listed while I scout in planning is mine (stray text like "50 0% 0%" is never
   a name); until then "You".

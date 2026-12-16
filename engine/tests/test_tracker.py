@@ -477,8 +477,9 @@ def test_locked_swap_told_by_every_guess():
 def test_locked_name_seen_surely_elsewhere_is_released():
     """Nasus and Thresh swapped hexes, the model reading Thresh as Leona (the owner's third match):
     no swap shows, and Nasus would be shown twice. The locked name the model gives under 5% here,
-    surely read on another hex, is released (unknown) for the panel or the model to name again. A
-    real second copy, read as itself, stays."""
+    surely read on another hex, is released; Thresh, gone from his hex, is unclaimed, and the
+    released hex (its read gives him 17%) takes his name (_moves). A real second copy, read as
+    itself, stays."""
     t = Tracker()
     units = [{**unit(c, hex=h), "champion": _guess(c, 0.9)} for h, c in (([0, 2], "DA_Thresh19"), ([0, 4], "DA_Nasus19"))]
     for _ in range(CONFIRM):
@@ -489,7 +490,10 @@ def test_locked_name_seen_surely_elsewhere_is_released():
     for _ in range(CONFIRM):
         g = t.update(frame(units=moved))
     board = {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]}
-    assert board[(0, 2)] == "DA_Nasus19" and board[(0, 4)] is None
+    assert board[(0, 2)] == "DA_Nasus19" and board[(0, 4)] in (None, "DA_Thresh19")
+    for _ in range(2):
+        g = t.update(frame(units=moved))
+    assert {tuple(u["hex"]): u["champion"] for u in g["me"]["board"]} == {(0, 2): "DA_Nasus19", (0, 4): "DA_Thresh19"}
     # Two real copies: each reads as itself, nothing is released.
     t = Tracker()
     two = [{**unit("DA_Nasus19", hex=h), "champion": _guess("DA_Nasus19", 0.8)} for h in ([0, 2], [0, 4])]
@@ -540,3 +544,38 @@ def test_bench_unit_with_a_bar_read_unsurely_shows_as_unknown():
     for _ in range(UNKNOWN_AFTER):
         g = t.update(frame(units=[unit("DA_Jinx19", hex=[3, 2]), shaky]))
     assert [(u["slot"], u["champion"]) for u in g["me"]["bench"]] == [(2, None)]
+
+
+def test_name_follows_a_moved_unit():
+    """Sona, named surely on the bench, dragged to the board where the model reads her as Ziggs
+    (the owner's 0.1.22 match: 10 minutes as Ziggs): her name goes with her. A copy left
+    elsewhere (a star-up, or the model names the moved copy itself) carries nothing, and a new
+    unit the model gives the gone name nothing at keeps its own read."""
+    t = Tracker()
+    sona = [{**unit("DA_Sona19", bench=1), "champion": _guess("DA_Sona19", 0.95)}]
+    for _ in range(CONFIRM):
+        t.update(frame(units=sona))
+    t.me.bench[1].name_now("DA_Sona19")
+    moved = [{**unit("DA_Ziggs19", hex=[3, 6]), "champion": _guess("DA_Ziggs19", 0.53, ("DA_Jinx19", 0.1), ("DA_Sona19", 0.03))}]
+    for _ in range(EXPIRE + CONFIRM + 1):
+        g = t.update(frame(units=moved))
+    assert [(u["hex"], u["champion"], u["certain"]) for u in g["me"]["board"]] == [([3, 6], "DA_Sona19", True)]
+    assert g["me"]["bench"] == []
+    # Someone else came: the gone name gets nothing there.
+    t = Tracker()
+    for _ in range(CONFIRM):
+        t.update(frame(units=sona))
+    t.me.bench[1].name_now("DA_Sona19")
+    other = [{**unit("DA_Ziggs19", hex=[3, 6]), "champion": _guess("DA_Ziggs19", 0.53, ("DA_Jinx19", 0.1))}]
+    for _ in range(EXPIRE + CONFIRM + 1):
+        g = t.update(frame(units=other))
+    assert [u["champion"] for u in g["me"]["board"]] == ["DA_Ziggs19"]
+    # A copy left on the bench: the moved one is named by its own reads only.
+    t = Tracker()
+    two = [{**unit("DA_Sona19", bench=b), "champion": _guess("DA_Sona19", 0.95)} for b in (1, 2)]
+    for _ in range(CONFIRM):
+        t.update(frame(units=two))
+    one = [two[1], {**unit("DA_Ziggs19", hex=[3, 6]), "champion": _guess("DA_Ziggs19", 0.53, ("DA_Sona19", 0.03))}]
+    for _ in range(EXPIRE + CONFIRM + 1):
+        g = t.update(frame(units=one))
+    assert [u["champion"] for u in g["me"]["board"]] == ["DA_Ziggs19"]
