@@ -1038,8 +1038,8 @@ class Tracker:
             # at 0.17): its clear favourite is shown, unverified, instead of "?".
             for i, cid in weak.items():
                 slot = self.me.board.get(tuple(mine[i]["hex"]))
-                if slot is not None and slot.present and slot.champion is None:
-                    slot.champion, slot.sure, slot.doubt = cid, False, 0
+                if slot is not None and slot.present and (slot.champion is None or (slot.champion == cid and not slot.sure)):
+                    slot.champion, slot.sure, slot.doubt = cid, False, 0  # kept while the panel says so
 
     # ---- the combat recap (recap.py) ---------------------------------------------------------
     def _see_recap(self, reads: dict) -> None:
