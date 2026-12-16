@@ -724,3 +724,24 @@ def test_combat_recap_remembers_the_opponents_board():
     seen = {p["name"]: p["seen"] for p in g["opponents"]}
     assert seen["Hokage Zach"] == {"round": "3-2", "champions": ["DA_Vayne19", "DA_Draven19"], "complete": True}
     assert seen["theVex"] is None
+
+
+def test_a_champions_own_trait_names_the_unit_read_as_it():
+    """Dr. Mundo's own trait on the panel, Dr. Mundo shown nowhere on my board, and one unit (a
+    locked Kennen, swapped for a bought Dr. Mundo) read as him: that unit is Dr. Mundo, even with
+    the rest of the panel unread."""
+    from pathlib import Path
+    from squire_engine.traitmath import TraitCheck, TraitMath
+
+    t = Tracker(TraitCheck(TraitMath(Path(__file__).resolve().parents[2] / "data", "set-19")))
+    k = {**unit("DA_Kennen19", hex=[0, 2]), "champion": _guess("DA_Kennen19", 0.9)}
+    for _ in range(CONFIRM):
+        t.update(frame(units=[k]))
+    t.me.board[(0, 2)].name_now("DA_Kennen19")
+    m = {**unit("DA_DrMundo19", hex=[0, 2]), "champion": _guess("DA_DrMundo19", 0.4, ("DA_Kennen19", 0.2))}
+    panel = {"status": "ok", "full": False, "traits": [
+        {"row": 0, "trait": {"value": "DA_DrMundo19_UniqueTrait", "certain": True, "confidence": 0.9}, "count": 1},
+        {"row": 1, "trait": {"value": None, "certain": False, "confidence": 0.0, "reason": "read next frame"}, "count": None}]}
+    for _ in range(3):
+        g = t.update(frame(units=[m], traitPanel=panel))
+    assert [(u["champion"], u["certain"]) for u in g["me"]["board"]] == [("DA_DrMundo19", True)]

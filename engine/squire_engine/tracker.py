@@ -906,6 +906,32 @@ class Tracker:
             return panel
         return {**panel, "traits": [old[i] if i in pending else r for i, r in enumerate(rows)], "hidden": panel.get("hidden", last[1].get("hidden"))}
 
+    def _unique_names(self, units: list[dict], panel: dict) -> None:
+        """A champion's own trait on the panel (one champion has it: Dr. Mundo's, Nunu's...) means
+        that champion stands on my board. Not shown there, and exactly one unit of my board read as
+        it (the model's top answer): that unit is it, locked like a panel name (2 frames), whatever
+        name it had. The rest of the panel needn't be read: one sure row is enough (the owner's
+        first match kept a locked Kennen 26 s on a hex the model read as Dr. Mundo, Dr. Mundo's
+        trait on a panel with 5 hidden rows that the solver couldn't settle)."""
+        math_ = self.traits.math
+        if not hasattr(self, "_owners"):
+            have: dict[str, list[str]] = {}
+            for c, ts in math_.champ_traits.items():
+                for t in ts:
+                    have.setdefault(t, []).append(c)
+            self._owners = {t: cs[0] for t, cs in have.items() if len(cs) == 1 and t not in math_.per_game}
+        shown = {s.champion for s in self.me.board.values() if s.present and s.champion}
+        mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
+        for r in panel.get("traits") or []:
+            t = r["trait"]
+            champ = self._owners.get(t.get("value")) if t.get("certain") and (r.get("count") or 0) >= 1 else None
+            if champ is None or champ in shown:
+                continue
+            reads_it = [u for u in mine if ((u.get("champion") or {}).get("model") or {}).get("id") == champ or (u.get("champion") or {}).get("value") == champ]
+            if len(reads_it) == 1:
+                self.me.board.setdefault(tuple(reads_it[0]["hex"]), Slot()).lock(champ)
+                self.named[champ] = max(self.named.get(champ, 0), NAMED_AFTER)
+
     def _panel_names(self, units: list[dict], panel: dict) -> None:
         """The game's trait panel names my board's units (see the top of this file)."""
         import time
@@ -1162,6 +1188,7 @@ class Tracker:
             if self.traits is not None and reads.get("traitPanel"):
                 panel = self._panel_memory(units, reads["traitPanel"])
                 if self.combat_seen == 0:
+                    self._unique_names(units, panel)
                     self._panel_names(units, panel)
                 board = self.me.to_json().get("board") or []
                 self.trait_check = self.traits.update(board, panel)

@@ -900,6 +900,10 @@ scouting frames in 4 recorded matches).
   When the panel can't be made with the locked names (one is stale: Kennen swapped for a bought
   Dr. Mundo the model reads at 0.4 kept Kennen 26 s while Dr. Mundo's own trait showed), it's
   solved again with locked units free, each keeping its name at full weight.
+  **A champion's own trait names its unit** (`_unique_names`): one sure panel row of a trait only
+  one champion has (Dr. Mundo's, Nunu's...) means that champion is on my board; not shown there
+  and exactly one unit read as it (the model's top answer), that unit is it (locked, 2 frames),
+  even with the rest of the panel unread.
   **The combat recap names my board too** (`recap.py`): after a fight the game shows "<my name> /
   Damage Dealt" over the player list, one row per unit of mine that fought: its champion's
   portrait (matched against the app's champion icons; every champion right in 40 recaps of the
