@@ -24,7 +24,16 @@ frames = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8")]
 
 stat = Counter()
 dist = []
+# "Settled": my units' spots and the panel unchanged for SETTLE s (a unit being dragged, or just
+# bought, is in neither the board nor the panel the same moment; those frames say little).
+SETTLE = 2.0
+_prev_key, _since = None, -1e9
 for f in frames:
+    key = (tuple(sorted(tuple(u["hex"]) for u in f["units"] if u["side"] == "mine" and u["hex"])),
+           tuple((r["trait"].get("value"), r.get("count")) for r in (f["panel"] or {}).get("traits") or []) if f["phase"] == "planning" else None)
+    if key != _prev_key:
+        _prev_key, _since = key, f["sec"]
+    settled = f["sec"] - _since >= SETTLE
     if f["phase"] != "planning":
         continue
     mine = [u for u in f["units"] if u["side"] == "mine" and u["hex"]]
@@ -48,11 +57,14 @@ for f in frames:
         d = sum(abs(c.get(t, 0) - n) for t, n in target.items())
     stat["frames"] += 1
     stat["exact"] += ok
+    stat["settled"] += settled
+    stat["settled exact"] += ok and settled
     stat["with unknown"] += any(not u.get("champion") for u in f["board"] or [])
     dist.append(d)
 n = stat["frames"] or 1
 print(f"traits: {stat['exact']}/{stat['frames']} frames exact ({stat['exact'] / n:.1%}), off by {sum(dist) / n:.2f} on average, "
-      f"{stat['with unknown'] / n:.1%} with a '?' unit")
+      f"{stat['with unknown'] / n:.1%} with a '?' unit; settled frames {stat['settled exact']}/{stat['settled']} exact "
+      f"({stat['settled exact'] / (stat['settled'] or 1):.1%})")
 
 if len(sys.argv) > 2:
     labels = [json.loads(line) for line in open(sys.argv[2], encoding="utf-8")]

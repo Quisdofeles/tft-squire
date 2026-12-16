@@ -58,6 +58,12 @@ HAT_MIN = 28
 TEXT_V = 105
 TEXT_S = 70
 LINE_MIN = 4
+#: The game dims the whole screen at times (the owner's 0.1.22 match: white text at ~118 instead
+#: of 255); an inactive row's grey text then fell under TEXT_V, the rows under it were taken for
+#: the panel's end, and a panel cut short was read as complete. A panel whose brightest text is
+#: under DIM_REF is brightened back to TEXT_REF first.
+DIM_REF = 170
+TEXT_REF = 240
 #: A name line is ~12-22 px tall (1440p), its "n / m" ~14: a run taller than MAX_LINE_H is two.
 MAX_LINE_H = 30
 MIN_LINE_H = 10
@@ -67,6 +73,11 @@ LINE_PIXELS = 60
 #: show through the panel and change a row's pixels often, and at 3 the panel was complete in
 #: about 1 planning frame in 100 in the owner's recorded matches.
 MAX_NEW_LINES = 8
+#: A row's name line starts at most this far into its band (real rows: 3-11 px at 1440p; the
+#: arena's glow under the panel's last row made a "row" whose only line started at 38).
+NAME_TOP_MAX = 20
+#: Digits the text model reads for letters inside a trait's name.
+DIGIT_LETTERS = str.maketrans({"7": "z", "0": "o", "5": "s", "1": "l"})
 #: Stray letters allowed after a whole trait name.
 MAX_TRAILING = 3
 #: A read name must be at least this alike to a trait's name.
@@ -88,6 +99,17 @@ def text_mask(img: np.ndarray) -> np.ndarray:
     v = hsv[:, :, 2]
     hat = cv2.morphologyEx(v, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9)))
     return (hat > HAT_MIN) & (v > TEXT_V) & (hsv[:, :, 1] < TEXT_S)
+
+
+def _undim(img: np.ndarray, x0: int, x1: int) -> np.ndarray:
+    """The panel brightened back to normal when the game has dimmed the screen (see DIM_REF)."""
+    cols = img[:, max(0, x0) : max(x0 + 1, x1)]
+    if cols.size == 0:
+        return img
+    ref = float(np.percentile(cv2.cvtColor(cols, cv2.COLOR_BGR2HSV)[:, :, 2], 99.5))
+    if ref >= DIM_REF or ref < 40:
+        return img
+    return cv2.convertScaleAbs(img, alpha=TEXT_REF / ref)
 
 
 def _pad(img: np.ndarray) -> np.ndarray:
@@ -131,6 +153,10 @@ class TraitPanelReader:
     def __init__(self, data: Path, set_id: str, text: TextReader):
         traits = json.loads((data / "sets" / set_id / "traits.json").read_text(encoding="utf-8"))
         self.names = {_key(t["name"]): t["id"] for t in traits}
+        # How the text model writes some names: K/DA's slash as an I or l, R&B's & as an 8.
+        for t in traits:
+            for alias in (t["name"].replace("/", "i"), t["name"].replace("/", "l"), t["name"].replace("&", "8")):
+                self.names.setdefault(_key(alias), t["id"])
         self.display = {t["id"]: t["name"] for t in traits}
         self.first = {t["id"]: (t["breakpoints"][0]["count"] if t["breakpoints"] else None) for t in traits}
         self.text = text
@@ -143,14 +169,21 @@ class TraitPanelReader:
             return self.names[k], 1.0
         # "lonic Spark" (an I read as l), and a name with 1-3 stray letters after it ("DiscoDo",
         # "K/DAAC": the glow beside the pill read as text) is still that name.
-        for cand in (k, "i" + k[1:] if k.startswith("l") else None):
+        # Letters the text model mistakes for digits inside a name ("Ja77": Jazz); 8-Bit's 8 stays.
+        letters = k[:1] + k[1:].translate(DIGIT_LETTERS) if not k[:1].isdigit() else k
+        for cand in dict.fromkeys((k, "i" + k[1:] if k.startswith("l") else None, letters)):
             if not cand:
                 continue
             if cand in self.names:
                 return self.names[cand], 1.0
-            pre = [n for n in self.names if len(n) >= 3 and cand.startswith(n) and len(cand) - len(n) <= MAX_TRAILING]
+            pre = [n for n in self.names if len(n) >= 2 and cand.startswith(n)
+                   and len(cand) - len(n) <= (MAX_TRAILING if len(n) >= 3 else 1)]
             if pre:
                 return self.names[max(pre, key=len)], 1.0
+            # The first letters lost at the pill's left edge ("lbeats", "beats": Illbeats).
+            suf = {self.names[n] for n in self.names if len(cand) >= 5 and n.endswith(cand) and len(n) - len(cand) <= 3}
+            if len(suf) == 1:
+                return suf.pop(), 1.0
         best = difflib.get_close_matches(k, self.names.keys(), n=1, cutoff=NAME_MATCH)
         if not best:
             return None, 0.0
@@ -229,6 +262,7 @@ class TraitPanelReader:
         img = region.image
         ox = region.rect.x * region.window_w
         oy = region.rect.y * 1440
+        img = _undim(img, int(TEXT_X[0] - ox), int(TEXT_X[1] - ox))
         text = text_mask(img)
         tx0, tx1 = int(TEXT_X[0] - ox), int(min(img.shape[1], TEXT_X[1] - ox))
         rows = []
@@ -242,6 +276,8 @@ class TraitPanelReader:
                 break
             # The name: the first line; a second line under it is the breakpoints.
             (a, b) = lines[0]
+            if a > NAME_TOP_MAX:
+                break  # no name at the row's top: the arena behind an empty row, not a trait
             cols = np.nonzero(band[a:b].any(axis=0))[0]
             if cols.size == 0:
                 break
@@ -312,7 +348,7 @@ class TraitPanelReader:
                 cconf = max(sconf, STRUCTURE_CONF) if count is not None else 0.0
             raw = name
             # A name read exactly as one of the set's traits is sure, whatever the model's own score.
-            if tid is not None and sim == 1.0 and len(_key(name)) >= 3:
+            if tid is not None and sim == 1.0 and len(_key(name)) >= 2:
                 nconf = max(nconf, STRUCTURE_CONF)
             conf = min(nconf * sim, cconf) if tid and count is not None else 0.0
             rows.append(

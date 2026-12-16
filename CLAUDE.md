@@ -853,7 +853,12 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   confidence; under 0.7 it shows as uncertain.
   **Trait panel cross-check** (`traitpanel.py`, `traitmath.py`): in planning the engine also
   reads the game's own trait panel on the left (names with the text model, the active count in
-  its box, "n / m" under inactive ones; at most 3 new text-model runs a frame, cached) and
+  its box, "n / m" under inactive ones; at most 8 new text-model runs a frame, cached; a panel
+  the game has dimmed is brightened first, else its grey rows were taken for the panel's end and
+  a cut-short panel was read as complete; a "row" with no name line at its top is the end; the
+  text model's slips are matched: "Ja77" Jazz, "lbeats" Illbeats, "KIDA" K/DA, "R&BW" R&B; rows
+  still unread this frame come from the last complete read while my units stand where they did
+  then, `_panel_memory`) and
   compares it with the traits our board makes (the app's trait maths: one per champion,
   emblems, K/DA by stars). 4 planning frames in a row that disagree = "mismatch" (`game.traitCheck`):
   a sign a unit was named wrong or missed (e.g. Amumu read as another champion: the panel shows

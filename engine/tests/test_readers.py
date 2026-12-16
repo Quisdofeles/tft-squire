@@ -302,3 +302,4 @@ def test_bar_with_a_faded_right_line_is_found():
     frame = SimpleNamespace(regions={"board": SimpleNamespace(image=cut, to_window=lambda x, y: (x, y))})
     bars = ItemReader.find_bars(None, frame, mine="green")
     assert any(abs(b["right"] - 160) <= 4 and abs(b["top"] - 58) <= 3 and b["colour"] == "green" for b in bars), bars
+

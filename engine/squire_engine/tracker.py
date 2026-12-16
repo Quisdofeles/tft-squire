@@ -363,6 +363,8 @@ class Tracker:
         #: Bench square -> planning frames in a row it was read without a bar (PROBE_PLANNING).
         self._probe_only: dict[int, int] = {}
         self._solved: dict = {}
+        #: The last completely read trait panel and where my units stood then (_panel_memory).
+        self._panel_last: tuple | None = None
         self._swap_count: dict = {}
         #: Surely named units just gone / spots just (re)named by the model (_moves).
         self._left: list[dict] = []
@@ -704,6 +706,32 @@ class Tracker:
         # Augments never leave: one covered this frame keeps its old read.
         self.me.augments = new + old[len(new):]
 
+    def _panel_memory(self, units: list[dict], panel: dict) -> dict:
+        """Rows not read this frame (the text model's budget ran out: the arena's effects showing
+        through the panel change its pixels, so rows are read again and again; 42% of planning
+        frames had one in the owner's 0.1.22 matches) are taken from the last complete read while
+        my units stand where they stood then and every row read now agrees with it: the panel
+        only changes when the board does."""
+        rows = panel.get("traits") or []
+        hexes = frozenset(tuple(u["hex"]) for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe"))
+        pending = [i for i, r in enumerate(rows) if r["trait"].get("reason") == "read next frame"]
+        if not pending:
+            if rows and all(r["trait"].get("certain") and r.get("count") is not None for r in rows):
+                self._panel_last = (hexes, panel)
+            return panel
+        last = self._panel_last
+        if last is None or last[0] != hexes:
+            return panel
+        old = last[1].get("traits") or []
+        if len(old) != len(rows) or bool(last[1].get("full")) != bool(panel.get("full")):
+            return panel
+        for i, r in enumerate(rows):
+            if i not in pending and (r["trait"].get("value") != old[i]["trait"].get("value") or r.get("count") != old[i].get("count")):
+                return panel  # the panel changed
+        if panel.get("full") and panel.get("hidden") is not None and panel.get("hidden") != last[1].get("hidden"):
+            return panel
+        return {**panel, "traits": [old[i] if i in pending else r for i, r in enumerate(rows)], "hidden": panel.get("hidden", last[1].get("hidden"))}
+
     def _panel_names(self, units: list[dict], panel: dict) -> None:
         """The game's trait panel names my board's units (see the top of this file)."""
         from .traitmath import panel_target, solve_any
@@ -848,10 +876,11 @@ class Tracker:
             self._augments(reads)
             # The trait panel is mine while my board is on screen (a scouted player's otherwise).
             if self.traits is not None and reads.get("traitPanel"):
+                panel = self._panel_memory(units, reads["traitPanel"])
                 if self.combat_seen == 0:
-                    self._panel_names(units, reads["traitPanel"])
+                    self._panel_names(units, panel)
                 board = self.me.to_json().get("board") or []
-                self.trait_check = self.traits.update(board, reads["traitPanel"])
+                self.trait_check = self.traits.update(board, panel)
         slots = (reads.get("shop") or {}).get("slots") or []
         if self.phase in ("planning", "combat") and (reads.get("calibration") or {}).get("panel") and slots:
             # A sure card or a sure empty slot replaces; an unread one (a tooltip over it) keeps
