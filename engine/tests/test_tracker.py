@@ -678,3 +678,32 @@ def test_star_up_names_the_merged_unit():
     for _ in range(EXPIRE + CONFIRM + 1):
         g = t.update(frame(units=[merged]))
     assert [(u["champion"], u["stars"]) for u in g["me"]["board"]] == [("DA_Sona19", 2)]
+
+
+def _recap(*champs, complete=True):
+    return {"status": "ok", "value": list(champs), "complete": complete,
+            "units": [{"value": c, "confidence": 0.95, "certain": True, "best": 0.85} for c in champs]}
+
+
+def test_combat_recap_names_my_board():
+    """The recap after a fight listed Sona and Zeri: in the next planning, my two units the model
+    reads as Ziggs (Sona a little) and unsurely as Zeri are Sona and Zeri, locked. Their names
+    count as owned. An incomplete list (a scrollbar) or a board that changed names nobody."""
+    t = Tracker()
+    a = {**unit("DA_Ziggs19", hex=[3, 2]), "champion": _guess("DA_Ziggs19", 0.5, ("DA_Sona19", 0.05))}
+    b = {**unit("DA_Zeri19", hex=[3, 4]), "champion": _guess("DA_Zeri19", 0.3, ("DA_Sona19", 0.1))}
+    t.update(frame(round_="3-1", units=[a, b]))
+    for _ in range(COMBAT_SEEN):
+        t.update(frame(round_="3-1", units=[a, b] + FIGHT))
+    t.update(frame(round_="3-1", units=FIGHT, recap=_recap("DA_Sona19", "DA_Zeri19")))
+    for _ in range(3):
+        g = t.update(frame(round_="3-2", units=[a, b]))
+    assert {tuple(u["hex"]): (u["champion"], u["certain"]) for u in g["me"]["board"]} == {(3, 2): ("DA_Sona19", True), (3, 4): ("DA_Zeri19", True)}
+    assert t.me.board[(3, 2)].locked and "DA_Sona19" in t.champion_prior()
+    # A scrollbar: the list may leave units out; nobody is named from it.
+    t = Tracker()
+    t.update(frame(round_="3-1", units=[a, b]))
+    t.update(frame(round_="3-1", units=FIGHT, recap=_recap("DA_Sona19", "DA_Zeri19", complete=False)))
+    for _ in range(3):
+        g = t.update(frame(round_="3-2", units=[a, b]))
+    assert not t.me.board[(3, 2)].locked

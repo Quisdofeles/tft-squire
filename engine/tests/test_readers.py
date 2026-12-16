@@ -303,3 +303,28 @@ def test_bar_with_a_faded_right_line_is_found():
     bars = ItemReader.find_bars(None, frame, mine="green")
     assert any(abs(b["right"] - 160) <= 4 and abs(b["top"] - 58) <= 3 and b["colour"] == "green" for b in bars), bars
 
+
+
+RECAPS = sorted(p.stem for p in (FIXTURES / "recap").glob("*.png"))
+
+
+@pytest.mark.parametrize("name", RECAPS)
+@pytest.mark.parametrize("height", [720, 1080, 1440, 2160])
+def test_combat_recap(paths, name, height):
+    """The combat recap over the player list (tests/fixtures/recap: the owner's recorded matches,
+    only my own column kept): every champion that fought, in order, and whether the list is
+    complete (a scrollbar: the lowest-damage units are hidden). A frame without it reads none."""
+    from squire_engine.recap import RecapReader
+
+    img = cv2.imread(str(FIXTURES / "recap" / f"{name}.png"))
+    expected = json.loads((FIXTURES / "recap" / f"{name}.json").read_text(encoding="utf-8"))
+    w = round(img.shape[1] * height / img.shape[0])
+    img = cv2.resize(img, (w, height), interpolation=cv2.INTER_AREA if height < img.shape[0] else cv2.INTER_CUBIC)
+    reader = RecapReader(paths.assets, paths.data, "set-19")
+    got = reader.read(Frame.from_screenshot(img, mode=expected["mode"]), expected["mode"])
+    assert got["value"] == expected["champions"], f"{height}p"
+    assert got["complete"] == expected["complete"]
+    for case in CASES:
+        img, _ = load(case, height)
+        for mode in ("ranked", "doubleup"):
+            assert RecapReader(paths.assets, paths.data, "set-19").read(Frame.from_screenshot(img, mode=mode), mode)["value"] is None, case

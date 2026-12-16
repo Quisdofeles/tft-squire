@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import layout as L
 from .augments import AugmentReader
+from .recap import RecapReader
 from .champions import ChampionReader
 from .choice import ChoiceReader
 from .confidence import read
@@ -54,6 +55,7 @@ class Reader:
         self.gold = GoldReader(paths.cache / "fonts" / "beaufortforlol-bold.otf")
         self.numbers = NumberReader(paths.cache)
         self.augments = AugmentReader(paths.assets, paths.data, SET_ID)
+        self.recap = RecapReader(paths.assets, paths.data, SET_ID)
         self.champions = ChampionReader(SET_ID, paths.data)
         self.players = PlayerListReader(self.numbers.beaufort)
         self.shop = ShopReader(paths.assets, paths.data, SET_ID, self.players.text)
@@ -145,6 +147,7 @@ class Reader:
                 augments={"status": "ok", "reason": why, "augments": []},
                 shop={"status": "ok", "reason": why, "slots": []},
                 traitPanel={"status": "ok", "reason": why, "traits": [], "full": False},
+                recap={"status": "ok", "reason": why, "value": None, "units": [], "complete": False},
             )
         else:
             top = self.top.read(frame)
@@ -183,6 +186,8 @@ class Reader:
                 round=top["round"],
                 timer=top["timer"],
                 players=players,
+                # The combat recap over the player list (recap.py): which champions of mine fought.
+                recap=self.recap.read(frame, self.mode) if self.mode != "tockers" else {"status": "ok", "value": None, "units": [], "complete": False},
                 # Only looked for while the bottom panel is hidden (it is, under the overlay).
                 choice=self.choice.read(frame) if not calibration["panel"] else read(False, 0.9),
                 bench=self.items.read_bench(frame),

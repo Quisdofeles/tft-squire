@@ -124,6 +124,14 @@ NAMED_P = 0.7
 #: A gold rise in a round and a unit gone within this many frames of each other, the rise equal to
 #: that unit's sell value: it was sold (its name isn't unclaimed for _moves).
 SELL_FRAMES = 6
+#: The combat recap (recap.py) names my board's units in the planning after it for this many
+#: frames, while my units stand on the hexes they stood on when planning began.
+RECAP_FRAMES = 60
+#: A recap row the reader couldn't name but that looks like a portrait (not a summon's mask): the
+#: list's champions may be incomplete.
+RECAP_UNSURE = 0.55
+#: Recap champions join every board unit's guesses in the trait panel solver at this.
+RECAP_GUESS = 0.005
 
 
 def sell_value(cost: int, stars: int) -> int:
@@ -404,6 +412,10 @@ class Tracker:
         #: Surely named units just gone / spots just (re)named by the model (_moves).
         self._left: list[dict] = []
         self._fresh: dict[tuple, int] = {}
+        #: The last combat recap: {"frame", "champions", "complete", "hexes"} (_recap).
+        self.recap: dict | None = None
+        #: Champions a recap showed fighting for me: owned for sure.
+        self.fought: set[str] = set()
         self.trait_check: dict | None = None
         if self.traits is not None:
             self.traits.reset()
@@ -889,7 +901,9 @@ class Tracker:
 
     def _panel_names(self, units: list[dict], panel: dict) -> None:
         """The game's trait panel names my board's units (see the top of this file)."""
-        from .traitmath import panel_target, solve_any
+        import time
+
+        from .traitmath import SOLVE_BUDGET, _OutOfTime, panel_target, solve, solve_any
 
         math_ = self.traits.math
         got = panel_target(panel, math_.per_game)
@@ -904,23 +918,39 @@ class Tracker:
             return
         if len({tuple(u["hex"]) for u in mine}) != len(mine):
             return
-        cands = []
+        cands, loose = [], []
         for u in mine:
             ch = u.get("champion") or {}
             if not ch.get("value"):
                 return
             cs = [(ch["value"], ch.get("confidence") or 0.0)] + [(a["id"], a["p"]) for a in ch.get("alternatives") or []]
+            cs = cs[:8] + [(c, RECAP_GUESS) for c in self._recap_champions() if c not in {x for x, _ in cs[:8]}]
             slot = self.me.board.get(tuple(u["hex"]))
-            if slot is not None and slot.locked and slot.champion:
-                cs = [(slot.champion, 1.0)]  # already named by the panel
             items = [i["value"] for i in u.get("items") or [] if i.get("certain") and i.get("value")]
-            cands.append({"cands": cs, "stars": (u.get("stars") or {}).get("value") or 1, "items": items})
+            stars = (u.get("stars") or {}).get("value") or 1
+            if slot is not None and slot.locked and slot.champion:
+                # Already named: fixed, unless nothing fits then (below).
+                loose.append({"cands": [(slot.champion, 1.0)] + [c for c in cs if c[0] != slot.champion], "stars": stars, "items": items})
+                cs = [(slot.champion, 1.0)]
+            else:
+                loose.append({"cands": cs, "stars": stars, "items": items})
+            cands.append({"cands": cs, "stars": stars, "items": items})
         # The same board and panel as a recent frame: the same answer (the fallback costs ~50 ms).
         key = (tuple(sorted(target.items())), hidden,
                tuple((tuple(u["hex"]), tuple(c for c, _ in x["cands"][:8]), x["stars"], tuple(x["items"])) for u, x in zip(mine, cands)))
         named = self._solved.get(key)
         if named is None:
             named = solve_any(math_, cands, target, hidden, list(math_.champ_traits))
+            if not named and loose != cands:
+                # The locked names can't make the panel: one of them is stale (Kennen swapped for
+                # a bought Dr. Mundo that the model reads at 0.4: Kennen stayed 26 s in the owner's
+                # first match, Dr. Mundo's own trait on the panel all along). Solved again with
+                # locked units free, each keeping its name at full weight: changed only when the
+                # panel leaves one answer.
+                try:
+                    named = solve(math_, loose, target, hidden, deadline=time.perf_counter() + SOLVE_BUDGET)
+                except _OutOfTime:
+                    named = {}
             if len(self._solved) > 64:
                 self._solved.clear()
             self._solved[key] = named
@@ -929,10 +959,67 @@ class Tracker:
             self.me.board.setdefault(k, Slot()).lock(cid)
             self.named[cid] = max(self.named.get(cid, 0), NAMED_AFTER)
 
+    # ---- the combat recap (recap.py) ---------------------------------------------------------
+    def _see_recap(self, reads: dict) -> None:
+        rc = reads.get("recap") or {}
+        rows = rc.get("units") or []
+        if not rows:
+            return
+        champs = [u["value"] for u in rows if u.get("value")]
+        complete = bool(rc.get("complete")) and all((u.get("best") or 0) < RECAP_UNSURE for u in rows if not u.get("value"))
+        self.fought.update(champs)
+        last = self.recap
+        # The rows slide in one by one: the fullest read of one showing counts.
+        if last is not None and self.frames - last["frame"] <= 3 and len(champs) < len(last["champions"]):
+            last["frame"] = self.frames
+            return
+        self.recap = {"frame": self.frames, "champions": champs, "complete": complete, "hexes": None}
+
+    def _recap_champions(self) -> list[str]:
+        rc = self.recap
+        return rc["champions"] if rc is not None and self.frames - rc["frame"] <= RECAP_FRAMES else []
+
+    def _recap_names(self, units: list[dict]) -> None:
+        """The recap listed the champions that fought (one per unit of my board, when complete):
+        in the planning after it, while my units stand where they stood when it began, my board's
+        units are named from it by the likeliest assignment (recap.assign). A locked name stays
+        unless the recap leaves no room for it."""
+        from .recap import assign
+
+        rc = self.recap
+        if rc is None or not rc["complete"] or self.frames - rc["frame"] > RECAP_FRAMES:
+            return
+        mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
+        hexes = frozenset(tuple(u["hex"]) for u in mine)
+        if rc["hexes"] is None:
+            rc["hexes"] = hexes
+        if hexes != rc["hexes"] or len(mine) != len(hexes) or len(mine) != len(rc["champions"]):
+            return
+        shown = {k for k, s in self.me.board.items() if s.present}
+        if not shown <= hexes:
+            return  # a unit of mine not seen this frame
+        cands = []
+        for u in mine:
+            ch = u.get("champion") or {}
+            cs = [(ch["value"], ch.get("confidence") or 0.0)] if ch.get("value") else []
+            cs += [(a["id"], a["p"]) for a in ch.get("alternatives") or []]
+            slot = self.me.board.get(tuple(u["hex"]))
+            if slot is not None and slot.locked and slot.champion:
+                cs = [(slot.champion, 1.0)] + [c for c in cs if c[0] != slot.champion]
+            cands.append(cs)
+        key = (tuple(rc["champions"]), tuple((tuple(u["hex"]), tuple((c, round(p, 2)) for c, p in cs[:8])) for u, cs in zip(mine, cands)))
+        named = self._solved.get(key)
+        if named is None:
+            named = assign(cands, rc["champions"])
+            self._solved[key] = named
+        for i, cid in named.items():
+            self.me.board.setdefault(tuple(mine[i]["hex"]), Slot()).lock(cid)
+            self.named[cid] = max(self.named.get(cid, 0), NAMED_AFTER)
+
     # ---- roster ----------------------------------------------------------------------------
     def champion_prior(self) -> dict[str, float] | None:
         """Weights for my units' reads (champions.py), or None before anything is known."""
-        owned = set(self.bought) | {c for c, n in self.named.items() if n >= NAMED_AFTER}
+        owned = set(self.bought) | self.fought | {c for c, n in self.named.items() if n >= NAMED_AFTER}
         if not owned and not self.seen:
             return None
         prior = {c: SEEN_WEIGHT for c in self.seen}
@@ -1035,6 +1122,7 @@ class Tracker:
             n = sum(1 for u in units if u["side"] == "enemy")
             if n:
                 self.minions = n
+        self._see_recap(reads)
         if reads.get("input") and self.phase in ("planning", "combat"):
             self._inputs(reads["input"])
         if on_screen:
@@ -1043,6 +1131,8 @@ class Tracker:
             self._observe(units, board=self.phase == "planning" and self.combat_seen == 0)
         if on_screen and self.phase == "planning":
             self._augments(reads)
+            if self.combat_seen == 0:
+                self._recap_names(units)
             # The trait panel is mine while my board is on screen (a scouted player's otherwise).
             if self.traits is not None and reads.get("traitPanel"):
                 panel = self._panel_memory(units, reads["traitPanel"])

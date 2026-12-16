@@ -894,6 +894,19 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   shows at most 9 rows, then a "2+" box of hidden traits (read: the panel is then incomplete, so
   a trait of ours missing from it isn't a difference); Collab is skipped (each match gives it to
   a different set of champions, `traitmath.per_game`).
+  When the panel can't be made with the locked names (one is stale: Kennen swapped for a bought
+  Dr. Mundo the model reads at 0.4 kept Kennen 26 s while Dr. Mundo's own trait showed), it's
+  solved again with locked units free, each keeping its name at full weight.
+  **The combat recap names my board too** (`recap.py`): after a fight the game shows "<my name> /
+  Damage Dealt" over the player list, one row per unit of mine that fought: its champion's
+  portrait (matched against the app's champion icons; every champion right in 40 recaps of the
+  owner's 5 matches, ranked and Double Up), sorted by damage. A gold scrollbar means the lowest
+  rows are hidden (incomplete); a summon's mask reads as no champion. Recap champions are owned
+  (roster) and join every unit's guesses in the panel solver; in the planning after a complete
+  recap, while my units stand on the hexes they stood on when it began and there is one per
+  champion, the likeliest assignment of the recap's champions to my units (`recap.assign`, exact)
+  names each unit whose champion beats every other it could be by 20x (locked, 2 frames).
+  Fixtures: `tests/fixtures/recap/` (only my own column kept).
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
   frames of the owner's Game 3 recording; ranked-3-2b: a saved live frame with Swain and
