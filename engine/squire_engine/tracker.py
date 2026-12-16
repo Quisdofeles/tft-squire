@@ -132,6 +132,8 @@ RECAP_FRAMES = 60
 RECAP_UNSURE = 0.55
 #: Recap champions join every board unit's guesses in the trait panel solver at this.
 RECAP_GUESS = 0.005
+#: The recap's heading over a PvE round's other column.
+PVE_NAME = "opponent"
 
 
 def sell_value(cost: int, stars: int) -> int:
@@ -335,6 +337,9 @@ class Player:
     board: dict[tuple[int, int], Slot] = field(default_factory=dict)
     bench: dict[int, Slot] = field(default_factory=dict)
     augments: list[dict] = field(default_factory=list)
+    #: Their units' champions from the last combat recap that showed them (recap.py: the opponent's
+    #: column): {"round", "champions", "complete"}; kept until the next one.
+    seen: dict | None = None
 
     @property
     def name(self) -> str | None:
@@ -360,6 +365,8 @@ class Player:
         }
         if self.me:
             out.update(board=units(self.board, "hex"), bench=units(self.bench, "slot"), augments=self.augments)
+        else:
+            out["seen"] = self.seen
         return out
 
 
@@ -968,12 +975,30 @@ class Tracker:
         champs = [u["value"] for u in rows if u.get("value")]
         complete = bool(rc.get("complete")) and all((u.get("best") or 0) < RECAP_UNSURE for u in rows if not u.get("value"))
         self.fought.update(champs)
+        self._see_opponent(rc.get("opponent"))
         last = self.recap
         # The rows slide in one by one: the fullest read of one showing counts.
         if last is not None and self.frames - last["frame"] <= 3 and len(champs) < len(last["champions"]):
             last["frame"] = self.frames
             return
         self.recap = {"frame": self.frames, "champions": champs, "complete": complete, "hexes": None}
+
+    def _see_opponent(self, opp: dict | None) -> None:
+        """The recap's other column: the player I fought and their champions that fought."""
+        if not opp or not opp.get("units"):
+            return
+        n = opp.get("name") or {}
+        if not n.get("certain") or not plausible_name(n["value"]) or name_key(n["value"]) == PVE_NAME:
+            return
+        p = self._player(n["value"], n["confidence"])
+        if p is None or p is self.me:
+            return
+        champs = [u["value"] for u in opp["units"] if u.get("value")]
+        complete = bool(opp.get("complete")) and all((u.get("best") or 0) < RECAP_UNSURE for u in opp["units"] if not u.get("value"))
+        old = p.seen
+        if old is not None and old["round"] == self.round and len(champs) < len(old["champions"]):
+            return  # the rows slide in: the fullest read of one showing counts
+        p.seen = {"round": self.round, "champions": champs, "complete": complete}
 
     def _recap_champions(self) -> list[str]:
         rc = self.recap

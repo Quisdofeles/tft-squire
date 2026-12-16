@@ -707,3 +707,20 @@ def test_combat_recap_names_my_board():
     for _ in range(3):
         g = t.update(frame(round_="3-2", units=[a, b]))
     assert not t.me.board[(3, 2)].locked
+
+
+def test_combat_recap_remembers_the_opponents_board():
+    """The recap's other column names the player I fought and their champions: kept under that
+    player (matched to the player list's names, OCR slips and all) until their next recap. A PvE
+    round's column ("Opponent") is nobody."""
+    t = Tracker()
+    t.update(frame(round_="3-2", players={"entries": [
+        {"name": sure("Hokage Zach"), "health": sure(70), "level": sure(7)},
+        {"name": sure("theVex"), "health": sure(60), "level": sure(6)}], "big": None}))
+    opp = {**_recap("DA_Vayne19", "DA_Draven19"), "name": {"value": "Hokage Zach", "confidence": 0.9, "certain": True}}
+    t.update(frame(round_="3-2", units=FIGHT, recap={**_recap("DA_Sona19"), "opponent": opp}))
+    pve = {**_recap("DA_Kayn19"), "name": {"value": "Opponent", "confidence": 0.95, "certain": True}}
+    g = t.update(frame(round_="3-3", units=FIGHT, recap={**_recap("DA_Sona19"), "opponent": pve}))
+    seen = {p["name"]: p["seen"] for p in g["opponents"]}
+    assert seen["Hokage Zach"] == {"round": "3-2", "champions": ["DA_Vayne19", "DA_Draven19"], "complete": True}
+    assert seen["theVex"] is None

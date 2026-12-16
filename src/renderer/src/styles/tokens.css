@@ -331,6 +331,7 @@ html {
   --live-bench-w: 3.75rem; /* Live game: one bench square */
   --live-tile: 2.25rem; /* Live game: item and augment icons in the side cards */
   --live-opp-w: 13rem; /* Live game: smallest player card (one line) */
+  --live-opp-unit: 1.5rem; /* Live game: a champion on a player card (from the combat recap) */
   --live-minion: 1.5rem; /* Live game: the minion token in the board's head */
   --live-row-label: 3rem; /* Live game: the Bench / Shop labels left of their tokens */
   --live-unsure-opacity: 0.5; /* Live game: an unverified item or augment, an eliminated player */

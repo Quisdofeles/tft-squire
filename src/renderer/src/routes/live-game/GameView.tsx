@@ -357,6 +357,27 @@ function TraitsCard({ board, check }: { board: LiveTrackedUnit[]; check: LiveTra
   )
 }
 
+/** Their champions from the last combat recap that showed them, and the round it was. */
+function OpponentUnits({ seen }: { seen: NonNullable<LiveTrackedPlayer['seen']> }) {
+  const { lk } = useSetData()
+  return (
+    <span className="lg-opp__units" aria-label={`Fought me in ${seen.round ?? 'an earlier round'}${seen.complete ? '' : ', list cut short'}`}>
+      {seen.champions.map((id, n) => {
+        const c = lk.champions.get(id)
+        return c ? (
+          <span key={n} className="lg-token lg-opp__unit" data-cost={c.cost} role="img" aria-label={c.name}>
+            <ChampionArt champion={c} variant="portrait" />
+          </span>
+        ) : null
+      })}
+      <span className="lg-opp__seen mono">
+        {seen.round}
+        {seen.complete ? '' : '+'}
+      </span>
+    </span>
+  )
+}
+
 // ---- The other players ------------------------------------------------------------------------
 
 function PlayersCard({ game }: { game: LiveGame }) {
@@ -369,10 +390,13 @@ function PlayersCard({ game }: { game: LiveGame }) {
         <div className="lg-opps__grid">
           {game.opponents.map((o) => (
             <span key={o.key} className="lg-opp" data-dead={!o.alive || undefined} data-team={o.team ?? undefined} data-testid="live-opponent">
-              {o.team && <span className="lg-opp__team" />}
-              <span className="lg-opp__name truncate">{playerName(o)}</span>
-              <span className="lg-opp__level">Lv {o.level ?? '—'}</span>
-              <span className="lg-opp__hp mono">{o.health ?? '—'}</span>
+              <span className="lg-opp__line">
+                {o.team && <span className="lg-opp__team" />}
+                <span className="lg-opp__name truncate">{playerName(o)}</span>
+                <span className="lg-opp__level">Lv {o.level ?? '—'}</span>
+                <span className="lg-opp__hp mono">{o.health ?? '—'}</span>
+              </span>
+              {o.seen && o.seen.champions.length > 0 && <OpponentUnits seen={o.seen} />}
             </span>
           ))}
         </div>

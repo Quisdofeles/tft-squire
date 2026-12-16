@@ -166,6 +166,9 @@ export interface LiveTrackedPlayer {
   alive: boolean
   /** Place in the player list (sorted by health). */
   order: number
+  /** Others only: their champions from the last combat recap that showed them (the game's
+   *  "Damage Dealt" list after a fight with me: who fought, not where they stood). */
+  seen?: { round: string | null; champions: string[]; complete: boolean } | null
   /** Mine only (other players' boards aren't tracked). */
   board?: LiveTrackedUnit[]
   bench?: LiveTrackedUnit[]

@@ -29,8 +29,10 @@ import numpy as np
 from .confidence import match_confidence, read
 from .frame import Frame
 
-#: The first row's portrait art (inside its frame), 1440p window px, per mode.
+#: The first row's portrait art (inside its frame), 1440p window px, per mode: my column, and
+#: the opponent's column left of it (shown when the owner leaves it open: the arrow beside it).
 ART_X = 2342
+OPP_ART_X = 2091
 ART_Y = {"ranked": 448, "doubleup": 459}
 PITCH = 65.2
 ART = 39
@@ -45,18 +47,22 @@ CONTRAST = 18.0
 PRESENT = 0.6
 #: ...this far ahead of the runner-up.
 MARGIN = 0.12
-#: Left of the first portrait, the recap's own plain dark teal panel (BGR ~33, 32, 19; std 6-8
-#: in all 40 recaps of the owner's matches, 17+ everywhere else at that spot).
-PANEL_X, PANEL_W = 2318, 16
+#: Left of a column's first portrait, the recap's own plain dark teal panel (BGR ~33, 32, 19; std
+#: 6-8 in all 40 recaps of the owner's matches, 17+ everywhere else at that spot).
+PANEL_DX, PANEL_W = -24, 16
 PANEL_BGR = (33, 32, 19)
 PANEL_STD, PANEL_DIFF = 12.0, 15.0
-#: The scrollbar: its column and the share of it that must be gold.
-SCROLL_X = (2524, 2534)
+#: The scrollbar: its column (from the portraits' left) and the share of it that must be gold.
+SCROLL_DX = (182, 192)
 SCROLL_SHARE = 0.25
+#: The column's heading: the player's name, over "Damage Dealt" ("Opponent" in PvE rounds).
+NAME_DX, NAME_W = -20, 250
+NAME_DY = (-110, -80)
+PVE_NAME = "opponent"
 
 
 class RecapReader:
-    def __init__(self, assets: Path, data: Path, set_id: str):
+    def __init__(self, assets: Path, data: Path, set_id: str, text=None):
         champs = json.loads((data / "sets" / set_id / "champions.json").read_text(encoding="utf-8"))
         ids, refs = [], []
         for c in champs:
@@ -69,7 +75,9 @@ class RecapReader:
         r -= r.mean(axis=1, keepdims=True)
         self.refs = r / (np.linalg.norm(r, axis=1, keepdims=True) + 1e-6)
         self.ids = ids
-        self._last: tuple[np.ndarray, dict] | None = None
+        #: The text model (ocr.TextReader, shared with the player list) for the opponent's name.
+        self.text = text
+        self._last: dict[str, tuple[np.ndarray, dict]] = {}
 
     def _row(self, img: np.ndarray, x0: int, y0: int):
         """Best (score, runner-up, id, x, y, contrast) for a row around (x0, y0) in region px."""
@@ -77,6 +85,8 @@ class RecapReader:
         for dy in range(-SEARCH_Y, SEARCH_Y + 1):
             for dx in range(-SEARCH_X, SEARCH_X + 1):
                 x, y = x0 + dx, y0 + dy
+                if x < 0 or y < 0:
+                    continue
                 p = img[y : y + TOP, x : x + ART]
                 if p.shape[:2] != (TOP, ART):
                     continue
@@ -94,23 +104,24 @@ class RecapReader:
         order = np.argsort(-row)[:2]
         return float(row[order[0]]), float(row[order[1]]), self.ids[order[0]], where[k][0], where[k][1], float(contrast[k])
 
-    def read(self, frame: Frame, mode: str) -> dict:
-        region = frame.regions.get("players")
+    def _column(self, frame: Frame, region_name: str, art_x: int, mode: str, name: bool) -> dict:
+        region = frame.regions.get(region_name)
         empty = {"status": "ok", "value": None, "units": [], "complete": False}
         if region is None or mode not in ART_Y:
             return empty
         img = region.image
-        ax, ay = region.local(ART_X / 2560, ART_Y[mode] / 1440)
+        ax, ay = region.local(art_x / 2560, ART_Y[mode] / 1440)
         x0, y0 = round(ax), round(ay)
-        px_ = round(region.local(PANEL_X / 2560, 0)[0])
-        bg = img[y0 : y0 + ART + 6, px_ : px_ + PANEL_W].astype(np.float32)
+        bg = img[y0 : y0 + ART + 6, max(x0 + PANEL_DX, 0) : max(x0 + PANEL_DX + PANEL_W, 0)].astype(np.float32)
         if bg.size == 0 or float(bg.std()) > PANEL_STD or float(np.abs(bg.reshape(-1, 3).mean(0) - PANEL_BGR).max()) > PANEL_DIFF:
             return empty  # no recap: the common case, ~0.1 ms
         # The recap stays up a few seconds: an unchanged column keeps its read.
         col = img[:, max(x0 - 10, 0) : x0 + ART + 10]
-        if self._last is not None and self._last[0].shape == col.shape and float(np.abs(self._last[0] - col).mean()) < 1.0:
-            return self._last[1]
+        last = self._last.get(region_name)
+        if last is not None and last[0].shape == col.shape and float(np.abs(last[0] - col).mean()) < 1.0:
+            return last[1]
         units = []
+        top_y = y0
         for i in range(MAX_ROWS):
             got = self._row(img, x0, round(y0 + i * PITCH))
             if got is None:
@@ -126,15 +137,27 @@ class RecapReader:
             x0, y0 = x, y - round(i * PITCH)  # follow the rows' drift
         out = empty
         if units:
-            sx = [round(region.local(v / 2560, 0)[0]) for v in SCROLL_X]
-            col = img[round(y0) : round(y0 + 8 * PITCH), max(sx[0], 0) : sx[1]]
-            c = col.astype(np.int16)
+            sc = img[round(top_y) : round(top_y + 8 * PITCH), max(x0 + SCROLL_DX[0], 0) : x0 + SCROLL_DX[1]].astype(np.int16)
             # The bar is dull gold (BGR ~47, 94, 98) on dark teal (~32, 31, 19).
-            bar = (c[:, :, 2] - c[:, :, 0] > 35) & (c[:, :, 1] - c[:, :, 0] > 30)
-            gold = float(bar.any(axis=1).mean()) if col.size else 0.0
+            bar = (sc[:, :, 2] - sc[:, :, 0] > 35) & (sc[:, :, 1] - sc[:, :, 0] > 30) if sc.size else None
+            gold = float(bar.any(axis=1).mean()) if bar is not None else 0.0
             out = {"status": "ok", "value": [u["value"] for u in units], "units": units, "complete": gold < SCROLL_SHARE}
-        self._last = (col.astype(np.float32), out)
+            if name and self.text is not None:
+                strip = img[max(round(top_y) + NAME_DY[0], 0) : max(round(top_y) + NAME_DY[1], 0), max(x0 + NAME_DX, 0) : x0 + NAME_DX + NAME_W]
+                text, conf = self.text.read(strip, key=f"recap:{region_name}")
+                out["name"] = read(text or None, conf if text else 0.0)
+        self._last[region_name] = (col.astype(np.float32), out)
         return out
+
+    def read(self, frame: Frame, mode: str) -> dict:
+        """My column (which champions of mine fought) and, as "opponent", the other side's (their
+        name and champions): {value, units, complete[, opponent]}."""
+        mine = self._column(frame, "players", ART_X, mode, name=False)
+        if mine["units"]:
+            opp = self._column(frame, "recap_opp", OPP_ART_X, mode, name=True)
+            if opp["units"]:
+                mine = {**mine, "opponent": opp}
+        return mine
 
 
 #: A unit is named from the recap when its best champion beats any other it could be, by every

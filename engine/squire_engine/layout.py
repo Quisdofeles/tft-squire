@@ -85,6 +85,9 @@ REGIONS: dict[str, Rect] = {
     # trait's name, its count in a box (active) or "n / m" under the name (inactive). The same
     # spot in every mode.
     "traits": Rect(x=80 / 2560, y=340 / 1440, w=380 / 2560, h=740 / 1440),
+    # The combat recap's opponent column (recap.py), left of the player list: their name and the
+    # portraits of their units that fought (my own column is inside "players").
+    "recap_opp": Rect(x=2060 / 2560, y=330 / 1440, w=270 / 2560, h=830 / 1440),
     # The title of a choice overlay ("Choose One" over 3 augment cards: choice.py).
     "centre": Rect(x=1000 / 2560, y=220 / 1440, w=560 / 2560, h=100 / 1440),
 }

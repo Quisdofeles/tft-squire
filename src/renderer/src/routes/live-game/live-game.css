@@ -574,7 +574,7 @@
 
 .lg-opp {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--sp-2);
   min-width: 0;
   padding: var(--sp-2) var(--sp-3);
@@ -583,6 +583,32 @@
   border: var(--line) solid var(--glass-border);
   color: var(--c-ink);
   font-size: var(--fs-sm);
+}
+
+.lg-opp__line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* Their champions from the last combat recap (who fought me), and the round. */
+.lg-opp__units {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.lg-opp__unit {
+  width: var(--live-opp-unit);
+  height: var(--live-opp-unit);
+}
+
+.lg-opp__seen {
+  margin-left: auto;
+  color: var(--c-ink-3);
+  font-size: var(--fs-xs);
 }
 
 .lg-opp[data-dead] {

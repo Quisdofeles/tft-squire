@@ -10,8 +10,8 @@ TFT Squire is a personal Teamfight Tactics companion app for Windows. It has two
   and (later) recommends comps. The Python engine (`engine/`) runs as a child process of the
   app; built so far: in-game detection, the game mode (ranked / Double Up / Tocker's), gold, level,
   XP, health, round, timer and phase, items, augments, units and the shop, every player's name,
-  health and level, and my steady board and bench (see "Live game"; other players' boards are
-  set aside for now).
+  health and level, my steady board and bench, and the champions each opponent fought me with
+  (from the game's combat recap; see "Live game").
 
 It ships free as a Windows installer (.exe), updated through GitHub Releases. It is never sold.
 
@@ -665,7 +665,9 @@ the exact sizes and markup, but isn't runnable and isn't copied into the app).
 
 The Live Feed so far: is a TFT game running, which mode, and the game as it's seen: my numbers,
 board, bench, items, augments, traits and shop, and every other player (name, health, level).
-Other players' boards are set aside for now (the owner's call, 2026-12-14): my board first.
+Other players' boards (the owner's call, 2026-12-14: my board first) come from the combat recap
+only: the champions each opponent fought me with, per round (the owner hardly ever scouts: 6
+scouting frames in 4 recorded matches).
 
 - **The page** (`routes/live-game/`): outside a match, where the player is (closed / TFT open /
   lobby) and what's needed (Live capture). In a match: `GameView.tsx`, cards like the other
@@ -673,8 +675,9 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   it two rows of tokens: the bench (9) and the shop (5, cost in the corner); a PvE round shows a
   minion token with the count. Beside it my numbers (gold, level, XP, health, round; the game's
   timer only as a cue), augments, item bench, traits (computed from the board with the app's
-  trait maths); under it a one-line card per player (name, level, health; Double Up: team
-  colour, `--team-*` tokens). A unit the model can't name shows as "?"; an unsure item or
+  trait maths); under it a card per player (name, level, health; Double Up: team colour,
+  `--team-*` tokens; under the line, the champions of their last combat recap with me and its
+  round, "+" when the list was cut short). A unit the model can't name shows as "?"; an unsure item or
   augment is dimmed ("Unverified"). The header's chips add "Ranked · 3-2 · Planning". Dev mode
   adds the status card, the raw reads of the last frame (every read with its confidence), the
   Capture card and the Windows card.
@@ -906,7 +909,11 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   recap, while my units stand on the hexes they stood on when it began and there is one per
   champion, the likeliest assignment of the recap's champions to my units (`recap.assign`, exact)
   names each unit whose champion beats every other it could be by 20x (locked, 2 frames).
-  Fixtures: `tests/fixtures/recap/` (only my own column kept).
+  **The opponent's column** (left of mine, shown while the owner leaves it open: the arrow beside
+  it; capture region `recap_opp`): their name (text model) and the champions that fought me. Kept
+  per player (`Player.seen`: round, champions, complete; matched to the player list's names)
+  until their next one; "Opponent" (a PvE round) is nobody. Fixtures: `tests/fixtures/recap/`
+  (only my own column kept).
 - **Fixtures**: `engine/tests/fixtures/` (the owner's own screenshots, fine to commit, with a
   .json of what must be read): Tocker's Trials (tockers-*), ranked (ranked-1-4, ranked-3-2:
   frames of the owner's Game 3 recording; ranked-3-2b: a saved live frame with Swain and
@@ -931,10 +938,10 @@ the mode from pixels and use that mode's zones (done: "Modes and calibration" ab
 far: 1 (round, phase; the round icons' types come from the round number), 2 (my item bench;
 a scouted player's item bench; traits computed from the board, not read from the panel), 3
 (names, health, level, with memory), 5 (level, XP, gold, the shop; not yet streak or odds), 6
-and 7 (my board in planning, my bench in planning and combat; other players' boards set
-aside), 8 (my augments; not yet the
+and 7 (my board in planning, my bench in planning and combat; other players: the champions
+they fought me with, from the combat recap, no positions), 8 (my augments; not yet the
 opponent's right-hand row or telling look-alikes apart by round), 10 (green / red, Double Up's
-team colours). Not yet: 4 (champion overview), 9 (opponent gold), other players' boards.
+team colours). Not yet: 4 (champion overview), 9 (opponent gold), other players' positions.
 
 1. **Round and phase** (top bar): the stage-round ("3-2") and the row of round icons: card =
    augment round, crossed swords = combat, round gear / star = carousel, creature face (usually
