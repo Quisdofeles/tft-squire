@@ -209,11 +209,6 @@ class TraitCheck:
         self.last = None
         self.bonus, self._bonus_seen, self._bonus_rounds = {}, {}, set()
 
-    def target(self, target: dict[str, int]) -> dict[str, int]:
-        """The panel's counts as my units alone must make them (the learned bonus taken off)."""
-        out = {t: n - self.bonus.get(t, 0) for t, n in target.items()}
-        return {t: n for t, n in out.items() if n > 0}
-
     def update(self, board: list[dict], panel: dict | None, settled: bool = False, round_: str | None = None) -> dict | None:
         """settled: every unit of my board is named surely and seen this frame (a bonus is
         learned only then; round_: the stage-round, see BONUS_ROUNDS)."""

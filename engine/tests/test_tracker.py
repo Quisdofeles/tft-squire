@@ -782,8 +782,7 @@ def test_a_champions_own_trait_names_the_unit_likeliest_to_be_it():
 def test_a_trait_bonus_from_outside_the_board_is_learned():
     """One trait one higher on the panel than my units make, every other trait right, frame
     after frame on a settled board over two rounds: a bonus (an augment, an unseen emblem) for the
-    rest of the match; then it's no difference, and the panel solver takes it off what my units
-    must make. Within one round it's not learned (a unit's bar unseen for a while looks the same)."""
+    rest of the match; then it's no difference. Within one round it's not learned (a unit's bar unseen for a while looks the same)."""
     from pathlib import Path
     from squire_engine.traitmath import BONUS_FRAMES, TraitCheck, TraitMath
 
@@ -806,7 +805,6 @@ def test_a_trait_bonus_from_outside_the_board_is_learned():
     check.update(board, panel(3), settled=True, round_="5-6")
     assert check.bonus == {"DA_IonicSpark19": 1}
     assert check.update(board, panel(3), round_="5-6")["diffs"] == []
-    assert check.target({"DA_IonicSpark19": 3, "DA_Frontman19": 2}) == {"DA_IonicSpark19": 2, "DA_Frontman19": 2}
     # The panel back at what my units make, as long: the bonus was wrong, and goes.
     for _ in range(BONUS_FRAMES):
         check.update(board, panel(2), round_="6-1")

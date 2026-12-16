@@ -982,7 +982,6 @@ class Tracker:
         if got is None:
             return
         target, hidden = got
-        target = self.traits.target(target)  # a bonus from outside the board isn't my units'
         mine = [u for u in units if u["side"] == "mine" and u.get("hex") and not u.get("probe")]
         # Every unit my board has must be in this frame (a missed bar would make it unsolvable,
         # or worse, solved wrong).
