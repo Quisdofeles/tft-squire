@@ -663,3 +663,18 @@ def test_gold_tells_sells_and_star_up_buys():
     vi = {**unit("DA_Vi19", bench=5), "champion": _guess("DA_Vi19", 0.6)}
     t.update(frame(units=two + [vi], shop=_shop(None, None, None, None, None), gold=sure(6)))
     assert not t.me.bench[5].locked
+
+
+def test_star_up_names_the_merged_unit():
+    """Two named 1-star Sonas gone at once, none left, and a unit the model couldn't name now a
+    2-star: the three merged, it's Sona."""
+    t = Tracker()
+    two = [{**unit("DA_Sona19", bench=b), "champion": _guess("DA_Sona19", 0.95), "stars": sure(1)} for b in (0, 1)]
+    odd = {**unit("DA_Ziggs19", hex=[3, 2]), "champion": _guess("DA_Ziggs19", 0.3, ("DA_Sona19", 0.1)), "stars": sure(1)}
+    for _ in range(UNKNOWN_AFTER + 2):
+        t.update(frame(units=two + [odd]))
+    assert not t.me.board[(3, 2)].sure  # shown as an unverified Ziggs
+    merged = {**odd, "stars": sure(2)}
+    for _ in range(EXPIRE + CONFIRM + 1):
+        g = t.update(frame(units=[merged]))
+    assert [(u["champion"], u["stars"]) for u in g["me"]["board"]] == [("DA_Sona19", 2)]

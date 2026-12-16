@@ -619,6 +619,10 @@ class Tracker:
         for cid, ds in lost.items():
             if shown.get(cid, 0) == 0 and before.get(cid, 0) == 1:
                 self._left.append({**ds[0], "had": 1})
+            elif shown.get(cid, 0) == 0 and len(ds) == 2 and before.get(cid, 0) == 2 and ds[0]["stars"] == ds[1]["stars"] and (ds[0]["stars"] or 1) < 3:
+                # Two copies gone at once and none left: merged with a third the model couldn't
+                # name, now a star higher (only a spot read surely at that level takes it).
+                self._left.append({**ds[0], "had": 1, "stars": (ds[0]["stars"] or 1) + 1, "starup": True})
         self._match_sells()
             # Copies left (or two gone at once): merged into a star-up, sold, or the model names
             # the moved copy itself; a guess between copies would be worse.
@@ -650,7 +654,10 @@ class Tracker:
         cands = []
         for k, u in reads.items():
             sl = names.get(k)
-            if sl is None or not sl.present or sl.locked or not (sl.champion is None or k in self._fresh):
+            if sl is None or not sl.present or sl.locked:
+                continue
+            open_ = sl.champion is None or k in self._fresh
+            if not open_ and sl.sure:
                 continue
             ch = u.get("champion") or {}
             if ch.get("certain") and (ch.get("confidence") or 0) >= CARRY_OVER:
@@ -661,6 +668,10 @@ class Tracker:
                     continue
                 if d["stars"] and st.get("certain") and st.get("value") and st["value"] != d["stars"]:
                     continue
+                if d.get("starup") and not (st.get("certain") and st.get("value") == d["stars"]):
+                    continue
+                if not open_ and not d.get("starup"):
+                    continue  # an unverified unit only takes a star-up's name
                 q = p(ch, d["champion"])
                 if q >= CARRY_P and (ch.get("confidence") or 0) <= CARRY_RATIO * q:
                     cands.append((q, k, n))

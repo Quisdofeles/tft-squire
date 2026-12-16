@@ -821,6 +821,9 @@ Other players' boards are set aside for now (the owner's call, 2026-12-14): my b
   2-cost up) within 6 frames was a sell, so its name isn't unclaimed (~25 a match in the owner's
   0.1.22 games). A buy with two 1-star copies already mine makes a 2-star and lands nowhere: it
   names no bench arrival.
+  **Star-ups name the merged unit**: two named copies of one star level gone at once with none
+  left, and a unit the model couldn't name (or only unverified) read surely a star higher within
+  ~10 s: the three merged, it takes their name.
   `training/replay_reads.py` replays a recording's reads through today's tracker in seconds (no
   video, no models; recordings from 0.1.22 on). Items on units and augments update one by one (sure
   reads replace, unsure ones are kept as unverified). Ranked never lists my name while my board
