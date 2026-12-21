@@ -19,9 +19,8 @@ export function registerLiveIpc(): void {
   ipcMain.handle(IpcChannels.liveShowFrame, () => {
     if (isUnlocked()) live.showSavedFrame()
   })
-  // Dev mode only: record matches (video of the TFT window + every read) and their folder.
-  ipcMain.handle(IpcChannels.liveSetRecord, (_event, on: unknown) => (isUnlocked() ? live.setRecord(on === true) : live.getState()))
-  ipcMain.handle(IpcChannels.liveShowSessions, () => {
-    if (isUnlocked()) live.showSessions()
-  })
+  // Record matches (video of the TFT window + every read, kept on this PC) and their folder:
+  // every user (Settings).
+  ipcMain.handle(IpcChannels.liveSetRecord, (_event, on: unknown) => live.setRecord(on === true))
+  ipcMain.handle(IpcChannels.liveShowSessions, () => live.showSessions())
 }

@@ -749,15 +749,16 @@ scouting frames in 4 recorded matches).
   with every answer; GPU from Windows' per-process GPU counters through typeperf, asked only for
   our own pids). Sampled only while the card is on screen. The engine tops out at ~7 reads a
   second (finding units on the board is ~70 ms of a ~100-140 ms read).
-- **Record matches** (dev mode, Capture card; settings.json `live.record`; recording only while
-  dev mode is unlocked; `src/main/live/recording.ts`): every match, from its start to its end,
+- **Record matches** (Settings, every user, off by default; needs Live capture; settings.json
+  `live.record`; `src/main/live/recording.ts`): every match, from its start to its end,
   is saved to `%APPDATA%\TFT Squire\sessions\<time>\`: the TFT window's video (the same
   capture, a copy of the stream recorded by Chromium's MediaRecorder, H.264 MP4, 10 frames a
   second, ~6 Mbit/s, ~2.7 GB an hour at 1440p; `video-<n>.mp4`, a new part each time capture
   restarts), `reads.jsonl.gz` (every read with the time its frame arrived, so each read lines up
-  with its video frame) and `session.json`. Nothing is deleted automatically (Show sessions
-  folder; the card shows the size on disk). Recordings are for finding bugs and testing, never
-  training data unless the owner says so. `engine/scripts/session.py <folder> [--frames out]`
+  with its video frame) and `session.json`. Nothing is deleted automatically (Show
+  recordings folder; the card shows the size on disk). Recordings are for finding bugs and
+  testing; a user's are their user data (never used for training), the owner's only when the
+  owner says so. `engine/scripts/session.py <folder> [--frames out]`
   replays one: a summary plus every suspect moment (trait check mismatch, unknown / unverified
   units, flicker) with its video frame.
 - **Modes and calibration** (`Reader.calibrate`, every frame): Ranked / Normal / Hyper Roll and

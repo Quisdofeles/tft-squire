@@ -16,7 +16,6 @@ import {
   RECORD_BITS_PER_SECOND,
   RECORD_FPS
 } from '../../renderer/src/types/live'
-import { isUnlocked } from '../dev-access'
 import { log } from '../log'
 import { CaptureWindow, type RecordSink } from './capture'
 import { Engine, type EngineRegion } from './engine'
@@ -45,7 +44,7 @@ import { WindowLog, windowLogFile } from './window-log'
 //   no HUD in a row (a carousel, a stray frame or alt-tab art never ends it). Without capture
 //   (Live capture off) there are no pixels: the phase is "open" (TFT runs, lobby or match
 //   unknown); with capture on but paused (window minimised), the last phase stays.
-// - Dev mode's Record matches (settings.json live.record; only while dev mode is unlocked): each
+// - Record matches (Settings; settings.json live.record; every user): each
 //   match is saved as a video of the TFT window plus every read (recording.ts), from match start
 //   to match end. The stream then runs at least RECORD_FPS; the reads keep their own rate.
 // - The page gets the whole state pushed on every change (IpcChannels.liveState).
@@ -171,7 +170,7 @@ class LiveService {
   /** The captured window closed and capture moved on: the next no-HUD read ends a match at once. */
   private captureWindowClosed = false
   private windowLog = new WindowLog()
-  /** The match being recorded (dev mode's Record matches), and the sessions still getting video. */
+  /** The match being recorded (Record matches), and the sessions still getting video. */
   private recorder: SessionRecorder | null = null
   private recorders = new Set<SessionRecorder>()
   private recordSink: RecordSink = {
@@ -231,7 +230,7 @@ class LiveService {
     return this.state
   }
 
-  /** Dev mode: record every match (saved). Capture restarts so the stream runs fast enough. */
+  /** Record every match (saved). Capture restarts so the stream runs fast enough. */
   setRecord(on: boolean): LiveState {
     saveLiveSetting({ record: on })
     log.info(`Live: record matches ${on ? 'on' : 'off'}`)
@@ -243,15 +242,15 @@ class LiveService {
     return this.state
   }
 
-  /** Dev mode: open the sessions folder. */
+  /** Open the sessions folder. */
   showSessions(): void {
     mkdirSync(sessionsDir(), { recursive: true })
     void shell.openPath(sessionsDir())
   }
 
-  /** Records while: Record matches on, dev mode unlocked, a match on screen, capture running. */
+  /** Records while: Record matches on, a match on screen, capture running. */
   private wantRecording(): boolean {
-    return this.state.record && isUnlocked() && this.state.game.phase === 'match' && this.capture !== null && !harness
+    return this.state.record && this.state.game.phase === 'match' && this.capture !== null && !harness
   }
 
   private updateRecording(): void {
@@ -435,7 +434,7 @@ class LiveService {
     // The engine works out where (detect.py client_in_frame), in real pixels at any display scaling.
     const config: CaptureConfig = {
       fps: this.state.rate,
-      recordFps: this.state.record && isUnlocked() ? RECORD_FPS : 0,
+      recordFps: this.state.record ? RECORD_FPS : 0,
       client: w.crop,
       regions: this.regions,
       maxHeight: MAX_CAPTURE_HEIGHT

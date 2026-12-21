@@ -6,6 +6,12 @@
   padding: var(--sp-6) var(--sp-8);
 }
 
+.settings__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
 .settings__text {
   max-width: var(--settings-text-w);
   margin: 0;

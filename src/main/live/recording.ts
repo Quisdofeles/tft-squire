@@ -5,7 +5,7 @@ import { app } from 'electron'
 import type { LiveReads, LiveRecording, RecordPart } from '../../renderer/src/types/live'
 import { log } from '../log'
 
-// Dev mode's match recording: one folder per match in %APPDATA%\TFT Squire\sessions\, holding
+// Match recording (Settings > Record matches, every user): one folder per match in %APPDATA%\TFT Squire\sessions\, holding
 // what the app saw and what it decided, so a match can be replayed and every mismatch found
 // (engine/scripts/session.py).
 //
@@ -18,7 +18,8 @@ import { log } from '../log'
 //                     video part's time 0 is, so a read's frame is at (t - startedAt) in that part
 //
 // Only the TFT window is ever in the video (the same capture as the reads). Recordings are for
-// finding bugs and testing, never trained on unless the owner says so; nothing is deleted
+// finding bugs and testing: a user's recordings are their user data, never used for training; the
+// owner's only when the owner says so. Nothing is deleted
 // automatically (Show sessions folder, delete by hand).
 
 export const sessionsDir = (): string => join(app.getPath('userData'), 'sessions')
