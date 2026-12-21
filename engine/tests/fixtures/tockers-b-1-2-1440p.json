@@ -22,7 +22,7 @@
     null
   ],
   "shop": [null, null, "DA_Lillia19", "DA_Katarina19", "DA_Zoe19"],
-  "unitStars": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  "unitStars": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   "unitPlaces": [
     {"side": "enemy"},
     {"side": "enemy"},
@@ -32,6 +32,7 @@
     {"side": "mine", "zone": "board", "hex": [3, 0]},
     {"side": "mine", "zone": "bench", "benchSlot": 1},
     {"side": "mine", "zone": "bench", "benchSlot": 3},
+    {"side": "mine", "zone": "bench", "benchSlot": 0},
     {"side": "mine", "zone": "bench", "benchSlot": 4},
     {"side": "mine", "zone": "bench", "benchSlot": 2}
   ]

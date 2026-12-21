@@ -1,7 +1,8 @@
 """The champion recognizer (squire_engine/champions.py + models/set-19): every unit gets a champion
 read, and the owner's own Tocker's screenshot (never used in training) reads right.
 
-tockers-b-1-2: my six units, each checked by eye against its card art (2026-12-13). The enemies
+tockers-b-1-2: my seven units, each checked by eye against its card art (2026-12-13; Zoe, on the
+first bench square under the cursor, found since 2026-12-16: her cyan hover outline hid her bar). The enemies
 there are Tocker's monsters, not champions: the model must not be sure about them."""
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ def test_tockers_b_1_2(paths, champions):
     frame = Frame.from_screenshot(cv2.imread(str(FIXTURES / "tockers-b-1-2-1440p.png")))
     units = reader.read(frame)["units"]
     mine = sorted(u["champion"]["value"] for u in units if u["side"] == "mine" and u["champion"]["certain"])
-    assert mine == sorted(["DA_Olaf19", "DA_Gnar19", "DA_Kayn19", "DA_Katarina19", "DA_Viego19", "DA_Neeko19"])
+    assert mine == sorted(["DA_Olaf19", "DA_Gnar19", "DA_Kayn19", "DA_Katarina19", "DA_Viego19", "DA_Neeko19", "DA_Zoe19"])
     for u in units:
         c = u["champion"]
         assert set(c) >= {"value", "confidence", "certain", "name", "alternative"}

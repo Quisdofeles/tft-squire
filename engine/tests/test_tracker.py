@@ -244,14 +244,14 @@ def test_my_name_in_ranked():
 
 def test_fixture_frames_build_a_board(paths):
     """The real reader on the owner's Tocker's Trials frame, read like the app reads a still
-    picture: the confirmed board is the six units the champion test checks."""
+    picture: the confirmed board is the seven units the champion test checks."""
     reader, t = Reader(paths), Tracker()
     img = cv2.imread(str(FIXTURES / "tockers-b-1-2-1440p.png"))
     for i in range(CONFIRM + 1):
         g = t.update(reader.read(Frame.from_screenshot(img)), now=i)
     assert g["mode"] == "tockers" and g["phase"] == "planning"
     names = sorted(u["champion"] for u in g["me"]["board"] + g["me"]["bench"])
-    assert names == sorted(["DA_Olaf19", "DA_Gnar19", "DA_Kayn19", "DA_Katarina19", "DA_Viego19", "DA_Neeko19"])
+    assert names == sorted(["DA_Olaf19", "DA_Gnar19", "DA_Kayn19", "DA_Katarina19", "DA_Viego19", "DA_Neeko19", "DA_Zoe19"])
     assert g["minions"] == 4
 
 

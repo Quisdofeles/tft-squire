@@ -132,6 +132,12 @@ class ItemReader:
         # The mana line is cyan (green well above red); a blue arena floor is lavender (g ~ r + 14)
         # and without this test merged every bar into the floor (Game 3, blue arena).
         blue = box((141, 0, 0), (255, 255, 255)) & above(b_r, 90) & above(sub(g, r), 45)
+        # The mana line is a few px tall; a cyan floor (the concert arena, the owner's 0.1.23 match:
+        # no bar found all game) is wide areas of the same colour: keep only the thin parts.
+        thick = max(5, round(L.BAR_H * REF * 0.45))
+        floor = cv2.morphologyEx(blue, cv2.MORPH_OPEN, np.ones((thick, thick), np.uint8))
+        if floor.any():
+            blue = blue & (1 - cv2.dilate(floor, np.ones((3, 3), np.uint8)))
         solid = cv2.morphologyEx(navy | green | red | blue, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         bar_w, bar_h = L.BAR_W * REF, L.BAR_H * REF
         # Candidates: a bar is wide in every row; units' bodies (which share the fill colours)

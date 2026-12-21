@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from .layout import CAPTURE, REF_H, REGIONS, TOCKERS_ONLY, Rect, capture_key, is_supported_aspect
+from .layout import CAPTURE, PANEL_SHIFT, REF_H, REGIONS, TOCKERS_ONLY, Rect, is_supported_aspect, spot_key
 
 
 @dataclass
@@ -44,21 +44,24 @@ class Frame:
     #: with the layout.REGIONS rect, so readers work the same in every mode (use_mode).
     regions: dict[str, Region] = None  # type: ignore[assignment]
     mode: str = ""
+    shift: int = 0  # the bottom panel's spot (layout.PANEL_SPOTS)
 
     def __post_init__(self) -> None:
         if self.regions is None:
             self.use_mode("tockers")
 
-    def view(self, name: str, mode: str) -> Region | None:
-        """Region `name` as it is in `mode`: its capture area at that mode's spot."""
-        cap = self.captured.get(capture_key(name, mode))
+    def view(self, name: str, shift: int) -> Region | None:
+        """Region `name` with the bottom panel at spot `shift`: its capture area there."""
+        cap = self.captured.get(spot_key(name, shift))
         if cap is None:
             return None
         return Region(name, cap.image, REGIONS[name], cap.window_w)
 
-    def use_mode(self, mode: str) -> None:
+    def use_mode(self, mode: str, shift: int | None = None) -> None:
+        """Readers see `mode`'s regions, the bottom panel at `shift` (default: the mode's usual spot)."""
         self.mode = mode
-        views = {name: self.view(name, mode) for name in REGIONS}
+        self.shift = PANEL_SHIFT[mode] if shift is None else shift
+        views = {name: self.view(name, self.shift) for name in REGIONS}
         self.regions = {n: r for n, r in views.items() if r is not None and not (mode != "tockers" and n in TOCKERS_ONLY)}
 
     def brightness(self) -> float:

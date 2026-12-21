@@ -102,30 +102,43 @@ MODES = ("ranked", "doubleup", "tockers")
 #: The bottom panel's (Lvl. / XP / Buy XP / Reroll / gold / shop) sideways shift from the
 #: REGIONS above (measured in Tocker's Trials), 1440p pixels.
 PANEL_SHIFT = {"ranked": 137, "doubleup": 137, "tockers": 0}
+#: Every spot the bottom panel has been seen at. 48: ranked in the owner's 0.1.23 match (a game
+#: patch moved it 89 px left; nothing was read from it). Calibration scores each spot.
+PANEL_SPOTS = (0, 48, 137)
 PANEL_REGIONS = ("gold", "hud_coin", "hud_shop", "level", "xp", "shop")
 #: Regions only Tocker's Trials has (my health plate and portrait badge, top right); the other
 #: modes read health and level from the player list.
 TOCKERS_ONLY = ("health", "badge")
 
 
-def mode_rect(name: str, mode: str) -> Rect:
-    """Where region `name` really is in `mode`."""
+def spot_rect(name: str, shift: int) -> Rect:
+    """Where region `name` is with the bottom panel `shift` px right of the Tocker's spot."""
     r = REGIONS[name]
-    dx = PANEL_SHIFT[mode] / 2560 if name in PANEL_REGIONS else 0.0
+    dx = shift / 2560 if name in PANEL_REGIONS else 0.0
     return Rect(x=r.x + dx, y=r.y, w=r.w, h=r.h)
 
 
-def capture_key(name: str, mode: str) -> str:
-    """The capture area region `name` is cut from in `mode`: "xp" or "xp@137"."""
-    shift = PANEL_SHIFT[mode] if name in PANEL_REGIONS else 0
+def spot_key(name: str, shift: int) -> str:
+    """The capture area region `name` is cut from at that spot: "xp" or "xp@137"."""
+    shift = shift if name in PANEL_REGIONS else 0
     return f"{name}@{shift}" if shift else name
+
+
+def mode_rect(name: str, mode: str) -> Rect:
+    """Where region `name` is in `mode` (at its usual spot)."""
+    return spot_rect(name, PANEL_SHIFT[mode])
+
+
+def capture_key(name: str, mode: str) -> str:
+    """The capture area region `name` is cut from in `mode` (at its usual spot)."""
+    return spot_key(name, PANEL_SHIFT[mode])
 
 
 #: What the app actually crops from every frame: every region at each spot it can have (the
 #: bottom panel's regions twice, at the Tocker's Trials and the ranked spot; they're small), so
 #: the engine can work out the mode itself (calibration) and give each reader its area from the
 #: right spot, cut exactly as before.
-CAPTURE: dict[str, Rect] = {capture_key(name, m): mode_rect(name, m) for name in REGIONS for m in MODES}
+CAPTURE: dict[str, Rect] = {spot_key(name, s): spot_rect(name, s) for name in REGIONS for s in PANEL_SPOTS}
 
 # Shop cards: art 255 x 145 px (1440p), 269 px apart. The left edge of the first card's art and
 # the art's top, as window fractions. Measured on the owner's frames (tests/fixtures/tockers-*,

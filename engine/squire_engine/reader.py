@@ -71,6 +71,7 @@ class Reader:
         #: The game mode (layout.MODES), worked out from the frames (calibrate) and kept while
         #: they can't tell (the bottom panel hidden: carousel, augment choice).
         self.mode = "ranked"
+        self.shift = L.PANEL_SHIFT["ranked"]  # the bottom panel's spot outside Tocker's Trials
         #: Bench squares to read without bars (units.probe_bench), set by the engine from the
         #: tracker: all of them in combat (the bench's bars are hidden then), else the ones it has
         #: a unit in (the bars go a moment before combat is told).
@@ -85,17 +86,21 @@ class Reader:
 
     def calibrate(self, frame: Frame) -> dict:
         """Which mode's layout this frame has. The bottom panel (Buy XP, Reroll, the gold coin)
-        sits 137 px further right in ranked / Double Up than in Tocker's Trials: the HUD anchors
-        are scored at both spots. Double Up is told from ranked by its team brackets."""
-        scores = {}
-        for m in ("ranked", "tockers"):
-            frame.use_mode(m)
+        sits 137 px further right in ranked / Double Up than in Tocker's Trials, or 48 since a game
+        patch (layout.PANEL_SPOTS): the HUD anchors are scored at every spot, and the ranked spot
+        that wins is kept. Double Up is told from ranked by its team brackets."""
+        spots = {}
+        for shift in L.PANEL_SPOTS:
+            frame.use_mode("tockers" if shift == 0 else "ranked", shift)
             h = self.hud.read(frame)
             panel = [a for a in ("coin", "buyxp", "chevron", "reroll") if (h["anchors"].get(a) or 0) >= 0.75]
-            scores[m] = (len(panel), sum(h["anchors"].get(a) or 0 for a in ("coin", "buyxp", "chevron", "reroll")))
-        best = max(scores, key=lambda m: scores[m])
-        other = "tockers" if best == "ranked" else "ranked"
-        panel_seen = scores[best][0] >= 2 and scores[best][0] > scores[other][0]
+            spots[shift] = (len(panel), sum(h["anchors"].get(a) or 0 for a in ("coin", "buyxp", "chevron", "reroll")))
+        top = max(spots, key=lambda s: spots[s])
+        panel_seen = spots[top][0] >= 2 and all(spots[top][0] > v[0] for s, v in spots.items() if s != top)
+        if panel_seen and top != 0:
+            self.shift = top  # the ranked / Double Up panel's spot, kept while the panel is hidden
+        best = "tockers" if top == 0 else "ranked"
+        scores = {"tockers": spots[0], "ranked": max(v for s, v in spots.items() if s != 0)}
         list_mode, _ = self.players.mode(frame)
         if list_mode in ("ranked", "doubleup"):
             self._list_seen[list_mode] += 1
@@ -111,8 +116,8 @@ class Reader:
             # A match doesn't change mode: a frame whose team brackets weren't seen (the list
             # covered) is still Double Up. Cleared when a match starts or ends (reset_match).
             self.mode = "doubleup"
-        frame.use_mode(self.mode)
-        return {"mode": self.mode, "panel": panel_seen, "scores": {m: round(v[1], 2) for m, v in scores.items()}}
+        frame.use_mode(self.mode, None if self.mode == "tockers" else self.shift)
+        return {"mode": self.mode, "panel": panel_seen, "spot": frame.shift, "scores": {m: round(v[1], 2) for m, v in scores.items()}}
 
     def read(self, frame: Frame) -> dict:
         t0 = time.perf_counter()
